@@ -1,0 +1,255 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MathGameTool from "../MathGame";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("math-game")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Pick a difficulty. Easy uses addition and subtraction within 20; Normal covers all four operations within 100; Hard goes up to three-digit numbers and two-digit multiplication.",
+      "Start the 60-second countdown and answer one problem at a time.",
+      "Type the answer and press Enter or Answer. A correct answer scores 1 point; a wrong one shows the right answer.",
+      "When time runs out you see your final score, answers given, accuracy, and the best score for that difficulty.",
+    ],
+    notes:
+      "Problems are generated with the Web Crypto API, and division problems always divide exactly. Best scores are kept per difficulty in this browser's localStorage (key: yt-mathgame-best). There is no online play or leaderboard.",
+    faq: [
+      {
+        q: "Can a subtraction answer be negative?",
+        a: "No. Subtraction problems always subtract the smaller number from the larger one.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "難易度を選ぶ。かんたんは20までの足し算・引き算、ふつうは100までの四則演算、むずかしいは3桁までの計算と2桁×1桁の掛け算。",
+      "スタートすると60秒のカウントダウンが始まり、問題が1問ずつ出る。",
+      "答えを入力して Enter か「回答」を押す。正解で1点、不正解では正解が表示される。",
+      "時間切れで最終スコア・回答数・正答率と、難易度ごとのベストスコアが表示される。",
+    ],
+    notes:
+      "問題は Web Crypto API の乱数で生成され、割り算は必ず割り切れる問題だけが出る。ベストスコアは難易度ごとにこのブラウザの localStorage（キー：yt-mathgame-best）に保存される。オンライン対戦やランキングはない。",
+    faq: [
+      {
+        q: "引き算で答えがマイナスになることはある？",
+        a: "ない。引き算は常に大きい数から小さい数を引く形で出題される。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige una dificultad. Fácil usa sumas y restas hasta 20; Normal cubre las cuatro operaciones hasta 100; Difícil llega a números de tres cifras y multiplicaciones de dos dígitos.",
+      "Inicia la cuenta atrás de 60 segundos y responde un problema a la vez.",
+      "Escribe la respuesta y pulsa Enter o Responder. Una respuesta correcta vale 1 punto; una incorrecta muestra la respuesta correcta.",
+      "Cuando se acabe el tiempo verás tu puntuación final, las respuestas dadas, la precisión y el récord de esa dificultad.",
+    ],
+    notes:
+      "Los problemas se generan con la API Web Crypto, y los problemas de división siempre dividen exactamente. Los récords se guardan por dificultad en el localStorage de este navegador (clave: yt-mathgame-best). No hay juego en línea ni clasificaciones.",
+    faq: [
+      {
+        q: "¿Puede ser negativa la respuesta de una resta?",
+        a: "No. Los problemas de resta siempre restan el número menor del mayor.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une difficulté. Facile utilise additions et soustractions jusqu'à 20 ; Normal couvre les quatre opérations jusqu'à 100 ; Difficile va jusqu'aux nombres à trois chiffres et aux multiplications à deux chiffres.",
+      "Démarrez le compte à rebours de 60 secondes et répondez à un problème à la fois.",
+      "Saisissez la réponse et appuyez sur Entrée ou Répondre. Une bonne réponse vaut 1 point ; une mauvaise affiche la bonne réponse.",
+      "Quand le temps est écoulé, vous voyez votre score final, le nombre de réponses, la précision et le record pour cette difficulté.",
+    ],
+    notes:
+      "Les problèmes sont générés avec l'API Web Crypto, et les divisions tombent toujours juste. Les records sont conservés par difficulté dans le localStorage de ce navigateur (clé : yt-mathgame-best). Il n'y a ni jeu en ligne ni classement.",
+    faq: [
+      {
+        q: "Une soustraction peut-elle donner un résultat négatif ?",
+        a: "Non. Les soustractions retirent toujours le plus petit nombre du plus grand.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle eine Schwierigkeit. Leicht nutzt Addition und Subtraktion bis 20; Normal deckt alle vier Grundrechenarten bis 100 ab; Schwer geht bis zu dreistelligen Zahlen und zweistelliger Multiplikation.",
+      "Starte den 60-Sekunden-Countdown und beantworte eine Aufgabe nach der anderen.",
+      "Gib die Antwort ein und drücke Enter oder Antworten. Eine richtige Antwort gibt 1 Punkt; bei einer falschen wird die richtige Antwort gezeigt.",
+      "Wenn die Zeit um ist, siehst du deine Endpunktzahl, die gegebenen Antworten, die Genauigkeit und den Rekord für diese Schwierigkeit.",
+    ],
+    notes:
+      "Aufgaben werden mit der Web Crypto API erzeugt, und Divisionsaufgaben gehen immer glatt auf. Rekorde werden pro Schwierigkeit im localStorage dieses Browsers gespeichert (Schlüssel: yt-mathgame-best). Es gibt kein Online-Spiel und keine Rangliste.",
+    faq: [
+      {
+        q: "Kann das Ergebnis einer Subtraktion negativ sein?",
+        a: "Nein. Bei Subtraktionsaufgaben wird immer die kleinere Zahl von der größeren abgezogen.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma dificuldade. Fácil usa adição e subtração até 20; Normal cobre as quatro operações até 100; Difícil vai até números de três dígitos e multiplicação de dois dígitos.",
+      "Inicie a contagem regressiva de 60 segundos e responda um problema por vez.",
+      "Digite a resposta e pressione Enter ou Responder. Um acerto vale 1 ponto; um erro mostra a resposta certa.",
+      "Quando o tempo acabar, você verá sua pontuação final, as respostas dadas, a precisão e o recorde daquela dificuldade.",
+    ],
+    notes:
+      "Os problemas são gerados com a API Web Crypto, e os problemas de divisão sempre dividem exatamente. Os recordes são guardados por dificuldade no localStorage deste navegador (chave: yt-mathgame-best). Não há jogo online nem ranking.",
+    faq: [
+      {
+        q: "A resposta de uma subtração pode ser negativa?",
+        a: "Não. Os problemas de subtração sempre subtraem o número menor do maior.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "난이도를 고릅니다. 쉬움은 20 이하의 덧셈과 뺄셈, 보통은 100 이하의 사칙연산, 어려움은 세 자리 수 계산과 두 자리×한 자리 곱셈까지 나옵니다.",
+      "시작하면 60초 카운트다운이 시작되고 문제가 한 문제씩 나옵니다.",
+      "답을 입력하고 Enter나 「제출」을 누릅니다. 정답이면 1점, 오답이면 정답이 표시됩니다.",
+      "시간이 끝나면 최종 점수, 답한 문제 수, 정답률과 난이도별 최고 기록이 표시됩니다.",
+    ],
+    notes:
+      "문제는 Web Crypto API 난수로 생성되며, 나눗셈은 반드시 나누어떨어지는 문제만 나옵니다. 최고 기록은 난이도별로 이 브라우저의 localStorage(키: yt-mathgame-best)에 저장됩니다. 온라인 대전이나 랭킹은 없습니다.",
+    faq: [
+      {
+        q: "뺄셈의 답이 음수가 될 수 있나요?",
+        a: "아니요. 뺄셈은 항상 큰 수에서 작은 수를 빼는 형태로 출제됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择难度。简单为 20 以内的加减法；普通涵盖 100 以内的四则运算；困难可达三位数计算和两位数乘法。",
+      "开始 60 秒倒计时，一次回答一道题。",
+      "输入答案并按回车或「提交」。答对得 1 分；答错会显示正确答案。",
+      "时间结束后，你会看到最终得分、作答数、正确率以及该难度的最佳成绩。",
+    ],
+    notes:
+      "题目由 Web Crypto API 生成，除法题总是能整除。最佳成绩按难度保存在本浏览器的 localStorage 中（键：yt-mathgame-best）。没有在线对战或排行榜。",
+    faq: [
+      {
+        q: "减法的答案会是负数吗？",
+        a: "不会。减法题总是用较大的数减去较小的数。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇難度。簡單為 20 以內的加減法；普通涵蓋 100 以內的四則運算；困難可達三位數計算和兩位數乘法。",
+      "開始 60 秒倒數計時，一次回答一道題。",
+      "輸入答案並按 Enter 或「提交」。答對得 1 分；答錯會顯示正確答案。",
+      "時間結束後，你會看到最終得分、作答數、正確率以及該難度的最佳成績。",
+    ],
+    notes:
+      "題目由 Web Crypto API 生成，除法題總是能整除。最佳成績按難度保存在本瀏覽器的 localStorage 中（鍵：yt-mathgame-best）。沒有線上對戰或排行榜。",
+    faq: [
+      {
+        q: "減法的答案會是負數嗎？",
+        a: "不會。減法題總是用較大的數減去較小的數。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "कठिनाई चुनें। आसान में 20 तक के जोड़ और घटाव आते हैं; सामान्य में 100 तक की चारों संक्रियाएं आती हैं; कठिन में तीन अंकों तक की संख्याएं और दो अंकों का गुणा आता है।",
+      "60 सेकंड की उलटी गिनती शुरू करें और एक बार में एक सवाल का उत्तर दें।",
+      "उत्तर लिखकर Enter या उत्तर दें दबाएं। सही उत्तर पर 1 अंक मिलता है; गलत उत्तर पर सही उत्तर दिखाया जाता है।",
+      "समय समाप्त होने पर आपको अपना अंतिम स्कोर, दिए गए उत्तर, सटीकता और उस कठिनाई का सर्वश्रेष्ठ स्कोर दिखेगा।",
+    ],
+    notes:
+      "सवाल Web Crypto API से बनाए जाते हैं, और भाग के सवाल हमेशा पूरी तरह विभाजित होते हैं। सर्वश्रेष्ठ स्कोर कठिनाई के अनुसार इस ब्राउज़र के localStorage में रखे जाते हैं (कुंजी: yt-mathgame-best)। कोई ऑनलाइन खेल या लीडरबोर्ड नहीं है।",
+    faq: [
+      {
+        q: "क्या घटाव का उत्तर ऋणात्मक हो सकता है?",
+        a: "नहीं। घटाव के सवालों में हमेशा बड़ी संख्या से छोटी संख्या घटाई जाती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر مستوى الصعوبة. السهل يستخدم الجمع والطرح حتى 20؛ العادي يغطي العمليات الأربع حتى 100؛ الصعب يصل إلى أعداد من ثلاث خانات وضرب من خانتين.",
+      "ابدأ العد التنازلي لـ60 ثانية وأجب عن مسألة واحدة في كل مرة.",
+      "اكتب الإجابة واضغط Enter أو أجب. الإجابة الصحيحة بنقطة واحدة؛ والخاطئة تُظهر الإجابة الصحيحة.",
+      "عند انتهاء الوقت ترى نتيجتك النهائية وعدد الإجابات والدقة وأفضل نتيجة لهذا المستوى.",
+    ],
+    notes:
+      "تُولَّد المسائل بواجهة Web Crypto، ومسائل القسمة دائمًا تنقسم بالضبط. تُحفظ أفضل النتائج حسب المستوى في localStorage في هذا المتصفح (المفتاح: yt-mathgame-best). لا توجد لعبة عبر الإنترنت ولا لوحة صدارة.",
+    faq: [
+      {
+        q: "هل يمكن أن تكون إجابة الطرح سالبة؟",
+        a: "لا. مسائل الطرح دائمًا تطرح العدد الأصغر من الأكبر.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih kesulitan. Mudah menggunakan penjumlahan dan pengurangan hingga 20; Normal mencakup keempat operasi hingga 100; Sulit mencapai angka tiga digit dan perkalian dua digit.",
+      "Mulai hitung mundur 60 detik dan jawab satu soal setiap kali.",
+      "Ketik jawaban dan tekan Enter atau Jawab. Jawaban benar bernilai 1 poin; jawaban salah menampilkan jawaban yang benar.",
+      "Saat waktu habis, kamu melihat skor akhir, jumlah jawaban, akurasi, dan skor terbaik untuk kesulitan itu.",
+    ],
+    notes:
+      "Soal dibuat dengan Web Crypto API, dan soal pembagian selalu habis dibagi. Skor terbaik disimpan per kesulitan di localStorage browser ini (kunci: yt-mathgame-best). Tidak ada permainan online atau papan peringkat.",
+    faq: [
+      {
+        q: "Bisakah jawaban pengurangan menjadi negatif?",
+        a: "Tidak. Soal pengurangan selalu mengurangi angka yang lebih kecil dari yang lebih besar.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MathGameTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import UrlEncode from "../UrlEncode.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("url-encode")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      `Pick a mode, then Encode or Decode. Component mode matches encodeURIComponent: it escapes everything including separators like &amp; and =, which is what you want for a query parameter value. Full URL mode matches encodeURI: structural characters such as :// and ? are left intact.`,
+    ],
+    notes: [
+      `Everything runs in your browser. Decoding input with an invalid percent-escape such as "%ZZ" shows an error. Note that "+" is not converted to a space here — that rule belongs to application/x-www-form-urlencoded form bodies, not to percent-encoding itself.`,
+    ],
+    faq: [
+      {
+        q: `How is non-ASCII text encoded?`,
+        a: `As UTF-8 bytes, percent-escaped. For example "あ" becomes %E3%81%82.`,
+      },
+      {
+        q: `Which mode should I use?`,
+        a: `Component mode for a piece of a URL (a search term or parameter value), Full URL mode for a complete URL.`,
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      `モードを選んで「エンコード」または「デコード」を押します。「コンポーネント」はencodeURIComponent相当で、&amp; や = などURLの区切り文字も含めてすべてエンコードするため、クエリパラメータの値に使うのに適しています。「URL全体」はencodeURI相当で、:// や ? などの構造文字はそのまま残ります。`,
+    ],
+    notes: [
+      `処理はブラウザ内で完結します。デコード時に「%ZZ」のような不正なパーセントエスケープが含まれているとエラーが表示されます。また「+」はこのツールでは空白に変換しません（application/x-www-form-urlencodedの規則とは異なります）。`,
+    ],
+    faq: [
+      {
+        q: `日本語はどうエンコードされますか？`,
+        a: `UTF-8のバイト列としてパーセントエンコードされます。たとえば「あ」は %E3%81%82 です。`,
+      },
+      {
+        q: `どちらのモードを使うべきですか？`,
+        a: `URLの一部（検索語やパラメータ値）を扱うなら「コンポーネント」、完成したURL全体を扱うなら「URL全体」です。`,
+      },
+    ],
+  },
+  es: {
+    howto: [
+      `Elige un modo y luego pulsa Codificar o Decodificar. El modo Componente equivale a encodeURIComponent: lo escapa todo, incluidos separadores como &amp; y =, que es lo que necesitas para el valor de un parámetro de consulta. El modo URL completa equivale a encodeURI: los caracteres estructurales como :// y ? se mantienen intactos.`,
+    ],
+    notes: [
+      `Todo se ejecuta en tu navegador. Si al decodificar la entrada contiene un escape porcentual no válido como "%ZZ", se muestra un error. Ten en cuenta que aquí "+" no se convierte en un espacio: esa regla pertenece a los cuerpos de formulario application/x-www-form-urlencoded, no a la codificación porcentual en sí.`,
+    ],
+    faq: [
+      {
+        q: `¿Cómo se codifica el texto no ASCII?`,
+        a: `Como bytes UTF-8, con escape porcentual. Por ejemplo, "あ" se convierte en %E3%81%82.`,
+      },
+      {
+        q: `¿Qué modo debo usar?`,
+        a: `El modo Componente para una parte de una URL (un término de búsqueda o el valor de un parámetro) y el modo URL completa para una URL entera.`,
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      `Choisissez un mode, puis cliquez sur Encoder ou Décoder. Le mode Composant correspond à encodeURIComponent : il échappe tout, y compris les séparateurs comme &amp; et =, ce qu'il faut pour la valeur d'un paramètre de requête. Le mode URL complète correspond à encodeURI : les caractères structurels comme :// et ? sont laissés intacts.`,
+    ],
+    notes: [
+      `Tout s'exécute dans votre navigateur. Décoder une entrée contenant un échappement en pourcentage invalide comme « %ZZ » affiche une erreur. Notez que « + » n'est pas converti en espace ici — cette règle appartient aux corps de formulaire application/x-www-form-urlencoded, pas à l'encodage en pourcentage lui-même.`,
+    ],
+    faq: [
+      {
+        q: `Comment le texte non ASCII est-il encodé ?`,
+        a: `Sous forme d'octets UTF-8, échappés en pourcentage. Par exemple, « あ » devient %E3%81%82.`,
+      },
+      {
+        q: `Quel mode dois-je utiliser ?`,
+        a: `Le mode Composant pour un morceau d'URL (un terme de recherche ou une valeur de paramètre), le mode URL complète pour une URL entière.`,
+      },
+    ],
+  },
+  de: {
+    howto: [
+      `Wähle einen Modus und klicke dann auf Codieren oder Decodieren. Der Komponentenmodus entspricht encodeURIComponent: Er maskiert alles, einschließlich Trennzeichen wie &amp; und =, was du für den Wert eines Query-Parameters brauchst. Der Modus Vollständige URL entspricht encodeURI: Strukturzeichen wie :// und ? bleiben unverändert.`,
+    ],
+    notes: [
+      `Alles läuft in deinem Browser. Enthält die Eingabe beim Decodieren eine ungültige Prozent-Escape-Sequenz wie „%ZZ“, wird ein Fehler angezeigt. Beachte, dass „+“ hier nicht in ein Leerzeichen umgewandelt wird — diese Regel gehört zu Formular-Bodys in application/x-www-form-urlencoded, nicht zur Prozentcodierung selbst.`,
+    ],
+    faq: [
+      {
+        q: `Wie wird Nicht-ASCII-Text codiert?`,
+        a: `Als UTF-8-Bytes, prozentmaskiert. Zum Beispiel wird „あ“ zu %E3%81%82.`,
+      },
+      {
+        q: `Welchen Modus sollte ich verwenden?`,
+        a: `Komponentenmodus für einen Teil einer URL (einen Suchbegriff oder Parameterwert), Modus Vollständige URL für eine komplette URL.`,
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Escolha um modo e clique em Codificar ou Decodificar. O modo Componente corresponde a encodeURIComponent: ele escapa tudo, incluindo separadores como &amp; e =, que é o que você quer para o valor de um parâmetro de consulta. O modo URL completa corresponde a encodeURI: caracteres estruturais como :// e ? são mantidos intactos.`,
+    ],
+    notes: [
+      `Tudo é executado no seu navegador. Decodificar uma entrada com um escape percentual inválido como "%ZZ" mostra um erro. Observe que "+" não é convertido em espaço aqui — essa regra pertence aos corpos de formulário application/x-www-form-urlencoded, não à codificação percentual em si.`,
+    ],
+    faq: [
+      {
+        q: `Como o texto não ASCII é codificado?`,
+        a: `Como bytes UTF-8, com escape percentual. Por exemplo, "あ" se torna %E3%81%82.`,
+      },
+      {
+        q: `Qual modo devo usar?`,
+        a: `Modo Componente para um trecho de URL (um termo de busca ou valor de parâmetro), modo URL completa para uma URL inteira.`,
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      `모드를 선택한 뒤 「인코딩」 또는 「디코딩」을 누릅니다. 「컴포넌트」는 encodeURIComponent와 같아서 &amp;나 = 같은 URL 구분 문자까지 포함해 모두 인코딩하므로 쿼리 파라미터 값에 사용하기 적합합니다. 「전체 URL」은 encodeURI와 같아서 ://나 ? 같은 구조 문자는 그대로 유지됩니다.`,
+    ],
+    notes: [
+      `처리는 브라우저 안에서 완결됩니다. 디코딩할 때 「%ZZ」처럼 잘못된 퍼센트 이스케이프가 포함되어 있으면 오류가 표시됩니다. 또한 「+」는 이 도구에서는 공백으로 변환되지 않습니다(application/x-www-form-urlencoded의 규칙과는 다릅니다).`,
+    ],
+    faq: [
+      {
+        q: `일본어는 어떻게 인코딩되나요?`,
+        a: `UTF-8 바이트열로 퍼센트 인코딩됩니다. 예를 들어 「あ」는 %E3%81%82가 됩니다.`,
+      },
+      {
+        q: `어떤 모드를 사용해야 하나요?`,
+        a: `URL의 일부(검색어나 파라미터 값)를 다룬다면 「컴포넌트」, 완성된 URL 전체를 다룬다면 「전체 URL」입니다.`,
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `选择一种模式，然后点击“编码”或“解码”。“组件”模式等同于 encodeURIComponent：它会转义包括 &amp; 和 = 等分隔符在内的所有内容，适合用于查询参数值。“完整 URL”模式等同于 encodeURI：:// 和 ? 等结构字符会保持不变。`,
+    ],
+    notes: [
+      `所有处理都在浏览器中完成。解码时如果输入包含像 "%ZZ" 这样的无效百分号转义，会显示错误。请注意，这里的 "+" 不会转换为空格——那条规则属于 application/x-www-form-urlencoded 表单正文，而不是百分号编码本身。`,
+    ],
+    faq: [
+      {
+        q: `非 ASCII 文本如何编码？`,
+        a: `按 UTF-8 字节进行百分号转义。例如 "あ" 会变成 %E3%81%82。`,
+      },
+      {
+        q: `应该使用哪种模式？`,
+        a: `处理 URL 的一部分（搜索词或参数值）时用“组件”模式，处理完整的 URL 时用“完整 URL”模式。`,
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `選擇一種模式，然後點擊「編碼」或「解碼」。「元件」模式等同於 encodeURIComponent：它會逸出包括 &amp; 和 = 等分隔符在內的所有內容，適合用於查詢參數值。「完整 URL」模式等同於 encodeURI：:// 和 ? 等結構字元會保持不變。`,
+    ],
+    notes: [
+      `所有處理都在瀏覽器中完成。解碼時如果輸入包含像 "%ZZ" 這樣的無效百分比逸出，會顯示錯誤。請注意，這裡的 "+" 不會轉換為空格——那條規則屬於 application/x-www-form-urlencoded 表單內文，而不是百分比編碼本身。`,
+    ],
+    faq: [
+      {
+        q: `非 ASCII 文字如何編碼？`,
+        a: `按 UTF-8 位元組進行百分比逸出。例如 "あ" 會變成 %E3%81%82。`,
+      },
+      {
+        q: `應該使用哪種模式？`,
+        a: `處理 URL 的一部分（搜尋詞或參數值）時用「元件」模式，處理完整的 URL 時用「完整 URL」模式。`,
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      `एक मोड चुनें, फिर एन्कोड करें या डीकोड करें दबाएँ। कंपोनेंट मोड encodeURIComponent के बराबर है: यह &amp; और = जैसे विभाजकों समेत सब कुछ एस्केप करता है, जो क्वेरी पैरामीटर मान के लिए उपयुक्त है। पूर्ण URL मोड encodeURI के बराबर है: :// और ? जैसे संरचनात्मक वर्ण वैसे ही रहते हैं।`,
+    ],
+    notes: [
+      `सब कुछ आपके ब्राउज़र में चलता है। डीकोड करते समय इनपुट में "%ZZ" जैसा अमान्य प्रतिशत-एस्केप होने पर त्रुटि दिखती है। ध्यान दें कि यहाँ "+" को रिक्त स्थान में नहीं बदला जाता — वह नियम application/x-www-form-urlencoded फ़ॉर्म बॉडी का है, प्रतिशत-एन्कोडिंग का नहीं।`,
+    ],
+    faq: [
+      {
+        q: `गैर-ASCII टेक्स्ट कैसे एन्कोड होता है?`,
+        a: `UTF-8 बाइट्स के रूप में, प्रतिशत-एस्केप करके। उदाहरण के लिए "あ" %E3%81%82 बन जाता है।`,
+      },
+      {
+        q: `मुझे कौन-सा मोड उपयोग करना चाहिए?`,
+        a: `URL के किसी हिस्से (खोज शब्द या पैरामीटर मान) के लिए कंपोनेंट मोड, संपूर्ण URL के लिए पूर्ण URL मोड।`,
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      `اختر وضعًا ثم اضغط «ترميز» أو «فك الترميز». يطابق وضع المكوّن encodeURIComponent: فهو يهرّب كل شيء بما في ذلك الفواصل مثل &amp; و =، وهو ما تحتاجه لقيمة معامل استعلام. ويطابق وضع الرابط الكامل encodeURI: فتبقى الأحرف البنيوية مثل :// و ? كما هي.`,
+    ],
+    notes: [
+      `يعمل كل شيء في متصفحك. عند فك الترميز، إذا احتوت المدخلات على تسلسل هروب نسبي غير صالح مثل "%ZZ"، يظهر خطأ. لاحظ أن "+" لا يُحوَّل هنا إلى مسافة — فهذه القاعدة تخص أجسام نماذج application/x-www-form-urlencoded، وليس الترميز النسبي نفسه.`,
+    ],
+    faq: [
+      {
+        q: `كيف يُرمَّز النص غير ASCII؟`,
+        a: `كبايتات UTF-8 مع هروب نسبي. على سبيل المثال، يصبح "あ" هو %E3%81%82.`,
+      },
+      {
+        q: `أي وضع يجب أن أستخدم؟`,
+        a: `وضع المكوّن لجزء من رابط (مصطلح بحث أو قيمة معامل)، ووضع الرابط الكامل لرابط كامل.`,
+      },
+    ],
+  },
+  id: {
+    howto: [
+      `Pilih mode, lalu tekan Enkode atau Dekode. Mode Komponen setara dengan encodeURIComponent: mode ini meng-escape semuanya termasuk pemisah seperti &amp; dan =, yang Anda perlukan untuk nilai parameter kueri. Mode URL lengkap setara dengan encodeURI: karakter struktural seperti :// dan ? dibiarkan apa adanya.`,
+    ],
+    notes: [
+      `Semuanya berjalan di browser Anda. Saat mendekode, jika masukan mengandung escape persen yang tidak valid seperti "%ZZ", akan muncul kesalahan. Perhatikan bahwa "+" di sini tidak diubah menjadi spasi — aturan itu milik badan formulir application/x-www-form-urlencoded, bukan enkode persen itu sendiri.`,
+    ],
+    faq: [
+      {
+        q: `Bagaimana teks non-ASCII dienkode?`,
+        a: `Sebagai byte UTF-8 yang di-escape persen. Misalnya "あ" menjadi %E3%81%82.`,
+      },
+      {
+        q: `Mode mana yang harus saya gunakan?`,
+        a: `Mode Komponen untuk sebagian URL (istilah pencarian atau nilai parameter), mode URL lengkap untuk URL yang utuh.`,
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <UrlEncode client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

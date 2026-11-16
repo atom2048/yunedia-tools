@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import "../styles.css";
+---
+
+<BaseLayout
+  title="Page not found – Yunedia Tools"
+  description="The page you are looking for does not exist on dev.yunedia.com."
+  locale="en"
+  path="/404"
+  site="https://dev.yunedia.com"
+>
+  <h1>Page not found</h1>
+  <p class="yt-muted">
+    The page you are looking for does not exist. ページが見つかりませんでした。
+  </p>
+  <p>
+    <a class="yt-btn yt-btn-primary" href="/json">Open the JSON formatter</a>
+    <a class="yt-btn" href="/ja/json">JSON整形を開く（日本語）</a>
+  </p>
+</BaseLayout>

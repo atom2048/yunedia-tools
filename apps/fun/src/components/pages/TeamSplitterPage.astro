@@ -1,0 +1,255 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TeamSplitterTool from "../TeamSplitter";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("team-splitter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter the participants' names, one per line.",
+      "Choose to split by number of teams (2–8) or by members per team.",
+      "Press Split into teams: names are shuffled, then dealt round-robin so team sizes differ by at most one.",
+      "Copy all teams as text with one click.",
+    ],
+    notes:
+      "The shuffle is a Fisher-Yates shuffle driven by the Web Crypto API, so every ordering is equally likely. The split does not balance skill or any other attribute; swap members by hand if you need that. Names are never sent to a server or stored.",
+    faq: [
+      {
+        q: "What if the names do not divide evenly?",
+        a: "Round-robin dealing keeps team sizes within one member of each other. With members-per-team mode, only the last team can end up smaller.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "参加者の名前を1行に1人ずつ入力する。",
+      "「チーム数で分ける」（2〜8チーム）か「1チームの人数で分ける」かを選ぶ。",
+      "「チーム分けする」を押すと、シャッフルした名前が順番に各チームへ配られ、人数差が最大でも1人になる。",
+      "結果は「全チームをコピー」でテキストとしてコピーできる。",
+    ],
+    notes:
+      "シャッフルは Web Crypto API の乱数によるフィッシャー–イェーツ法で、全員の並び順が均等になる。実力や属性による調整は行わないため、実力差を均したい場合は手動で入れ替えてほしい。名前はサーバーへ送信されず、保存もされない。",
+    faq: [
+      {
+        q: "人数が割り切れない場合は？",
+        a: "順番に配る方式のため、チーム間の人数差は最大1人になる。「1チームの人数」指定では、最後のチームだけ少なくなることがある。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce los nombres de los participantes, uno por línea.",
+      "Elige dividir por número de equipos (2–8) o por miembros por equipo.",
+      "Pulsa Dividir en equipos: los nombres se barajan y luego se reparten por turnos, de modo que los tamaños de los equipos difieren como máximo en uno.",
+      "Copia todos los equipos como texto con un clic.",
+    ],
+    notes:
+      "La mezcla es una mezcla de Fisher-Yates impulsada por la API Web Crypto, de modo que cada orden es igualmente probable. La división no equilibra la habilidad ni ningún otro atributo; intercambia miembros a mano si lo necesitas. Los nombres nunca se envían a un servidor ni se guardan.",
+    faq: [
+      {
+        q: "¿Qué pasa si los nombres no se dividen de forma equitativa?",
+        a: "El reparto por turnos mantiene los tamaños de los equipos con una diferencia máxima de un miembro. Con el modo de miembros por equipo, solo el último equipo puede terminar más pequeño.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez les noms des participants, un par ligne.",
+      "Choisissez de diviser par nombre d'équipes (2–8) ou par membres par équipe.",
+      "Appuyez sur Former les équipes : les noms sont mélangés, puis distribués à tour de rôle afin que les tailles des équipes diffèrent d'au plus un membre.",
+      "Copiez toutes les équipes sous forme de texte en un clic.",
+    ],
+    notes:
+      "Le mélange est un mélange de Fisher-Yates piloté par l'API Web Crypto, de sorte que chaque ordre est également probable. La répartition n'équilibre ni le niveau ni aucun autre attribut ; échangez les membres à la main si nécessaire. Les noms ne sont jamais envoyés à un serveur ni enregistrés.",
+    faq: [
+      {
+        q: "Et si les noms ne se divisent pas équitablement ?",
+        a: "La distribution à tour de rôle maintient les tailles des équipes à un membre près. Avec le mode membres par équipe, seule la dernière équipe peut finir plus petite.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib die Namen der Teilnehmer ein, einen pro Zeile.",
+      "Wähle, ob nach Anzahl der Teams (2–8) oder nach Mitgliedern pro Team aufgeteilt wird.",
+      "Drücke auf „In Teams aufteilen“: Die Namen werden gemischt und dann der Reihe nach verteilt, sodass sich die Teamgrößen um höchstens ein Mitglied unterscheiden.",
+      "Kopiere alle Teams mit einem Klick als Text.",
+    ],
+    notes:
+      "Das Mischen ist eine Fisher-Yates-Mischung, angetrieben von der Web Crypto API, sodass jede Reihenfolge gleich wahrscheinlich ist. Die Aufteilung gleicht weder Können noch ein anderes Merkmal aus; tausche Mitglieder bei Bedarf von Hand. Namen werden nie an einen Server gesendet oder gespeichert.",
+    faq: [
+      {
+        q: "Was, wenn sich die Namen nicht gleichmäßig aufteilen lassen?",
+        a: "Das Verteilen der Reihe nach hält die Teamgrößen innerhalb eines Mitglieds voneinander. Im Modus „Mitglieder pro Team“ kann nur das letzte Team kleiner ausfallen.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira os nomes dos participantes, um por linha.",
+      "Escolha dividir por número de equipes (2–8) ou por membros por equipe.",
+      "Pressione Dividir em equipes: os nomes são embaralhados e depois distribuídos em rodízio, de modo que os tamanhos das equipes diferem em no máximo um.",
+      "Copie todas as equipes como texto com um clique.",
+    ],
+    notes:
+      "O embaralhamento é um embaralhamento de Fisher-Yates impulsionado pela API Web Crypto, de modo que cada ordem é igualmente provável. A divisão não equilibra habilidade nem qualquer outro atributo; troque membros manualmente se precisar. Os nomes nunca são enviados a um servidor nem salvos.",
+    faq: [
+      {
+        q: "E se os nomes não se dividirem igualmente?",
+        a: "A distribuição em rodízio mantém os tamanhos das equipes com diferença máxima de um membro. No modo de membros por equipe, apenas a última equipe pode ficar menor.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "참가자 이름을 한 줄에 한 명씩 입력한다.",
+      "팀 수로 나누기(2~8개 팀) 또는 팀당 인원으로 나누기 중 하나를 선택한다.",
+      "팀 나누기 버튼을 누르면 이름이 섞인 뒤 순서대로 각 팀에 배분되어 팀 간 인원 차이가 최대 한 명이 된다.",
+      "결과는 모든 팀 복사 버튼으로 텍스트로 복사할 수 있다.",
+    ],
+    notes:
+      "셔플은 Web Crypto API의 난수를 이용한 피셔-예이츠 셔플로, 모든 순서가 동일한 확률로 나옵니다. 실력이나 그 밖의 속성에 따른 조정은 하지 않으므로, 실력 차이를 고르게 하고 싶다면 직접 교체해야 합니다. 이름은 서버로 전송되지 않으며 저장되지 않습니다.",
+    faq: [
+      {
+        q: "인원이 고르게 나누어지지 않으면 어떻게 되나요?",
+        a: "순서대로 배분하는 방식이라 팀 간 인원 차이는 최대 한 명입니다. 팀당 인원 지정 방식에서는 마지막 팀만 적어질 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入参与者姓名，每行一个。",
+      "选择按队伍数量（2–8 支）或按每队人数分组。",
+      "点击“分组”：姓名会被打乱，然后轮流分配，使各队人数相差至多一人。",
+      "一键将所有队伍复制为文本。",
+    ],
+    notes:
+      "洗牌是由 Web Crypto API 驱动的 Fisher-Yates 洗牌，因此每种顺序的概率都相同。分组不平衡技能或任何其他属性；如有需要，请手动交换成员。姓名从不发送到服务器或保存。",
+    faq: [
+      {
+        q: "如果姓名不能平均分配怎么办？",
+        a: "轮流分配使各队人数相差至多一人。采用每队人数模式时，只有最后一支队伍可能更少。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入參與者姓名，每行一個。",
+      "選擇按隊伍數量（2–8 支）或按每隊人數分組。",
+      "按下「分組」：姓名會被打亂，然後輪流分配，使各隊人數相差至多一人。",
+      "一鍵將所有隊伍複製為文字。",
+    ],
+    notes:
+      "洗牌是由 Web Crypto API 驅動的 Fisher-Yates 洗牌，因此每種順序的機率都相同。分組不平衡技能或任何其他屬性；如有需要，請手動交換成員。姓名從不傳送到伺服器或保存。",
+    faq: [
+      {
+        q: "如果姓名不能平均分配怎麼辦？",
+        a: "輪流分配使各隊人數相差至多一人。採用每隊人數模式時，只有最後一支隊伍可能更少。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "प्रतिभागियों के नाम दर्ज करें, एक प्रति पंक्ति।",
+      "टीमों की संख्या (2–8) से या प्रति टीम सदस्यों से बाँटना चुनें।",
+      "टीमों में बाँटें दबाएँ: नाम फेंटे जाते हैं, फिर बारी-बारी से बाँटे जाते हैं ताकि टीमों के आकार में अधिकतम एक सदस्य का अंतर हो।",
+      "एक क्लिक में सभी टीमों को पाठ के रूप में कॉपी करें।",
+    ],
+    notes:
+      "फेंटना Web Crypto API द्वारा संचालित Fisher-Yates फेंटना है, इसलिए प्रत्येक क्रम समान रूप से संभावित है। विभाजन कौशल या किसी अन्य गुण को संतुलित नहीं करता; यदि आवश्यकता हो तो सदस्यों को हाथ से बदलें। नाम कभी सर्वर पर नहीं भेजे जाते और न ही सहेजे जाते हैं।",
+    faq: [
+      {
+        q: "यदि नाम समान रूप से न बँटें तो क्या होगा?",
+        a: "बारी-बारी से बाँटने से टीमों के आकार एक सदस्य के भीतर रहते हैं। प्रति टीम सदस्य मोड में, केवल अंतिम टीम छोटी हो सकती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل أسماء المشاركين، واحدًا في كل سطر.",
+      "اختر التقسيم حسب عدد الفرق (2–8) أو حسب الأعضاء في كل فريق.",
+      "اضغط «تقسيم إلى فرق»: تُخلط الأسماء ثم توزَّع بالتناوب بحيث لا يتجاوز الفرق بين أحجام الفرق عضوًا واحدًا.",
+      "انسخ جميع الفرق كنص بنقرة واحدة.",
+    ],
+    notes:
+      "الخلط هو خلط فيشر-ييتس مدفوع بـ Web Crypto API، بحيث يكون كل ترتيب محتملًا بالتساوي. لا يوازن التقسيم المهارة أو أي سمة أخرى؛ بدّل الأعضاء يدويًا إذا احتجت إلى ذلك. لا تُرسل الأسماء إلى أي خادم ولا تُحفظ أبدًا.",
+    faq: [
+      {
+        q: "ماذا لو لم تنقسم الأسماء بالتساوي؟",
+        a: "التوزيع بالتناوب يبقي أحجام الفرق ضمن عضو واحد من بعضها. في وضع الأعضاء في كل فريق، يمكن أن يكون الفريق الأخير فقط أصغر.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan nama peserta, satu per baris.",
+      "Pilih membagi berdasarkan jumlah tim (2–8) atau anggota per tim.",
+      "Tekan Bagi menjadi tim: nama diacak, lalu dibagikan bergiliran sehingga ukuran tim berbeda paling banyak satu anggota.",
+      "Salin semua tim sebagai teks dengan satu klik.",
+    ],
+    notes:
+      "Pengacakan adalah pengacakan Fisher-Yates yang digerakkan oleh Web Crypto API, sehingga setiap urutan sama mungkinnya. Pembagian tidak menyeimbangkan keterampilan atau atribut lainnya; tukar anggota secara manual jika perlu. Nama tidak pernah dikirim ke server atau disimpan.",
+    faq: [
+      {
+        q: "Bagaimana jika nama tidak terbagi rata?",
+        a: "Pembagian bergiliran menjaga ukuran tim dalam selisih satu anggota. Dengan mode anggota per tim, hanya tim terakhir yang bisa lebih kecil.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TeamSplitterTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

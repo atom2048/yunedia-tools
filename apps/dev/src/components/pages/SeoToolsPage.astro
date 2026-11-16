@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SeoToolsTool from "../SeoTools.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("seo-tools")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  "en": {
+    "howto": [
+      "Paste a page's HTML — or fetch it from a URL — and press Analyze. Fourteen mechanical checks run locally: title and meta description length, H1 count, missing image alt attributes, Open Graph tags, canonical, JSON-LD and more, plus a search-result preview and, if you enter a keyword, its occurrence count and density. Enter the page URL as well so relative links can be counted as internal. All analysis runs in your browser."
+    ],
+    "notes": [
+      "URL fetching uses the browser's fetch, so sites that do not allow cross-origin reads (CORS) cannot be fetched — paste the page source instead. The result is a checklist, not a ranking score: the length guidelines and thresholds follow common practice, not any search engine's official criteria, and passing every check does not guarantee any position."
+    ],
+    "faq": [
+      {
+        "q": "Why can't some URLs be fetched?",
+        "a": "Because of the browser's CORS rules: unless the target site allows cross-origin reads with Access-Control-Allow-Origin, the browser will not hand the HTML to this page. This tool runs entirely in the browser and cannot bypass that."
+      },
+      {
+        "q": "What keyword density should I aim for?",
+        "a": "There is no official ideal value. This tool reports the count and density as facts and does not recommend a target; unnatural stuffing can hurt rather than help."
+      }
+    ]
+  },
+  "ja": {
+    "howto": [
+      "ページのHTMLを貼り付けるか、URLから取得して「解析する」を押します。タイトルやメタディスクリプションの長さ、H1の数、画像のalt欠落、OGタグ、canonical、JSON-LDなど14項目を機械的にチェックし、検索結果のプレビューと、キーワードを入力した場合はその出現回数と密度を表示します。相対リンクを内部リンクとして数えるには、ページURLも入力してください。解析はすべてブラウザ内で行われます。"
+    ],
+    "notes": [
+      "URL取得はブラウザのfetchで行うため、CORSで読み取りを許可していないサイトは取得できません。その場合はページのソースを貼り付けてください。チェック結果は「チェックリスト」であり、検索順位のスコアではありません。タイトルの文字数などの目安は一般的な慣習に基づくもので、検索エンジンの公式基準ではありません。全項目が合格でも順位は保証されません。"
+    ],
+    "faq": [
+      {
+        "q": "URLから取得できないのはなぜですか？",
+        "a": "ブラウザのセキュリティ制約（CORS）のためです。対象サイトが Access-Control-Allow-Origin で読み取りを許可していないと、ブラウザはHTMLを渡しません。このツールはブラウザ内で完結するため、この制約を回避できません。"
+      },
+      {
+        "q": "キーワード密度は何%が理想ですか？",
+        "a": "公式な理想値は存在しません。このツールは出現回数と密度を事実として表示するだけで、特定の値を推奨しません。不自然な詰め込みは逆効果になり得ます。"
+      }
+    ]
+  },
+  "es": {
+    "howto": [
+      "Pega el HTML de una página — o obtenlo desde una URL — y pulsa Analizar. Se ejecutan localmente catorce comprobaciones mecánicas: longitud del título y de la meta description, número de H1, atributos alt de imágenes que faltan, etiquetas Open Graph, canonical, JSON-LD y más, además de una vista previa del resultado de búsqueda y, si introduces una palabra clave, su número de apariciones y densidad. Introduce también la URL de la página para que los enlaces relativos puedan contarse como internos. Todo el análisis se realiza en tu navegador."
+    ],
+    "notes": [
+      "La obtención por URL usa el fetch del navegador, por lo que los sitios que no permiten lecturas de origen cruzado (CORS) no pueden obtenerse: pega el código fuente de la página en su lugar. El resultado es una lista de comprobación, no una puntuación de posicionamiento: las pautas de longitud y los umbrales siguen la práctica común, no los criterios oficiales de ningún motor de búsqueda, y superar todas las comprobaciones no garantiza ninguna posición."
+    ],
+    "faq": [
+      {
+        "q": "¿Por qué no se pueden obtener algunas URL?",
+        "a": "Por las reglas CORS del navegador: a menos que el sitio de destino permita lecturas de origen cruzado con Access-Control-Allow-Origin, el navegador no entregará el HTML a esta página. Esta herramienta funciona íntegramente en el navegador y no puede eludir eso."
+      },
+      {
+        "q": "¿Qué densidad de palabras clave debería buscar?",
+        "a": "No existe un valor ideal oficial. Esta herramienta informa del recuento y la densidad como datos y no recomienda un objetivo; el relleno poco natural puede perjudicar en lugar de ayudar."
+      }
+    ]
+  },
+  "fr": {
+    "howto": [
+      "Collez le HTML d'une page — ou récupérez-le depuis une URL — et appuyez sur Analyser. Quatorze contrôles mécaniques s'exécutent localement : longueur du titre et de la meta description, nombre de H1, attributs alt d'images manquants, balises Open Graph, canonical, JSON-LD et plus, ainsi qu'un aperçu du résultat de recherche et, si vous saisissez un mot-clé, son nombre d'occurrences et sa densité. Saisissez également l'URL de la page pour que les liens relatifs puissent être comptés comme internes. Toute l'analyse s'effectue dans votre navigateur."
+    ],
+    "notes": [
+      "La récupération par URL utilise le fetch du navigateur, donc les sites qui n'autorisent pas les lectures cross-origin (CORS) ne peuvent pas être récupérés — collez plutôt le code source de la page. Le résultat est une liste de contrôle, pas un score de classement : les recommandations de longueur et les seuils suivent les pratiques courantes, et non les critères officiels d'un moteur de recherche, et réussir tous les contrôles ne garantit aucune position."
+    ],
+    "faq": [
+      {
+        "q": "Pourquoi certaines URL ne peuvent-elles pas être récupérées ?",
+        "a": "À cause des règles CORS du navigateur : sauf si le site cible autorise les lectures cross-origin avec Access-Control-Allow-Origin, le navigateur ne transmettra pas le HTML à cette page. Cet outil fonctionne entièrement dans le navigateur et ne peut pas contourner cela."
+      },
+      {
+        "q": "Quelle densité de mots-clés dois-je viser ?",
+        "a": "Il n'existe aucune valeur idéale officielle. Cet outil indique le nombre et la densité comme des faits et ne recommande aucun objectif ; un bourrage artificiel peut nuire plutôt qu'aider."
+      }
+    ]
+  },
+  "de": {
+    "howto": [
+      "Fügen Sie das HTML einer Seite ein — oder rufen Sie es von einer URL ab — und drücken Sie auf „Analysieren“. Vierzehn mechanische Prüfungen laufen lokal: Länge von Titel und Meta Description, Anzahl der H1, fehlende Alt-Attribute von Bildern, Open Graph-Tags, Canonical, JSON-LD und mehr, plus eine Vorschau des Suchergebnisses und, wenn Sie ein Keyword eingeben, dessen Anzahl und Dichte. Geben Sie auch die Seiten-URL ein, damit relative Links als intern gezählt werden können. Die gesamte Analyse läuft in Ihrem Browser."
+    ],
+    "notes": [
+      "Der URL-Abruf nutzt das Fetch des Browsers, daher können Websites, die keine ursprungsübergreifenden Lesezugriffe (CORS) erlauben, nicht abgerufen werden — fügen Sie stattdessen den Seitenquelltext ein. Das Ergebnis ist eine Checkliste, kein Ranking-Score: Die Längenrichtwerte und Schwellen folgen der üblichen Praxis, nicht den offiziellen Kriterien einer Suchmaschine, und das Bestehen aller Prüfungen garantiert keine Position."
+    ],
+    "faq": [
+      {
+        "q": "Warum können manche URLs nicht abgerufen werden?",
+        "a": "Wegen der CORS-Regeln des Browsers: Sofern die Zielwebsite ursprungsübergreifende Lesezugriffe mit Access-Control-Allow-Origin nicht erlaubt, übergibt der Browser das HTML nicht an diese Seite. Dieses Tool läuft vollständig im Browser und kann das nicht umgehen."
+      },
+      {
+        "q": "Welche Keyword-Dichte sollte ich anstreben?",
+        "a": "Es gibt keinen offiziellen Idealwert. Dieses Tool meldet Anzahl und Dichte als Fakten und empfiehlt kein Ziel; unnatürliches Stopfen kann eher schaden als helfen."
+      }
+    ]
+  },
+  "pt-BR": {
+    "howto": [
+      "Cole o HTML de uma página — ou busque-o de uma URL — e pressione Analisar. Quatorze verificações mecânicas são executadas localmente: comprimento do título e da meta description, contagem de H1, atributos alt de imagens ausentes, tags Open Graph, canonical, JSON-LD e mais, além de uma prévia do resultado de busca e, se você inserir uma palavra-chave, sua contagem de ocorrências e densidade. Insira também a URL da página para que os links relativos possam ser contados como internos. Toda a análise é executada no seu navegador."
+    ],
+    "notes": [
+      "A busca por URL usa o fetch do navegador, portanto sites que não permitem leituras de origem cruzada (CORS) não podem ser buscados — cole o código-fonte da página. O resultado é um checklist, não uma pontuação de ranking: as diretrizes de comprimento e os limites seguem a prática comum, não os critérios oficiais de nenhum mecanismo de busca, e passar em todas as verificações não garante nenhuma posição."
+    ],
+    "faq": [
+      {
+        "q": "Por que algumas URLs não podem ser buscadas?",
+        "a": "Por causa das regras de CORS do navegador: a menos que o site de destino permita leituras de origem cruzada com Access-Control-Allow-Origin, o navegador não entregará o HTML a esta página. Esta ferramenta funciona inteiramente no navegador e não pode contornar isso."
+      },
+      {
+        "q": "Qual densidade de palavra-chave devo buscar?",
+        "a": "Não existe um valor ideal oficial. Esta ferramenta relata a contagem e a densidade como fatos e não recomenda uma meta; o preenchimento artificial pode prejudicar em vez de ajudar."
+      }
+    ]
+  },
+  "ko": {
+    "howto": [
+      "페이지의 HTML을 붙여넣거나 URL에서 가져온 뒤 분석을 누르세요. 제목과 메타 설명 길이, H1 개수, 누락된 이미지 alt 속성, Open Graph 태그, canonical, JSON-LD 등 14가지 기계적 검사가 로컬에서 실행되며, 검색 결과 미리보기와 키워드를 입력한 경우 그 출현 횟수와 밀도도 표시됩니다. 상대 링크를 내부 링크로 세려면 페이지 URL도 입력하세요. 모든 분석은 브라우저에서 실행됩니다."
+    ],
+    "notes": [
+      "URL 가져오기는 브라우저의 fetch를 사용하므로 교차 출처 읽기(CORS)를 허용하지 않는 사이트는 가져올 수 없습니다. 대신 페이지 소스를 붙여넣으세요. 결과는 체크리스트이며 순위 점수가 아닙니다. 길이 가이드라인과 기준값은 일반적인 관행을 따른 것으로, 어떤 검색 엔진의 공식 기준도 아니며, 모든 검사를 통과해도 어떤 순위도 보장되지 않습니다."
+    ],
+    "faq": [
+      {
+        "q": "일부 URL을 가져올 수 없는 이유는 무엇인가요?",
+        "a": "브라우저의 CORS 규칙 때문입니다. 대상 사이트가 Access-Control-Allow-Origin으로 교차 출처 읽기를 허용하지 않으면 브라우저는 이 페이지에 HTML을 전달하지 않습니다. 이 도구는 전적으로 브라우저에서 실행되므로 이를 우회할 수 없습니다."
+      },
+      {
+        "q": "키워드 밀도는 몇 %를 목표로 해야 하나요?",
+        "a": "공식적인 이상값은 존재하지 않습니다. 이 도구는 횟수와 밀도를 사실로만 표시하며 특정 값을 권장하지 않습니다. 부자연스러운 채워 넣기는 도움이 되기보다 해가 될 수 있습니다."
+      }
+    ]
+  },
+  "zh-Hans": {
+    "howto": [
+      "粘贴页面的 HTML，或从 URL 获取，然后点击“分析”。将在本地运行 14 项机械检查：标题和 meta 描述的长度、H1 数量、缺失的图片 alt 属性、Open Graph 标签、canonical、JSON-LD 等，还会显示搜索结果预览；如果您输入了关键词，还会显示其出现次数和密度。同时输入页面 URL，以便将相对链接计为内部链接。所有分析都在浏览器中运行。"
+    ],
+    "notes": [
+      "URL 获取使用浏览器的 fetch，因此不允许跨源读取（CORS）的网站无法获取，请改为粘贴页面源代码。结果是一份检查清单，而不是排名分数：长度指南和阈值遵循常见做法，并非任何搜索引擎的官方标准，即使全部检查通过也不能保证任何排名位置。"
+    ],
+    "faq": [
+      {
+        "q": "为什么有些 URL 无法获取？",
+        "a": "因为浏览器的 CORS 规则：除非目标网站通过 Access-Control-Allow-Origin 允许跨源读取，否则浏览器不会将 HTML 交给本页。本工具完全在浏览器中运行，无法绕过这一限制。"
+      },
+      {
+        "q": "关键词密度应该以多少为目标？",
+        "a": "不存在官方的理想值。本工具仅将次数和密度作为事实报告，不推荐任何目标值；不自然的堆砌可能有害无益。"
+      }
+    ]
+  },
+  "zh-Hant": {
+    "howto": [
+      "貼上頁面的 HTML，或從 URL 取得，然後按下「分析」。將在本機執行 14 項機械檢查：標題和 meta 描述的長度、H1 數量、缺失的圖片 alt 屬性、Open Graph 標籤、canonical、JSON-LD 等，還會顯示搜尋結果預覽；如果您輸入了關鍵字，還會顯示其出現次數和密度。同時輸入頁面 URL，以便將相對連結計為內部連結。所有分析都在瀏覽器中執行。"
+    ],
+    "notes": [
+      "URL 取得使用瀏覽器的 fetch，因此不允許跨來源讀取（CORS）的網站無法取得，請改為貼上頁面原始碼。結果是一份檢查清單，而不是排名分數：長度指南和門檻遵循常見做法，並非任何搜尋引擎的官方標準，即使全部檢查通過也不能保證任何排名位置。"
+    ],
+    "faq": [
+      {
+        "q": "為什麼有些 URL 無法取得？",
+        "a": "因為瀏覽器的 CORS 規則：除非目標網站透過 Access-Control-Allow-Origin 允許跨來源讀取，否則瀏覽器不會將 HTML 交給本頁。本工具完全在瀏覽器中執行，無法繞過這項限制。"
+      },
+      {
+        "q": "關鍵字密度應該以多少為目標？",
+        "a": "不存在官方的理想值。本工具僅將次數和密度作為事實報告，不推薦任何目標值；不自然的堆砌可能有害無益。"
+      }
+    ]
+  },
+  "hi": {
+    "howto": [
+      "किसी पेज का HTML चिपकाएँ — या URL से प्राप्त करें — और विश्लेषण करें दबाएँ। चौदह यांत्रिक जाँचें स्थानीय रूप से चलती हैं: शीर्षक और meta description की लंबाई, H1 संख्या, अनुपस्थित इमेज alt विशेषताएँ, Open Graph टैग, canonical, JSON-LD और अधिक, साथ ही खोज परिणाम पूर्वावलोकन और, यदि आप कीवर्ड दर्ज करते हैं, तो उसकी उपस्थिति संख्या और घनत्व। पेज URL भी दर्ज करें ताकि सापेक्ष लिंक आंतरिक के रूप में गिने जा सकें। सारा विश्लेषण आपके ब्राउज़र में चलता है।"
+    ],
+    "notes": [
+      "URL प्राप्ति ब्राउज़र के fetch का उपयोग करती है, इसलिए जो साइटें क्रॉस-ऑरिजिन रीड (CORS) की अनुमति नहीं देतीं, उन्हें प्राप्त नहीं किया जा सकता — इसके बजाय पेज स्रोत चिपकाएँ। परिणाम एक चेकलिस्ट है, रैंकिंग स्कोर नहीं: लंबाई दिशानिर्देश और सीमाएँ सामान्य अभ्यास का पालन करती हैं, किसी खोज इंजन के आधिकारिक मानदंड नहीं, और हर जाँच पास करना किसी स्थिति की गारंटी नहीं देता।"
+    ],
+    "faq": [
+      {
+        "q": "कुछ URL क्यों प्राप्त नहीं किए जा सकते?",
+        "a": "ब्राउज़र के CORS नियमों के कारण: जब तक लक्ष्य साइट Access-Control-Allow-Origin के साथ क्रॉस-ऑरिजिन रीड की अनुमति नहीं देती, ब्राउज़र इस पेज को HTML नहीं देगा। यह टूल पूरी तरह ब्राउज़र में चलता है और इसे बायपास नहीं कर सकता।"
+      },
+      {
+        "q": "मुझे किस कीवर्ड घनत्व का लक्ष्य रखना चाहिए?",
+        "a": "कोई आधिकारिक आदर्श मान मौजूद नहीं है। यह टूल संख्या और घनत्व को तथ्यों के रूप में रिपोर्ट करता है और कोई लक्ष्य अनुशंसित नहीं करता; अप्राकृतिक भराव मदद के बजाय नुकसान पहुँचा सकता है।"
+      }
+    ]
+  },
+  "ar": {
+    "howto": [
+      "الصق HTML الصفحة — أو اجلبه من URL — واضغط على تحليل. تعمل أربع عشرة عملية فحص آلية محليًا: طول العنوان ووصف meta، وعدد H1، وسمات alt المفقودة للصور، ووسوم Open Graph، وcanonical، وJSON-LD والمزيد، بالإضافة إلى معاينة نتيجة البحث، وإذا أدخلت كلمة مفتاحية، عدد مرات ظهورها وكثافتها. أدخل URL الصفحة أيضًا حتى يمكن احتساب الروابط النسبية كروابط داخلية. يعمل كل التحليل في متصفحك."
+    ],
+    "notes": [
+      "يستخدم جلب URL خاصية fetch في المتصفح، لذا لا يمكن جلب المواقع التي لا تسمح بالقراءات عبر المصادر (CORS) — الصق مصدر الصفحة بدلًا من ذلك. النتيجة هي قائمة تحقق، وليست درجة ترتيب: تتبع إرشادات الطول والعتبات الممارسة الشائعة، وليست المعايير الرسمية لأي محرك بحث، واجتياز كل فحص لا يضمن أي مركز."
+    ],
+    "faq": [
+      {
+        "q": "لماذا لا يمكن جلب بعض عناوين URL؟",
+        "a": "بسبب قواعد CORS في المتصفح: ما لم يسمح الموقع المستهدف بالقراءات عبر المصادر باستخدام Access-Control-Allow-Origin، فلن يسلّم المتصفح HTML إلى هذه الصفحة. تعمل هذه الأداة بالكامل في المتصفح ولا يمكنها تجاوز ذلك."
+      },
+      {
+        "q": "ما كثافة الكلمات المفتاحية التي ينبغي أن أستهدفها؟",
+        "a": "لا توجد قيمة مثالية رسمية. تعرض هذه الأداة العدد والكثافة كحقائق ولا توصي بهدف؛ فالحشو غير الطبيعي قد يضر بدلًا من أن يفيد."
+      }
+    ]
+  },
+  "id": {
+    "howto": [
+      "Tempel HTML halaman — atau ambil dari URL — dan tekan Analisis. Empat belas pemeriksaan mekanis berjalan secara lokal: panjang judul dan meta description, jumlah H1, atribut alt gambar yang hilang, tag Open Graph, canonical, JSON-LD, dan lainnya, ditambah pratinjau hasil pencarian dan, jika Anda memasukkan kata kunci, jumlah kemunculan serta kepadatannya. Masukkan juga URL halaman agar tautan relatif dapat dihitung sebagai internal. Semua analisis berjalan di browser Anda."
+    ],
+    "notes": [
+      "Pengambilan URL menggunakan fetch browser, sehingga situs yang tidak mengizinkan pembacaan lintas origin (CORS) tidak dapat diambil — tempel sumber halaman sebagai gantinya. Hasilnya adalah daftar periksa, bukan skor peringkat: panduan panjang dan ambang batas mengikuti praktik umum, bukan kriteria resmi mesin pencari mana pun, dan lulus semua pemeriksaan tidak menjamin posisi apa pun."
+    ],
+    "faq": [
+      {
+        "q": "Mengapa beberapa URL tidak dapat diambil?",
+        "a": "Karena aturan CORS browser: kecuali situs target mengizinkan pembacaan lintas origin dengan Access-Control-Allow-Origin, browser tidak akan menyerahkan HTML ke halaman ini. Alat ini berjalan sepenuhnya di browser dan tidak dapat melewati batasan tersebut."
+      },
+      {
+        "q": "Kepadatan kata kunci berapa yang harus saya targetkan?",
+        "a": "Tidak ada nilai ideal resmi. Alat ini melaporkan jumlah dan kepadatan sebagai fakta dan tidak merekomendasikan target; penjejalan yang tidak alami dapat merugikan, bukan membantu."
+      }
+    ]
+  }
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SeoToolsTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

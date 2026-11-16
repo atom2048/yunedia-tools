@@ -1,0 +1,125 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import RegexTester from "../RegexTester.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("regex-tester")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: ["Set a pattern and flags (g / i / m / s / u / y), type the test text, and the results update as you type. Matches are highlighted in the preview, and the table lists each match's index, text and capture groups (including named groups). Without the g flag, only the first match is reported, matching JavaScript semantics."],
+    notes: ["Evaluation uses your browser's JavaScript regex engine, locally. To limit freezes from catastrophic backtracking, the pattern is capped at 500 characters, the test text at 20,000 characters and matches at 1,000. Even within those caps, patterns with nested quantifiers can be slow — simplify the pattern if the page stalls."],
+    faq: [{ q: "Is this the same regex flavor as other languages?", a: "This is JavaScript's flavor. The basics are shared, but details differ from PCRE or Python: \\d matches ASCII digits only, and named groups use the (?&lt;name&gt;...) syntax." }, { q: "What happens with patterns that match empty strings?", a: "The search position advances by one character after an empty match to avoid an infinite loop, and empty matches appear as zero-width markers in the preview." }],
+  },
+  ja: {
+    howto: ["パターンとフラグ（g / i / m / s / u / y）を設定し、テストテキストを入力すると、入力に合わせてその場で結果が更新されます。マッチした部分はプレビューでハイライトされ、一覧には位置、マッチ文字列、キャプチャグループ（名前付きグループ含む）が表示されます。gフラグがない場合は最初のマッチだけが対象です。"],
+    notes: ["評価はブラウザのJavaScript正規表現エンジンでローカルに行われます。破滅的なバックトラッキングによる固まりを抑えるため、パターンは500文字、テストテキストは20,000文字、マッチは1,000件までという上限を設けています。ただし上限内でも、入れ子の量指定子などパターンによっては時間がかかることがあります。結果が返らない場合はパターンを単純化してください。"],
+    faq: [{ q: "他の言語の正規表現と同じですか？", a: "基本的な構文は共通ですが、これはJavaScriptの正規表現です。たとえば \\d はASCIIの数字のみにマッチし、名前付きグループは (?&lt;name&gt;...) の構文を使います。PCREやPythonとは細部が異なります。" }, { q: "空文字にマッチするパターンではどうなりますか？", a: "無限ループを避けるため、空マッチのあとは検索位置を1文字進めます。プレビューでは幅ゼロのマーカーとして表示されます。" }],
+  },
+  es: {
+    howto: ["Establece un patrón e indicadores (g / i / m / s / u / y), escribe el texto de prueba y los resultados se actualizan mientras escribes. Las coincidencias se resaltan en la vista previa y la tabla muestra el índice, el texto y los grupos de captura de cada coincidencia (incluidos los grupos con nombre). Sin el indicador g, solo se informa de la primera coincidencia, conforme a la semántica de JavaScript."],
+    notes: ["La evaluación usa el motor de expresiones regulares de JavaScript de tu navegador, localmente. Para limitar los bloqueos por retroceso catastrófico, el patrón está limitado a 500 caracteres, el texto de prueba a 20.000 caracteres y las coincidencias a 1.000. Incluso dentro de esos límites, los patrones con cuantificadores anidados pueden ser lentos: simplifica el patrón si la página se bloquea."],
+    faq: [{ q: "¿Es el mismo tipo de regex que en otros lenguajes?", a: "Es el tipo de JavaScript. Lo básico es común, pero los detalles difieren de PCRE o Python: \\d coincide solo con dígitos ASCII, y los grupos con nombre usan la sintaxis (?&lt;name&gt;...)." }, { q: "¿Qué ocurre con los patrones que coinciden con cadenas vacías?", a: "La posición de búsqueda avanza un carácter después de una coincidencia vacía para evitar un bucle infinito, y las coincidencias vacías aparecen como marcadores de ancho cero en la vista previa." }],
+  },
+  fr: {
+    howto: ["Définissez un motif et des indicateurs (g / i / m / s / u / y), saisissez le texte de test, et les résultats se mettent à jour au fur et à mesure de la saisie. Les correspondances sont surlignées dans l'aperçu, et le tableau indique pour chacune sa position, son texte et ses groupes de capture (y compris les groupes nommés). Sans l'indicateur g, seule la première correspondance est signalée, conformément à la sémantique JavaScript."],
+    notes: ["L'évaluation utilise le moteur d'expressions régulières JavaScript de votre navigateur, localement. Pour limiter les blocages dus au retour arrière catastrophique, le motif est limité à 500 caractères, le texte de test à 20 000 caractères et les correspondances à 1 000. Même dans ces limites, les motifs avec des quantificateurs imbriqués peuvent être lents — simplifiez le motif si la page se bloque."],
+    faq: [{ q: "Est-ce le même type de regex que dans d'autres langages ?", a: "C'est le type de JavaScript. Les bases sont communes, mais les détails diffèrent de PCRE ou Python : \\d ne correspond qu'aux chiffres ASCII, et les groupes nommés utilisent la syntaxe (?&lt;name&gt;...)." }, { q: "Que se passe-t-il avec les motifs qui correspondent à des chaînes vides ?", a: "La position de recherche avance d'un caractère après une correspondance vide pour éviter une boucle infinie, et les correspondances vides apparaissent comme des marqueurs de largeur nulle dans l'aperçu." }],
+  },
+  de: {
+    howto: ["Lege ein Muster und Flags (g / i / m / s / u / y) fest, gib den Testtext ein, und die Ergebnisse werden beim Tippen aktualisiert. Treffer werden in der Vorschau hervorgehoben, und die Tabelle listet für jeden Treffer Position, Text und Capture-Gruppen (einschließlich benannter Gruppen) auf. Ohne das g-Flag wird nur der erste Treffer gemeldet, entsprechend der JavaScript-Semantik."],
+    notes: ["Die Auswertung erfolgt lokal mit der JavaScript-Regex-Engine deines Browsers. Um Einfrieren durch katastrophales Backtracking zu begrenzen, ist das Muster auf 500 Zeichen, der Testtext auf 20.000 Zeichen und die Treffer auf 1.000 begrenzt. Selbst innerhalb dieser Grenzen können Muster mit verschachtelten Quantoren langsam sein — vereinfache das Muster, wenn die Seite hängt."],
+    faq: [{ q: "Ist das derselbe Regex-Typ wie in anderen Sprachen?", a: "Dies ist der JavaScript-Typ. Die Grundlagen sind gemeinsam, aber Details unterscheiden sich von PCRE oder Python: \\d entspricht nur ASCII-Ziffern, und benannte Gruppen verwenden die Syntax (?&lt;name&gt;...)." }, { q: "Was passiert bei Mustern, die leere Zeichenketten treffen?", a: "Die Suchposition rückt nach einem leeren Treffer um ein Zeichen vor, um eine Endlosschleife zu vermeiden, und leere Treffer erscheinen in der Vorschau als Markierungen der Breite null." }],
+  },
+  "pt-BR": {
+    howto: ["Defina um padrão e sinalizadores (g / i / m / s / u / y), digite o texto de teste e os resultados são atualizados enquanto você digita. As correspondências são destacadas na pré-visualização, e a tabela lista o índice, o texto e os grupos de captura de cada correspondência (incluindo grupos nomeados). Sem o sinalizador g, apenas a primeira correspondência é relatada, conforme a semântica do JavaScript."],
+    notes: ["A avaliação usa o mecanismo de regex do JavaScript do seu navegador, localmente. Para limitar travamentos por retrocesso catastrófico, o padrão é limitado a 500 caracteres, o texto de teste a 20.000 caracteres e as correspondências a 1.000. Mesmo dentro desses limites, padrões com quantificadores aninhados podem ser lentos — simplifique o padrão se a página travar."],
+    faq: [{ q: "É o mesmo tipo de regex de outras linguagens?", a: "É o tipo do JavaScript. O básico é compartilhado, mas os detalhes diferem do PCRE ou do Python: \\d corresponde apenas a dígitos ASCII, e os grupos nomeados usam a sintaxe (?&lt;name&gt;...)." }, { q: "O que acontece com padrões que correspondem a strings vazias?", a: "A posição de busca avança um caractere após uma correspondência vazia para evitar um loop infinito, e correspondências vazias aparecem como marcadores de largura zero na pré-visualização." }],
+  },
+  ko: {
+    howto: ["패턴과 플래그(g / i / m / s / u / y)를 설정하고 테스트 텍스트를 입력하면 입력에 맞춰 결과가 그 자리에서 업데이트됩니다. 일치한 부분은 미리보기에서 강조되고, 표에는 각 일치의 위치, 문자열, 캡처 그룹(이름 있는 그룹 포함)이 표시됩니다. g 플래그가 없으면 JavaScript 의미론에 따라 첫 번째 일치만 보고됩니다."],
+    notes: ["평가는 브라우저의 JavaScript 정규식 엔진으로 로컬에서 수행됩니다. 치명적인 백트래킹으로 인한 멈춤을 줄이기 위해 패턴은 500자, 테스트 텍스트는 20,000자, 일치는 1,000건으로 제한됩니다. 제한 안에서도 중첩된 수량자가 있는 패턴은 느릴 수 있으니, 페이지가 멈추면 패턴을 단순화하세요."],
+    faq: [{ q: "다른 언어의 정규식과 같은가요?", a: "이것은 JavaScript의 정규식입니다. 기본은 공통이지만 PCRE나 Python과는 세부 사항이 다릅니다. 예를 들어 \\d는 ASCII 숫자에만 일치하고, 이름 있는 그룹은 (?&lt;name&gt;...) 구문을 사용합니다." }, { q: "빈 문자열과 일치하는 패턴은 어떻게 되나요?", a: "무한 루프를 피하기 위해 빈 일치 후에는 검색 위치를 한 문자 앞으로 이동하며, 빈 일치는 미리보기에 너비 0 마커로 표시됩니다." }],
+  },
+  "zh-Hans": {
+    howto: ["设置模式和标志（g / i / m / s / u / y），输入测试文本，结果会随着输入实时更新。匹配部分会在预览中高亮，表格会列出每个匹配的位置、文本和捕获组（包括命名组）。没有 g 标志时，只报告第一个匹配，这与 JavaScript 的语义一致。"],
+    notes: ["求值在本地使用浏览器的 JavaScript 正则引擎进行。为限制灾难性回溯导致的卡死，模式上限为 500 个字符，测试文本上限为 20,000 个字符，匹配上限为 1,000 条。即使在上限内，带有嵌套量词的模式也可能很慢——如果页面卡住，请简化模式。"],
+    faq: [{ q: "这与其他语言的正则表达式相同吗？", a: "这是 JavaScript 的正则风格。基础语法相同，但细节与 PCRE 或 Python 不同：\\d 仅匹配 ASCII 数字，命名组使用 (?&lt;name&gt;...) 语法。" }, { q: "能匹配空字符串的模式会怎样？", a: "空匹配后搜索位置会前进一个字符以避免无限循环，空匹配在预览中显示为零宽度标记。" }],
+  },
+  "zh-Hant": {
+    howto: ["設定模式和旗標（g / i / m / s / u / y），輸入測試文字，結果會隨著輸入即時更新。符合部分會在預覽中反白，表格會列出每個符合的位置、文字和擷取群組（包括命名群組）。沒有 g 旗標時，只報告第一個符合，這與 JavaScript 的語意一致。"],
+    notes: ["求值在本機使用瀏覽器的 JavaScript 正規引擎進行。為限制災難性回溯導致的卡死，模式上限為 500 個字元，測試文字上限為 20,000 個字元，符合上限為 1,000 筆。即使在上限內，帶有巢狀量詞的模式也可能很慢——如果頁面卡住，請簡化模式。"],
+    faq: [{ q: "這與其他語言的正規表示式相同嗎？", a: "這是 JavaScript 的正規風格。基礎語法相同，但細節與 PCRE 或 Python 不同：\\d 僅符合 ASCII 數字，命名群組使用 (?&lt;name&gt;...) 語法。" }, { q: "能符合空字串的模式會怎樣？", a: "空符合後搜尋位置會前進一個字元以避免無限迴圈，空符合在預覽中顯示為零寬度標記。" }],
+  },
+  hi: {
+    howto: ["पैटर्न और फ़्लैग (g / i / m / s / u / y) सेट करें, परीक्षण पाठ लिखें, और परिणाम टाइप करते ही अपडेट हो जाते हैं। मिलान पूर्वावलोकन में हाइलाइट होते हैं, और तालिका प्रत्येक मिलान की स्थिति, पाठ और कैप्चर समूह (नामित समूहों सहित) सूचीबद्ध करती है। g फ़्लैग के बिना, केवल पहला मिलान ही रिपोर्ट किया जाता है, जो JavaScript के अर्थ के अनुरूप है।"],
+    notes: ["मूल्यांकन स्थानीय रूप से आपके ब्राउज़र के JavaScript regex इंजन का उपयोग करके किया जाता है। विनाशकारी बैकट्रैकिंग से होने वाले फ़्रीज़ को सीमित करने के लिए, पैटर्न 500 वर्णों, परीक्षण पाठ 20,000 वर्णों और मिलान 1,000 तक सीमित है। इन सीमाओं के भीतर भी, नेस्टेड क्वांटिफ़ायर वाले पैटर्न धीमे हो सकते हैं — यदि पेज अटक जाए तो पैटर्न को सरल बनाएँ।"],
+    faq: [{ q: "क्या यह अन्य भाषाओं के समान regex प्रकार है?", a: "यह JavaScript का प्रकार है। मूल बातें साझा हैं, लेकिन विवरण PCRE या Python से भिन्न हैं: \\d केवल ASCII अंकों से मेल खाता है, और नामित समूह (?&lt;name&gt;...) सिंटैक्स का उपयोग करते हैं।" }, { q: "खाली स्ट्रिंग से मेल खाने वाले पैटर्न का क्या होता है?", a: "अनंत लूप से बचने के लिए खाली मिलान के बाद खोज स्थिति एक वर्ण आगे बढ़ जाती है, और खाली मिलान पूर्वावलोकन में शून्य-चौड़ाई मार्कर के रूप में दिखाई देते हैं।" }],
+  },
+  ar: {
+    howto: ["عيّن نمطًا وأعلامًا (g / i / m / s / u / y)، واكتب نص الاختبار، وستُحدَّث النتائج أثناء الكتابة. تُميَّز التطابقات في المعاينة، ويسرد الجدول موضع كل تطابق ونصه ومجموعات الالتقاط (بما في ذلك المجموعات المسماة). بدون علم g، يُبلَّغ عن أول تطابق فقط، وفق دلالات JavaScript."],
+    notes: ["يتم التقييم محليًا باستخدام محرك التعبيرات النمطية في JavaScript بمتصفحك. للحد من التجميد الناتج عن التراجع الكارثي، يُحدَّد النمط بـ 500 حرف، ونص الاختبار بـ 20,000 حرف، والتطابقات بـ 1,000. حتى ضمن هذه الحدود، قد تكون الأنماط ذات المُكمِّمات المتداخلة بطيئة — بسّط النمط إذا توقفت الصفحة."],
+    faq: [{ q: "هل هذا هو نفس نوع regex في اللغات الأخرى؟", a: "هذا هو نوع JavaScript. الأساسيات مشتركة، لكن التفاصيل تختلف عن PCRE أو Python: يطابق \\d الأرقام ASCII فقط، وتستخدم المجموعات المسماة صيغة (?&lt;name&gt;...)." }, { q: "ماذا يحدث مع الأنماط التي تطابق سلاسل فارغة؟", a: "يتقدم موضع البحث بمقدار حرف واحد بعد تطابق فارغ لتجنب حلقة لا نهائية، وتظهر التطابقات الفارغة كعلامات بعرض صفري في المعاينة." }],
+  },
+  id: {
+    howto: ["Atur pola dan flag (g / i / m / s / u / y), ketik teks uji, dan hasil akan diperbarui saat Anda mengetik. Kecocokan disorot di pratinjau, dan tabel mencantumkan indeks, teks, dan grup tangkapan setiap kecocokan (termasuk grup bernama). Tanpa flag g, hanya kecocokan pertama yang dilaporkan, sesuai semantik JavaScript."],
+    notes: ["Evaluasi menggunakan mesin regex JavaScript browser Anda, secara lokal. Untuk membatasi pembekuan akibat backtracking katastrofik, pola dibatasi hingga 500 karakter, teks uji hingga 20.000 karakter, dan kecocokan hingga 1.000. Bahkan dalam batas tersebut, pola dengan kuantifier bersarang bisa lambat — sederhanakan pola jika halaman macet."],
+    faq: [{ q: "Apakah ini jenis regex yang sama dengan bahasa lain?", a: "Ini adalah jenis JavaScript. Dasarnya sama, tetapi detailnya berbeda dari PCRE atau Python: \\d hanya cocok dengan digit ASCII, dan grup bernama menggunakan sintaks (?&lt;name&gt;...)." }, { q: "Apa yang terjadi dengan pola yang cocok dengan string kosong?", a: "Posisi pencarian maju satu karakter setelah kecocokan kosong untuk menghindari loop tak terbatas, dan kecocokan kosong muncul sebagai penanda lebar nol di pratinjau." }],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <RegexTester client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

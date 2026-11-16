@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import UiReference from "../UiReference.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("ui-reference")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Switch between the HTML elements and CSS properties tabs, and type in the search box to filter instantly. The HTML table covers about 60 common elements with one-line descriptions; the CSS table covers about 60 common properties with their syntax, typical values and a description. Search matches names and descriptions in both languages.",
+    ],
+    notes: [
+      "This is a quick-reference extract of everyday items, not a complete specification. For exact definitions and browser support, check a primary source such as MDN Web Docs. The data is bundled with the page and the search runs locally in your browser.",
+    ],
+    faq: [
+      {
+        q: "Some elements and properties are missing",
+        a: "Yes — this is a curated extract of common items. Rare elements, experimental features and SVG/MathML-specific elements are not included.",
+      },
+      {
+        q: "Does it cover React syntax?",
+        a: "This page is an HTML/CSS reference. React-specific syntax such as className is out of scope, but the underlying HTML and CSS knowledge applies directly.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "タブで「HTML要素」と「CSSプロパティ」を切り替え、検索欄に名前やキーワードを入力するとその場で絞り込まれます。HTML要素はよく使う約60要素を1行説明付きで、CSSプロパティはよく使う約60プロパティを構文・代表的な値と説明付きで掲載しています。「flex」「table」のように英語名でも、「表」「余白」のように日本語の説明文でも検索できます。",
+    ],
+    notes: [
+      "これは日常的によく使う項目を抜粋した早見表であり、仕様の完全なリファレンスではありません。正確な定義やブラウザ対応状況はMDN Web Docsなどの一次資料を確認してください。内容はページに同梱されており、検索はブラウザ内で行われます。",
+    ],
+    faq: [
+      {
+        q: "載っていない要素やプロパティがあります",
+        a: "はい。よく使うものに絞った抜粋です。マイナーな要素、実験的機能、SVG/MathML専用の要素などは含みません。",
+      },
+      {
+        q: "Reactの書き方も載っていますか？",
+        a: "このページはHTMLとCSSの早見表です。React固有の記法（classNameなど）は扱いませんが、基になるHTML/CSSの知識としてそのまま役立ちます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Cambia entre las pestañas de elementos HTML y propiedades CSS, y escribe en el cuadro de búsqueda para filtrar al instante. La tabla HTML cubre unos 60 elementos comunes con descripciones de una línea; la tabla CSS cubre unas 60 propiedades comunes con su sintaxis, valores típicos y una descripción. La búsqueda coincide con nombres y descripciones en todos los idiomas.",
+    ],
+    notes: [
+      "Esto es un extracto de referencia rápida de elementos cotidianos, no una especificación completa. Para definiciones exactas y compatibilidad con navegadores, consulta una fuente primaria como MDN Web Docs. Los datos vienen incluidos con la página y la búsqueda se ejecuta localmente en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "Faltan algunos elementos y propiedades",
+        a: "Sí: es un extracto seleccionado de elementos comunes. No se incluyen elementos raros, funciones experimentales ni elementos específicos de SVG/MathML.",
+      },
+      {
+        q: "¿Cubre la sintaxis de React?",
+        a: "Esta página es una referencia de HTML/CSS. La sintaxis específica de React, como className, queda fuera del alcance, pero los conocimientos subyacentes de HTML y CSS se aplican directamente.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Basculez entre les onglets Éléments HTML et Propriétés CSS, et saisissez du texte dans le champ de recherche pour filtrer instantanément. Le tableau HTML couvre environ 60 éléments courants avec des descriptions d'une ligne ; le tableau CSS couvre environ 60 propriétés courantes avec leur syntaxe, leurs valeurs typiques et une description. La recherche porte sur les noms et les descriptions dans toutes les langues.",
+    ],
+    notes: [
+      "Il s'agit d'un extrait de référence rapide d'éléments du quotidien, pas d'une spécification complète. Pour les définitions exactes et la prise en charge par les navigateurs, consultez une source primaire telle que MDN Web Docs. Les données sont intégrées à la page et la recherche s'exécute localement dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Certains éléments et propriétés manquent",
+        a: "Oui — il s'agit d'un extrait sélectionné d'éléments courants. Les éléments rares, les fonctionnalités expérimentales et les éléments spécifiques à SVG/MathML ne sont pas inclus.",
+      },
+      {
+        q: "Couvre-t-il la syntaxe React ?",
+        a: "Cette page est une référence HTML/CSS. La syntaxe propre à React, comme className, est hors de portée, mais les connaissances HTML et CSS sous-jacentes s'appliquent directement.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wechseln Sie zwischen den Tabs „HTML-Elemente“ und „CSS-Eigenschaften“ und tippen Sie in das Suchfeld, um sofort zu filtern. Die HTML-Tabelle umfasst etwa 60 gängige Elemente mit einzeiligen Beschreibungen; die CSS-Tabelle umfasst etwa 60 gängige Eigenschaften mit Syntax, typischen Werten und Beschreibung. Die Suche durchsucht Namen und Beschreibungen in allen Sprachen.",
+    ],
+    notes: [
+      "Dies ist ein Schnellreferenz-Auszug alltäglicher Einträge, keine vollständige Spezifikation. Genaue Definitionen und Browserunterstützung finden Sie in einer Primärquelle wie MDN Web Docs. Die Daten sind in der Seite enthalten und die Suche läuft lokal in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Einige Elemente und Eigenschaften fehlen",
+        a: "Ja – dies ist ein kuratierter Auszug gängiger Einträge. Seltene Elemente, experimentelle Funktionen und SVG-/MathML-spezifische Elemente sind nicht enthalten.",
+      },
+      {
+        q: "Deckt es React-Syntax ab?",
+        a: "Diese Seite ist eine HTML-/CSS-Referenz. React-spezifische Syntax wie className ist nicht enthalten, aber das zugrunde liegende HTML- und CSS-Wissen lässt sich direkt anwenden.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Alterne entre as guias de elementos HTML e propriedades CSS e digite na caixa de pesquisa para filtrar instantaneamente. A tabela HTML cobre cerca de 60 elementos comuns com descrições de uma linha; a tabela CSS cobre cerca de 60 propriedades comuns com sua sintaxe, valores típicos e uma descrição. A pesquisa corresponde a nomes e descrições em todos os idiomas.",
+    ],
+    notes: [
+      "Este é um extrato de referência rápida de itens do dia a dia, não uma especificação completa. Para definições exatas e suporte de navegadores, consulte uma fonte primária como o MDN Web Docs. Os dados estão incluídos na página e a pesquisa é executada localmente no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "Alguns elementos e propriedades estão faltando",
+        a: "Sim — este é um extrato selecionado de itens comuns. Elementos raros, recursos experimentais e elementos específicos de SVG/MathML não estão incluídos.",
+      },
+      {
+        q: "Cobre a sintaxe do React?",
+        a: "Esta página é uma referência de HTML/CSS. A sintaxe específica do React, como className, está fora do escopo, mas o conhecimento subjacente de HTML e CSS se aplica diretamente.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "탭에서 'HTML 요소'와 'CSS 속성'을 전환하고 검색란에 입력하면 즉시 필터링됩니다. HTML 표에는 자주 쓰는 약 60개 요소를 한 줄 설명과 함께, CSS 표에는 자주 쓰는 약 60개 속성을 구문·대표 값·설명과 함께 실었습니다. 검색은 모든 언어의 이름과 설명을 대상으로 합니다.",
+    ],
+    notes: [
+      "이 페이지는 일상적으로 자주 쓰는 항목을 발췌한 빠른 참조표이며, 사양의 완전한 레퍼런스가 아닙니다. 정확한 정의와 브라우저 지원 상황은 MDN Web Docs 같은 1차 자료를 확인하세요. 데이터는 페이지에 포함되어 있으며 검색은 브라우저 안에서 수행됩니다.",
+    ],
+    faq: [
+      {
+        q: "수록되지 않은 요소와 속성이 있습니다",
+        a: "네. 자주 쓰는 것만 추린 발췌본입니다. 잘 쓰지 않는 요소, 실험적 기능, SVG/MathML 전용 요소 등은 포함하지 않습니다.",
+      },
+      {
+        q: "React 문법도 다루나요?",
+        a: "이 페이지는 HTML/CSS 빠른 참조표입니다. className 같은 React 고유 문법은 다루지 않지만, 기반이 되는 HTML/CSS 지식은 그대로 도움이 됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在选项卡中切换“HTML 元素”和“CSS 属性”，并在搜索框中输入即可即时筛选。HTML 表格收录了约 60 个常用元素并附有一行说明；CSS 表格收录了约 60 个常用属性，并附有语法、典型值和说明。搜索可匹配所有语言的名称和说明。",
+    ],
+    notes: [
+      "这是日常常用条目的快速参考摘录，并非完整的规范。如需准确定义和浏览器支持情况，请查阅 MDN Web Docs 等一手资料。数据已打包在页面中，搜索在浏览器本地运行。",
+    ],
+    faq: [
+      {
+        q: "有些元素和属性没有收录",
+        a: "是的——这是精选的常用条目摘录。不常见的元素、实验性功能以及 SVG/MathML 专用元素均未包含。",
+      },
+      {
+        q: "它涵盖 React 语法吗？",
+        a: "此页面是 HTML/CSS 参考。React 特有的语法（例如 className）不在范围内，但底层的 HTML 和 CSS 知识可以直接应用。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在分頁中切換「HTML 元素」和「CSS 屬性」，並在搜尋框中輸入即可即時篩選。HTML 表格收錄了約 60 個常用元素並附有一行說明；CSS 表格收錄了約 60 個常用屬性，並附有語法、典型值和說明。搜尋可比對所有語言的名稱和說明。",
+    ],
+    notes: [
+      "這是日常常用條目的快速參考摘錄，並非完整的規範。如需準確定義和瀏覽器支援情況，請查閱 MDN Web Docs 等一手資料。資料已打包在頁面中，搜尋在本機瀏覽器執行。",
+    ],
+    faq: [
+      {
+        q: "有些元素和屬性沒有收錄",
+        a: "是的——這是精選的常用條目摘錄。不常見的元素、實驗性功能以及 SVG/MathML 專用元素均未包含。",
+      },
+      {
+        q: "它涵蓋 React 語法嗎？",
+        a: "此頁面是 HTML/CSS 參考。React 特有的語法（例如 className）不在範圍內，但底層的 HTML 和 CSS 知識可以直接應用。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "HTML तत्व और CSS गुण टैब के बीच स्विच करें, और खोज बॉक्स में टाइप करके तुरंत फ़िल्टर करें। HTML तालिका में लगभग 60 सामान्य तत्व एक-पंक्ति विवरण के साथ हैं; CSS तालिका में लगभग 60 सामान्य गुण उनके सिंटैक्स, विशिष्ट मानों और विवरण के साथ हैं। खोज सभी भाषाओं में नामों और विवरणों से मेल खाती है।",
+    ],
+    notes: [
+      "यह रोज़मर्रा की चीज़ों का एक त्वरित-संदर्भ अंश है, पूर्ण विनिर्देश नहीं। सटीक परिभाषाओं और ब्राउज़र समर्थन के लिए, MDN Web Docs जैसे प्राथमिक स्रोत देखें। डेटा पेज के साथ बंडल किया गया है और खोज आपके ब्राउज़र में स्थानीय रूप से चलती है।",
+    ],
+    faq: [
+      {
+        q: "कुछ तत्व और गुण गायब हैं",
+        a: "हाँ — यह सामान्य चीज़ों का एक चुना हुआ अंश है। दुर्लभ तत्व, प्रयोगात्मक सुविधाएँ और SVG/MathML-विशिष्ट तत्व शामिल नहीं हैं।",
+      },
+      {
+        q: "क्या इसमें React सिंटैक्स शामिल है?",
+        a: "यह पेज एक HTML/CSS संदर्भ है। className जैसा React-विशिष्ट सिंटैक्स दायरे से बाहर है, लेकिन अंतर्निहित HTML और CSS ज्ञान सीधे लागू होता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "بدّل بين علامتي تبويب عناصر HTML وخصائص CSS، واكتب في مربع البحث للتصفية فورًا. يغطي جدول HTML حوالي 60 عنصرًا شائعًا مع أوصاف من سطر واحد؛ ويغطي جدول CSS حوالي 60 خاصية شائعة مع بنيتها وقيمها النموذجية ووصفها. يطابق البحث الأسماء والأوصاف بجميع اللغات.",
+    ],
+    notes: [
+      "هذا مقتطف مرجعي سريع للعناصر اليومية، وليس مواصفة كاملة. للحصول على تعريفات دقيقة ودعم المتصفحات، راجع مصدرًا أساسيًا مثل MDN Web Docs. البيانات مضمّنة في الصفحة ويعمل البحث محليًا في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "بعض العناصر والخصائص مفقودة",
+        a: "نعم — هذا مقتطف مختار من العناصر الشائعة. لا يتم تضمين العناصر النادرة والميزات التجريبية والعناصر الخاصة بـ SVG/MathML.",
+      },
+      {
+        q: "هل يغطي بناء جملة React؟",
+        a: "هذه الصفحة هي مرجع HTML/CSS. بناء الجملة الخاص بـ React مثل className خارج النطاق، لكن معرفة HTML وCSS الأساسية تنطبق مباشرة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Beralihlah antara tab elemen HTML dan properti CSS, lalu ketik di kotak pencarian untuk memfilter secara instan. Tabel HTML mencakup sekitar 60 elemen umum dengan deskripsi satu baris; tabel CSS mencakup sekitar 60 properti umum beserta sintaks, nilai umum, dan deskripsinya. Pencarian mencocokkan nama dan deskripsi dalam semua bahasa.",
+    ],
+    notes: [
+      "Ini adalah ekstrak referensi cepat berisi item sehari-hari, bukan spesifikasi lengkap. Untuk definisi yang tepat dan dukungan browser, periksa sumber utama seperti MDN Web Docs. Data dibundel bersama halaman dan pencarian berjalan secara lokal di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Beberapa elemen dan properti tidak ada",
+        a: "Ya — ini adalah ekstrak pilihan dari item-item umum. Elemen langka, fitur eksperimental, dan elemen khusus SVG/MathML tidak disertakan.",
+      },
+      {
+        q: "Apakah mencakup sintaks React?",
+        a: "Halaman ini adalah referensi HTML/CSS. Sintaks khusus React seperti className berada di luar cakupan, tetapi pengetahuan dasar HTML dan CSS-nya berlaku secara langsung.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <UiReference client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

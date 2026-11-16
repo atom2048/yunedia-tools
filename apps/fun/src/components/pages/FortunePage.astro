@@ -1,0 +1,291 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import FortuneTool from "../Fortune";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("fortune")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "EntertainmentApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Click the omikuji box; it shakes and reveals today's fortune.",
+      "Along with the rank (from Excellent luck to Terrible luck) you get a lucky color, a lucky item and a lucky number.",
+      "The result stays the same all day. A new fortune arrives tomorrow.",
+    ],
+    notes:
+      "This fortune is entertainment content; it does not predict future events. The result is computed deterministically from the date on your device, so everyone opening it on the same day sees the same fortune, and no personal information is collected or stored. The ranks are weighted: Excellent luck 10%, Good luck 15%, Fair luck 15%, Luck 25%, Uncertain luck 15%, Bad luck 12%, Terrible luck 8%.",
+    faq: [
+      {
+        q: "Why does my friend get the same fortune?",
+        a: "It is a fortune of the day, derived only from the date, so everyone in the same time zone sees the same result on the same day. It is deliberately not personalized.",
+      },
+      {
+        q: "What happens around midnight?",
+        a: "The fortune follows your device's local date. If the date rolls over while the page is open, reload to see the new day's fortune.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "おみくじの筒をクリックすると、筒が揺れて今日の運勢が表示される。",
+      "運勢（大吉〜大凶）に加えて、ラッキーカラー・ラッキーアイテム・ラッキーナンバーが出る。",
+      "結果はその日いっぱい同じ。明日になると新しい運勢になる。",
+    ],
+    notes:
+      "この占いは娯楽目的のコンテンツであり、将来の出来事を予測するものではない。結果はあなたの端末の日付から決定的に計算されるため、同じ日なら誰が開いても同じ結果になり、個人情報の収集や保存は一切行わない。運勢の配分は大吉10%・中吉15%・小吉15%・吉25%・末吉15%・凶12%・大凶8%に設定している。",
+    faq: [
+      {
+        q: "友人と結果が同じなのはなぜ？",
+        a: "日付だけから計算する「今日の運勢」のため、同じ日・同じタイムゾーンでは全員同じ結果になる。個人ごとに変える仕組みはあえて入れていない。",
+      },
+      {
+        q: "日付が変わる瞬間に開くと？",
+        a: "端末の日付が変わった時点で新しい運勢になる。ページを開いたまま日付をまたいだ場合は、再読み込みすると翌日の運勢に切り替わる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Haz clic en la caja de omikuji; se agita y revela tu fortuna de hoy.",
+      "Junto con el nivel (de Suerte excelente a Suerte terrible) obtienes un color de la suerte, un objeto de la suerte y un número de la suerte.",
+      "El resultado se mantiene igual todo el día. Mañana llega una nueva fortuna.",
+    ],
+    notes:
+      "Esta fortuna es contenido de entretenimiento; no predice acontecimientos futuros. El resultado se calcula de forma determinista a partir de la fecha de tu dispositivo, así que todas las personas que lo abren el mismo día ven la misma fortuna, y no se recoge ni se almacena información personal. Los niveles tienen pesos: Suerte excelente 10%, Buena suerte 15%, Suerte regular 15%, Suerte 25%, Suerte incierta 15%, Mala suerte 12%, Suerte terrible 8%.",
+    faq: [
+      {
+        q: "¿Por qué mi amigo obtiene la misma fortuna?",
+        a: "Es una fortuna del día, derivada solo de la fecha, así que todas las personas en la misma zona horaria ven el mismo resultado el mismo día. Deliberadamente no está personalizada.",
+      },
+      {
+        q: "¿Qué pasa alrededor de la medianoche?",
+        a: "La fortuna sigue la fecha local de tu dispositivo. Si la fecha cambia mientras la página está abierta, recarga para ver la fortuna del nuevo día.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Cliquez sur la boîte omikuji ; elle tremble et révèle votre fortune du jour.",
+      "En plus du rang (d'Excellente chance à Terrible malchance), vous obtenez une couleur porte-bonheur, un objet porte-bonheur et un numéro porte-bonheur.",
+      "Le résultat reste le même toute la journée. Une nouvelle fortune arrive demain.",
+    ],
+    notes:
+      "Cette fortune est un contenu de divertissement ; elle ne prédit pas les événements futurs. Le résultat est calculé de manière déterministe à partir de la date de votre appareil, donc toutes les personnes qui l'ouvrent le même jour voient la même fortune, et aucune information personnelle n'est collectée ni stockée. Les rangs sont pondérés : Excellente chance 10 %, Bonne chance 15 %, Chance moyenne 15 %, Chance 25 %, Chance incertaine 15 %, Malchance 12 %, Terrible malchance 8 %.",
+    faq: [
+      {
+        q: "Pourquoi mon ami obtient-il la même fortune ?",
+        a: "C'est une fortune du jour, dérivée uniquement de la date, donc tout le monde dans le même fuseau horaire voit le même résultat le même jour. Elle n'est volontairement pas personnalisée.",
+      },
+      {
+        q: "Que se passe-t-il vers minuit ?",
+        a: "La fortune suit la date locale de votre appareil. Si la date change pendant que la page est ouverte, rechargez pour voir la fortune du nouveau jour.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Klicke auf die Omikuji-Box; sie wackelt und zeigt dein heutiges Glück.",
+      "Neben dem Rang (von Großes Glück bis Großes Pech) erhältst du eine Glücksfarbe, einen Glücksgegenstand und eine Glückszahl.",
+      "Das Ergebnis bleibt den ganzen Tag gleich. Morgen gibt es ein neues Glück.",
+    ],
+    notes:
+      "Dieses Glück ist Unterhaltungsinhalt; es sagt keine zukünftigen Ereignisse voraus. Das Ergebnis wird deterministisch aus dem Datum deines Geräts berechnet, sodass alle, die es am selben Tag öffnen, dasselbe Glück sehen, und es werden keine personenbezogenen Daten gesammelt oder gespeichert. Die Ränge sind gewichtet: Großes Glück 10 %, Mittleres Glück 15 %, Kleines Glück 15 %, Glück 25 %, Ungewisses Glück 15 %, Pech 12 %, Großes Pech 8 %.",
+    faq: [
+      {
+        q: "Warum bekommt mein Freund dasselbe Glück?",
+        a: "Es ist ein Tagesglück, das nur aus dem Datum abgeleitet wird, also sehen alle in derselben Zeitzone am selben Tag dasselbe Ergebnis. Es ist bewusst nicht personalisiert.",
+      },
+      {
+        q: "Was passiert um Mitternacht?",
+        a: "Das Glück folgt dem lokalen Datum deines Geräts. Wenn sich das Datum ändert, während die Seite geöffnet ist, lade sie neu, um das Glück des neuen Tages zu sehen.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Clique na caixa de omikuji; ela balança e revela sua sorte de hoje.",
+      "Além do nível (de Sorte excelente a Azar terrível), você recebe uma cor da sorte, um item da sorte e um número da sorte.",
+      "O resultado permanece o mesmo o dia todo. Amanhã chega uma nova sorte.",
+    ],
+    notes:
+      "Esta sorte é conteúdo de entretenimento; ela não prevê eventos futuros. O resultado é calculado de forma determinística a partir da data do seu dispositivo, então todos que abrem no mesmo dia veem a mesma sorte, e nenhuma informação pessoal é coletada ou armazenada. Os níveis têm pesos: Sorte excelente 10%, Boa sorte 15%, Sorte razoável 15%, Sorte 25%, Sorte incerta 15%, Azar 12%, Azar terrível 8%.",
+    faq: [
+      {
+        q: "Por que meu amigo recebe a mesma sorte?",
+        a: "É uma sorte do dia, derivada apenas da data, então todos no mesmo fuso horário veem o mesmo resultado no mesmo dia. Ela deliberadamente não é personalizada.",
+      },
+      {
+        q: "O que acontece por volta da meia-noite?",
+        a: "A sorte segue a data local do seu dispositivo. Se a data virar enquanto a página estiver aberta, recarregue para ver a sorte do novo dia.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "오미쿠지 통을 클릭하면 통이 흔들리며 오늘의 운세가 나타납니다.",
+      "운세 등급(대길부터 대흉까지)과 함께 행운의 색, 행운의 아이템, 행운의 숫자가 나옵니다.",
+      "결과는 하루 종일 같습니다. 내일이 되면 새로운 운세가 됩니다.",
+    ],
+    notes:
+      "이 운세는 오락용 콘텐츠이며, 미래의 일을 예측하지 않습니다. 결과는 사용자의 기기 날짜로부터 결정적으로 계산되므로, 같은 날에 열면 누구나 같은 운세를 보게 되며, 개인정보는 전혀 수집하거나 저장하지 않습니다. 등급 배분은 대길 10%, 중길 15%, 소길 15%, 길 25%, 말길 15%, 흉 12%, 대흉 8%로 설정되어 있습니다.",
+    faq: [
+      {
+        q: "친구와 결과가 같은 이유는?",
+        a: "날짜만으로 계산하는 '오늘의 운세'이므로, 같은 날 같은 시간대에서는 모두가 같은 결과를 봅니다. 개인별로 다르게 만드는 구조는 의도적으로 넣지 않았습니다.",
+      },
+      {
+        q: "날짜가 바뀌는 순간에 열면?",
+        a: "기기의 날짜가 바뀐 시점에 새로운 운세가 됩니다. 페이지를 연 채로 날짜를 넘겼다면 새로고침하면 다음 날 운세로 바뀝니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击御神签筒，签筒会摇晃并显示今天的运势。",
+      "除了运势等级（从大吉到大凶），还会得到幸运颜色、幸运物品和幸运数字。",
+      "结果一整天都相同。明天会迎来新的运势。",
+    ],
+    notes:
+      "本运势属于娱乐内容，并不预测未来的事件。结果由你设备上的日期确定性地计算得出，因此同一天打开的每个人都会看到相同的运势，且不会收集或存储任何个人信息。等级权重为：大吉 10%、中吉 15%、小吉 15%、吉 25%、末吉 15%、凶 12%、大凶 8%。",
+    faq: [
+      {
+        q: "为什么朋友的结果和我一样？",
+        a: "这是只由日期推导出的「今日运势」，所以同一时区的每个人在同一天都会看到相同的结果。它有意不做个性化。",
+      },
+      {
+        q: "在午夜前后打开会怎样？",
+        a: "运势以你设备的本地日期为准。如果页面打开期间日期变更，重新加载即可看到新一天的运势。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "點擊御神籤筒，籤筒會搖晃並顯示今天的運勢。",
+      "除了運勢等級（從大吉到大凶），還會得到幸運顏色、幸運物品和幸運數字。",
+      "結果一整天都相同。明天會迎來新的運勢。",
+    ],
+    notes:
+      "本運勢屬於娛樂內容，並不預測未來的事件。結果由你裝置上的日期確定性地計算得出，因此同一天打開的每個人都會看到相同的運勢，且不會收集或儲存任何個人資訊。等級權重為：大吉 10%、中吉 15%、小吉 15%、吉 25%、末吉 15%、凶 12%、大凶 8%。",
+    faq: [
+      {
+        q: "為什麼朋友的結果和我一樣？",
+        a: "這是只由日期推導出的「今日運勢」，所以同一時區的每個人在同一天都會看到相同的結果。它刻意不做個人化。",
+      },
+      {
+        q: "在午夜前後打開會怎樣？",
+        a: "運勢以你裝置的本地日期為準。如果頁面打開期間日期變更，重新載入即可看到新一天的運勢。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "ओमिकुजी बॉक्स पर क्लिक करें; यह हिलता है और आज का भाग्य दिखाता है।",
+      "रैंक (अत्यंत शुभ से अत्यंत अशुभ तक) के साथ आपको एक भाग्यशाली रंग, एक भाग्यशाली वस्तु और एक भाग्यशाली संख्या मिलती है।",
+      "परिणाम पूरे दिन एक ही रहता है। कल नया भाग्य आएगा।",
+    ],
+    notes:
+      "यह भाग्य मनोरंजन सामग्री है; यह भविष्य की घटनाओं की भविष्यवाणी नहीं करता। परिणाम आपके डिवाइस की तारीख से निश्चित रूप से गणना किया जाता है, इसलिए उसी दिन खोलने वाले सभी लोगों को एक ही भाग्य दिखता है, और कोई व्यक्तिगत जानकारी एकत्र या संग्रहीत नहीं की जाती। रैंकों का भार इस प्रकार है: अत्यंत शुभ 10%, शुभ 15%, सामान्य शुभ 15%, शुभ संकेत 25%, अनिश्चित भाग्य 15%, अशुभ 12%, अत्यंत अशुभ 8%।",
+    faq: [
+      {
+        q: "मेरे दोस्त को वही भाग्य क्यों मिलता है?",
+        a: "यह दिन का भाग्य है, जो केवल तारीख से निकाला जाता है, इसलिए एक ही समय क्षेत्र में सभी को उसी दिन एक ही परिणाम दिखता है। यह जानबूझकर व्यक्तिगत नहीं बनाया गया है।",
+      },
+      {
+        q: "आधी रात के आसपास क्या होता है?",
+        a: "भाग्य आपके डिवाइस की स्थानीय तारीख का अनुसरण करता है। यदि पेज खुले रहते हुए तारीख बदल जाए, तो नए दिन का भाग्य देखने के लिए पेज फिर से लोड करें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "انقر على صندوق الأوميکوجي؛ يهتز ويكشف حظك اليوم.",
+      "إلى جانب الرتبة (من حظ عظيم إلى حظ فظيع) تحصل على لون حظ وغرض حظ ورقم حظ.",
+      "تبقى النتيجة نفسها طوال اليوم. وغدًا يأتي حظ جديد.",
+    ],
+    notes:
+      "هذا الحظ محتوى ترفيهي؛ لا يتنبأ بأحداث مستقبلية. تُحسب النتيجة بشكل حتمي من تاريخ جهازك، لذا كل من يفتحه في اليوم نفسه يرى الحظ نفسه، ولا تُجمع أي معلومات شخصية أو تُخزَّن. أوزان الرتب هي: حظ عظيم 10٪، حظ جيد 15٪، حظ لا بأس به 15٪، حظ 25٪، حظ غير مؤكد 15٪، حظ سيئ 12٪، حظ فظيع 8٪.",
+    faq: [
+      {
+        q: "لماذا يحصل صديقي على الحظ نفسه؟",
+        a: "إنه حظ اليوم، مستمد من التاريخ فقط، لذا كل من في المنطقة الزمنية نفسها يرى النتيجة نفسها في اليوم نفسه. وهو غير مخصص عمدًا.",
+      },
+      {
+        q: "ماذا يحدث حول منتصف الليل؟",
+        a: "يتبع الحظ التاريخ المحلي لجهازك. إذا تغير التاريخ أثناء فتح الصفحة، أعد التحميل لرؤية حظ اليوم الجديد.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Klik kotak omikuji; kotak itu bergoyang dan menampilkan ramalan hari ini.",
+      "Selain peringkat (dari Sangat beruntung hingga Sangat sial), kamu mendapat warna keberuntungan, benda keberuntungan, dan angka keberuntungan.",
+      "Hasilnya tetap sama sepanjang hari. Besok akan ada ramalan baru.",
+    ],
+    notes:
+      "Ramalan ini adalah konten hiburan; tidak meramalkan peristiwa di masa depan. Hasilnya dihitung secara deterministik dari tanggal di perangkatmu, jadi semua orang yang membukanya di hari yang sama melihat ramalan yang sama, dan tidak ada informasi pribadi yang dikumpulkan atau disimpan. Bobot peringkatnya: Sangat beruntung 10%, Beruntung 15%, Agak beruntung 15%, Cukup beruntung 25%, Sedikit beruntung 15%, Sial 12%, Sangat sial 8%.",
+    faq: [
+      {
+        q: "Mengapa teman saya mendapat ramalan yang sama?",
+        a: "Ini ramalan harian yang hanya diturunkan dari tanggal, jadi semua orang di zona waktu yang sama melihat hasil yang sama di hari yang sama. Ramalan ini sengaja tidak dipersonalisasi.",
+      },
+      {
+        q: "Apa yang terjadi sekitar tengah malam?",
+        a: "Ramalan mengikuti tanggal lokal perangkatmu. Jika tanggal berganti saat halaman terbuka, muat ulang untuk melihat ramalan hari yang baru.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <FortuneTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

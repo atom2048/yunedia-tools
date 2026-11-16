@@ -1,0 +1,203 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import UuidTool from "../UuidTool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("uuid")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      `Choose a version and a count (1–100), then press Generate. v4 UUIDs are built from cryptographically secure random bytes. v7 UUIDs embed a millisecond timestamp at the front, so they sort in creation order and work well as database keys. You can also switch to uppercase or drop the hyphens. The validator at the bottom checks an existing UUID's format and reports its version and variant.`,
+    ],
+    notes: [
+      `Randomness comes from the browser's crypto.getRandomValues, and generated UUIDs are never sent to a server. Output without hyphens is not the standard UUID text format, and the page says so. Validation only checks the format and the version/variant bits — it cannot prove who issued a UUID.`,
+    ],
+    faq: [
+      { q: `Should I use v4 or v7?`, a: `v4 is fine for general use. Prefer v7 when you want time-ordered IDs or better database index behavior — but note that v7 reveals roughly when it was created.` },
+      { q: `Can generated UUIDs collide?`, a: `v4 carries 122 random bits, so collisions are not a practical concern.` },
+    ],
+  },
+  ja: {
+    howto: [
+      `バージョンと生成数（1〜100）を選び、「生成」を押します。v4は暗号学的に安全な乱数から生成します。v7は先頭にミリ秒単位のタイムスタンプを含むため、生成順にソートしやすく、データベースの主キーにも向きます。大文字表示とハイフンの有無も切り替えられます。下部の検証欄では、既存のUUIDの形式チェックとバージョン・バリアントの判定ができます。`,
+    ],
+    notes: [
+      `乱数はブラウザの crypto.getRandomValues で生成され、生成したUUIDがサーバーへ送信されることはありません。ハイフンを外した表示は標準のUUID文字列形式ではないため、その旨を明示しています。検証は形式とバージョンビットのみが対象で、発行元の正しさまでは保証しません。`,
+    ],
+    faq: [
+      { q: `v4とv7はどちらを使うべきですか？`, a: `一般用途はv4で十分です。時系列で並ぶIDが欲しい場合や、データベースのインデックス効率を気にする場合はv7が向きます。ただしv7は生成時刻が推測できる点に注意してください。` },
+      { q: `UUIDが重複する心配は？`, a: `v4は122ビットの乱数を使うため、現実的な生成数では衝突はまず起こりません。` },
+    ],
+  },
+  es: {
+    howto: [
+      `Elige una versión y una cantidad (1–100) y pulsa Generar. Los UUID v4 se crean a partir de bytes aleatorios criptográficamente seguros. Los UUID v7 incorporan una marca de tiempo en milisegundos al principio, por lo que se ordenan por orden de creación y funcionan bien como claves de base de datos. También puedes cambiar a mayúsculas o quitar los guiones. El validador de la parte inferior comprueba el formato de un UUID existente e informa de su versión y variante.`,
+    ],
+    notes: [
+      `La aleatoriedad proviene de crypto.getRandomValues del navegador, y los UUID generados nunca se envían a un servidor. La salida sin guiones no es el formato de texto estándar de UUID, y la página lo indica. La validación solo comprueba el formato y los bits de versión/variante: no puede demostrar quién emitió un UUID.`,
+    ],
+    faq: [
+      { q: `¿Debo usar v4 o v7?`, a: `v4 está bien para uso general. Prefiere v7 cuando quieras ID ordenados por tiempo o un mejor comportamiento de los índices de la base de datos, pero ten en cuenta que v7 revela aproximadamente cuándo se creó.` },
+      { q: `¿Pueden colisionar los UUID generados?`, a: `v4 lleva 122 bits aleatorios, por lo que las colisiones no son una preocupación práctica.` },
+    ],
+  },
+  fr: {
+    howto: [
+      `Choisissez une version et un nombre (1–100), puis appuyez sur Générer. Les UUID v4 sont créés à partir d'octets aléatoires cryptographiquement sûrs. Les UUID v7 intègrent un horodatage en millisecondes au début, ils se trient donc par ordre de création et conviennent bien comme clés de base de données. Vous pouvez aussi passer en majuscules ou supprimer les tirets. Le validateur en bas vérifie le format d'un UUID existant et indique sa version et sa variante.`,
+    ],
+    notes: [
+      `L'aléa provient de crypto.getRandomValues du navigateur, et les UUID générés ne sont jamais envoyés à un serveur. La sortie sans tirets n'est pas le format texte standard des UUID, et la page le précise. La validation ne vérifie que le format et les bits de version/variante — elle ne peut pas prouver qui a émis un UUID.`,
+    ],
+    faq: [
+      { q: `Dois-je utiliser v4 ou v7 ?`, a: `v4 convient à un usage général. Préférez v7 lorsque vous voulez des ID ordonnés par le temps ou un meilleur comportement des index de base de données — mais notez que v7 révèle approximativement quand il a été créé.` },
+      { q: `Les UUID générés peuvent-ils entrer en collision ?`, a: `v4 comporte 122 bits aléatoires, les collisions ne sont donc pas un souci pratique.` },
+    ],
+  },
+  de: {
+    howto: [
+      `Wählen Sie eine Version und eine Anzahl (1–100) und drücken Sie dann auf Generieren. v4-UUIDs werden aus kryptografisch sicheren Zufallsbytes erstellt. v7-UUIDs betten vorne einen Millisekunden-Zeitstempel ein, sodass sie sich in Erstellungsreihenfolge sortieren und gut als Datenbankschlüssel eignen. Sie können auch auf Großbuchstaben umschalten oder die Bindestriche weglassen. Der Validator unten prüft das Format einer vorhandenen UUID und meldet ihre Version und Variante.`,
+    ],
+    notes: [
+      `Die Zufälligkeit stammt aus crypto.getRandomValues des Browsers, und generierte UUIDs werden nie an einen Server gesendet. Ausgabe ohne Bindestriche ist nicht das Standard-UUID-Textformat, und die Seite weist darauf hin. Die Validierung prüft nur das Format und die Versions-/Variantenbits — sie kann nicht beweisen, wer eine UUID ausgestellt hat.`,
+    ],
+    faq: [
+      { q: `Soll ich v4 oder v7 verwenden?`, a: `v4 ist für den allgemeinen Gebrauch ausreichend. Bevorzugen Sie v7, wenn Sie zeitlich geordnete IDs oder ein besseres Datenbankindexverhalten wünschen — beachten Sie jedoch, dass v7 ungefähr verrät, wann sie erstellt wurde.` },
+      { q: `Können generierte UUIDs kollidieren?`, a: `v4 trägt 122 Zufallsbits, daher sind Kollisionen praktisch kein Thema.` },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Escolha uma versão e uma quantidade (1–100) e pressione Gerar. Os UUIDs v4 são criados a partir de bytes aleatórios criptograficamente seguros. Os UUIDs v7 incorporam um carimbo de data/hora em milissegundos no início, por isso são ordenados por ordem de criação e funcionam bem como chaves de banco de dados. Você também pode mudar para maiúsculas ou remover os hífens. O validador na parte inferior verifica o formato de um UUID existente e informa sua versão e variante.`,
+    ],
+    notes: [
+      `A aleatoriedade vem de crypto.getRandomValues do navegador, e os UUIDs gerados nunca são enviados a um servidor. A saída sem hífens não é o formato de texto padrão de UUID, e a página informa isso. A validação verifica apenas o formato e os bits de versão/variante — ela não pode provar quem emitiu um UUID.`,
+    ],
+    faq: [
+      { q: `Devo usar v4 ou v7?`, a: `v4 é suficiente para uso geral. Prefira v7 quando quiser IDs ordenados por tempo ou melhor comportamento de índices do banco de dados — mas observe que v7 revela aproximadamente quando foi criado.` },
+      { q: `Os UUIDs gerados podem colidir?`, a: `v4 carrega 122 bits aleatórios, portanto colisões não são uma preocupação prática.` },
+    ],
+  },
+  ko: {
+    howto: [
+      `버전과 개수(1–100)를 선택한 뒤 생성을 누릅니다. v4는 암호학적으로 안전한 난수로 생성합니다. v7은 앞에 밀리초 단위 타임스탬프를 포함하므로 생성 순으로 정렬하기 쉽고 데이터베이스 기본 키로도 적합합니다. 대문자 표시와 하이픈 유무도 전환할 수 있습니다. 하단의 검증란에서는 기존 UUID의 형식 검사와 버전·변형 판정을 할 수 있습니다.`,
+    ],
+    notes: [
+      `난수는 브라우저의 crypto.getRandomValues로 생성되며, 생성한 UUID가 서버로 전송되는 일은 없습니다. 하이픈을 뺀 표시는 표준 UUID 문자열 형식이 아니며, 페이지에 그 사실을 명시하고 있습니다. 검증은 형식과 버전/변형 비트만 대상으로 하며, 발행자의 정당성까지는 보장하지 않습니다.`,
+    ],
+    faq: [
+      { q: `v4와 v7 중 무엇을 사용해야 하나요?`, a: `일반 용도에는 v4로 충분합니다. 시간순으로 정렬되는 ID가 필요하거나 데이터베이스 인덱스 효율을 중시한다면 v7이 적합합니다. 다만 v7은 생성 시각을 추정할 수 있다는 점에 유의하세요.` },
+      { q: `생성된 UUID가 중복될 걱정은 없나요?`, a: `v4는 122비트의 난수를 사용하므로 현실적인 생성 개수에서는 충돌이 거의 일어나지 않습니다.` },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `选择版本和数量（1–100），然后点击生成。v4 UUID 由加密安全的随机字节生成。v7 UUID 在开头嵌入毫秒级时间戳，因此可按创建顺序排序，并适合用作数据库主键。您还可以切换为大写或去掉连字符。底部的验证器会检查现有 UUID 的格式，并报告其版本和变体。`,
+    ],
+    notes: [
+      `随机性来自浏览器的 crypto.getRandomValues，生成的 UUID 永远不会发送到服务器。没有连字符的输出不是标准的 UUID 文本格式，页面会明确说明这一点。验证仅检查格式以及版本/变体位——无法证明 UUID 的签发者。`,
+    ],
+    faq: [
+      { q: `应该使用 v4 还是 v7？`, a: `v4 足以满足一般用途。当您需要按时间排序的 ID 或更好的数据库索引性能时，优先选择 v7——但请注意，v7 会大致暴露其创建时间。` },
+      { q: `生成的 UUID 会碰撞吗？`, a: `v4 包含 122 位随机数，因此碰撞在实际中无需担心。` },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `選擇版本和數量（1–100），然後按下產生。v4 UUID 由加密安全的隨機位元組產生。v7 UUID 在開頭嵌入毫秒級時間戳，因此可依建立順序排序，並適合作為資料庫主鍵。您還可以切換為大寫或去掉連字號。底部的驗證器會檢查現有 UUID 的格式，並報告其版本和變體。`,
+    ],
+    notes: [
+      `隨機性來自瀏覽器的 crypto.getRandomValues，產生的 UUID 永遠不會傳送到伺服器。沒有連字號的輸出不是標準的 UUID 文字格式，頁面會明確說明這一點。驗證僅檢查格式以及版本/變體位元——無法證明 UUID 的簽發者。`,
+    ],
+    faq: [
+      { q: `應該使用 v4 還是 v7？`, a: `v4 足以滿足一般用途。當您需要依時間排序的 ID 或更好的資料庫索引效能時，優先選擇 v7——但請注意，v7 會大致暴露其建立時間。` },
+      { q: `產生的 UUID 會碰撞嗎？`, a: `v4 包含 122 位元隨機數，因此碰撞在實際中無需擔心。` },
+    ],
+  },
+  hi: {
+    howto: [
+      `एक संस्करण और संख्या (1–100) चुनें, फिर बनाएँ दबाएँ। v4 UUID क्रिप्टोग्राफ़िक रूप से सुरक्षित यादृच्छिक बाइट्स से बनाए जाते हैं। v7 UUID शुरुआत में मिलीसेकंड टाइमस्टैम्प एम्बेड करते हैं, इसलिए वे निर्माण क्रम में क्रमबद्ध होते हैं और डेटाबेस कुंजियों के रूप में अच्छी तरह काम करते हैं। आप अपरकेस पर भी स्विच कर सकते हैं या हाइफ़न हटा सकते हैं। नीचे दिया सत्यापनकर्ता मौजूदा UUID के फ़ॉर्मेट की जाँच करता है और उसके संस्करण व वेरिएंट की रिपोर्ट करता है।`,
+    ],
+    notes: [
+      `यादृच्छिकता ब्राउज़र के crypto.getRandomValues से आती है, और बनाए गए UUID कभी सर्वर पर नहीं भेजे जाते। हाइफ़न के बिना आउटपुट मानक UUID टेक्स्ट फ़ॉर्मेट नहीं है, और पृष्ठ यह कहता है। सत्यापन केवल फ़ॉर्मेट और संस्करण/वेरिएंट बिट्स की जाँच करता है — यह साबित नहीं कर सकता कि UUID किसने जारी किया।`,
+    ],
+    faq: [
+      { q: `क्या मुझे v4 या v7 का उपयोग करना चाहिए?`, a: `v4 सामान्य उपयोग के लिए ठीक है। v7 को तब प्राथमिकता दें जब आप समय-क्रमित ID या बेहतर डेटाबेस इंडेक्स व्यवहार चाहते हों — लेकिन ध्यान दें कि v7 लगभग यह बता देता है कि वह कब बनाया गया था।` },
+      { q: `क्या बनाए गए UUID टकरा सकते हैं?`, a: `v4 में 122 यादृच्छिक बिट होते हैं, इसलिए टकराव व्यावहारिक चिंता का विषय नहीं है।` },
+    ],
+  },
+  ar: {
+    howto: [
+      `اختر إصدارًا وعددًا (1–100)، ثم اضغط على إنشاء. تُبنى معرفات UUID v4 من بايتات عشوائية آمنة تشفيريًا. وتضمّن معرفات UUID v7 طابعًا زمنيًا بالمللي ثانية في البداية، لذا تُفرز حسب ترتيب الإنشاء وتعمل جيدًا كمفاتيح لقواعد البيانات. يمكنك أيضًا التبديل إلى الأحرف الكبيرة أو إزالة الواصلات. يتحقق المدقق في الأسفل من تنسيق UUID موجود ويبلغ عن إصداره ومتغيره.`,
+    ],
+    notes: [
+      `تأتي العشوائية من crypto.getRandomValues في المتصفح، ولا تُرسل معرفات UUID المنشأة أبدًا إلى خادم. الإخراج بدون واصلات ليس تنسيق النص القياسي لـ UUID، وتوضح الصفحة ذلك. يتحقق التحقق فقط من التنسيق وبتات الإصدار/المتغير — ولا يمكنه إثبات من أصدر UUID.`,
+    ],
+    faq: [
+      { q: `هل يجب أن أستخدم v4 أم v7؟`, a: `v4 مناسب للاستخدام العام. فضّل v7 عندما تريد معرفات مرتبة زمنيًا أو سلوكًا أفضل لفهارس قواعد البيانات — لكن لاحظ أن v7 يكشف تقريبًا عن وقت إنشائه.` },
+      { q: `هل يمكن أن تتصادم معرفات UUID المنشأة؟`, a: `يحمل v4 122 بتًا عشوائيًا، لذا لا تُعد التصادمات مصدر قلق عملي.` },
+    ],
+  },
+  id: {
+    howto: [
+      `Pilih versi dan jumlah (1–100), lalu tekan Buat. UUID v4 dibuat dari byte acak yang aman secara kriptografis. UUID v7 menyematkan timestamp milidetik di bagian depan, sehingga terurut berdasarkan urutan pembuatan dan cocok sebagai kunci database. Anda juga dapat beralih ke huruf besar atau menghilangkan tanda hubung. Validator di bagian bawah memeriksa format UUID yang ada dan melaporkan versi serta variannya.`,
+    ],
+    notes: [
+      `Keacakan berasal dari crypto.getRandomValues browser, dan UUID yang dibuat tidak pernah dikirim ke server. Output tanpa tanda hubung bukan format teks UUID standar, dan halaman menyatakannya. Validasi hanya memeriksa format dan bit versi/varian — validasi tidak dapat membuktikan siapa yang menerbitkan UUID.`,
+    ],
+    faq: [
+      { q: `Haruskah saya menggunakan v4 atau v7?`, a: `v4 sudah cukup untuk penggunaan umum. Utamakan v7 ketika Anda menginginkan ID yang terurut waktu atau perilaku indeks database yang lebih baik — tetapi perhatikan bahwa v7 mengungkapkan perkiraan waktu pembuatannya.` },
+      { q: `Bisakah UUID yang dibuat bertabrakan?`, a: `v4 membawa 122 bit acak, jadi tabrakan bukan masalah praktis.` },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <UuidTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {c.faq.map((f) => (<><h3>{f.q}</h3><p set:html={f.a} /></>))}
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,255 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import PuzzleGameTool from "../PuzzleGame";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("puzzle-game")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Pick a size (3×3, 4×4 or 5×5). Shuffles are made by sliding tiles from the solved state, so every puzzle is solvable.",
+      "Click a tile next to the empty space to slide it in.",
+      "Click the board to focus it, then the arrow keys work too.",
+      "Order the numbers with the empty space back at the bottom right to finish; moves and time are recorded.",
+    ],
+    notes:
+      "A fully random tile arrangement is unsolvable half of the time, so this game shuffles by making random legal moves from the solved state instead — every move is reversible, which guarantees a solution exists. Best times are stored per size in this browser's localStorage (key: yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "The arrow keys feel reversed",
+        a: "An arrow key names the direction a tile slides: ArrowUp slides the tile below the empty space upward into it, and so on.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "大きさを選ぶ（3×3、4×4、5×5）。シャッフルは完成形から実際にタイルを動かして作るため、必ず解ける。",
+      "空白の上下左右にあるタイルをクリックすると、タイルが空白へ滑る。",
+      "盤面をクリックしてフォーカスすれば、矢印キーでも操作できる。",
+      "数字を順番に並べ、空白を右下に戻せば完成。手数と時間が記録される。",
+    ],
+    notes:
+      "ランダムな配置をそのまま出すと半分は解けない配置になるため、このゲームは完成形からランダムにタイルを動かす方式でシャッフルしている（すべての手が可逆なので解けることが保証される）。ベストタイムは大きさごとにこのブラウザの localStorage（キー：yt-puzzlegame-best）に保存される。",
+    faq: [
+      {
+        q: "矢印キーの方向が逆に感じる",
+        a: "矢印キーは「タイルが滑る方向」を表す。例えば上キーは、空白の下にあるタイルを上へ滑らせる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un tamaño (3×3, 4×4 o 5×5). Las mezclas se hacen deslizando fichas desde el estado resuelto, así que todos los rompecabezas tienen solución.",
+      "Haz clic en una ficha junto al espacio vacío para deslizarla.",
+      "Haz clic en el tablero para enfocarlo y las teclas de flecha también funcionarán.",
+      "Ordena los números con el espacio vacío de vuelta en la esquina inferior derecha para terminar; se registran los movimientos y el tiempo.",
+    ],
+    notes:
+      "Una disposición de fichas totalmente aleatoria no tiene solución la mitad de las veces, así que este juego mezcla haciendo movimientos legales aleatorios desde el estado resuelto: cada movimiento es reversible, lo que garantiza que existe una solución. Los mejores tiempos se guardan por tamaño en el localStorage de este navegador (clave: yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "Las teclas de flecha parecen invertidas",
+        a: "Una tecla de flecha indica la dirección en la que se desliza una ficha: Flecha arriba desliza hacia arriba la ficha que está debajo del espacio vacío, y así sucesivamente.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une taille (3×3, 4×4 ou 5×5). Les mélanges sont faits en faisant glisser des tuiles depuis l'état résolu, donc chaque puzzle est soluble.",
+      "Cliquez sur une tuile à côté de l'espace vide pour la faire glisser.",
+      "Cliquez sur le plateau pour le focaliser, puis les flèches fonctionnent aussi.",
+      "Ordonnez les nombres avec l'espace vide revenu en bas à droite pour terminer ; les coups et le temps sont enregistrés.",
+    ],
+    notes:
+      "Une disposition de tuiles entièrement aléatoire est insoluble la moitié du temps, donc ce jeu mélange en effectuant des mouvements légaux aléatoires depuis l'état résolu : chaque mouvement est réversible, ce qui garantit l'existence d'une solution. Les meilleurs temps sont stockés par taille dans le localStorage de ce navigateur (clé : yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "Les flèches semblent inversées",
+        a: "Une flèche indique la direction dans laquelle une tuile glisse : Flèche haut fait glisser vers le haut la tuile située sous l'espace vide, et ainsi de suite.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle eine Größe (3×3, 4×4 oder 5×5). Gemischt wird, indem Teile aus dem gelösten Zustand verschoben werden, also ist jedes Puzzle lösbar.",
+      "Klicke auf ein Teil neben der Lücke, um es hineinzuschieben.",
+      "Klicke auf das Brett, um es zu fokussieren, dann funktionieren auch die Pfeiltasten.",
+      "Ordne die Zahlen mit der Lücke zurück unten rechts, um abzuschließen; Züge und Zeit werden aufgezeichnet.",
+    ],
+    notes:
+      "Eine völlig zufällige Anordnung der Teile ist in der Hälfte der Fälle unlösbar, daher mischt dieses Spiel, indem es zufällige legale Züge aus dem gelösten Zustand macht — jeder Zug ist umkehrbar, was garantiert, dass eine Lösung existiert. Bestzeiten werden pro Größe im localStorage dieses Browsers gespeichert (Schlüssel: yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "Die Pfeiltasten fühlen sich vertauscht an",
+        a: "Eine Pfeiltaste benennt die Richtung, in die ein Teil gleitet: Pfeil nach oben schiebt das Teil unterhalb der Lücke nach oben hinein, und so weiter.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um tamanho (3×3, 4×4 ou 5×5). Os embaralhamentos são feitos deslizando peças a partir do estado resolvido, então todo quebra-cabeça tem solução.",
+      "Clique em uma peça ao lado do espaço vazio para deslizá-la.",
+      "Clique no tabuleiro para focá-lo e as setas também funcionarão.",
+      "Ordene os números com o espaço vazio de volta no canto inferior direito para terminar; jogadas e tempo são registrados.",
+    ],
+    notes:
+      "Um arranjo de peças totalmente aleatório não tem solução metade das vezes, então este jogo embaralha fazendo movimentos legais aleatórios a partir do estado resolvido — cada movimento é reversível, o que garante que existe uma solução. Os melhores tempos são armazenados por tamanho no localStorage deste navegador (chave: yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "As setas parecem invertidas",
+        a: "Uma seta indica a direção em que uma peça desliza: Seta para cima desliza para cima a peça abaixo do espaço vazio, e assim por diante.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "크기를 고릅니다(3×3, 4×4, 5×5). 셔플은 완성 상태에서 실제로 타일을 움직여 만들기 때문에 반드시 풀 수 있습니다.",
+      "빈칸의 상하좌우에 있는 타일을 클릭하면 타일이 빈칸으로 미끄러집니다.",
+      "보드를 클릭해 포커스하면 방향키로도 조작할 수 있습니다.",
+      "숫자를 순서대로 정렬하고 빈칸을 오른쪽 아래로 되돌리면 완성입니다. 횟수와 시간이 기록됩니다.",
+    ],
+    notes:
+      "완전히 무작위인 타일 배치는 절반이 풀 수 없는 배치가 되기 때문에, 이 게임은 완성 상태에서 무작위로 합법적인 이동을 하는 방식으로 섞습니다(모든 이동이 가역적이므로 풀 수 있음이 보장됩니다). 최고 기록은 크기별로 이 브라우저의 localStorage(키: yt-puzzlegame-best)에 저장됩니다.",
+    faq: [
+      {
+        q: "방향키 방향이 반대로 느껴져요",
+        a: "방향키는 '타일이 미끄러지는 방향'을 나타냅니다. 예를 들어 위쪽 키는 빈칸 아래에 있는 타일을 위로 미끄러지게 합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择大小（3×3、4×4 或 5×5）。打乱是通过从完成状态实际滑动滑块生成的，因此每个拼图都一定能解开。",
+      "点击空格上下左右的滑块，滑块就会滑入空格。",
+      "点击棋盘使其获得焦点后，也可以用方向键操作。",
+      "把数字按顺序排列，并让空格回到右下角即完成；步数和时间会被记录。",
+    ],
+    notes:
+      "完全随机的滑块排列有一半是无解的，因此本游戏改为从完成状态随机做合法移动来打乱——每一步都可逆，从而保证有解。最佳时间按大小保存在本浏览器的 localStorage 中（键：yt-puzzlegame-best）。",
+    faq: [
+      {
+        q: "方向键的方向感觉反了",
+        a: "方向键表示滑块滑动的方向：例如上键会让空格下方的滑块向上滑入空格，依此类推。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇大小（3×3、4×4 或 5×5）。打亂是透過從完成狀態實際滑動滑塊生成的，因此每個拼圖都一定能解開。",
+      "點擊空格上下左右的滑塊，滑塊就會滑入空格。",
+      "點擊棋盤使其取得焦點後，也可以用方向鍵操作。",
+      "把數字按順序排列，並讓空格回到右下角即完成；步數和時間會被記錄。",
+    ],
+    notes:
+      "完全隨機的滑塊排列有一半是無解的，因此本遊戲改為從完成狀態隨機做合法移動來打亂——每一步都可逆，從而保證有解。最佳時間按大小保存在本瀏覽器的 localStorage 中（鍵：yt-puzzlegame-best）。",
+    faq: [
+      {
+        q: "方向鍵的方向感覺反了",
+        a: "方向鍵表示滑塊滑動的方向：例如上鍵會讓空格下方的滑塊向上滑入空格，依此類推。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "आकार चुनें (3×3, 4×4 या 5×5)। शफ़ल हल की हुई स्थिति से टाइलें खिसकाकर बनाया जाता है, इसलिए हर पहेली हल हो सकती है।",
+      "खाली जगह के बगल वाली टाइल पर क्लिक करें ताकि वह अंदर खिसक जाए।",
+      "बोर्ड पर क्लिक करके उसे फ़ोकस करें, फिर तीर कुंजियां भी काम करेंगी।",
+      "खाली जगह को वापस नीचे दाएं कोने में लाकर संख्याओं को क्रम में लगाएं; चालें और समय दर्ज होते हैं।",
+    ],
+    notes:
+      "पूरी तरह यादृच्छिक टाइल व्यवस्था आधी बार हल नहीं हो सकती, इसलिए यह खेल इसके बजाय हल की हुई स्थिति से यादृच्छिक वैध चालें चलकर मिलाता है — हर चाल उलटी जा सकती है, जिससे हल का अस्तित्व सुनिश्चित होता है। सर्वश्रेष्ठ समय आकार के अनुसार इस ब्राउज़र के localStorage में संग्रहीत होते हैं (कुंजी: yt-puzzlegame-best)।",
+    faq: [
+      {
+        q: "तीर कुंजियां उलटी लगती हैं",
+        a: "तीर कुंजी उस दिशा को दर्शाती है जिसमें कोई टाइल खिसकती है: ऊपर तीर खाली जगह के नीचे वाली टाइल को ऊपर की ओर उसमें खिसकाता है, और इसी तरह आगे भी।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر حجمًا (3×3 أو 4×4 أو 5×5). تُصنع الخلطات بزلق البلاطات من الحالة المحلولة، لذا كل لغز قابل للحل.",
+      "انقر على بلاطة بجانب الفراغ لزلقها إليه.",
+      "انقر على اللوحة لتركيزها، وستعمل مفاتيح الأسهم أيضًا.",
+      "رتّب الأعداد مع عودة الفراغ إلى الأسفل يمينًا للإنهاء؛ تُسجَّل الحركات والوقت.",
+    ],
+    notes:
+      "ترتيب البلاطات العشوائي تمامًا غير قابل للحل نصف الوقت، لذا يخلط هذا اللغز بإجراء حركات قانونية عشوائية من الحالة المحلولة بدلًا من ذلك — كل حركة قابلة للعكس، مما يضمن وجود حل. تُحفظ أفضل الأوقات حسب الحجم في localStorage في هذا المتصفح (المفتاح: yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "مفاتيح الأسهم تبدو معكوسة",
+        a: "مفتاح السهم يسمّي الاتجاه الذي تنزلق فيه البلاطة: السهم لأعلى يُزلّق البلاطة أسفل الفراغ إلى الأعلى داخله، وهكذا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih ukuran (3×3, 4×4 atau 5×5). Pengacakan dibuat dengan menggeser ubin dari keadaan selesai, jadi setiap teka-teki pasti bisa diselesaikan.",
+      "Klik ubin di samping ruang kosong untuk menggesernya masuk.",
+      "Klik papan untuk memfokuskannya, lalu tombol panah juga berfungsi.",
+      "Urutkan angka dengan ruang kosong kembali di kanan bawah untuk menyelesaikan; langkah dan waktu dicatat.",
+    ],
+    notes:
+      "Susunan ubin yang sepenuhnya acak tidak dapat diselesaikan separuh waktu, jadi permainan ini mengacak dengan melakukan gerakan legal acak dari keadaan selesai — setiap gerakan dapat dibalik, yang menjamin adanya penyelesaian. Waktu terbaik disimpan per ukuran di localStorage browser ini (kunci: yt-puzzlegame-best).",
+    faq: [
+      {
+        q: "Tombol panah terasa terbalik",
+        a: "Tombol panah menunjukkan arah geseran ubin: Panah atas menggeser ubin di bawah ruang kosong ke atas masuk ke dalamnya, dan seterusnya.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <PuzzleGameTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

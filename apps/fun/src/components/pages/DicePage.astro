@@ -1,0 +1,291 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import DiceRollerTool from "../DiceRoller";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("dice")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Choose how many dice to roll (1–10) and how many sides each has (d4–d100).",
+      "Press Roll; the dice tumble, then each face and the total are shown.",
+      "Your last 10 rolls stay in the history list.",
+    ],
+    notes:
+      "Every face comes from the Web Crypto API with equal probability. Even the faces shown while the dice tumble are real draws, not a canned animation. The history lives only in this page and is not stored anywhere.",
+    faq: [
+      {
+        q: "What is a d100?",
+        a: "A 100-sided die producing 1–100 with equal probability, commonly used for percentile rolls in tabletop RPGs.",
+      },
+      {
+        q: "Is the roll history saved?",
+        a: "No. Reloading the page clears the history.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "サイコロの数（1〜10個）と面の数（d4〜d100）を選ぶ。",
+      "「振る」を押すとサイコロが転がり、各目と合計が表示される。",
+      "直近10回分の結果は履歴に残る。",
+    ],
+    notes:
+      "出目は Web Crypto API の乱数で決まり、各面が等しい確率で出る。転がっている間に表示される目も含め、すべて実際の抽選結果であり、演出用の固定アニメーションではない。履歴はこのページ内だけに保持され、保存はされない。",
+    faq: [
+      {
+        q: "d100とは？",
+        a: "100面のサイコロで、1から100までの目が均等に出る。TRPGのパーセンタイル判定などに使う。",
+      },
+      {
+        q: "履歴は保存される？",
+        a: "保存されない。ページを再読み込みすると履歴は消える。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige cuántos dados lanzar (1–10) y cuántas caras tiene cada uno (d4–d100).",
+      "Pulsa Lanzar; los dados ruedan y luego se muestra cada cara y el total.",
+      "Tus últimos 10 lanzamientos permanecen en la lista del historial.",
+    ],
+    notes:
+      "Cada cara proviene de la API Web Crypto con la misma probabilidad. Incluso las caras que se muestran mientras los dados ruedan son extracciones reales, no una animación prefabricada. El historial vive solo en esta página y no se guarda en ningún sitio.",
+    faq: [
+      {
+        q: "¿Qué es un d100?",
+        a: "Un dado de 100 caras que produce de 1 a 100 con la misma probabilidad, usado habitualmente para tiradas de percentil en juegos de rol de mesa.",
+      },
+      {
+        q: "¿Se guarda el historial de lanzamientos?",
+        a: "No. Al recargar la página se borra el historial.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez le nombre de dés à lancer (1–10) et le nombre de faces de chacun (d4–d100).",
+      "Appuyez sur Lancer ; les dés roulent, puis chaque face et le total s'affichent.",
+      "Vos 10 derniers lancers restent dans l'historique.",
+    ],
+    notes:
+      "Chaque face provient de l'API Web Crypto avec une probabilité égale. Même les faces affichées pendant que les dés roulent sont de vrais tirages, pas une animation préenregistrée. L'historique ne vit que dans cette page et n'est enregistré nulle part.",
+    faq: [
+      {
+        q: "Qu'est-ce qu'un d100 ?",
+        a: "Un dé à 100 faces produisant de 1 à 100 avec une probabilité égale, couramment utilisé pour les jets de percentile dans les jeux de rôle sur table.",
+      },
+      {
+        q: "L'historique des lancers est-il enregistré ?",
+        a: "Non. Recharger la page efface l'historique.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle, wie viele Würfel geworfen werden (1–10) und wie viele Seiten jeder hat (d4–d100).",
+      "Drücke auf „Würfeln“; die Würfel rollen, dann werden jede Seite und die Summe angezeigt.",
+      "Deine letzten 10 Würfe bleiben in der Verlaufsliste.",
+    ],
+    notes:
+      "Jede Seite stammt aus der Web Crypto API mit gleicher Wahrscheinlichkeit. Auch die Seiten, die während des Rollens angezeigt werden, sind echte Ziehungen und keine vorgefertigte Animation. Der Verlauf existiert nur auf dieser Seite und wird nirgends gespeichert.",
+    faq: [
+      {
+        q: "Was ist ein d100?",
+        a: "Ein 100-seitiger Würfel, der 1–100 mit gleicher Wahrscheinlichkeit erzeugt und häufig für Prozentwürfe in Pen-and-Paper-Rollenspielen verwendet wird.",
+      },
+      {
+        q: "Wird der Verlauf gespeichert?",
+        a: "Nein. Beim Neuladen der Seite wird der Verlauf gelöscht.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha quantos dados rolar (1–10) e quantos lados cada um tem (d4–d100).",
+      "Pressione Rolar; os dados giram e depois cada face e o total são exibidos.",
+      "Suas últimas 10 rolagens permanecem na lista do histórico.",
+    ],
+    notes:
+      "Cada face vem da API Web Crypto com probabilidade igual. Mesmo as faces exibidas enquanto os dados giram são sorteios reais, não uma animação pronta. O histórico vive apenas nesta página e não é salvo em lugar nenhum.",
+    faq: [
+      {
+        q: "O que é um d100?",
+        a: "Um dado de 100 lados que produz de 1 a 100 com probabilidade igual, comumente usado para rolagens de percentil em RPGs de mesa.",
+      },
+      {
+        q: "O histórico de rolagens é salvo?",
+        a: "Não. Recarregar a página apaga o histórico.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "굴릴 주사위 수(1~10개)와 각 주사위의 면 수(d4~d100)를 선택한다.",
+      "굴리기 버튼을 누르면 주사위가 구른 뒤 각 눈과 합계가 표시된다.",
+      "최근 10회 결과가 기록 목록에 남는다.",
+    ],
+    notes:
+      "모든 눈은 Web Crypto API에서 동일한 확률로 나옵니다. 주사위가 구르는 동안 표시되는 눈도 포함해 모두 실제 추첨 결과이며, 미리 만들어진 애니메이션이 아닙니다. 기록은 이 페이지 안에만 유지되며 어디에도 저장되지 않습니다.",
+    faq: [
+      {
+        q: "d100이란 무엇인가요?",
+        a: "1부터 100까지 동일한 확률로 나오는 100면 주사위로, TRPG의 퍼센타일 판정 등에 사용합니다.",
+      },
+      {
+        q: "굴린 기록이 저장되나요?",
+        a: "아니요. 페이지를 새로 고침하면 기록이 사라집니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择要掷的骰子数量（1–10）和每个骰子的面数（d4–d100）。",
+      "点击“掷骰子”；骰子滚动后，显示每个点数和总计。",
+      "最近 10 次结果会保留在历史列表中。",
+    ],
+    notes:
+      "每个点数都来自 Web Crypto API，概率相等。即使是骰子滚动时显示的点数也是真实抽取，而不是预制动画。历史记录仅存在于此页面，不会保存到任何地方。",
+    faq: [
+      {
+        q: "什么是 d100？",
+        a: "一种 100 面骰子，以相等概率产生 1–100，常用于桌面角色扮演游戏中的百分位掷骰。",
+      },
+      {
+        q: "掷骰历史会保存吗？",
+        a: "不会。重新加载页面会清除历史记录。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇要擲的骰子數量（1–10）和每個骰子的面數（d4–d100）。",
+      "按下「擲骰子」；骰子滾動後，顯示每個點數和總計。",
+      "最近 10 次結果會保留在歷史清單中。",
+    ],
+    notes:
+      "每個點數都來自 Web Crypto API，機率相等。即使是骰子滾動時顯示的點數也是真實抽取，而不是預製動畫。歷史記錄僅存在於此頁面，不會保存到任何地方。",
+    faq: [
+      {
+        q: "什麼是 d100？",
+        a: "一種 100 面骰子，以相等機率產生 1–100，常用於桌面角色扮演遊戲中的百分位擲骰。",
+      },
+      {
+        q: "擲骰歷史會保存嗎？",
+        a: "不會。重新載入頁面會清除歷史記錄。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "चुनें कि कितने पासे फेंकने हैं (1–10) और प्रत्येक के कितने फलक हैं (d4–d100)।",
+      "फेंकें दबाएँ; पासे लुढ़कते हैं, फिर प्रत्येक फलक और कुल दिखाया जाता है।",
+      "आपके पिछले 10 परिणाम इतिहास सूची में रहते हैं।",
+    ],
+    notes:
+      "प्रत्येक फलक Web Crypto API से समान संभावना के साथ आता है। पासों के लुढ़कते समय दिखने वाले फलक भी वास्तविक ड्रॉ हैं, कोई तैयार एनीमेशन नहीं। इतिहास केवल इस पेज में रहता है और कहीं सहेजा नहीं जाता।",
+    faq: [
+      {
+        q: "d100 क्या है?",
+        a: "एक 100-फलक वाला पासा जो समान संभावना के साथ 1–100 उत्पन्न करता है, आमतौर पर टेबलटॉप RPG में प्रतिशत (percentile) रोल के लिए उपयोग होता है।",
+      },
+      {
+        q: "क्या रोल का इतिहास सहेजा जाता है?",
+        a: "नहीं। पेज को फिर से लोड करने से इतिहास साफ़ हो जाता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر عدد النرد الذي تريد رميه (1–10) وعدد أوجه كل واحد (d4–d100).",
+      "اضغط «ارمِ»؛ يتدحرج النرد ثم تظهر كل وجه والمجموع.",
+      "تبقى آخر 10 رميات لك في قائمة السجل.",
+    ],
+    notes:
+      "يأتي كل وجه من Web Crypto API باحتمال متساوٍ. حتى الأوجه المعروضة أثناء تدحرج النرد هي سحوبات حقيقية، وليست رسومًا متحركة جاهزة. يعيش السجل في هذه الصفحة فقط ولا يُحفظ في أي مكان.",
+    faq: [
+      {
+        q: "ما هو d100؟",
+        a: "نرد ذو 100 وجه ينتج من 1 إلى 100 باحتمال متساوٍ، ويُستخدم عادة لرميات النسب المئوية في ألعاب تقمّص الأدوار على الطاولة.",
+      },
+      {
+        q: "هل يُحفظ سجل الرميات؟",
+        a: "لا. إعادة تحميل الصفحة تمسح السجل.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih berapa banyak dadu yang akan dilempar (1–10) dan berapa sisi masing-masing (d4–d100).",
+      "Tekan Lempar; dadu berguling, lalu setiap sisi dan totalnya ditampilkan.",
+      "10 lemparan terakhirmu tetap ada di daftar riwayat.",
+    ],
+    notes:
+      "Setiap sisi berasal dari Web Crypto API dengan peluang yang sama. Bahkan sisi yang ditampilkan saat dadu berguling adalah undian nyata, bukan animasi jadi. Riwayat hanya ada di halaman ini dan tidak disimpan di mana pun.",
+    faq: [
+      {
+        q: "Apa itu d100?",
+        a: "Dadu bersisi 100 yang menghasilkan 1–100 dengan peluang yang sama, umumnya digunakan untuk lemparan persentil dalam RPG meja.",
+      },
+      {
+        q: "Apakah riwayat lemparan disimpan?",
+        a: "Tidak. Memuat ulang halaman akan menghapus riwayat.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <DiceRollerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

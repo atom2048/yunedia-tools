@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import JsonFormatter from "../JsonFormatter.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("json-formatter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      `Paste JSON into the input, then use Format for a pretty-printed result, Minify for a compact one, or Sort keys to order object keys alphabetically at every level (array order is preserved). Validate only checks the input without touching the output. Indentation can be 2 spaces, 4 spaces or tabs.`,
+    ],
+    notes: [
+      `Everything runs in your browser; your JSON is never sent to a server. Syntax errors show the browser's own JSON parser message. Very large documents may take a moment to format.`,
+    ],
+    faq: [
+      {
+        q: `Can it format JSON with comments (JSONC)?`,
+        a: `No. It uses the standard JSON parser, so comments and trailing commas produce an error.`,
+      },
+      {
+        q: `How are numeric-looking keys sorted?`,
+        a: `Keys are sorted as strings, so "10" comes before "2".`,
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      `JSONを入力欄に貼り付け、「整形」でインデント付きに、「圧縮」で空白のない形に変換します。「キーを並べ替え」はオブジェクトのキーを再帰的にアルファベット順に並べ替えます（配列の順序は変わりません）。「検証のみ」は出力欄を変えずに、JSONとして正しいかどうかだけを確認します。インデントはスペース2、スペース4、タブから選べます。`,
+    ],
+    notes: [
+      `処理はすべてブラウザ内で行われ、入力したJSONがサーバーへ送信されることはありません。文法エラーがある場合はブラウザのJSONパーサーのエラーメッセージがそのまま表示されます。巨大なJSONでは整形に時間がかかることがあります。`,
+    ],
+    faq: [
+      {
+        q: `コメント付きJSON（JSONC）は整形できますか？`,
+        a: `できません。標準JSONのパーサーを使っているため、コメントや末尾のカンマがあるとエラーになります。`,
+      },
+      {
+        q: `キーの並べ替えで数値のキーはどうなりますか？`,
+        a: `文字列として辞書順に並べ替えます。たとえば "10" は "2" より前に来ます。`,
+      },
+    ],
+  },
+  es: {
+    howto: [
+      `Pega el JSON en el campo de entrada y usa Formatear para obtener un resultado con sangría, Minificar para una versión compacta u Ordenar claves para ordenar las claves de los objetos alfabéticamente en todos los niveles (el orden de los arrays se mantiene). Solo validar comprueba la entrada sin modificar la salida. La sangría puede ser de 2 espacios, 4 espacios o tabulaciones.`,
+    ],
+    notes: [
+      `Todo se ejecuta en tu navegador; tu JSON nunca se envía a un servidor. Los errores de sintaxis muestran el mensaje del propio analizador JSON del navegador. Los documentos muy grandes pueden tardar un momento en formatearse.`,
+    ],
+    faq: [
+      {
+        q: `¿Puede formatear JSON con comentarios (JSONC)?`,
+        a: `No. Utiliza el analizador JSON estándar, por lo que los comentarios y las comas finales producen un error.`,
+      },
+      {
+        q: `¿Cómo se ordenan las claves que parecen números?`,
+        a: `Las claves se ordenan como cadenas, por lo que "10" va antes que "2".`,
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      `Collez le JSON dans le champ de saisie, puis utilisez Formater pour un résultat indenté, Minifier pour une version compacte ou Trier les clés pour classer les clés des objets par ordre alphabétique à tous les niveaux (l'ordre des tableaux est conservé). Valider uniquement vérifie la saisie sans modifier la sortie. L'indentation peut être de 2 espaces, 4 espaces ou des tabulations.`,
+    ],
+    notes: [
+      `Tout s'exécute dans votre navigateur ; votre JSON n'est jamais envoyé à un serveur. Les erreurs de syntaxe affichent le message du parseur JSON du navigateur. Les très grands documents peuvent prendre un moment à formater.`,
+    ],
+    faq: [
+      {
+        q: `Peut-il formater du JSON avec des commentaires (JSONC) ?`,
+        a: `Non. Il utilise le parseur JSON standard, donc les commentaires et les virgules finales provoquent une erreur.`,
+      },
+      {
+        q: `Comment les clés à aspect numérique sont-elles triées ?`,
+        a: `Les clés sont triées comme des chaînes, donc « 10 » vient avant « 2 ».`,
+      },
+    ],
+  },
+  de: {
+    howto: [
+      `Füge JSON in das Eingabefeld ein und verwende dann Formatieren für eine eingerückte Ausgabe, Minifizieren für eine kompakte Form oder Schlüssel sortieren, um Objektschlüssel auf jeder Ebene alphabetisch zu ordnen (die Reihenfolge von Arrays bleibt erhalten). Nur prüfen kontrolliert die Eingabe, ohne die Ausgabe zu verändern. Die Einrückung kann 2 Leerzeichen, 4 Leerzeichen oder Tabulatoren betragen.`,
+    ],
+    notes: [
+      `Alles läuft in deinem Browser; dein JSON wird nie an einen Server gesendet. Bei Syntaxfehlern wird die Meldung des JSON-Parsers des Browsers angezeigt. Sehr große Dokumente können einen Moment zum Formatieren brauchen.`,
+    ],
+    faq: [
+      {
+        q: `Kann es JSON mit Kommentaren (JSONC) formatieren?`,
+        a: `Nein. Es verwendet den Standard-JSON-Parser, daher führen Kommentare und abschließende Kommas zu einem Fehler.`,
+      },
+      {
+        q: `Wie werden zahlenähnliche Schlüssel sortiert?`,
+        a: `Schlüssel werden als Zeichenfolgen sortiert, daher steht „10“ vor „2“.`,
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Cole o JSON no campo de entrada e use Formatar para um resultado indentado, Minificar para uma versão compacta ou Ordenar chaves para ordenar as chaves dos objetos em ordem alfabética em todos os níveis (a ordem dos arrays é preservada). Apenas validar verifica a entrada sem alterar a saída. O recuo pode ser de 2 espaços, 4 espaços ou tabulações.`,
+    ],
+    notes: [
+      `Tudo é executado no seu navegador; seu JSON nunca é enviado a um servidor. Erros de sintaxe mostram a mensagem do próprio analisador JSON do navegador. Documentos muito grandes podem levar um momento para serem formatados.`,
+    ],
+    faq: [
+      {
+        q: `Ele formata JSON com comentários (JSONC)?`,
+        a: `Não. Ele usa o analisador JSON padrão, portanto comentários e vírgulas no final geram um erro.`,
+      },
+      {
+        q: `Como as chaves com aparência numérica são ordenadas?`,
+        a: `As chaves são ordenadas como strings, portanto "10" vem antes de "2".`,
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      `입력란에 JSON을 붙여넣은 뒤, 서식 지정을 누르면 들여쓰기가 적용되고, 축소를 누르면 공백 없는 형태로 변환됩니다. 키 정렬은 객체 키를 모든 깊이에서 재귀적으로 알파벳순으로 정렬합니다(배열 순서는 유지됩니다). 유효성만 검사는 출력란을 바꾸지 않고 입력이 올바른 JSON인지 확인만 합니다. 들여쓰기는 공백 2칸, 공백 4칸, 탭 중에서 선택할 수 있습니다.`,
+    ],
+    notes: [
+      `모든 처리는 브라우저 안에서 이루어지며, 입력한 JSON이 서버로 전송되는 일은 없습니다. 문법 오류가 있으면 브라우저의 JSON 파서 오류 메시지가 그대로 표시됩니다. 매우 큰 JSON은 서식 지정에 시간이 걸릴 수 있습니다.`,
+    ],
+    faq: [
+      {
+        q: `주석이 있는 JSON(JSONC)도 서식을 지정할 수 있나요?`,
+        a: `할 수 없습니다. 표준 JSON 파서를 사용하므로 주석이나 후행 쉼표가 있으면 오류가 발생합니다.`,
+      },
+      {
+        q: `숫자처럼 보이는 키는 어떻게 정렬되나요?`,
+        a: `문자열로 사전순 정렬하므로 "10"이 "2"보다 앞에 옵니다.`,
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `将 JSON 粘贴到输入框中，然后使用“格式化”生成带缩进的结果，使用“压缩”生成紧凑的结果，或使用“键排序”在每一层按字母顺序排列对象键（数组顺序保持不变）。“仅验证”只检查输入，不会改动输出。缩进可选择 2 个空格、4 个空格或制表符。`,
+    ],
+    notes: [
+      `所有处理都在浏览器中完成，你的 JSON 绝不会发送到服务器。出现语法错误时，会直接显示浏览器 JSON 解析器的错误信息。非常大的文档格式化可能需要一点时间。`,
+    ],
+    faq: [
+      {
+        q: `能格式化带注释的 JSON（JSONC）吗？`,
+        a: `不能。它使用标准 JSON 解析器，因此注释和尾随逗号都会导致错误。`,
+      },
+      {
+        q: `看起来像数字的键如何排序？`,
+        a: `键按字符串排序，因此 "10" 排在 "2" 前面。`,
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `將 JSON 貼到輸入框中，然後使用「格式化」產生帶縮排的結果，使用「壓縮」產生緊湊的結果，或使用「鍵排序」在每一層按字母順序排列物件鍵（陣列順序保持不變）。「僅驗證」只檢查輸入，不會更動輸出。縮排可選擇 2 個空格、4 個空格或定位字元。`,
+    ],
+    notes: [
+      `所有處理都在瀏覽器中完成，你的 JSON 絕不會傳送到伺服器。出現語法錯誤時，會直接顯示瀏覽器 JSON 解析器的錯誤訊息。非常大的文件格式化可能需要一點時間。`,
+    ],
+    faq: [
+      {
+        q: `能格式化帶註解的 JSON（JSONC）嗎？`,
+        a: `不能。它使用標準 JSON 解析器，因此註解和尾隨逗號都會導致錯誤。`,
+      },
+      {
+        q: `看起來像數字的鍵如何排序？`,
+        a: `鍵按字串排序，因此 "10" 排在 "2" 前面。`,
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      `JSON को इनपुट में पेस्ट करें, फिर फ़ॉर्मैट से इंडेंट वाला परिणाम, छोटा करें से संक्षिप्त रूप पाएँ, या कुंजियाँ क्रमबद्ध करें से हर स्तर पर ऑब्जेक्ट कुंजियों को वर्णानुक्रम में लगाएँ (ऐरे का क्रम बना रहता है)। केवल सत्यापित करें आउटपुट को बदले बिना सिर्फ़ इनपुट की जाँच करता है। इंडेंट 2 रिक्त स्थान, 4 रिक्त स्थान या टैब हो सकता है।`,
+    ],
+    notes: [
+      `सब कुछ आपके ब्राउज़र में चलता है; आपका JSON कभी सर्वर पर नहीं भेजा जाता। सिंटैक्स त्रुटियों में ब्राउज़र के अपने JSON पार्सर का संदेश दिखता है। बहुत बड़े दस्तावेज़ों को फ़ॉर्मैट होने में थोड़ा समय लग सकता है।`,
+    ],
+    faq: [
+      {
+        q: `क्या यह टिप्पणियों वाले JSON (JSONC) को फ़ॉर्मैट कर सकता है?`,
+        a: `नहीं। यह मानक JSON पार्सर का उपयोग करता है, इसलिए टिप्पणियाँ और अंत में लगी कॉमा त्रुटि पैदा करती हैं।`,
+      },
+      {
+        q: `संख्या जैसी दिखने वाली कुंजियाँ कैसे क्रमबद्ध होती हैं?`,
+        a: `कुंजियाँ स्ट्रिंग के रूप में क्रमबद्ध होती हैं, इसलिए "10" "2" से पहले आता है।`,
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      `الصق JSON في حقل الإدخال، ثم استخدم «تنسيق» للحصول على نتيجة ذات مسافة بادئة، أو «تصغير» للحصول على نسخة مدمجة، أو «فرز المفاتيح» لترتيب مفاتيح الكائنات أبجديًا على كل المستويات (يُحفظ ترتيب المصفوفات). أما «التحقق فقط» فيفحص الإدخال دون تغيير المخرجات. يمكن أن تكون المسافة البادئة مسافتين أو 4 مسافات أو علامات تبويب.`,
+    ],
+    notes: [
+      `يعمل كل شيء في متصفحك؛ ولا يُرسل JSON الخاص بك إلى خادم أبدًا. تعرض أخطاء الصياغة رسالة محلل JSON الخاص بالمتصفح نفسه. قد تستغرق المستندات الكبيرة جدًا بعض الوقت لتنسيقها.`,
+    ],
+    faq: [
+      {
+        q: `هل يمكنه تنسيق JSON الذي يحتوي على تعليقات (JSONC)؟`,
+        a: `لا. يستخدم محلل JSON القياسي، لذا تؤدي التعليقات والفواصل الزائدة في النهاية إلى خطأ.`,
+      },
+      {
+        q: `كيف تُفرز المفاتيح التي تبدو كأرقام؟`,
+        a: `تُفرز المفاتيح كسلاسل نصية، لذا يأتي "10" قبل "2".`,
+      },
+    ],
+  },
+  id: {
+    howto: [
+      `Tempelkan JSON ke kolom masukan, lalu gunakan Format untuk hasil yang rapi dengan indentasi, Perkecil untuk versi ringkas, atau Urutkan kunci untuk mengurutkan kunci objek menurut abjad di setiap tingkat (urutan array tetap dipertahankan). Validasi saja hanya memeriksa masukan tanpa mengubah keluaran. Indentasi dapat berupa 2 spasi, 4 spasi, atau tab.`,
+    ],
+    notes: [
+      `Semuanya berjalan di browser Anda; JSON Anda tidak pernah dikirim ke server. Kesalahan sintaks menampilkan pesan dari pengurai JSON browser itu sendiri. Dokumen yang sangat besar mungkin memerlukan waktu sejenak untuk diformat.`,
+    ],
+    faq: [
+      {
+        q: `Bisakah memformat JSON dengan komentar (JSONC)?`,
+        a: `Tidak. Alat ini menggunakan pengurai JSON standar, jadi komentar dan koma di akhir akan menimbulkan kesalahan.`,
+      },
+      {
+        q: `Bagaimana kunci yang terlihat seperti angka diurutkan?`,
+        a: `Kunci diurutkan sebagai string, jadi "10" muncul sebelum "2".`,
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <JsonFormatter client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

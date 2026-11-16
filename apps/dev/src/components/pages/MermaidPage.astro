@@ -1,0 +1,125 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MermaidEditor from "../MermaidEditor.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("mermaid-editor")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: ["Write a diagram in Mermaid syntax and press Render to preview it as SVG. Flowchart, sequence diagram and class diagram examples are included so you can start by editing them. Download SVG saves the finished diagram as a file. Syntax errors show Mermaid's own error message."],
+    notes: ["Rendering happens in your browser; your diagram source is never sent to a server. Mermaid is initialized with securityLevel \"strict\", so HTML labels and click events inside diagrams are disabled."],
+    faq: [{ q: "Which diagram types are supported?", a: "Anything Mermaid supports: flowcharts, sequence diagrams, class diagrams, state diagrams, Gantt charts and more." }, { q: "Can I export a PNG?", a: "This tool exports SVG only. SVG scales without quality loss and can be embedded directly in web pages." }],
+  },
+  ja: {
+    howto: ["Mermaidの記法で図を書いて「描画」を押すと、SVGとしてプレビューされます。フローチャート、シーケンス図、クラス図のサンプルが用意されているので、書き換えながら試せます。完成した図は「SVGをダウンロード」でファイルとして保存できます。文法エラーがある場合はMermaidのエラーメッセージが表示されます。"],
+    notes: ["描画はブラウザ内で行われ、入力がサーバーへ送信されることはありません。Mermaidは securityLevel: \"strict\" で初期化しているため、図の中のHTMLラベルやクリックイベントは無効化されます。"],
+    faq: [{ q: "対応している図の種類は？", a: "Mermaidが対応する図（フローチャート、シーケンス図、クラス図、状態遷移図、ガントチャートなど）を描画できます。" }, { q: "PNGで保存できますか？", a: "このツールはSVGのみです。SVGは拡大しても劣化せず、そのままWebページにも貼れます。" }],
+  },
+  es: {
+    howto: ["Escribe un diagrama en sintaxis Mermaid y pulsa Renderizar para previsualizarlo como SVG. Se incluyen ejemplos de diagrama de flujo, diagrama de secuencia y diagrama de clases para que puedas empezar editándolos. Descargar SVG guarda el diagrama terminado como archivo. Los errores de sintaxis muestran el mensaje de error propio de Mermaid."],
+    notes: ["La renderización se realiza en tu navegador; el código de tu diagrama nunca se envía a un servidor. Mermaid se inicializa con securityLevel \"strict\", por lo que las etiquetas HTML y los eventos de clic dentro de los diagramas están deshabilitados."],
+    faq: [{ q: "¿Qué tipos de diagramas se admiten?", a: "Todo lo que admite Mermaid: diagramas de flujo, diagramas de secuencia, diagramas de clases, diagramas de estado, diagramas de Gantt y más." }, { q: "¿Puedo exportar un PNG?", a: "Esta herramienta exporta solo SVG. SVG se escala sin pérdida de calidad y puede incrustarse directamente en páginas web." }],
+  },
+  fr: {
+    howto: ["Écrivez un diagramme en syntaxe Mermaid et cliquez sur Rendre pour l'apercevoir en SVG. Des exemples d'organigramme, de diagramme de séquence et de diagramme de classes sont inclus pour que vous puissiez commencer par les modifier. Télécharger le SVG enregistre le diagramme terminé sous forme de fichier. Les erreurs de syntaxe affichent le message d'erreur propre à Mermaid."],
+    notes: ["Le rendu s'effectue dans votre navigateur ; le code de votre diagramme n'est jamais envoyé à un serveur. Mermaid est initialisé avec securityLevel \"strict\", donc les étiquettes HTML et les événements de clic dans les diagrammes sont désactivés."],
+    faq: [{ q: "Quels types de diagrammes sont pris en charge ?", a: "Tout ce que Mermaid prend en charge : organigrammes, diagrammes de séquence, diagrammes de classes, diagrammes d'états, diagrammes de Gantt et plus encore." }, { q: "Puis-je exporter un PNG ?", a: "Cet outil n'exporte qu'en SVG. Le SVG se redimensionne sans perte de qualité et peut être intégré directement dans des pages web." }],
+  },
+  de: {
+    howto: ["Schreibe ein Diagramm in Mermaid-Syntax und klicke auf „Rendern“, um es als SVG in der Vorschau zu sehen. Beispiele für Flussdiagramm, Sequenzdiagramm und Klassendiagramm sind enthalten, sodass du mit deren Bearbeitung beginnen kannst. „SVG herunterladen“ speichert das fertige Diagramm als Datei. Syntaxfehler zeigen Mermaids eigene Fehlermeldung."],
+    notes: ["Das Rendern erfolgt in deinem Browser; dein Diagrammquelltext wird nie an einen Server gesendet. Mermaid wird mit securityLevel \"strict\" initialisiert, sodass HTML-Labels und Klickereignisse in Diagrammen deaktiviert sind."],
+    faq: [{ q: "Welche Diagrammtypen werden unterstützt?", a: "Alles, was Mermaid unterstützt: Flussdiagramme, Sequenzdiagramme, Klassendiagramme, Zustandsdiagramme, Gantt-Diagramme und mehr." }, { q: "Kann ich ein PNG exportieren?", a: "Dieses Tool exportiert nur SVG. SVG skaliert ohne Qualitätsverlust und kann direkt in Webseiten eingebettet werden." }],
+  },
+  "pt-BR": {
+    howto: ["Escreva um diagrama em sintaxe Mermaid e pressione Renderizar para pré-visualizá-lo como SVG. Exemplos de fluxograma, diagrama de sequência e diagrama de classes estão incluídos para você começar editando-os. Baixar SVG salva o diagrama concluído como arquivo. Erros de sintaxe mostram a mensagem de erro do próprio Mermaid."],
+    notes: ["A renderização acontece no seu navegador; o código do seu diagrama nunca é enviado a um servidor. O Mermaid é inicializado com securityLevel \"strict\", portanto rótulos HTML e eventos de clique dentro dos diagramas são desativados."],
+    faq: [{ q: "Quais tipos de diagrama são compatíveis?", a: "Tudo o que o Mermaid suporta: fluxogramas, diagramas de sequência, diagramas de classes, diagramas de estado, gráficos de Gantt e muito mais." }, { q: "Posso exportar um PNG?", a: "Esta ferramenta exporta apenas SVG. O SVG é dimensionado sem perda de qualidade e pode ser incorporado diretamente em páginas da web." }],
+  },
+  ko: {
+    howto: ["Mermaid 문법으로 다이어그램을 작성하고 '그리기'를 누르면 SVG로 미리보기가 표시됩니다. 순서도, 시퀀스 다이어그램, 클래스 다이어그램 예제가 포함되어 있어 수정하면서 시작할 수 있습니다. 'SVG 다운로드'로 완성된 다이어그램을 파일로 저장할 수 있습니다. 문법 오류가 있으면 Mermaid 자체 오류 메시지가 표시됩니다."],
+    notes: ["렌더링은 브라우저에서 수행되며, 다이어그램 소스가 서버로 전송되는 일은 없습니다. Mermaid는 securityLevel: \"strict\"로 초기화되므로 다이어그램 안의 HTML 라벨과 클릭 이벤트는 비활성화됩니다."],
+    faq: [{ q: "지원하는 다이어그램 종류는 무엇인가요?", a: "Mermaid가 지원하는 모든 도표(순서도, 시퀀스 다이어그램, 클래스 다이어그램, 상태 다이어그램, 간트 차트 등)를 그릴 수 있습니다." }, { q: "PNG로 저장할 수 있나요?", a: "이 도구는 SVG만 지원합니다. SVG는 확대해도 품질이 떨어지지 않으며 웹페이지에 바로 삽입할 수 있습니다." }],
+  },
+  "zh-Hans": {
+    howto: ["用 Mermaid 语法编写图表并点击“渲染”，即可将其预览为 SVG。内置了流程图、时序图和类图示例，你可以从修改它们开始。“下载 SVG”可将完成的图表保存为文件。语法错误会显示 Mermaid 自身的错误消息。"],
+    notes: ["渲染在浏览器中进行；你的图表源码绝不会发送到服务器。Mermaid 以 securityLevel \"strict\" 初始化，因此图表内的 HTML 标签和点击事件会被禁用。"],
+    faq: [{ q: "支持哪些图表类型？", a: "Mermaid 支持的所有类型：流程图、时序图、类图、状态图、甘特图等。" }, { q: "可以导出 PNG 吗？", a: "此工具仅导出 SVG。SVG 缩放时不会损失质量，并且可以直接嵌入网页。" }],
+  },
+  "zh-Hant": {
+    howto: ["用 Mermaid 語法編寫圖表並點擊「彩現」，即可將其預覽為 SVG。內建了流程圖、循序圖和類別圖範例，你可以從修改它們開始。「下載 SVG」可將完成的圖表儲存為檔案。語法錯誤會顯示 Mermaid 本身的錯誤訊息。"],
+    notes: ["彩現在瀏覽器中進行；你的圖表原始碼絕不會傳送到伺服器。Mermaid 以 securityLevel \"strict\" 初始化，因此圖表內的 HTML 標籤和點擊事件會被停用。"],
+    faq: [{ q: "支援哪些圖表類型？", a: "Mermaid 支援的所有類型：流程圖、循序圖、類別圖、狀態圖、甘特圖等。" }, { q: "可以匯出 PNG 嗎？", a: "此工具僅匯出 SVG。SVG 縮放時不會損失品質，並且可以直接嵌入網頁。" }],
+  },
+  hi: {
+    howto: ["Mermaid सिंटैक्स में आरेख लिखें और SVG के रूप में पूर्वावलोकन करने के लिए 'रेंडर करें' दबाएँ। फ़्लोचार्ट, अनुक्रम आरेख और वर्ग आरेख के उदाहरण शामिल हैं ताकि आप उन्हें संपादित करके शुरुआत कर सकें। 'SVG डाउनलोड करें' तैयार आरेख को फ़ाइल के रूप में सहेजता है। सिंटैक्स त्रुटियाँ Mermaid का अपना त्रुटि संदेश दिखाती हैं।"],
+    notes: ["रेंडरिंग आपके ब्राउज़र में होती है; आपके आरेख का स्रोत कभी सर्वर पर नहीं भेजा जाता। Mermaid को securityLevel \"strict\" के साथ आरंभ किया गया है, इसलिए आरेखों के अंदर HTML लेबल और क्लिक इवेंट अक्षम हैं।"],
+    faq: [{ q: "किस प्रकार के आरेख समर्थित हैं?", a: "Mermaid जो कुछ भी समर्थित करता है: फ़्लोचार्ट, अनुक्रम आरेख, वर्ग आरेख, अवस्था आरेख, Gantt चार्ट और बहुत कुछ।" }, { q: "क्या मैं PNG निर्यात कर सकता हूँ?", a: "यह टूल केवल SVG निर्यात करता है। SVG गुणवत्ता खोए बिना स्केल होता है और सीधे वेब पेजों में एम्बेड किया जा सकता है।" }],
+  },
+  ar: {
+    howto: ["اكتب مخططًا بصيغة Mermaid واضغط 'عرض' لمعاينته بصيغة SVG. تتضمن أمثلة لمخطط انسيابي ومخطط تسلسل ومخطط فئات لتبدأ بتحريرها. يحفظ 'تنزيل SVG' المخطط المكتمل كملف. تُظهر أخطاء الصياغة رسالة خطأ Mermaid نفسها."],
+    notes: ["يتم العرض في متصفحك؛ ولا يُرسل مصدر مخططك أبدًا إلى خادم. تتم تهيئة Mermaid باستخدام securityLevel \"strict\"، لذا تُعطَّل تسميات HTML وأحداث النقر داخل المخططات."],
+    faq: [{ q: "ما أنواع المخططات المدعومة؟", a: "كل ما يدعمه Mermaid: المخططات الانسيابية، ومخططات التسلسل، ومخططات الفئات، ومخططات الحالة، ومخططات Gantt، والمزيد." }, { q: "هل يمكنني تصدير PNG؟", a: "تصدّر هذه الأداة SVG فقط. يتدرج SVG دون فقدان الجودة ويمكن تضمينه مباشرة في صفحات الويب." }],
+  },
+  id: {
+    howto: ["Tulis diagram dalam sintaks Mermaid dan tekan Render untuk mempratinjaunya sebagai SVG. Contoh diagram alir, diagram urutan, dan diagram kelas disertakan agar Anda dapat mulai dengan mengeditnya. Unduh SVG menyimpan diagram yang selesai sebagai file. Kesalahan sintaks menampilkan pesan kesalahan Mermaid sendiri."],
+    notes: ["Rendering dilakukan di browser Anda; sumber diagram Anda tidak pernah dikirim ke server. Mermaid diinisialisasi dengan securityLevel \"strict\", sehingga label HTML dan peristiwa klik di dalam diagram dinonaktifkan."],
+    faq: [{ q: "Jenis diagram apa saja yang didukung?", a: "Apa pun yang didukung Mermaid: diagram alir, diagram urutan, diagram kelas, diagram status, bagan Gantt, dan lainnya." }, { q: "Bisakah saya mengekspor PNG?", a: "Alat ini hanya mengekspor SVG. SVG dapat diskalakan tanpa kehilangan kualitas dan dapat disematkan langsung di halaman web." }],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MermaidEditor client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

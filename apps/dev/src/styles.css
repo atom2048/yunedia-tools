@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "@yunedia/ui/global.css";
+@source "../../../packages/ui/src";
+
+/* CodeArea (components/CodeArea.tsx): a textarea with a synced
+   line-number gutter and an error-line backdrop. The wrapper carries
+   the border/background that .yt-textarea normally provides; the
+   textarea inside is transparent so the backdrop shows through.
+   Line metrics mirror .yt-code (font-size 0.9rem, line-height 1.55)
+   and the .yt-textarea padding (10px 12px). All positioning uses
+   logical properties so the gutter sits on the inline-start side in
+   RTL locales too. */
+.yt-codearea {
+  position: relative;
+  border: 1px solid var(--yt-border);
+  border-radius: 10px;
+  background: var(--yt-bg);
+  overflow: hidden;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.yt-codearea:hover {
+  border-color: color-mix(in srgb, var(--yt-accent) 45%, var(--yt-border));
+}
+.yt-codearea:focus-within {
+  border-color: var(--yt-accent);
+  box-shadow: 0 0 0 3px var(--yt-accent-soft);
+}
+.yt-codearea-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  resize: vertical;
+  border: none;
+  background: transparent;
+  color: var(--yt-text);
+  padding: 10px 12px;
+  padding-inline-start: calc(var(--yt-codearea-gutter, 3ch + 24px) + 12px);
+  white-space: pre;
+  overflow: auto;
+  outline: none;
+}
+.yt-codearea-gutter {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--yt-codearea-gutter, 3ch + 24px);
+  background: var(--yt-bg-soft);
+  border-inline-end: 1px solid var(--yt-border);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.yt-codearea-gutter-scroll {
+  padding-top: 10px;
+  will-change: transform;
+}
+.yt-codearea-num {
+  height: 1.55em;
+  line-height: 1.55;
+  text-align: end;
+  padding-inline-end: 8px;
+  color: var(--yt-text-soft);
+}
+.yt-codearea-num-error {
+  color: var(--yt-danger);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--yt-danger) 14%, transparent);
+}
+.yt-codearea-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* em in .yt-codearea-errorline is relative to this, matching the
+     textarea's .yt-code font-size so line offsets stay exact. */
+  font-size: 0.9rem;
+}
+.yt-codearea-backdrop-scroll {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.yt-codearea-errorline {
+  position: absolute;
+  inset-inline: 0;
+  height: 1.55em;
+  background: color-mix(in srgb, var(--yt-danger) 12%, transparent);
+}

@@ -1,0 +1,255 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MemoryGameTool from "../MemoryGame";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("memory-game")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Choose a board size: 4×3 (6 pairs), 4×4 (8 pairs) or 6×5 (15 pairs).",
+      "Click cards to flip them and find the matching emoji pairs. Flipping two cards counts as one move.",
+      "Matched pairs stay face up; unmatched cards flip back.",
+      "Match them all to see your moves and time. The best (fewest moves) per size is saved.",
+    ],
+    notes:
+      "The layout is shuffled with the Web Crypto API. The timer starts when you flip the first card. Best results are stored only in this browser's localStorage (key: yt-memorygame-best).",
+    faq: [
+      {
+        q: "What if emoji render poorly on my device?",
+        a: "Emoji appearance depends on your device and OS fonts. Even if a glyph looks different from another platform, identical emoji always form a pair.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "盤面の大きさを選ぶ（4×3＝6ペア、4×4＝8ペア、6×5＝15ペア）。",
+      "カードをクリックしてめくり、同じ絵文字のペアを探す。2枚めくると1手と数える。",
+      "ペアがそろったカードは表向きのまま残り、外れたカードは戻る。",
+      "全部そろうと手数と時間が表示され、大きさごとのベスト（最少手数）が保存される。",
+    ],
+    notes:
+      "カードの配置は Web Crypto API の乱数でシャッフルされる。タイマーは最初のカードをめくったときに始まる。ベスト記録はこのブラウザの localStorage（キー：yt-memorygame-best）にのみ保存される。",
+    faq: [
+      {
+        q: "絵文字が見づらい端末では？",
+        a: "絵文字の見た目は端末やOSのフォントに依存する。表示自体が崩れる場合でも、同じ絵文字同士がペアになる仕組みは変わらない。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un tamaño de tablero: 4×3 (6 parejas), 4×4 (8 parejas) o 6×5 (15 parejas).",
+      "Haz clic en las cartas para voltearlas y encontrar las parejas de emoji iguales. Voltear dos cartas cuenta como un movimiento.",
+      "Las parejas acertadas quedan boca arriba; las demás se dan la vuelta.",
+      "Empareja todas para ver tus movimientos y tu tiempo. Se guarda el mejor resultado (menos movimientos) por tamaño.",
+    ],
+    notes:
+      "La disposición se mezcla con la API Web Crypto. El temporizador empieza cuando volteas la primera carta. Los mejores resultados se guardan solo en el localStorage de este navegador (clave: yt-memorygame-best).",
+    faq: [
+      {
+        q: "¿Y si los emoji se ven mal en mi dispositivo?",
+        a: "El aspecto de los emoji depende de las fuentes de tu dispositivo y sistema operativo. Aunque un glifo se vea distinto en otra plataforma, los emoji idénticos siempre forman una pareja.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une taille de plateau : 4×3 (6 paires), 4×4 (8 paires) ou 6×5 (15 paires).",
+      "Cliquez sur les cartes pour les retourner et trouver les paires d'emoji identiques. Retourner deux cartes compte pour un coup.",
+      "Les paires trouvées restent face visible ; les autres se retournent.",
+      "Appariez-les toutes pour voir vos coups et votre temps. Le meilleur résultat (moins de coups) par taille est enregistré.",
+    ],
+    notes:
+      "La disposition est mélangée avec l'API Web Crypto. Le chronomètre démarre quand vous retournez la première carte. Les meilleurs résultats sont stockés uniquement dans le localStorage de ce navigateur (clé : yt-memorygame-best).",
+    faq: [
+      {
+        q: "Et si les emoji s'affichent mal sur mon appareil ?",
+        a: "L'apparence des emoji dépend des polices de votre appareil et de votre système. Même si un glyphe diffère d'une plateforme à l'autre, des emoji identiques forment toujours une paire.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle eine Spielfeldgröße: 4×3 (6 Paare), 4×4 (8 Paare) oder 6×5 (15 Paare).",
+      "Klicke auf Karten, um sie umzudrehen und die passenden Emoji-Paare zu finden. Zwei Karten umzudrehen zählt als ein Zug.",
+      "Gefundene Paare bleiben offen; nicht passende Karten drehen sich zurück.",
+      "Finde alle Paare, um deine Züge und Zeit zu sehen. Das beste Ergebnis (wenigste Züge) pro Größe wird gespeichert.",
+    ],
+    notes:
+      "Das Layout wird mit der Web Crypto API gemischt. Der Timer startet, wenn du die erste Karte umdrehst. Beste Ergebnisse werden nur im localStorage dieses Browsers gespeichert (Schlüssel: yt-memorygame-best).",
+    faq: [
+      {
+        q: "Was, wenn Emojis auf meinem Gerät schlecht dargestellt werden?",
+        a: "Das Aussehen von Emojis hängt von den Schriften deines Geräts und Systems ab. Auch wenn eine Glyphe auf einer anderen Plattform anders aussieht, bilden identische Emojis immer ein Paar.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um tamanho de tabuleiro: 4×3 (6 pares), 4×4 (8 pares) ou 6×5 (15 pares).",
+      "Clique nas cartas para virá-las e encontrar os pares de emoji iguais. Virar duas cartas conta como uma jogada.",
+      "Os pares combinados ficam virados para cima; as demais cartas voltam.",
+      "Combine todas para ver suas jogadas e seu tempo. O melhor resultado (menos jogadas) por tamanho é salvo.",
+    ],
+    notes:
+      "O layout é embaralhado com a API Web Crypto. O cronômetro começa quando você vira a primeira carta. Os melhores resultados são armazenados apenas no localStorage deste navegador (chave: yt-memorygame-best).",
+    faq: [
+      {
+        q: "E se os emojis aparecerem mal no meu dispositivo?",
+        a: "A aparência dos emojis depende das fontes do seu dispositivo e sistema operacional. Mesmo que um glifo pareça diferente em outra plataforma, emojis idênticos sempre formam um par.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "보드 크기를 고릅니다: 4×3(6쌍), 4×4(8쌍), 6×5(15쌍).",
+      "카드를 클릭해 뒤집으며 같은 이모지 쌍을 찾습니다. 카드 2장을 뒤집으면 1회로 셉니다.",
+      "맞춘 쌍은 앞면인 채로 남고, 틀린 카드는 다시 뒤집힙니다.",
+      "전부 맞추면 횟수와 시간이 표시되고, 크기별 베스트(최소 횟수)가 저장됩니다.",
+    ],
+    notes:
+      "배치는 Web Crypto API 난수로 섞입니다. 타이머는 첫 카드를 뒤집는 순간 시작됩니다. 베스트 기록은 이 브라우저의 localStorage(키: yt-memorygame-best)에만 저장됩니다.",
+    faq: [
+      {
+        q: "이모지가 기기에서 잘 안 보이면?",
+        a: "이모지의 모습은 기기와 OS의 글꼴에 따라 달라집니다. 다른 플랫폼과 모양이 달라도, 같은 이모지끼리 쌍이 되는 구조는 변하지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择棋盘大小：4×3（6 对）、4×4（8 对）或 6×5（15 对）。",
+      "点击卡片翻开，寻找相同的表情符号对。翻开两张卡计为一步。",
+      "配对成功的卡片保持正面朝上；未配对的卡片翻回去。",
+      "全部配对后可查看步数和时间。每个大小的最佳成绩（最少步数）会被保存。",
+    ],
+    notes:
+      "布局由 Web Crypto API 洗牌。计时器在你翻开第一张卡时启动。最佳成绩仅保存在本浏览器的 localStorage 中（键：yt-memorygame-best）。",
+    faq: [
+      {
+        q: "如果表情符号在我的设备上显示不佳怎么办？",
+        a: "表情符号的外观取决于你的设备和操作系统字体。即使某个字形在其他平台上看起来不同，相同的表情符号始终构成一对。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇棋盤大小：4×3（6 對）、4×4（8 對）或 6×5（15 對）。",
+      "點擊卡片翻開，尋找相同的表情符號對。翻開兩張卡計為一步。",
+      "配對成功的卡片保持正面朝上；未配對的卡片翻回去。",
+      "全部配對後可查看步數和時間。每個大小的最佳成績（最少步數）會被保存。",
+    ],
+    notes:
+      "佈局由 Web Crypto API 洗牌。計時器在你翻開第一張卡時啟動。最佳成績僅保存在本瀏覽器的 localStorage 中（鍵：yt-memorygame-best）。",
+    faq: [
+      {
+        q: "如果表情符號在我的裝置上顯示不佳怎麼辦？",
+        a: "表情符號的外觀取決於你的裝置和作業系統字體。即使某個字形在其他平台上看起來不同，相同的表情符號始終構成一對。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "बोर्ड का आकार चुनें: 4×3 (6 जोड़ियां), 4×4 (8 जोड़ियां) या 6×5 (15 जोड़ियां)।",
+      "कार्डों पर क्लिक करके उन्हें पलटें और मेल खाती इमोजी जोड़ियां खोजें। दो कार्ड पलटना एक चाल गिना जाता है।",
+      "मिलान हुई जोड़ियां ऊपर की ओर खुली रहती हैं; बेमेल कार्ड वापस पलट जाते हैं।",
+      "सभी को मिलाकर अपनी चालें और समय देखें। आकार के अनुसार सर्वश्रेष्ठ (सबसे कम चालें) सहेजा जाता है।",
+    ],
+    notes:
+      "लेआउट Web Crypto API से मिलाया जाता है। टाइमर तब शुरू होता है जब आप पहला कार्ड पलटते हैं। सर्वश्रेष्ठ परिणाम केवल इस ब्राउज़र के localStorage में संग्रहीत होते हैं (कुंजी: yt-memorygame-best)।",
+    faq: [
+      {
+        q: "अगर मेरे डिवाइस पर इमोजी ठीक से न दिखें तो?",
+        a: "इमोजी का रूप आपके डिवाइस और OS फ़ॉन्ट पर निर्भर करता है। भले ही कोई ग्लिफ़ दूसरे प्लेटफ़ॉर्म पर अलग दिखे, समान इमोजी हमेशा एक जोड़ी बनाते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر حجم اللوحة: 4×3 (6 أزواج)، 4×4 (8 أزواج) أو 6×5 (15 زوجًا).",
+      "انقر على البطاقات لقلبها والعثور على أزواج الإيموجي المتطابقة. قلب بطاقتين يُحسب حركة واحدة.",
+      "الأزواج المتطابقة تبقى مكشوفة؛ والبطاقات غير المتطابقة تنقلب مجددًا.",
+      "طابقها كلها لترى حركاتك ووقتك. يُحفظ أفضل نتيجة (أقل حركات) لكل حجم.",
+    ],
+    notes:
+      "يُخلط التخطيط بواجهة Web Crypto. يبدأ المؤقّت عندما تقلب البطاقة الأولى. تُحفظ أفضل النتائج فقط في localStorage في هذا المتصفح (المفتاح: yt-memorygame-best).",
+    faq: [
+      {
+        q: "ماذا لو ظهرت الإيموجي بشكل سيئ على جهازي؟",
+        a: "يعتمد مظهر الإيموجي على خطوط جهازك ونظام التشغيل. حتى لو بدا الرمز مختلفًا عن منصة أخرى، فإن الإيموجي المتطابقة دائمًا تشكل زوجًا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih ukuran papan: 4×3 (6 pasang), 4×4 (8 pasang) atau 6×5 (15 pasang).",
+      "Klik kartu untuk membaliknya dan temukan pasangan emoji yang cocok. Membalik dua kartu dihitung sebagai satu langkah.",
+      "Pasangan yang cocok tetap terbuka; kartu yang tidak cocok berbalik lagi.",
+      "Cocokkan semuanya untuk melihat langkah dan waktumu. Hasil terbaik (langkah paling sedikit) per ukuran disimpan.",
+    ],
+    notes:
+      "Tata letak diacak dengan Web Crypto API. Timer dimulai saat kamu membalik kartu pertama. Hasil terbaik hanya disimpan di localStorage browser ini (kunci: yt-memorygame-best).",
+    faq: [
+      {
+        q: "Bagaimana jika emoji tampil buruk di perangkat saya?",
+        a: "Tampilan emoji bergantung pada font perangkat dan OS kamu. Meskipun sebuah glif terlihat berbeda dari platform lain, emoji yang identik selalu membentuk pasangan.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MemoryGameTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

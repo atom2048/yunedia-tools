@@ -1,0 +1,398 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import AssetTracker from "../AssetTracker.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("asset-tracker")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://finance.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+interface PageContent {
+  howto: string[];
+  notes: string;
+  faq: { q: string; a: string }[];
+}
+
+const content: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Use “Add an entry” to record an account or holding with its name, type and current amount. Amounts are typed in by hand from values you check yourself — no stock or crypto prices are ever fetched automatically.",
+      "When a balance changes, use “Edit” on the entry to update its amount. The total balance, per-type subtotals, the allocation donut and the percentage table are recalculated automatically.",
+      "“Export JSON” saves all entries to a file for backup or for moving to another device. “Import JSON” replaces every current entry, so a confirmation step is shown before anything is overwritten.",
+    ],
+    notes:
+      "This is a personal ledger for your own records, not financial advice. It is not connected to any bank, broker or exchange, and no balance is ever synced automatically. Amounts are stored exactly as typed, and changing the currency setting does not convert them — it only changes the label shown. Entries are stored only in this browser on this device (IndexedDB) and are never sent to a server. Clearing your browser data deletes them, so export a JSON backup of anything you want to keep.",
+    faq: [
+      {
+        q: "Where is my data stored?",
+        a: "Only in this browser's IndexedDB on this device. Nothing is sent to a server or synced to other devices. To move your data, export it as JSON here and import it on the other device.",
+      },
+      {
+        q: "Are stock or crypto prices updated automatically?",
+        a: "No. This tool fetches no market data at all, and every amount stays exactly as you typed it. To reflect a current valuation, edit the entry with the amount you have checked yourself.",
+      },
+      {
+        q: "Does changing the currency convert my amounts?",
+        a: "No. Amounts are stored as plain numbers, so the currency setting only changes the label and number formatting. If you track assets in more than one currency, write the currency in the entry name or note so the figures stay meaningful.",
+      },
+      {
+        q: "Is this financial advice?",
+        a: "No. This tool only helps you organize records of your own money. It makes no product recommendations and gives no buying or selling advice.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「項目を追加」に口座や保有資産の名前、種別、現在の金額を入力して追加します。金額は自分で確認した値を手入力するもので、株価や暗号資産の価格が自動で取得されることはありません。",
+      "金額が変わったら、各項目の「編集」から金額を更新します。合計残高、種別ごとの小計、配分のドーナツチャートと割合表は自動で再計算されます。",
+      "「JSONを書き出す」で全項目をファイルに保存でき、バックアップや別の端末への移行に使えます。「JSONを読み込む」と現在の項目はすべて置き換えられるため、実行前に確認画面が表示されます。",
+    ],
+    notes:
+      "これは個人用の記録帳であり、金融アドバイスではありません。銀行・証券会社・取引所とは一切連携しておらず、残高が自動で同期されることもありません。金額は入力した数値そのままで、通貨設定を変えても換算は行われません（表示ラベルが変わるだけです）。データはこの端末のブラウザ内（IndexedDB）にのみ保存され、サーバーへ送信されることはありません。ブラウザのデータを消去すると項目も消えるため、大切な記録はJSON書き出しでバックアップしてください。",
+    faq: [
+      {
+        q: "データはどこに保存されますか？",
+        a: "この端末のブラウザの IndexedDB にのみ保存されます。サーバーへの送信や、他の端末との同期は行われません。別の端末で使いたい場合は、JSON書き出しと読み込みで移してください。",
+      },
+      {
+        q: "株価や暗号資産の価格は自動で更新されますか？",
+        a: "されません。市場データは一切取得しておらず、金額はあなたが入力した値のままです。最新の評価額にしたい場合は、自分で確認した金額に編集してください。",
+      },
+      {
+        q: "通貨を変更すると金額は換算されますか？",
+        a: "換算されません。金額は通貨を意識せずに数値として保存されているため、通貨設定は表示ラベルと桁区切り・小数桁の書式を変えるだけです。複数通貨の資産を分けて管理したい場合は、項目名やメモに通貨を書いておくことをおすすめします。",
+      },
+      {
+        q: "これは投資のアドバイスになりますか？",
+        a: "なりません。このツールは自分のお金の記録を整理するためのもので、商品の推奨や売買の助言は一切行いません。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Usa «Añadir una entrada» para registrar una cuenta o un activo con su nombre, tipo e importe actual. Los importes se escriben a mano a partir de valores que compruebas tú mismo: nunca se obtienen automáticamente precios de acciones ni de criptomonedas.",
+      "Cuando cambie un saldo, usa «Editar» en la entrada para actualizar su importe. El saldo total, los subtotales por tipo, el gráfico de anillo de distribución y la tabla de porcentajes se recalculan automáticamente.",
+      "«Exportar JSON» guarda todas las entradas en un archivo para hacer una copia de seguridad o trasladarlas a otro dispositivo. «Importar JSON» reemplaza todas las entradas actuales, por lo que se muestra un paso de confirmación antes de sobrescribir nada.",
+    ],
+    notes:
+      "Esto es un registro personal para tus propias anotaciones, no es asesoramiento financiero. No está conectado a ningún banco, bróker ni plataforma de intercambio, y ningún saldo se sincroniza automáticamente. Los importes se guardan exactamente como los escribes, y cambiar el ajuste de moneda no los convierte: solo cambia la etiqueta mostrada. Las entradas se guardan únicamente en este navegador en este dispositivo (IndexedDB) y nunca se envían a un servidor. Si borras los datos del navegador, se eliminarán, así que exporta una copia de seguridad en JSON de todo lo que quieras conservar.",
+    faq: [
+      {
+        q: "¿Dónde se guardan mis datos?",
+        a: "Solo en el IndexedDB de este navegador en este dispositivo. Nada se envía a un servidor ni se sincroniza con otros dispositivos. Para trasladar tus datos, expórtalos como JSON aquí e impórtalos en el otro dispositivo.",
+      },
+      {
+        q: "¿Los precios de acciones o criptomonedas se actualizan automáticamente?",
+        a: "No. Esta herramienta no obtiene ningún dato de mercado, y cada importe permanece exactamente como lo escribiste. Para reflejar una valoración actual, edita la entrada con el importe que hayas comprobado tú mismo.",
+      },
+      {
+        q: "¿Cambiar la moneda convierte mis importes?",
+        a: "No. Los importes se guardan como números simples, por lo que el ajuste de moneda solo cambia la etiqueta y el formato de los números. Si registras activos en más de una moneda, escribe la moneda en el nombre o la nota de la entrada para que las cifras sigan teniendo sentido.",
+      },
+      {
+        q: "¿Esto es asesoramiento financiero?",
+        a: "No. Esta herramienta solo te ayuda a organizar los registros de tu propio dinero. No hace recomendaciones de productos ni da consejos de compra o venta.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Utilisez « Ajouter une entrée » pour enregistrer un compte ou un actif avec son nom, son type et son montant actuel. Les montants sont saisis à la main à partir de valeurs que vous vérifiez vous-même — aucun cours d'action ou de cryptomonnaie n'est jamais récupéré automatiquement.",
+      "Lorsqu'un solde change, utilisez « Modifier » sur l'entrée pour mettre à jour son montant. Le solde total, les sous-totaux par type, le graphique en anneau de répartition et le tableau des pourcentages sont recalculés automatiquement.",
+      "« Exporter en JSON » enregistre toutes les entrées dans un fichier, pour les sauvegarder ou les transférer vers un autre appareil. « Importer un JSON » remplace toutes les entrées actuelles ; une étape de confirmation s'affiche donc avant tout écrasement.",
+    ],
+    notes:
+      "Il s'agit d'un registre personnel pour vos propres notes, et non de conseils financiers. Il n'est connecté à aucune banque, aucun courtier ni aucune plateforme d'échange, et aucun solde n'est jamais synchronisé automatiquement. Les montants sont enregistrés exactement tels que vous les saisissez, et changer le réglage de devise ne les convertit pas — seule l'étiquette affichée change. Les entrées sont conservées uniquement dans ce navigateur sur cet appareil (IndexedDB) et ne sont jamais envoyées à un serveur. Effacer les données de votre navigateur les supprime ; exportez donc une sauvegarde JSON de tout ce que vous souhaitez conserver.",
+    faq: [
+      {
+        q: "Où mes données sont-elles conservées ?",
+        a: "Uniquement dans l'IndexedDB de ce navigateur, sur cet appareil. Rien n'est envoyé à un serveur ni synchronisé avec d'autres appareils. Pour déplacer vos données, exportez-les au format JSON ici, puis importez-les sur l'autre appareil.",
+      },
+      {
+        q: "Les cours des actions ou des cryptomonnaies sont-ils mis à jour automatiquement ?",
+        a: "Non. Cet outil ne récupère aucune donnée de marché, et chaque montant reste exactement tel que vous l'avez saisi. Pour refléter une valorisation actuelle, modifiez l'entrée avec le montant que vous avez vérifié vous-même.",
+      },
+      {
+        q: "Changer de devise convertit-il mes montants ?",
+        a: "Non. Les montants sont enregistrés comme de simples nombres ; le réglage de devise ne modifie donc que l'étiquette et le format d'affichage des nombres. Si vous suivez des actifs dans plusieurs devises, indiquez la devise dans le nom ou la note de l'entrée pour que les chiffres restent parlants.",
+      },
+      {
+        q: "S'agit-il de conseils financiers ?",
+        a: "Non. Cet outil vous aide uniquement à organiser les relevés de votre propre argent. Il ne recommande aucun produit et ne donne aucun conseil d'achat ou de vente.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Verwende „Eintrag hinzufügen“, um ein Konto oder eine Anlage mit Name, Art und aktuellem Betrag zu erfassen. Beträge werden von Hand aus Werten eingegeben, die du selbst prüfst — Aktien- oder Kryptokurse werden niemals automatisch abgerufen.",
+      "Wenn sich ein Guthaben ändert, aktualisiere den Betrag über „Bearbeiten“ beim Eintrag. Gesamtguthaben, Zwischensummen je Art, das Verteilungs-Donutdiagramm und die Prozentsatztabelle werden automatisch neu berechnet.",
+      "„JSON exportieren“ speichert alle Einträge in einer Datei — zur Sicherung oder für den Umzug auf ein anderes Gerät. „JSON importieren“ ersetzt jeden aktuellen Eintrag, daher wird vor dem Überschreiben eine Bestätigung angezeigt.",
+    ],
+    notes:
+      "Dies ist ein persönliches Verzeichnis für deine eigenen Aufzeichnungen, keine Finanzberatung. Es ist mit keiner Bank, keinem Broker und keiner Börse verbunden, und kein Guthaben wird jemals automatisch synchronisiert. Beträge werden genau so gespeichert, wie du sie eingibst, und das Ändern der Währungseinstellung rechnet sie nicht um — es ändert nur die angezeigte Bezeichnung. Einträge werden nur in diesem Browser auf diesem Gerät (IndexedDB) gespeichert und niemals an einen Server gesendet. Wenn du deine Browserdaten löschst, werden sie gelöscht — exportiere daher eine JSON-Sicherung von allem, was du behalten möchtest.",
+    faq: [
+      {
+        q: "Wo werden meine Daten gespeichert?",
+        a: "Nur in der IndexedDB dieses Browsers auf diesem Gerät. Nichts wird an einen Server gesendet oder mit anderen Geräten synchronisiert. Um deine Daten zu übertragen, exportiere sie hier als JSON und importiere sie auf dem anderen Gerät.",
+      },
+      {
+        q: "Werden Aktien- oder Kryptokurse automatisch aktualisiert?",
+        a: "Nein. Dieses Tool ruft keinerlei Marktdaten ab, und jeder Betrag bleibt genau so, wie du ihn eingegeben hast. Um eine aktuelle Bewertung abzubilden, bearbeite den Eintrag mit dem Betrag, den du selbst geprüft hast.",
+      },
+      {
+        q: "Werden meine Beträge umgerechnet, wenn ich die Währung ändere?",
+        a: "Nein. Beträge werden als einfache Zahlen gespeichert, daher ändert die Währungseinstellung nur die Bezeichnung und die Zahlenformatierung. Wenn du Vermögenswerte in mehr als einer Währung verwaltest, schreibe die Währung in den Namen oder die Notiz des Eintrags, damit die Zahlen aussagekräftig bleiben.",
+      },
+      {
+        q: "Ist das eine Finanzberatung?",
+        a: "Nein. Dieses Tool hilft dir nur, Aufzeichnungen über dein eigenes Geld zu ordnen. Es gibt keine Produktempfehlungen und keine Kauf- oder Verkaufsberatung.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Use “Adicionar um registro” para registrar uma conta ou ativo com nome, tipo e valor atual. Os valores são digitados manualmente a partir de números que você mesmo confere — preços de ações ou criptomoedas nunca são buscados automaticamente.",
+      "Quando um saldo mudar, use “Editar” no registro para atualizar o valor. O saldo total, os subtotais por tipo, o gráfico de rosca de distribuição e a tabela de percentuais são recalculados automaticamente.",
+      "“Exportar JSON” salva todos os registros em um arquivo, para backup ou para transferência a outro dispositivo. “Importar JSON” substitui todos os registros atuais, por isso uma etapa de confirmação é exibida antes de qualquer substituição.",
+    ],
+    notes:
+      "Este é um registro pessoal para suas próprias anotações, não é aconselhamento financeiro. Ele não está conectado a nenhum banco, corretora ou exchange, e nenhum saldo é sincronizado automaticamente. Os valores são armazenados exatamente como você os digita, e alterar a configuração de moeda não os converte — apenas muda o rótulo exibido. Os registros ficam salvos somente neste navegador, neste dispositivo (IndexedDB), e nunca são enviados a um servidor. Limpar os dados do navegador os apaga, portanto exporte um backup em JSON de tudo o que quiser manter.",
+    faq: [
+      {
+        q: "Onde meus dados são armazenados?",
+        a: "Somente no IndexedDB deste navegador, neste dispositivo. Nada é enviado a um servidor nem sincronizado com outros dispositivos. Para mover seus dados, exporte-os como JSON aqui e importe-os no outro dispositivo.",
+      },
+      {
+        q: "Os preços de ações ou criptomoedas são atualizados automaticamente?",
+        a: "Não. Esta ferramenta não busca nenhum dado de mercado, e cada valor permanece exatamente como você o digitou. Para refletir uma avaliação atual, edite o registro com o valor que você mesmo conferiu.",
+      },
+      {
+        q: "Alterar a moeda converte meus valores?",
+        a: "Não. Os valores são armazenados como números simples, portanto a configuração de moeda altera apenas o rótulo e a formatação dos números. Se você acompanha ativos em mais de uma moeda, escreva a moeda no nome ou na observação do registro para que os números continuem fazendo sentido.",
+      },
+      {
+        q: "Isto é aconselhamento financeiro?",
+        a: "Não. Esta ferramenta apenas ajuda você a organizar registros do seu próprio dinheiro. Ela não faz recomendações de produtos nem dá conselhos de compra ou venda.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "“항목 추가”를 사용해 계좌나 보유 자산의 이름, 종류, 현재 금액을 기록합니다. 금액은 직접 확인한 값을 손으로 입력하는 것이며, 주식이나 암호화폐 가격이 자동으로 가져와지는 일은 없습니다.",
+      "잔액이 바뀌면 항목의 “편집”을 사용해 금액을 업데이트합니다. 총 잔액, 종류별 소계, 배분 도넛 차트와 비율 표는 자동으로 다시 계산됩니다.",
+      "“JSON 내보내기”는 모든 항목을 파일로 저장해 백업하거나 다른 기기로 옮길 때 사용할 수 있습니다. “JSON 가져오기”는 현재 항목을 모두 교체하므로, 덮어쓰기 전에 확인 단계가 표시됩니다.",
+    ],
+    notes:
+      "이것은 개인 기록용 장부이며 금융 조언이 아닙니다. 은행, 증권사, 거래소와 전혀 연동되어 있지 않으며 잔액이 자동으로 동기화되는 일도 없습니다. 금액은 입력한 그대로 저장되고, 통화 설정을 바꿔도 환산되지 않으며 표시 라벨만 바뀝니다. 항목은 이 기기의 이 브라우저 안(IndexedDB)에만 저장되며 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 항목도 삭제되므로, 보관하고 싶은 기록은 JSON으로 내보내 백업하세요.",
+    faq: [
+      {
+        q: "데이터는 어디에 저장되나요?",
+        a: "이 기기의 브라우저 IndexedDB에만 저장됩니다. 서버로 전송되거나 다른 기기와 동기화되지 않습니다. 데이터를 옮기려면 여기서 JSON으로 내보낸 뒤 다른 기기에서 가져오세요.",
+      },
+      {
+        q: "주식이나 암호화폐 가격이 자동으로 업데이트되나요?",
+        a: "아니요. 이 도구는 시장 데이터를 전혀 가져오지 않으며, 모든 금액은 입력한 그대로 유지됩니다. 현재 평가액을 반영하려면 직접 확인한 금액으로 항목을 편집하세요.",
+      },
+      {
+        q: "통화를 변경하면 금액이 환산되나요?",
+        a: "아니요. 금액은 일반 숫자로 저장되므로 통화 설정은 라벨과 숫자 서식만 바꿉니다. 여러 통화의 자산을 함께 관리한다면 항목 이름이나 메모에 통화를 적어 두는 것이 좋습니다.",
+      },
+      {
+        q: "이것은 투자 조언인가요?",
+        a: "아니요. 이 도구는 자신의 돈에 대한 기록을 정리하는 데만 도움을 줍니다. 상품을 추천하거나 매수·매도 조언을 하지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "使用“添加记录”来登记账户或持有资产，填写其名称、类型和当前金额。金额是根据您自己核对的数值手动输入的——股票或加密货币的价格永远不会被自动获取。",
+      "当余额发生变化时，使用该记录的“编辑”来更新金额。总余额、各类型小计、分配环形图和百分比表格都会自动重新计算。",
+      "“导出 JSON”会将所有记录保存到文件中，用于备份或转移到另一台设备。“导入 JSON”会替换所有现有记录，因此在覆盖任何内容之前会显示确认步骤。",
+    ],
+    notes:
+      "这是供您个人记录的账本，不是财务建议。它不与任何银行、券商或交易所连接，余额也不会自动同步。金额按您输入的原样保存，更改货币设置不会对其进行换算——只会更改显示的标签。记录仅保存在此设备上此浏览器的 IndexedDB 中，永远不会发送到服务器。清除浏览器数据会将其删除，因此请将想要保留的内容导出为 JSON 备份。",
+    faq: [
+      {
+        q: "我的数据保存在哪里？",
+        a: "仅保存在此设备上此浏览器的 IndexedDB 中。任何内容都不会发送到服务器，也不会同步到其他设备。如需转移数据，请在此处将其导出为 JSON，然后在另一台设备上导入。",
+      },
+      {
+        q: "股票或加密货币价格会自动更新吗？",
+        a: "不会。此工具完全不获取任何市场数据，每个金额都保持您输入的原样。如需反映当前估值，请用您自己核对过的金额编辑该记录。",
+      },
+      {
+        q: "更改货币会换算我的金额吗？",
+        a: "不会。金额以纯数字形式保存，因此货币设置只会更改标签和数字格式。如果您记录多种货币的资产，请在记录名称或备注中写明货币，以便数字保持明确的含义。",
+      },
+      {
+        q: "这是财务建议吗？",
+        a: "不是。此工具仅帮助您整理自己的资金记录。它不推荐任何产品，也不提供买入或卖出建议。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "使用「新增記錄」來登記帳戶或持有資產，填寫其名稱、類型和目前金額。金額是根據您自己核對的數值手動輸入的——股票或加密貨幣的價格永遠不會被自動取得。",
+      "當餘額發生變化時，使用該筆記錄的「編輯」來更新金額。總餘額、各類型小計、分配環形圖和百分比表格都會自動重新計算。",
+      "「匯出 JSON」會將所有記錄儲存到檔案中，用於備份或移轉到另一台裝置。「匯入 JSON」會取代所有現有記錄，因此在覆寫任何內容之前會顯示確認步驟。",
+    ],
+    notes:
+      "這是供您個人記錄的帳本，不是財務建議。它不與任何銀行、券商或交易所連接，餘額也不會自動同步。金額按您輸入的原樣儲存，更改貨幣設定不會對其進行換算——只會更改顯示的標籤。記錄僅保存在此裝置上此瀏覽器的 IndexedDB 中，永遠不會傳送到伺服器。清除瀏覽器資料會將其刪除，因此請將想要保留的內容匯出為 JSON 備份。",
+    faq: [
+      {
+        q: "我的資料保存在哪裡？",
+        a: "僅保存在此裝置上此瀏覽器的 IndexedDB 中。任何內容都不會傳送到伺服器，也不會同步到其他裝置。如需移轉資料，請在此處將其匯出為 JSON，然後在另一台裝置上匯入。",
+      },
+      {
+        q: "股票或加密貨幣價格會自動更新嗎？",
+        a: "不會。此工具完全不取得任何市場資料，每個金額都保持您輸入的原樣。如需反映目前估值，請用您自己核對過的金額編輯該筆記錄。",
+      },
+      {
+        q: "更改貨幣會換算我的金額嗎？",
+        a: "不會。金額以純數字形式儲存，因此貨幣設定只會更改標籤和數字格式。如果您記錄多種貨幣的資產，請在記錄名稱或備註中寫明貨幣，以便數字保持明確的意義。",
+      },
+      {
+        q: "這是財務建議嗎？",
+        a: "不是。此工具僅協助您整理自己的資金記錄。它不推薦任何產品，也不提供買入或賣出建議。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "किसी खाते या संपत्ति को उसके नाम, प्रकार और वर्तमान राशि के साथ दर्ज करने के लिए “प्रविष्टि जोड़ें” का उपयोग करें। राशियाँ उन मानों से हाथ से लिखी जाती हैं जिन्हें आप स्वयं जाँचते हैं — शेयर या क्रिप्टो की कीमतें कभी स्वचालित रूप से नहीं लाई जातीं।",
+      "जब शेष राशि बदले, तो प्रविष्टि पर “संपादित करें” का उपयोग करके उसकी राशि अद्यतित करें। कुल शेष, प्रकार के अनुसार उप-योग, वितरण डोनट चार्ट और प्रतिशत तालिका स्वचालित रूप से पुनः गणना हो जाती है।",
+      "“JSON निर्यात करें” सभी प्रविष्टियों को एक फ़ाइल में सहेजता है, बैकअप के लिए या किसी अन्य डिवाइस पर ले जाने के लिए। “JSON आयात करें” सभी वर्तमान प्रविष्टियों को बदल देता है, इसलिए कुछ भी अधिलेखित होने से पहले एक पुष्टि चरण दिखाया जाता है।",
+    ],
+    notes:
+      "यह आपके अपने रिकॉर्ड के लिए एक व्यक्तिगत बही-खाता है, वित्तीय सलाह नहीं। यह किसी बैंक, ब्रोकर या एक्सचेंज से जुड़ा नहीं है, और कोई शेष राशि कभी स्वचालित रूप से सिंक नहीं होती। राशियाँ ठीक वैसे ही सहेजी जाती हैं जैसे आप उन्हें लिखते हैं, और मुद्रा सेटिंग बदलने से वे परिवर्तित नहीं होतीं — केवल दिखाया जाने वाला लेबल बदलता है। प्रविष्टियाँ केवल इस डिवाइस पर इस ब्राउज़र में (IndexedDB) सहेजी जाती हैं और कभी किसी सर्वर पर नहीं भेजी जातीं। ब्राउज़र डेटा साफ़ करने से वे हट जाएँगी, इसलिए जो कुछ भी आप रखना चाहते हैं उसका JSON बैकअप निर्यात करें।",
+    faq: [
+      {
+        q: "मेरा डेटा कहाँ सहेजा जाता है?",
+        a: "केवल इस डिवाइस पर इस ब्राउज़र के IndexedDB में। कुछ भी किसी सर्वर पर नहीं भेजा जाता और न ही अन्य डिवाइसों से सिंक होता है। अपना डेटा ले जाने के लिए, इसे यहाँ JSON के रूप में निर्यात करें और दूसरे डिवाइस पर आयात करें।",
+      },
+      {
+        q: "क्या शेयर या क्रिप्टो की कीमतें स्वचालित रूप से अद्यतित होती हैं?",
+        a: "नहीं। यह टूल कोई बाज़ार डेटा बिल्कुल नहीं लाता, और हर राशि ठीक वैसे ही रहती है जैसे आपने उसे लिखा था। वर्तमान मूल्यांकन दर्शाने के लिए, प्रविष्टि को उस राशि से संपादित करें जिसे आपने स्वयं जाँचा है।",
+      },
+      {
+        q: "क्या मुद्रा बदलने से मेरी राशियाँ परिवर्तित हो जाती हैं?",
+        a: "नहीं। राशियाँ साधारण संख्याओं के रूप में सहेजी जाती हैं, इसलिए मुद्रा सेटिंग केवल लेबल और संख्या स्वरूपण बदलती है। यदि आप एक से अधिक मुद्राओं में संपत्तियों का हिसाब रखते हैं, तो प्रविष्टि के नाम या टिप्पणी में मुद्रा लिखें ताकि आँकड़े सार्थक बने रहें।",
+      },
+      {
+        q: "क्या यह वित्तीय सलाह है?",
+        a: "नहीं। यह टूल केवल आपके अपने पैसे के रिकॉर्ड व्यवस्थित करने में मदद करता है। यह किसी उत्पाद की सिफ़ारिश नहीं करता और न ही खरीदने या बेचने की सलाह देता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "استخدم «إضافة إدخال» لتسجيل حساب أو أصل باسمه ونوعه ومبلغه الحالي. تُكتب المبالغ يدويًا من قيم تتحقق منها بنفسك — ولا تُجلب أسعار الأسهم أو العملات المشفرة تلقائيًا أبدًا.",
+      "عندما يتغير رصيد ما، استخدم «تعديل» على الإدخال لتحديث مبلغه. يُعاد حساب الرصيد الإجمالي والمجاميع الفرعية حسب النوع ومخطط التوزيع الدائري وجدول النسب المئوية تلقائيًا.",
+      "يحفظ «تصدير JSON» جميع الإدخالات في ملف للنسخ الاحتياطي أو للنقل إلى جهاز آخر. أما «استيراد JSON» فيستبدل كل إدخال حالي، لذا تظهر خطوة تأكيد قبل الكتابة فوق أي شيء.",
+    ],
+    notes:
+      "هذا سجل شخصي لتدويناتك الخاصة، وليس نصيحة مالية. وهو غير متصل بأي بنك أو وسيط أو منصة تداول، ولا تُزامَن أي أرصدة تلقائيًا أبدًا. تُحفظ المبالغ تمامًا كما تكتبها، وتغيير إعداد العملة لا يحوّلها — بل يغيّر فقط التسمية المعروضة. تُحفظ الإدخالات فقط في هذا المتصفح على هذا الجهاز (IndexedDB) ولا تُرسل إلى أي خادم أبدًا. ومسح بيانات المتصفح سيحذفها، لذا صدّر نسخة احتياطية بصيغة JSON لأي شيء تريد الاحتفاظ به.",
+    faq: [
+      {
+        q: "أين تُحفظ بياناتي؟",
+        a: "فقط في IndexedDB الخاص بهذا المتصفح على هذا الجهاز. لا يُرسل أي شيء إلى خادم ولا يُزامَن مع أجهزة أخرى. لنقل بياناتك، صدّرها بصيغة JSON من هنا واستوردها على الجهاز الآخر.",
+      },
+      {
+        q: "هل تُحدَّث أسعار الأسهم أو العملات المشفرة تلقائيًا؟",
+        a: "لا. لا تجلب هذه الأداة أي بيانات سوق على الإطلاق، ويبقى كل مبلغ تمامًا كما كتبته. لعكس تقييم حالي، عدّل الإدخال بالمبلغ الذي تحققت منه بنفسك.",
+      },
+      {
+        q: "هل يؤدي تغيير العملة إلى تحويل مبالغي؟",
+        a: "لا. تُحفظ المبالغ كأرقام بسيطة، لذا فإن إعداد العملة يغيّر فقط التسمية وتنسيق الأرقام. إذا كنت تتابع أصولًا بأكثر من عملة واحدة، فاكتب العملة في اسم الإدخال أو ملاحظته لتبقى الأرقام ذات معنى.",
+      },
+      {
+        q: "هل هذه نصيحة مالية؟",
+        a: "لا. تساعدك هذه الأداة فقط على تنظيم سجلات أموالك الخاصة. وهي لا توصي بأي منتجات ولا تقدم أي نصائح شراء أو بيع.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Gunakan “Tambah entri” untuk mencatat akun atau aset beserta nama, jenis, dan jumlahnya saat ini. Jumlah diketik manual dari nilai yang Anda periksa sendiri — harga saham atau kripto tidak pernah diambil secara otomatis.",
+      "Saat saldo berubah, gunakan “Ubah” pada entri untuk memperbarui jumlahnya. Total saldo, subtotal per jenis, diagram donat alokasi, dan tabel persentase dihitung ulang secara otomatis.",
+      "“Ekspor JSON” menyimpan semua entri ke sebuah file untuk cadangan atau untuk dipindahkan ke perangkat lain. “Impor JSON” mengganti setiap entri saat ini, sehingga langkah konfirmasi ditampilkan sebelum ada yang ditimpa.",
+    ],
+    notes:
+      "Ini adalah buku catatan pribadi untuk catatan Anda sendiri, bukan nasihat keuangan. Alat ini tidak terhubung ke bank, broker, atau bursa mana pun, dan tidak ada saldo yang pernah disinkronkan secara otomatis. Jumlah disimpan persis seperti yang Anda ketik, dan mengubah pengaturan mata uang tidak mengonversinya — hanya mengubah label yang ditampilkan. Entri disimpan hanya di browser ini pada perangkat ini (IndexedDB) dan tidak pernah dikirim ke server. Menghapus data browser akan menghapusnya, jadi ekspor cadangan JSON untuk apa pun yang ingin Anda simpan.",
+    faq: [
+      {
+        q: "Di mana data saya disimpan?",
+        a: "Hanya di IndexedDB browser ini pada perangkat ini. Tidak ada yang dikirim ke server atau disinkronkan ke perangkat lain. Untuk memindahkan data Anda, ekspor sebagai JSON di sini dan impor di perangkat lain.",
+      },
+      {
+        q: "Apakah harga saham atau kripto diperbarui secara otomatis?",
+        a: "Tidak. Alat ini sama sekali tidak mengambil data pasar, dan setiap jumlah tetap persis seperti yang Anda ketik. Untuk mencerminkan valuasi terkini, ubah entri dengan jumlah yang telah Anda periksa sendiri.",
+      },
+      {
+        q: "Apakah mengubah mata uang mengonversi jumlah saya?",
+        a: "Tidak. Jumlah disimpan sebagai angka biasa, sehingga pengaturan mata uang hanya mengubah label dan format angka. Jika Anda mencatat aset dalam lebih dari satu mata uang, tuliskan mata uangnya pada nama atau catatan entri agar angkanya tetap bermakna.",
+      },
+      {
+        q: "Apakah ini nasihat keuangan?",
+        a: "Tidak. Alat ini hanya membantu Anda mengatur catatan uang Anda sendiri. Alat ini tidak memberikan rekomendasi produk maupun saran membeli atau menjual.",
+      },
+    ],
+  },
+};
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <AssetTracker client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((paragraph) => <p>{paragraph}</p>)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <Fragment>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </Fragment>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

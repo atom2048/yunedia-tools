@@ -1,0 +1,275 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import UnicodeTool from "../UnicodeTool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("unicode")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      `Enter text, then Escape to convert it to Unicode escape sequences or Unescape to convert sequences back to characters. Styles are \\uXXXX, \\u{...} and 0xXXXX. Below the input, a table breaks the current input down character by character: code point, decimal value, UTF-8 bytes, UTF-16 code units and whether the character needs a surrogate pair (first 200 characters).`,
+    ],
+    notes: [
+      `Everything runs in your browser. Escaping leaves printable ASCII characters unchanged. Unescaping understands \\uXXXX, \\u{...} and \\xXX sequences. Characters outside the Basic Multilingual Plane, such as most emoji, are treated as single characters and written in the \\u{...} style.`,
+    ],
+    faq: [
+      {
+        q: `What is the code point of "あ"?`,
+        a: `U+3042 (12354 in decimal), encoded in UTF-8 as the three bytes E3 81 82.`,
+      },
+      {
+        q: `What is a surrogate pair?`,
+        a: `Two UTF-16 code units used together to represent one character at U+10000 or above. Such characters have a length of 2 in JavaScript strings.`,
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      `テキストを入力し、「エスケープ」でUnicodeエスケープ形式に、「アンエスケープ」で元の文字に戻します。形式は \\uXXXX、\\u{...}、0xXXXX から選べます。入力欄の下には、現在の入力1文字ごとのコードポイント、10進数、UTF-8バイト列、UTF-16ユニット、サロゲートペアかどうかを示す表が表示されます（先頭200文字まで）。`,
+    ],
+    notes: [
+      `処理はブラウザ内で完結します。エスケープでは印字可能なASCII文字はそのまま残ります。アンエスケープは \\uXXXX、\\u{...}、\\xXX の3形式に対応します。絵文字などのサロゲートペアは1文字として扱い、\\u{...} 形式で表します。`,
+    ],
+    faq: [
+      {
+        q: `「あ」のコードポイントは？`,
+        a: `U+3042（10進数で12354）です。UTF-8では E3 81 82 の3バイトになります。`,
+      },
+      {
+        q: `サロゲートペアとは何ですか？`,
+        a: `UTF-16で U+10000 以上の文字を表すために使う2つのコードユニットの組です。JavaScriptの文字列では長さ2として数えられます。`,
+      },
+    ],
+  },
+  es: {
+    howto: [
+      `Introduce texto y pulsa Escapar para convertirlo en secuencias de escape Unicode o Desescapar para convertir las secuencias de nuevo en caracteres. Los estilos son \\uXXXX, \\u{...} y 0xXXXX. Debajo de la entrada, una tabla desglosa la entrada actual carácter por carácter: punto de código, valor decimal, bytes UTF-8, unidades de código UTF-16 y si el carácter necesita un par sustituto (primeros 200 caracteres).`,
+    ],
+    notes: [
+      `Todo se ejecuta en tu navegador. Al escapar, los caracteres ASCII imprimibles quedan sin cambios. Al desescapar se entienden las secuencias \\uXXXX, \\u{...} y \\xXX. Los caracteres fuera del Plano Multilingüe Básico, como la mayoría de los emoji, se tratan como caracteres únicos y se escriben en el estilo \\u{...}.`,
+    ],
+    faq: [
+      {
+        q: `¿Cuál es el punto de código de "あ"?`,
+        a: `U+3042 (12354 en decimal), codificado en UTF-8 como los tres bytes E3 81 82.`,
+      },
+      {
+        q: `¿Qué es un par sustituto?`,
+        a: `Dos unidades de código UTF-16 usadas juntas para representar un carácter en U+10000 o superior. Estos caracteres tienen una longitud de 2 en las cadenas de JavaScript.`,
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      `Saisissez du texte, puis Échapper pour le convertir en séquences d'échappement Unicode ou Déséchapper pour reconvertir les séquences en caractères. Les styles sont \\uXXXX, \\u{...} et 0xXXXX. Sous la saisie, un tableau détaille l'entrée actuelle caractère par caractère : point de code, valeur décimale, octets UTF-8, unités de code UTF-16 et si le caractère nécessite une paire de substitution (200 premiers caractères).`,
+    ],
+    notes: [
+      `Tout s'exécute dans votre navigateur. L'échappement laisse les caractères ASCII imprimables inchangés. Le déséchappement comprend les séquences \\uXXXX, \\u{...} et \\xXX. Les caractères hors du Plan Multilingue de Base, comme la plupart des emoji, sont traités comme des caractères uniques et écrits dans le style \\u{...}.`,
+    ],
+    faq: [
+      {
+        q: `Quel est le point de code de « あ » ?`,
+        a: `U+3042 (12354 en décimal), encodé en UTF-8 sous forme des trois octets E3 81 82.`,
+      },
+      {
+        q: `Qu'est-ce qu'une paire de substitution ?`,
+        a: `Deux unités de code UTF-16 utilisées ensemble pour représenter un caractère à U+10000 ou au-dessus. Ces caractères ont une longueur de 2 dans les chaînes JavaScript.`,
+      },
+    ],
+  },
+  de: {
+    howto: [
+      `Geben Sie Text ein und klicken Sie dann auf Escapen, um ihn in Unicode-Escape-Sequenzen umzuwandeln, oder auf Unescapen, um Sequenzen wieder in Zeichen umzuwandeln. Die Stile sind \\uXXXX, \\u{...} und 0xXXXX. Unter der Eingabe zeigt eine Tabelle die aktuelle Eingabe Zeichen für Zeichen aufgeschlüsselt: Codepoint, Dezimalwert, UTF-8-Bytes, UTF-16-Codeeinheiten und ob das Zeichen ein Surrogatpaar benötigt (erste 200 Zeichen).`,
+    ],
+    notes: [
+      `Alles läuft in Ihrem Browser. Beim Escapen bleiben druckbare ASCII-Zeichen unverändert. Beim Unescapen werden die Sequenzen \\uXXXX, \\u{...} und \\xXX verstanden. Zeichen außerhalb der Basic Multilingual Plane, wie die meisten Emoji, werden als einzelne Zeichen behandelt und im Stil \\u{...} geschrieben.`,
+    ],
+    faq: [
+      {
+        q: `Was ist der Codepoint von „あ“?`,
+        a: `U+3042 (12354 dezimal), in UTF-8 als die drei Bytes E3 81 82 codiert.`,
+      },
+      {
+        q: `Was ist ein Surrogatpaar?`,
+        a: `Zwei UTF-16-Codeeinheiten, die zusammen ein Zeichen ab U+10000 darstellen. Solche Zeichen haben in JavaScript-Strings die Länge 2.`,
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Digite um texto e pressione Escapar para convertê-lo em sequências de escape Unicode ou Desescapar para converter as sequências de volta em caracteres. Os estilos são \\uXXXX, \\u{...} e 0xXXXX. Abaixo da entrada, uma tabela detalha a entrada atual caractere por caractere: ponto de código, valor decimal, bytes UTF-8, unidades de código UTF-16 e se o caractere precisa de um par substituto (primeiros 200 caracteres).`,
+    ],
+    notes: [
+      `Tudo é executado no seu navegador. Ao escapar, os caracteres ASCII imprimíveis permanecem inalterados. Ao desescapar, são entendidas as sequências \\uXXXX, \\u{...} e \\xXX. Caracteres fora do Plano Multilíngue Básico, como a maioria dos emojis, são tratados como caracteres únicos e escritos no estilo \\u{...}.`,
+    ],
+    faq: [
+      {
+        q: `Qual é o ponto de código de "あ"?`,
+        a: `U+3042 (12354 em decimal), codificado em UTF-8 como os três bytes E3 81 82.`,
+      },
+      {
+        q: `O que é um par substituto?`,
+        a: `Duas unidades de código UTF-16 usadas juntas para representar um caractere em U+10000 ou acima. Esses caracteres têm comprimento 2 em strings JavaScript.`,
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      `텍스트를 입력한 뒤 이스케이프를 누르면 Unicode 이스케이프 시퀀스로 변환되고, 이스케이프 해제를 누르면 시퀀스가 다시 문자로 변환됩니다. 형식은 \\uXXXX, \\u{...}, 0xXXXX 중에서 선택할 수 있습니다. 입력란 아래에는 현재 입력을 문자별로 나눈 표가 표시됩니다: 코드 포인트, 10진수 값, UTF-8 바이트, UTF-16 코드 단위, 서로게이트 쌍이 필요한지 여부 (처음 200자).`,
+    ],
+    notes: [
+      `모든 처리는 브라우저에서 수행됩니다. 이스케이프 시 인쇄 가능한 ASCII 문자는 그대로 유지됩니다. 이스케이프 해제는 \\uXXXX, \\u{...}, \\xXX 시퀀스를 이해합니다. 대부분의 이모지처럼 기본 다국어 평면 밖에 있는 문자는 단일 문자로 취급되며 \\u{...} 형식으로 표기됩니다.`,
+    ],
+    faq: [
+      {
+        q: `"あ"의 코드 포인트는 무엇인가요?`,
+        a: `U+3042(10진수 12354)이며, UTF-8에서는 E3 81 82의 3바이트로 인코딩됩니다.`,
+      },
+      {
+        q: `서로게이트 쌍이란 무엇인가요?`,
+        a: `U+10000 이상의 문자 하나를 나타내기 위해 함께 사용되는 두 개의 UTF-16 코드 단위입니다. 이러한 문자는 JavaScript 문자열에서 길이가 2로 셉니다.`,
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `输入文本，然后点击转义将其转换为 Unicode 转义序列，或点击取消转义将序列转换回字符。样式有 \\uXXXX、\\u{...} 和 0xXXXX。在输入框下方，表格逐字符拆解当前输入：码点、十进制值、UTF-8 字节、UTF-16 代码单元，以及该字符是否需要代理对（前 200 个字符）。`,
+    ],
+    notes: [
+      `所有处理都在浏览器中完成。转义时，可打印的 ASCII 字符保持不变。取消转义支持 \\uXXXX、\\u{...} 和 \\xXX 序列。基本多文种平面之外的字符（例如大多数表情符号）被视为单个字符，并以 \\u{...} 样式书写。`,
+    ],
+    faq: [
+      {
+        q: `"あ"的码点是什么？`,
+        a: `U+3042（十进制 12354），在 UTF-8 中编码为三个字节 E3 81 82。`,
+      },
+      {
+        q: `什么是代理对？`,
+        a: `两个 UTF-16 代码单元一起使用，用于表示 U+10000 或以上的单个字符。这类字符在 JavaScript 字符串中的长度为 2。`,
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `輸入文字，然後點擊逸出將其轉換為 Unicode 逸出序列，或點擊取消逸出將序列轉換回字元。樣式有 \\uXXXX、\\u{...} 和 0xXXXX。在輸入框下方，表格逐字元拆解目前輸入：碼點、十進位值、UTF-8 位元組、UTF-16 代碼單元，以及該字元是否需要代理對（前 200 個字元）。`,
+    ],
+    notes: [
+      `所有處理都在瀏覽器中完成。逸出時，可列印的 ASCII 字元保持不變。取消逸出支援 \\uXXXX、\\u{...} 和 \\xXX 序列。基本多文種平面之外的字元（例如大多數表情符號）被視為單一字元，並以 \\u{...} 樣式書寫。`,
+    ],
+    faq: [
+      {
+        q: `「あ」的碼點是什麼？`,
+        a: `U+3042（十進位 12354），在 UTF-8 中編碼為三個位元組 E3 81 82。`,
+      },
+      {
+        q: `什麼是代理對？`,
+        a: `兩個 UTF-16 代碼單元一起使用，用於表示 U+10000 或以上的單一字元。這類字元在 JavaScript 字串中的長度為 2。`,
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      `टेक्स्ट दर्ज करें, फिर इसे Unicode एस्केप अनुक्रमों में बदलने के लिए एस्केप दबाएँ या अनुक्रमों को वापस वर्णों में बदलने के लिए अनएस्केप दबाएँ। शैलियाँ \\uXXXX, \\u{...} और 0xXXXX हैं। इनपुट के नीचे, एक तालिका वर्तमान इनपुट को वर्ण दर वर्ण विभाजित करती है: कोड पॉइंट, दशमलव मान, UTF-8 बाइट्स, UTF-16 कोड इकाइयाँ और क्या वर्ण को सरोगेट युग्म की आवश्यकता है (पहले 200 वर्ण)।`,
+    ],
+    notes: [
+      `सब कुछ आपके ब्राउज़र में चलता है। एस्केप करने पर मुद्रण योग्य ASCII वर्ण अपरिवर्तित रहते हैं। अनएस्केप \\uXXXX, \\u{...} और \\xXX अनुक्रमों को समझता है। बेसिक बहुभाषी प्लेन से बाहर के वर्ण, जैसे अधिकांश इमोजी, एकल वर्ण के रूप में माने जाते हैं और \\u{...} शैली में लिखे जाते हैं।`,
+    ],
+    faq: [
+      {
+        q: `"あ" का कोड पॉइंट क्या है?`,
+        a: `U+3042 (दशमलव में 12354), UTF-8 में तीन बाइट्स E3 81 82 के रूप में एन्कोड किया गया।`,
+      },
+      {
+        q: `सरोगेट युग्म क्या है?`,
+        a: `दो UTF-16 कोड इकाइयाँ जो एक साथ U+10000 या उससे ऊपर के एक वर्ण को दर्शाने के लिए उपयोग की जाती हैं। ऐसे वर्णों की JavaScript स्ट्रिंग्स में लंबाई 2 होती है।`,
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      `أدخل نصًا، ثم اضغط على إفلات لتحويله إلى تسلسلات إفلات Unicode أو إلغاء الإفلات لتحويل التسلسلات مرة أخرى إلى أحرف. الأنماط هي \\uXXXX و\\u{...} و0xXXXX. أسفل الإدخال، يعرض جدول الإدخال الحالي حرفًا بحرف: نقطة الترميز، والقيمة العشرية، وبايتات UTF-8، ووحدات ترميز UTF-16، وما إذا كان الحرف يحتاج إلى زوج بديل (أول 200 حرف).`,
+    ],
+    notes: [
+      `يعمل كل شيء في متصفحك. يترك الإفلات أحرف ASCII القابلة للطباعة دون تغيير. يفهم إلغاء الإفلات تسلسلات \\uXXXX و\\u{...} و\\xXX. تُعامل الأحرف خارج المستوى متعدد اللغات الأساسي، مثل معظم الرموز التعبيرية، كأحرف مفردة وتُكتب بنمط \\u{...}.`,
+    ],
+    faq: [
+      {
+        q: `ما هي نقطة ترميز "あ"؟`,
+        a: `U+3042 (12354 بالنظام العشري)، ومُرمّزة في UTF-8 على هيئة البايتات الثلاثة E3 81 82.`,
+      },
+      {
+        q: `ما هو الزوج البديل؟`,
+        a: `وحدتا ترميز UTF-16 تُستخدمان معًا لتمثيل حرف واحد عند U+10000 أو أعلى. يكون طول هذه الأحرف 2 في سلاسل JavaScript.`,
+      },
+    ],
+  },
+  id: {
+    howto: [
+      `Masukkan teks, lalu tekan Escape untuk mengubahnya menjadi urutan escape Unicode atau Unescape untuk mengubah urutan kembali menjadi karakter. Gayanya adalah \\uXXXX, \\u{...}, dan 0xXXXX. Di bawah input, sebuah tabel menguraikan input saat ini per karakter: code point, nilai desimal, byte UTF-8, unit kode UTF-16, dan apakah karakter tersebut memerlukan pasangan surrogate (200 karakter pertama).`,
+    ],
+    notes: [
+      `Semua proses berjalan di browser Anda. Escape membiarkan karakter ASCII yang dapat dicetak tetap tidak berubah. Unescape memahami urutan \\uXXXX, \\u{...}, dan \\xXX. Karakter di luar Basic Multilingual Plane, seperti sebagian besar emoji, diperlakukan sebagai karakter tunggal dan ditulis dalam gaya \\u{...}.`,
+    ],
+    faq: [
+      {
+        q: `Apa code point dari "あ"?`,
+        a: `U+3042 (12354 dalam desimal), dienkode dalam UTF-8 sebagai tiga byte E3 81 82.`,
+      },
+      {
+        q: `Apa itu pasangan surrogate?`,
+        a: `Dua unit kode UTF-16 yang digunakan bersama untuk merepresentasikan satu karakter pada U+10000 atau di atasnya. Karakter seperti itu memiliki panjang 2 dalam string JavaScript.`,
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <UnicodeTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {c.faq.map((f) => (<><h3>{f.q}</h3><p set:html={f.a} /></>))}
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

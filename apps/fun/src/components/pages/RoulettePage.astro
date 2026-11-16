@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import RouletteTool from "../Roulette";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("roulette")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Type your entries, one per line (2–24). The wheel redraws as you type.",
+      "Press Spin; the wheel turns for about four seconds while easing out.",
+      "The entry under the pointer at the top wins. The last 10 winners are listed.",
+    ],
+    notes:
+      "The winning entry is drawn uniformly with the Web Crypto API before the wheel moves, and the wheel then rotates to stop exactly on it — no entry is favored by its label length. Entries are never sent to a server or stored. Long labels are truncated on the wheel only; the full text is used in the result.",
+    faq: [
+      {
+        q: "Can I weight some entries more than others?",
+        a: "There is no weighting feature. Entering the same label on multiple lines makes it proportionally more likely, since each line is its own segment.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "項目を1行に1つずつ入力する（2〜24個）。ホイールは入力に合わせて即座に描き直される。",
+      "「回す」を押すとホイールが約4秒かけて減速しながら回る。",
+      "上のポインターが指した項目が当選。当選履歴は直近10件まで残る。",
+    ],
+    notes:
+      "当選する項目は回す前に Web Crypto API の乱数で均等に選ばれ、ホイールはその項目にちょうど止まるよう回転する。項目の長さによる有利・不利はない。入力した項目はサーバーへ送信されず、保存もされない。長い項目名はホイール上で省略表示される。",
+    faq: [
+      {
+        q: "項目に重みをつけられる？",
+        a: "重みづけ機能はない。同じ項目を複数行に入れると、その分だけ当たりやすくなる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Escribe tus entradas, una por línea (2–24). La ruleta se redibuja mientras escribes.",
+      "Pulsa Girar; la ruleta gira durante unos cuatro segundos mientras se detiene gradualmente.",
+      "La entrada bajo el puntero en la parte superior gana. Los últimos 10 ganadores se enumeran.",
+    ],
+    notes:
+      "La entrada ganadora se sortea de manera uniforme con la API Web Crypto antes de que la ruleta se mueva, y la ruleta gira para detenerse exactamente en ella: ninguna entrada se ve favorecida por la longitud de su texto. Las entradas nunca se envían a un servidor ni se guardan. Las etiquetas largas se truncan solo en la ruleta; el texto completo se usa en el resultado.",
+    faq: [
+      {
+        q: "¿Puedo dar más peso a algunas entradas?",
+        a: "No hay función de ponderación. Introducir la misma etiqueta en varias líneas la hace proporcionalmente más probable, ya que cada línea es un segmento propio.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez vos entrées, une par ligne (2–24). La roue se redessine au fur et à mesure de la saisie.",
+      "Appuyez sur Tourner ; la roue tourne pendant environ quatre secondes en ralentissant.",
+      "L'entrée sous le pointeur en haut gagne. Les 10 derniers gagnants sont listés.",
+    ],
+    notes:
+      "L'entrée gagnante est tirée uniformément avec l'API Web Crypto avant que la roue ne bouge, et la roue tourne ensuite pour s'arrêter exactement dessus — aucune entrée n'est favorisée par la longueur de son libellé. Les entrées ne sont jamais envoyées à un serveur ni enregistrées. Les libellés longs sont tronqués sur la roue uniquement ; le texte complet est utilisé dans le résultat.",
+    faq: [
+      {
+        q: "Puis-je pondérer certaines entrées plus que d'autres ?",
+        a: "Il n'y a pas de fonction de pondération. Saisir le même libellé sur plusieurs lignes le rend proportionnellement plus probable, car chaque ligne constitue son propre segment.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib deine Einträge ein, einen pro Zeile (2–24). Das Rad wird beim Tippen sofort neu gezeichnet.",
+      "Drücke auf „Drehen“; das Rad dreht sich etwa vier Sekunden und läuft dabei aus.",
+      "Der Eintrag unter dem Zeiger oben gewinnt. Die letzten 10 Gewinner werden aufgelistet.",
+    ],
+    notes:
+      "Der gewinnende Eintrag wird gleichmäßig mit der Web Crypto API gezogen, bevor sich das Rad bewegt, und das Rad dreht sich dann so, dass es genau auf ihm stoppt — kein Eintrag wird durch seine Textlänge begünstigt. Einträge werden nie an einen Server gesendet oder gespeichert. Lange Beschriftungen werden nur auf dem Rad gekürzt; im Ergebnis wird der vollständige Text verwendet.",
+    faq: [
+      {
+        q: "Kann ich manche Einträge stärker gewichten?",
+        a: "Es gibt keine Gewichtungsfunktion. Denselben Text in mehrere Zeilen einzugeben macht ihn proportional wahrscheinlicher, da jede Zeile ein eigenes Segment ist.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Digite seus itens, um por linha (2–24). A roleta é redesenhada enquanto você digita.",
+      "Pressione Girar; a roleta gira por cerca de quatro segundos enquanto desacelera.",
+      "O item sob o ponteiro no topo vence. Os últimos 10 vencedores são listados.",
+    ],
+    notes:
+      "O item vencedor é sorteado uniformemente com a API Web Crypto antes de a roleta se mover, e a roleta então gira para parar exatamente nele — nenhum item é favorecido pelo comprimento do seu texto. Os itens nunca são enviados a um servidor nem salvos. Textos longos são truncados apenas na roleta; o texto completo é usado no resultado.",
+    faq: [
+      {
+        q: "Posso dar mais peso a alguns itens?",
+        a: "Não há recurso de ponderação. Inserir o mesmo texto em várias linhas o torna proporcionalmente mais provável, já que cada linha é um segmento próprio.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "항목을 한 줄에 하나씩 입력한다(2~24개). 입력하는 대로 휠이 즉시 다시 그려진다.",
+      "돌리기 버튼을 누르면 휠이 약 4초 동안 속도를 줄이며 회전한다.",
+      "맨 위 포인터가 가리킨 항목이 당첨된다. 최근 당첨 10건이 목록에 남는다.",
+    ],
+    notes:
+      "당첨 항목은 휠이 움직이기 전에 Web Crypto API의 난수로 균등하게 뽑히며, 휠은 그 항목에 정확히 멈추도록 회전합니다. 항목 이름의 길이에 따른 유리·불리함은 없습니다. 입력한 항목은 서버로 전송되지 않으며 저장되지 않습니다. 긴 항목 이름은 휠에서만 잘려 표시되고, 결과에는 전체 텍스트가 사용됩니다.",
+    faq: [
+      {
+        q: "특정 항목에 가중치를 줄 수 있나요?",
+        a: "가중치 기능은 없습니다. 같은 항목을 여러 줄에 입력하면 각 줄이 하나의 구간이 되므로 그만큼 당첨 확률이 높아집니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入项目，每行一个（2–24 个）。轮盘会随输入即时重绘。",
+      "点击“旋转”；轮盘会旋转约四秒并逐渐减速。",
+      "顶部指针所指的项目获胜。最近 10 位获胜者会列出。",
+    ],
+    notes:
+      "获胜项目在轮盘转动之前就由 Web Crypto API 均匀抽取，轮盘随后旋转并恰好停在该项目上——任何项目都不会因名称长度而占优。项目从不发送到服务器或保存。长名称仅在轮盘上截断显示；结果中使用完整文本。",
+    faq: [
+      {
+        q: "可以给某些项目加权吗？",
+        a: "没有加权功能。在多行中输入相同名称会使其按比例更可能获胜，因为每一行都是一个独立的扇区。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入項目，每行一個（2–24 個）。輪盤會隨輸入即時重繪。",
+      "按下「旋轉」；輪盤會旋轉約四秒並逐漸減速。",
+      "頂部指針所指的項目獲勝。最近 10 位獲勝者會列出。",
+    ],
+    notes:
+      "獲勝項目在輪盤轉動之前就由 Web Crypto API 均勻抽取，輪盤隨後旋轉並恰好停在該項目上——任何項目都不會因名稱長度而佔優。項目從不傳送到伺服器或保存。長名稱僅在輪盤上截斷顯示；結果中使用完整文字。",
+    faq: [
+      {
+        q: "可以給某些項目加權嗎？",
+        a: "沒有加權功能。在多行中輸入相同名稱會使其按比例更可能獲勝，因為每一行都是一個獨立的扇區。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "अपनी प्रविष्टियाँ लिखें, एक प्रति पंक्ति (2–24)। पहिया आपके लिखते ही फिर से बनता है।",
+      "घुमाएँ दबाएँ; पहिया धीरे-धीरे रुकते हुए लगभग चार सेकंड घूमता है।",
+      "शीर्ष पर पॉइंटर के नीचे वाली प्रविष्टि जीतती है। पिछले 10 विजेता सूचीबद्ध होते हैं।",
+    ],
+    notes:
+      "जीतने वाली प्रविष्टि पहिये के घूमने से पहले Web Crypto API से एकसमान रूप से चुनी जाती है, और पहिया फिर घूमकर ठीक उसी पर रुकता है — किसी भी प्रविष्टि को उसके लेबल की लंबाई से कोई लाभ नहीं मिलता। प्रविष्टियाँ कभी सर्वर पर नहीं भेजी जातीं और न ही सहेजी जाती हैं। लंबे लेबल केवल पहिये पर काटे जाते हैं; परिणाम में पूरा पाठ उपयोग होता है।",
+    faq: [
+      {
+        q: "क्या मैं कुछ प्रविष्टियों को अधिक भार दे सकता हूँ?",
+        a: "कोई भार देने की सुविधा नहीं है। एक ही लेबल को कई पंक्तियों में डालने से वह अनुपात में अधिक संभावित हो जाता है, क्योंकि प्रत्येक पंक्ति अपना एक खंड होती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اكتب عناصرك، واحدًا في كل سطر (2–24). تُعاد رسم العجلة أثناء الكتابة.",
+      "اضغط «أدر»؛ تدور العجلة نحو أربع ثوانٍ مع التباطؤ التدريجي.",
+      "يفوز العنصر الموجود تحت المؤشر في الأعلى. تُدرج آخر 10 فائزين.",
+    ],
+    notes:
+      "يُسحب العنصر الفائز بشكل منتظم باستخدام Web Crypto API قبل أن تتحرك العجلة، ثم تدور العجلة لتتوقف عليه بالضبط — لا يُفضَّل أي عنصر بسبب طول اسمه. لا تُرسل العناصر إلى أي خادم ولا تُحفظ أبدًا. تُختصر الأسماء الطويلة على العجلة فقط؛ ويُستخدم النص الكامل في النتيجة.",
+    faq: [
+      {
+        q: "هل يمكنني ترجيح بعض العناصر أكثر من غيرها؟",
+        a: "لا توجد ميزة للترجيح. إدخال الاسم نفسه في عدة أسطر يجعله أكثر احتمالًا بنسبة متناسبة، لأن كل سطر قطاع مستقل.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Ketik entrimu, satu per baris (2–24). Roda digambar ulang saat kamu mengetik.",
+      "Tekan Putar; roda berputar selama sekitar empat detik sambil melambat.",
+      "Entri di bawah penunjuk di bagian atas menang. 10 pemenang terakhir ditampilkan.",
+    ],
+    notes:
+      "Entri pemenang diundi secara seragam dengan Web Crypto API sebelum roda bergerak, dan roda kemudian berputar untuk berhenti tepat di entri itu — tidak ada entri yang diuntungkan oleh panjang labelnya. Entri tidak pernah dikirim ke server atau disimpan. Label panjang hanya dipotong pada roda; teks lengkap digunakan dalam hasil.",
+    faq: [
+      {
+        q: "Bisakah saya memberi bobot lebih pada beberapa entri?",
+        a: "Tidak ada fitur pembobotan. Memasukkan label yang sama pada beberapa baris membuatnya lebih mungkin secara proporsional, karena setiap baris adalah segmennya sendiri.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <RouletteTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

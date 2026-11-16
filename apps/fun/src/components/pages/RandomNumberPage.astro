@@ -1,0 +1,303 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import RandomNumberTool from "../RandomNumber";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("random-number")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter how many numbers you need (1–100) and the minimum and maximum.",
+      "Choose integers or decimals; for decimals, set the number of decimal places.",
+      "Decide whether duplicates are allowed and whether to sort the results ascending.",
+      "Press Generate, then copy the results with one click.",
+    ],
+    notes:
+      "Numbers are drawn with the Web Crypto API (crypto.getRandomValues) using rejection sampling, so every value in the range is equally likely. Results are never sent to a server and disappear when you leave the page. No draw here can guarantee a lottery win or any other outcome.",
+    faq: [
+      {
+        q: "How does the no-duplicates mode work?",
+        a: "Values are drawn until the requested count of distinct integers is reached, so the count cannot exceed the number of integers in the range. If it does, an error is shown instead of looping forever.",
+      },
+      {
+        q: "Are decimals really uniform?",
+        a: "A 53-bit random value is mapped onto the [minimum, maximum) interval, which is uniform for practical purposes. In decimal mode the exact maximum itself is never produced.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "生成する個数（1〜100）と、最小値・最大値を入力する。",
+      "整数か小数かを選び、小数の場合は小数点以下の桁数を指定する。",
+      "重複を許可するか、結果を小さい順に並べるかを選ぶ。",
+      "「生成」を押すと結果が表示され、ボタン1つでコピーできる。",
+    ],
+    notes:
+      "乱数はブラウザの Web Crypto API（crypto.getRandomValues）で生成し、剰余の偏りを避ける棄却サンプリングで一様分布にしている。生成した数値はサーバーへ送信されず、このページを離れると消える。宝くじ等の当選を保証するものではない。",
+    faq: [
+      {
+        q: "「重複なし」はどう実現している？",
+        a: "範囲内の整数がすべて異なる値になるまで引き直す方式のため、個数は範囲内の整数の個数以下にする必要がある。その条件を満たさない場合はエラーを表示する。",
+      },
+      {
+        q: "小数は本当に一様？",
+        a: "53ビットの乱数を [最小値, 最大値) の区間に写像しているため、実用上は一様とみなせる。最大値ちょうどは小数モードでは生成されない。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce cuántos números necesitas (1–100) y el mínimo y el máximo.",
+      "Elige enteros o decimales; para decimales, ajusta el número de cifras decimales.",
+      "Decide si se permiten duplicados y si los resultados se ordenan de menor a mayor.",
+      "Pulsa Generar y copia los resultados con un clic.",
+    ],
+    notes:
+      "Los números se generan con la API Web Crypto (crypto.getRandomValues) mediante muestreo por rechazo, de modo que cada valor del rango tiene la misma probabilidad. Los resultados nunca se envían a un servidor y desaparecen al salir de la página. Ningún sorteo aquí puede garantizar un premio de lotería ni ningún otro resultado.",
+    faq: [
+      {
+        q: "¿Cómo funciona el modo sin duplicados?",
+        a: "Se extraen valores hasta alcanzar la cantidad solicitada de enteros distintos, por lo que la cantidad no puede superar el número de enteros del rango. Si lo supera, se muestra un error en lugar de entrar en un bucle infinito.",
+      },
+      {
+        q: "¿Los decimales son realmente uniformes?",
+        a: "Un valor aleatorio de 53 bits se asigna al intervalo [mínimo, máximo), lo que es uniforme a efectos prácticos. En el modo decimal, el máximo exacto nunca se genera.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez le nombre de valeurs souhaité (1–100) ainsi que le minimum et le maximum.",
+      "Choisissez entiers ou décimaux ; pour les décimaux, définissez le nombre de décimales.",
+      "Décidez si les doublons sont autorisés et si les résultats doivent être triés par ordre croissant.",
+      "Appuyez sur Générer, puis copiez les résultats en un clic.",
+    ],
+    notes:
+      "Les nombres sont tirés avec l'API Web Crypto (crypto.getRandomValues) par échantillonnage par rejet, de sorte que chaque valeur de l'intervalle a la même probabilité. Les résultats ne sont jamais envoyés à un serveur et disparaissent lorsque vous quittez la page. Aucun tirage ici ne peut garantir un gain à la loterie ni aucun autre résultat.",
+    faq: [
+      {
+        q: "Comment fonctionne le mode sans doublons ?",
+        a: "Les valeurs sont tirées jusqu'à obtenir le nombre demandé d'entiers distincts, donc la quantité ne peut pas dépasser le nombre d'entiers dans l'intervalle. Si c'est le cas, une erreur s'affiche au lieu d'une boucle infinie.",
+      },
+      {
+        q: "Les décimaux sont-ils vraiment uniformes ?",
+        a: "Une valeur aléatoire de 53 bits est projetée sur l'intervalle [minimum, maximum), ce qui est uniforme en pratique. En mode décimal, le maximum exact n'est jamais produit.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib an, wie viele Zahlen du brauchst (1–100), sowie Minimum und Maximum.",
+      "Wähle ganze Zahlen oder Dezimalzahlen; lege bei Dezimalzahlen die Anzahl der Dezimalstellen fest.",
+      "Entscheide, ob Duplikate erlaubt sind und ob die Ergebnisse aufsteigend sortiert werden.",
+      "Drücke auf „Generieren“ und kopiere die Ergebnisse mit einem Klick.",
+    ],
+    notes:
+      "Die Zahlen werden mit der Web Crypto API (crypto.getRandomValues) und Rejection Sampling gezogen, sodass jeder Wert im Bereich gleich wahrscheinlich ist. Die Ergebnisse werden nie an einen Server gesendet und verschwinden, wenn du die Seite verlässt. Keine Ziehung hier kann einen Lottogewinn oder ein anderes Ergebnis garantieren.",
+    faq: [
+      {
+        q: "Wie funktioniert der Modus ohne Duplikate?",
+        a: "Es werden Werte gezogen, bis die gewünschte Anzahl unterschiedlicher ganzer Zahlen erreicht ist. Die Anzahl darf daher die Anzahl der ganzen Zahlen im Bereich nicht überschreiten. Ist das der Fall, wird ein Fehler angezeigt, statt endlos weiterzuziehen.",
+      },
+      {
+        q: "Sind Dezimalzahlen wirklich gleichverteilt?",
+        a: "Ein 53-Bit-Zufallswert wird auf das Intervall [Minimum, Maximum) abgebildet, was für praktische Zwecke gleichverteilt ist. Im Dezimalmodus wird das exakte Maximum selbst nie erzeugt.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Informe quantos números você precisa (1–100) e o mínimo e o máximo.",
+      "Escolha inteiros ou decimais; para decimais, defina o número de casas decimais.",
+      "Decida se duplicados são permitidos e se os resultados serão ordenados em ordem crescente.",
+      "Pressione Gerar e copie os resultados com um clique.",
+    ],
+    notes:
+      "Os números são sorteados com a API Web Crypto (crypto.getRandomValues) usando amostragem por rejeição, de modo que cada valor no intervalo tem a mesma probabilidade. Os resultados nunca são enviados a um servidor e desaparecem quando você sai da página. Nenhum sorteio aqui pode garantir um prêmio de loteria ou qualquer outro resultado.",
+    faq: [
+      {
+        q: "Como funciona o modo sem duplicados?",
+        a: "Os valores são sorteados até atingir a quantidade solicitada de inteiros distintos, portanto a quantidade não pode exceder o número de inteiros no intervalo. Se exceder, um erro é exibido em vez de um loop infinito.",
+      },
+      {
+        q: "Os decimais são realmente uniformes?",
+        a: "Um valor aleatório de 53 bits é mapeado para o intervalo [mínimo, máximo), o que é uniforme para fins práticos. No modo decimal, o máximo exato nunca é produzido.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "필요한 개수(1~100)와 최솟값, 최댓값을 입력한다.",
+      "정수 또는 소수를 선택하고, 소수인 경우 소수점 이하 자릿수를 지정한다.",
+      "중복 허용 여부와 결과를 오름차순으로 정렬할지 선택한다.",
+      "생성 버튼을 누르면 결과가 표시되고 한 번의 클릭으로 복사할 수 있다.",
+    ],
+    notes:
+      "숫자는 Web Crypto API(crypto.getRandomValues)로 기각 표본 추출을 사용해 뽑으므로 범위 내 모든 값이 동일한 확률로 나옵니다. 결과는 서버로 전송되지 않으며 페이지를 떠나면 사라집니다. 여기서의 어떤 추첨도 복권 당첨이나 그 밖의 결과를 보장할 수 없습니다.",
+    faq: [
+      {
+        q: "중복 없음 모드는 어떻게 동작하나요?",
+        a: "서로 다른 정수가 요청한 개수에 도달할 때까지 계속 뽑는 방식이므로, 개수는 범위 내 정수의 개수보다 클 수 없습니다. 그럴 경우 무한 반복 대신 오류가 표시됩니다.",
+      },
+      {
+        q: "소수도 정말 균일한가요?",
+        a: "53비트 난수를 [최솟값, 최댓값) 구간에 대응시키므로 실용상 균일합니다. 소수 모드에서는 최댓값 자체는 생성되지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入需要的数量（1–100）以及最小值和最大值。",
+      "选择整数或小数；若为小数，设置小数位数。",
+      "决定是否允许重复，以及是否将结果升序排序。",
+      "点击“生成”，然后一键复制结果。",
+    ],
+    notes:
+      "数字通过 Web Crypto API（crypto.getRandomValues）并使用拒绝采样抽取，因此范围内每个值的概率都相同。结果从不发送到服务器，离开页面后即消失。此处的任何抽选都不能保证彩票中奖或任何其他结果。",
+    faq: [
+      {
+        q: "“无重复”模式如何工作？",
+        a: "不断抽取，直到达到所请求数量的互不相同的整数，因此数量不能超过范围内整数的个数。如果超过，将显示错误，而不是无限循环。",
+      },
+      {
+        q: "小数真的均匀吗？",
+        a: "将 53 位随机值映射到 [最小值, 最大值) 区间，这在实际应用中是均匀的。在小数模式下，最大值本身永远不会生成。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入需要的數量（1–100）以及最小值和最大值。",
+      "選擇整數或小數；若為小數，設定小數位數。",
+      "決定是否允許重複，以及是否將結果升冪排序。",
+      "按下「產生」，然後一鍵複製結果。",
+    ],
+    notes:
+      "數字透過 Web Crypto API（crypto.getRandomValues）並使用拒絕取樣抽取，因此範圍內每個值的機率都相同。結果從不傳送到伺服器，離開頁面後即消失。此處的任何抽選都不能保證彩券中獎或任何其他結果。",
+    faq: [
+      {
+        q: "「無重複」模式如何運作？",
+        a: "不斷抽取，直到達到所請求數量的互不相同的整數，因此數量不能超過範圍內整數的個數。如果超過，將顯示錯誤，而不是無限迴圈。",
+      },
+      {
+        q: "小數真的均勻嗎？",
+        a: "將 53 位元隨機值對應到 [最小值, 最大值) 區間，這在實際應用上是均勻的。在小數模式下，最大值本身永遠不會產生。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "बताएँ कि आपको कितनी संख्याएँ चाहिए (1–100) और न्यूनतम व अधिकतम क्या है।",
+      "पूर्णांक या दशमलव चुनें; दशमलव के लिए दशमलव स्थानों की संख्या तय करें।",
+      "तय करें कि डुप्लिकेट की अनुमति है या नहीं और परिणाम बढ़ते क्रम में क्रमबद्ध करने हैं या नहीं।",
+      "बनाएँ दबाएँ, फिर एक क्लिक में परिणाम कॉपी करें।",
+    ],
+    notes:
+      "संख्याएँ Web Crypto API (crypto.getRandomValues) से अस्वीकृति नमूनाकरण (rejection sampling) का उपयोग करके निकाली जाती हैं, इसलिए सीमा के प्रत्येक मान की संभावना समान होती है। परिणाम कभी किसी सर्वर पर नहीं भेजे जाते और पेज छोड़ते ही गायब हो जाते हैं। यहाँ कोई भी ड्रॉ लॉटरी जीत या किसी अन्य परिणाम की गारंटी नहीं दे सकता।",
+    faq: [
+      {
+        q: "बिना डुप्लिकेट वाला मोड कैसे काम करता है?",
+        a: "मान तब तक निकाले जाते हैं जब तक माँगी गई संख्या में अलग-अलग पूर्णांक न मिल जाएँ, इसलिए संख्या सीमा में पूर्णांकों की संख्या से अधिक नहीं हो सकती। यदि अधिक हो, तो अनंत लूप के बजाय त्रुटि दिखाई जाती है।",
+      },
+      {
+        q: "क्या दशमलव वास्तव में एकसमान होते हैं?",
+        a: "53-बिट यादृच्छिक मान को [न्यूनतम, अधिकतम) अंतराल पर मैप किया जाता है, जो व्यावहारिक रूप से एकसमान है। दशमलव मोड में सटीक अधिकतम कभी उत्पन्न नहीं होता।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل عدد الأرقام التي تحتاجها (1–100) والحد الأدنى والحد الأقصى.",
+      "اختر الأعداد الصحيحة أو العشرية؛ وللأعداد العشرية حدّد عدد المنازل العشرية.",
+      "قرّر ما إذا كان التكرار مسموحًا وما إذا كانت النتائج ستُرتَّب تصاعديًا.",
+      "اضغط «إنشاء»، ثم انسخ النتائج بنقرة واحدة.",
+    ],
+    notes:
+      "تُسحب الأرقام باستخدام Web Crypto API (crypto.getRandomValues) مع أخذ العينات بالرفض، بحيث يكون لكل قيمة في النطاق الاحتمال نفسه. لا تُرسل النتائج إلى أي خادم أبدًا وتختفي عند مغادرة الصفحة. لا يمكن لأي سحب هنا أن يضمن الفوز باليانصيب أو أي نتيجة أخرى.",
+    faq: [
+      {
+        q: "كيف يعمل وضع عدم التكرار؟",
+        a: "تُسحب القيم حتى الوصول إلى العدد المطلوب من الأعداد الصحيحة المختلفة، لذا لا يمكن أن يتجاوز العدد عدد الأعداد الصحيحة في النطاق. وإذا تجاوزه، يظهر خطأ بدلًا من التكرار إلى ما لا نهاية.",
+      },
+      {
+        q: "هل الأعداد العشرية منتظمة حقًا؟",
+        a: "تُقابل قيمة عشوائية من 53 بتًا مع الفترة [الحد الأدنى، الحد الأقصى)، وهو توزيع منتظم للأغراض العملية. في الوضع العشري لا يُنتج الحد الأقصى الدقيق نفسه أبدًا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan berapa banyak angka yang kamu butuhkan (1–100) serta minimum dan maksimum.",
+      "Pilih bilangan bulat atau desimal; untuk desimal, atur jumlah tempat desimal.",
+      "Tentukan apakah duplikat diizinkan dan apakah hasil diurutkan menaik.",
+      "Tekan Hasilkan, lalu salin hasil dengan satu klik.",
+    ],
+    notes:
+      "Angka diambil dengan Web Crypto API (crypto.getRandomValues) menggunakan rejection sampling, sehingga setiap nilai dalam rentang memiliki peluang yang sama. Hasil tidak pernah dikirim ke server dan hilang saat kamu meninggalkan halaman. Tidak ada undian di sini yang dapat menjamin kemenangan lotre atau hasil lainnya.",
+    faq: [
+      {
+        q: "Bagaimana cara kerja mode tanpa duplikat?",
+        a: "Nilai diambil hingga jumlah bilangan bulat berbeda yang diminta tercapai, jadi jumlahnya tidak boleh melebihi jumlah bilangan bulat dalam rentang. Jika melebihi, kesalahan akan ditampilkan alih-alih berputar tanpa henti.",
+      },
+      {
+        q: "Apakah desimal benar-benar seragam?",
+        a: "Nilai acak 53-bit dipetakan ke interval [minimum, maksimum), yang seragam untuk tujuan praktis. Dalam mode desimal, maksimum persis tidak pernah dihasilkan.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <RandomNumberTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

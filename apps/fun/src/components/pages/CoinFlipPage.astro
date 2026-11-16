@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CoinFlipTool from "../CoinFlip";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("coin-flip")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Press Flip and the coin spins, landing on heads or tails.",
+      "The session counts for heads and tails and your current streak are shown below.",
+      "Use Reset counts to start the tally over.",
+    ],
+    notes:
+      "Each flip is decided by the Web Crypto API at the moment you flip, with heads and tails at exactly 50% each. Counts are kept only while this page is open; nothing is sent to a server or stored.",
+    faq: [
+      {
+        q: "What is the streak?",
+        a: "How many times in a row the same face has come up. It restarts at 1 when the other face appears.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「投げる」を押すとコインが回転し、表か裏で止まる。",
+      "このセッションでの表・裏の回数と、現在の連続記録が表示される。",
+      "「カウントをリセット」で集計を最初からやり直せる。",
+    ],
+    notes:
+      "結果は投げるたびに Web Crypto API の乱数で決まり、表と裏はそれぞれ50%の確率。カウントはこのページを開いている間だけ保持され、サーバーへの送信や保存はされない。",
+    faq: [
+      {
+        q: "連続記録とは？",
+        a: "同じ面が続けて出ている回数のこと。反対の面が出ると1から数え直す。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pulsa Lanzar y la moneda gira, cayendo en cara o sello.",
+      "Debajo se muestran los conteos de cara y sello de la sesión y tu racha actual.",
+      "Usa Restablecer conteo para empezar el conteo de nuevo.",
+    ],
+    notes:
+      "Cada lanzamiento se decide con la API Web Crypto en el momento de lanzar, con cara y sello al 50 % cada uno. Los conteos se conservan solo mientras esta página está abierta; nada se envía a un servidor ni se guarda.",
+    faq: [
+      {
+        q: "¿Qué es la racha?",
+        a: "Cuántas veces seguidas ha salido la misma cara. Vuelve a empezar en 1 cuando aparece la otra cara.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Appuyez sur Lancer et la pièce tourne, pour atterrir sur pile ou face.",
+      "Les comptes de pile et face de la session ainsi que votre série en cours s'affichent ci-dessous.",
+      "Utilisez Réinitialiser les compteurs pour recommencer le décompte.",
+    ],
+    notes:
+      "Chaque lancer est décidé par l'API Web Crypto au moment où vous lancez, avec pile et face à exactement 50 % chacun. Les comptes ne sont conservés que tant que cette page est ouverte ; rien n'est envoyé à un serveur ni enregistré.",
+    faq: [
+      {
+        q: "Qu'est-ce que la série ?",
+        a: "Le nombre de fois consécutives où la même face est sortie. Elle repart à 1 lorsque l'autre face apparaît.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Drücke auf „Werfen“; die Münze dreht sich und landet auf Kopf oder Zahl.",
+      "Die Sitzungszähler für Kopf und Zahl sowie deine aktuelle Serie werden unten angezeigt.",
+      "Mit „Zähler zurücksetzen“ beginnst du die Zählung von vorn.",
+    ],
+    notes:
+      "Jeder Wurf wird im Moment des Werfens von der Web Crypto API entschieden, mit Kopf und Zahl bei jeweils genau 50 %. Die Zähler bleiben nur erhalten, solange diese Seite geöffnet ist; nichts wird an einen Server gesendet oder gespeichert.",
+    faq: [
+      {
+        q: "Was ist die Serie?",
+        a: "Wie oft hintereinander dieselbe Seite gekommen ist. Sie beginnt wieder bei 1, wenn die andere Seite erscheint.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Pressione Jogar e a moeda gira, caindo em cara ou coroa.",
+      "As contagens de cara e coroa da sessão e sua sequência atual são exibidas abaixo.",
+      "Use Redefinir contagem para começar a contagem de novo.",
+    ],
+    notes:
+      "Cada jogada é decidida pela API Web Crypto no momento em que você joga, com cara e coroa a exatamente 50 % cada. As contagens são mantidas apenas enquanto esta página está aberta; nada é enviado a um servidor ou salvo.",
+    faq: [
+      {
+        q: "O que é a sequência?",
+        a: "Quantas vezes seguidas a mesma face saiu. Ela recomeça em 1 quando a outra face aparece.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "던지기 버튼을 누르면 동전이 회전하며 앞면이나 뒷면에서 멈춘다.",
+      "이번 세션의 앞면·뒷면 횟수와 현재 연속 기록이 아래에 표시된다.",
+      "횟수 초기화 버튼으로 집계를 처음부터 다시 시작할 수 있다.",
+    ],
+    notes:
+      "각 던지기는 던지는 순간 Web Crypto API의 난수로 결정되며, 앞면과 뒷면은 각각 정확히 50%의 확률입니다. 횟수는 이 페이지가 열려 있는 동안만 유지되며, 서버로 전송되거나 저장되지 않습니다.",
+    faq: [
+      {
+        q: "연속 기록이란 무엇인가요?",
+        a: "같은 면이 연속으로 나온 횟수입니다. 반대 면이 나오면 1부터 다시 셉니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击“抛掷”，硬币旋转并落在正面或反面。",
+      "下方显示本次会话的正面和反面次数以及当前连续次数。",
+      "使用“重置计数”可重新开始统计。",
+    ],
+    notes:
+      "每次抛掷都在你抛掷的瞬间由 Web Crypto API 决定，正面和反面各占恰好 50%。计数仅在此页面打开期间保留；不会发送到服务器或保存。",
+    faq: [
+      {
+        q: "什么是连续次数？",
+        a: "同一面连续出现的次数。当另一面出现时，从 1 重新开始计数。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "按下「拋擲」，硬幣旋轉並落在正面或反面。",
+      "下方顯示本次工作階段的正面和反面次數以及目前連續次數。",
+      "使用「重置計數」可重新開始統計。",
+    ],
+    notes:
+      "每次拋擲都在你拋擲的瞬間由 Web Crypto API 決定，正面和反面各佔恰好 50%。計數僅在此頁面開啟期間保留；不會傳送到伺服器或保存。",
+    faq: [
+      {
+        q: "什麼是連續次數？",
+        a: "同一面連續出現的次數。當另一面出現時，從 1 重新開始計數。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "उछालें दबाएँ और सिक्का घूमकर चित या पट पर रुकता है।",
+      "सत्र में चित और पट की गिनती तथा आपका वर्तमान सिलसिला नीचे दिखाया जाता है।",
+      "गिनती फिर से शुरू करने के लिए गिनती रीसेट करें का उपयोग करें।",
+    ],
+    notes:
+      "प्रत्येक उछाल उस क्षण Web Crypto API द्वारा तय किया जाता है, जिसमें चित और पट प्रत्येक ठीक 50% संभावना के साथ आते हैं। गिनती केवल तब तक रहती है जब तक यह पेज खुला है; कुछ भी सर्वर पर नहीं भेजा जाता और न ही सहेजा जाता है।",
+    faq: [
+      {
+        q: "सिलसिला क्या है?",
+        a: "एक ही फलक लगातार कितनी बार आया है। जब दूसरा फलक आता है तो यह 1 से फिर शुरू होता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اضغط «اقلب» فتدور العملة وتستقر على الصورة أو الكتابة.",
+      "تظهر أدناه أعداد الصورة والكتابة في الجلسة وسلسلتك الحالية.",
+      "استخدم «إعادة تعيين العدد» لبدء العد من جديد.",
+    ],
+    notes:
+      "تُحسم كل قذفة بواسطة Web Crypto API في لحظة القذف، مع احتمال 50٪ بالضبط لكل من الصورة والكتابة. تُحفظ الأعداد فقط أثناء فتح هذه الصفحة؛ لا يُرسل أي شيء إلى خادم ولا يُخزَّن.",
+    faq: [
+      {
+        q: "ما هي السلسلة؟",
+        a: "عدد المرات المتتالية التي ظهر فيها الوجه نفسه. تعود إلى 1 عند ظهور الوجه الآخر.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tekan Lempar dan koin berputar, mendarat di gambar atau angka.",
+      "Hitungan gambar dan angka sesi ini serta rangkaianmu saat ini ditampilkan di bawah.",
+      "Gunakan Atur ulang hitungan untuk memulai hitungan dari awal.",
+    ],
+    notes:
+      "Setiap lemparan diputuskan oleh Web Crypto API pada saat kamu melempar, dengan gambar dan angka masing-masing tepat 50%. Hitungan hanya disimpan selama halaman ini terbuka; tidak ada yang dikirim ke server atau disimpan.",
+    faq: [
+      {
+        q: "Apa itu rangkaian?",
+        a: "Berapa kali berturut-turut sisi yang sama muncul. Rangkaian dimulai lagi dari 1 saat sisi lain muncul.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CoinFlipTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

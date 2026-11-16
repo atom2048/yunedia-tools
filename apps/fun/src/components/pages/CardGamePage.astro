@@ -1,0 +1,255 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CardGameTool from "../CardGame";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("card-game")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "A current card is shown. Guess whether the next card from the deck will be higher or lower.",
+      "A correct guess grows your streak, and the drawn card becomes the new current card.",
+      "A wrong guess — or a next card with the same rank — ends the game. A tie loses.",
+      "When the deck runs out, a fresh 52-card deck is shuffled in and play continues. Your best streak is saved.",
+    ],
+    notes:
+      "Cards are compared by rank only; suits do not matter. Ace is highest, 2 is lowest. The deck is shuffled with the Web Crypto API and drawn cards do not return, so the remaining count tells you something about the odds. Best streaks are stored in this browser's localStorage (key: yt-cardgame-best). This is a free game — no money or prizes are involved.",
+    faq: [
+      {
+        q: "Why does a tie lose?",
+        a: "It is a stated rule of this game, shown on the page before you play: a tie matches neither 'higher' nor 'lower', so the guess fails.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "現在のカードが表示される。次のカードがそれより高いか低いかを当てる。",
+      "当たると連続正解が増え、次のカードが現在のカードになる。",
+      "外れるか、次のカードが同じ数字だとゲームオーバー（引き分けは負け）。",
+      "山札が尽きたら新しい52枚をシャッフルして続く。ベスト記録は保存される。",
+    ],
+    notes:
+      "カードの強さは数字のみで比べ、スート（柄）は影響しない。Aが最も高く、2が最も低い。山札は Web Crypto API の乱数でシャッフルされ、引いたカードは山札に戻らないため、残り枚数から確率を読むこともできる。ベスト記録はこのブラウザの localStorage（キー：yt-cardgame-best）に保存される。金銭や景品は一切関係しない無料ゲーム。",
+    faq: [
+      {
+        q: "なぜ引き分けが負けなの？",
+        a: "このゲームのルールとして最初から明示している仕様。「高い」でも「低い」でもない結果は、どちらの予想とも一致しないため負けになる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Se muestra una carta actual. Adivina si la siguiente carta del mazo será mayor o menor.",
+      "Un acierto aumenta tu racha, y la carta robada se convierte en la nueva carta actual.",
+      "Un fallo — o una siguiente carta con el mismo valor — termina el juego. Un empate pierde.",
+      "Cuando el mazo se acaba, se baraja uno nuevo de 52 cartas y el juego continúa. Tu mejor racha se guarda.",
+    ],
+    notes:
+      "Las cartas se comparan solo por su valor; los palos no importan. El as es el más alto y el 2 el más bajo. El mazo se baraja con la API Web Crypto y las cartas robadas no vuelven, así que el conteo restante dice algo sobre las probabilidades. Las mejores rachas se guardan en el localStorage de este navegador (clave: yt-cardgame-best). Es un juego gratuito: no hay dinero ni premios involucrados.",
+    faq: [
+      {
+        q: "¿Por qué pierde un empate?",
+        a: "Es una regla declarada de este juego, mostrada en la página antes de jugar: un empate no coincide ni con «mayor» ni con «menor», así que la predicción falla.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Une carte actuelle est affichée. Devinez si la carte suivante du paquet sera plus haute ou plus basse.",
+      "Une bonne réponse augmente votre série, et la carte tirée devient la nouvelle carte actuelle.",
+      "Une mauvaise réponse — ou une carte suivante de même rang — met fin à la partie. Une égalité perd.",
+      "Quand le paquet est épuisé, un nouveau paquet de 52 cartes est mélangé et la partie continue. Votre meilleure série est enregistrée.",
+    ],
+    notes:
+      "Les cartes sont comparées par rang uniquement ; les couleurs n'ont aucune importance. L'as est le plus haut, le 2 le plus bas. Le paquet est mélangé avec l'API Web Crypto et les cartes tirées ne reviennent pas, donc le nombre restant en dit long sur les probabilités. Les meilleures séries sont stockées dans le localStorage de ce navigateur (clé : yt-cardgame-best). C'est un jeu gratuit — aucun argent ni prix n'est en jeu.",
+    faq: [
+      {
+        q: "Pourquoi une égalité perd-elle ?",
+        a: "C'est une règle affichée de ce jeu, montrée sur la page avant de jouer : une égalité ne correspond ni à « plus haut » ni à « plus bas », donc la prédiction échoue.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Eine aktuelle Karte wird gezeigt. Rate, ob die nächste Karte vom Stapel höher oder niedriger sein wird.",
+      "Ein richtiger Tipp erhöht deine Serie, und die gezogene Karte wird zur neuen aktuellen Karte.",
+      "Ein falscher Tipp — oder eine nächste Karte mit demselben Rang — beendet das Spiel. Ein Gleichstand verliert.",
+      "Wenn der Stapel leer ist, wird ein frischer 52-Karten-Stapel eingemischt und das Spiel geht weiter. Deine beste Serie wird gespeichert.",
+    ],
+    notes:
+      "Karten werden nur nach Rang verglichen; Farben spielen keine Rolle. Das Ass ist am höchsten, die 2 am niedrigsten. Der Stapel wird mit der Web Crypto API gemischt und gezogene Karten kommen nicht zurück, sodass die verbleibende Anzahl etwas über die Chancen verrät. Beste Serien werden im localStorage dieses Browsers gespeichert (Schlüssel: yt-cardgame-best). Dies ist ein kostenloses Spiel — es geht um kein Geld und keine Preise.",
+    faq: [
+      {
+        q: "Warum verliert ein Gleichstand?",
+        a: "Es ist eine ausgewiesene Regel dieses Spiels, die vor dem Spielen auf der Seite steht: Ein Gleichstand entspricht weder „höher“ noch „niedriger“, also schlägt der Tipp fehl.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Uma carta atual é mostrada. Adivinhe se a próxima carta do baralho será maior ou menor.",
+      "Um acerto aumenta sua sequência, e a carta comprada se torna a nova carta atual.",
+      "Um erro — ou uma próxima carta com o mesmo valor — encerra o jogo. Um empate perde.",
+      "Quando o baralho acaba, um novo baralho de 52 cartas é embaralhado e o jogo continua. Sua melhor sequência é salva.",
+    ],
+    notes:
+      "As cartas são comparadas apenas pelo valor; os naipes não importam. O ás é o mais alto e o 2 é o mais baixo. O baralho é embaralhado com a API Web Crypto e as cartas compradas não voltam, então a contagem restante diz algo sobre as chances. As melhores sequências são armazenadas no localStorage deste navegador (chave: yt-cardgame-best). Este é um jogo gratuito — não há dinheiro nem prêmios envolvidos.",
+    faq: [
+      {
+        q: "Por que um empate perde?",
+        a: "É uma regra declarada deste jogo, mostrada na página antes de você jogar: um empate não corresponde nem a «maior» nem a «menor», então o palpite falha.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "현재 카드가 표시됩니다. 덱의 다음 카드가 그보다 높을지 낮을지 맞춥니다.",
+      "맞히면 연속 정답이 늘어나고, 뽑은 카드가 새로운 현재 카드가 됩니다.",
+      "틀리거나 다음 카드가 같은 숫자이면 게임 오버입니다(무승부는 패배).",
+      "덱이 다 떨어지면 새로운 52장을 섞어 계속합니다. 최고 기록은 저장됩니다.",
+    ],
+    notes:
+      "카드의 강함은 숫자만으로 비교하며, 무늬는 영향을 주지 않습니다. A가 가장 높고 2가 가장 낮습니다. 덱은 Web Crypto API 난수로 섞이고 뽑은 카드는 덱으로 돌아가지 않으므로, 남은 장수로 확률을 가늠할 수도 있습니다. 최고 기록은 이 브라우저의 localStorage(키: yt-cardgame-best)에 저장됩니다. 돈이나 경품이 전혀 관계없는 무료 게임입니다.",
+    faq: [
+      {
+        q: "왜 무승부가 패배인가요?",
+        a: "이 게임의 규칙으로 처음부터 명시된 사양입니다. 「높다」도 「낮다」도 아닌 결과는 어느 예상과도 일치하지 않으므로 패배가 됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "页面会显示一张当前牌。猜一猜牌堆的下一张牌会更高还是更低。",
+      "猜对后连对数增加，抽到的牌成为新的当前牌。",
+      "猜错——或者下一张牌点数相同——游戏结束。平局算负。",
+      "牌堆抽完后，会洗入一副新的 52 张牌继续游戏。你的最佳连对会被保存。",
+    ],
+    notes:
+      "牌只按点数比较；花色不影响。A 最高，2 最低。牌堆由 Web Crypto API 洗牌，抽出的牌不会放回，因此剩余张数能反映一定的概率。最佳连对保存在本浏览器的 localStorage 中（键：yt-cardgame-best）。这是一款免费游戏——不涉及任何金钱或奖品。",
+    faq: [
+      {
+        q: "为什么平局算负？",
+        a: "这是本游戏事先明示的规则，在游玩前页面上就会显示：平局既不属于「更高」也不属于「更低」，因此猜测失败。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "頁面會顯示一張目前牌。猜一猜牌堆的下一張牌會更高還是更低。",
+      "猜對後連對數增加，抽到的牌成為新的目前牌。",
+      "猜錯——或者下一張牌點數相同——遊戲結束。平局算負。",
+      "牌堆抽完後，會洗入一副新的 52 張牌繼續遊戲。你的最佳連對會被保存。",
+    ],
+    notes:
+      "牌只按點數比較；花色不影響。A 最高，2 最低。牌堆由 Web Crypto API 洗牌，抽出的牌不會放回，因此剩餘張數能反映一定的機率。最佳連對保存在本瀏覽器的 localStorage 中（鍵：yt-cardgame-best）。這是一款免費遊戲——不涉及任何金錢或獎品。",
+    faq: [
+      {
+        q: "為什麼平局算負？",
+        a: "這是本遊戲事先明示的規則，在遊玩前頁面上就會顯示：平局既不屬於「更高」也不屬於「更低」，因此猜測失敗。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "एक मौजूदा कार्ड दिखाया जाता है। अनुमान लगाएं कि डेक का अगला कार्ड उससे ऊंचा होगा या नीचा।",
+      "सही अनुमान से आपका लगातार क्रम बढ़ता है, और निकाला गया कार्ड नया मौजूदा कार्ड बन जाता है।",
+      "गलत अनुमान — या समान रैंक वाला अगला कार्ड — खेल समाप्त कर देता है। टाई हार होती है।",
+      "जब डेक खत्म हो जाता है, तो एक नया 52 कार्डों वाला डेक फेंटकर खेल जारी रहता है। आपका सर्वश्रेष्ठ क्रम सहेजा जाता है।",
+    ],
+    notes:
+      "कार्डों की तुलना केवल रैंक से होती है; सूट मायने नहीं रखते। इक्का सबसे ऊंचा और 2 सबसे नीचा होता है। डेक Web Crypto API से फेंटा जाता है और निकाले गए कार्ड वापस नहीं आते, इसलिए बची हुई संख्या संभावनाओं के बारे में कुछ बताती है। सर्वश्रेष्ठ क्रम इस ब्राउज़र के localStorage में संग्रहीत होते हैं (कुंजी: yt-cardgame-best)। यह एक मुफ्त खेल है — इसमें कोई पैसा या पुरस्कार शामिल नहीं है।",
+    faq: [
+      {
+        q: "टाई क्यों हारती है?",
+        a: "यह इस खेल का घोषित नियम है, जो खेलने से पहले पेज पर दिखाया जाता है: टाई न «ऊंचा» से मेल खाती है न «नीचा» से, इसलिए अनुमान विफल हो जाता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "تُعرض بطاقة حالية. خمّن ما إذا كانت البطاقة التالية من المجموعة ستكون أعلى أم أدنى.",
+      "التخمين الصحيح يزيد سلسلتك، وتصبح البطاقة المسحوبة هي البطاقة الحالية الجديدة.",
+      "التخمين الخاطئ — أو بطاقة تالية بنفس الرتبة — ينهي اللعبة. التعادل يخسر.",
+      "عندما تنفد المجموعة، تُخلط مجموعة جديدة من 52 بطاقة ويستمر اللعب. تُحفظ أفضل سلسلة لك.",
+    ],
+    notes:
+      "تُقارن البطاقات بالرتبة فقط؛ الألوان لا تهم. الآس هو الأعلى والـ2 هو الأدنى. تُخلط المجموعة بواجهة Web Crypto والبطاقات المسحوبة لا تعود، لذا العدد المتبقي يخبرك شيئًا عن الاحتمالات. تُحفظ أفضل السلاسل في localStorage في هذا المتصفح (المفتاح: yt-cardgame-best). هذه لعبة مجانية — لا أموال ولا جوائز.",
+    faq: [
+      {
+        q: "لماذا يخسر التعادل؟",
+        a: "إنها قاعدة معلنة في هذه اللعبة، تظهر على الصفحة قبل أن تلعب: التعادل لا يطابق «أعلى» ولا «أدنى»، لذا يفشل التخمين.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Sebuah kartu saat ini ditampilkan. Tebak apakah kartu berikutnya dari dek akan lebih tinggi atau lebih rendah.",
+      "Tebakan benar menambah rekor beruntunmu, dan kartu yang diambil menjadi kartu saat ini yang baru.",
+      "Tebakan salah — atau kartu berikutnya dengan peringkat yang sama — mengakhiri permainan. Hasil seri kalah.",
+      "Saat dek habis, dek baru berisi 52 kartu dikocok masuk dan permainan berlanjut. Rekor beruntun terbaikmu disimpan.",
+    ],
+    notes:
+      "Kartu dibandingkan berdasarkan peringkat saja; jenis kartu tidak berpengaruh. As adalah yang tertinggi, 2 yang terendah. Dek dikocok dengan Web Crypto API dan kartu yang diambil tidak kembali, jadi jumlah yang tersisa memberi gambaran tentang peluangnya. Rekor beruntun terbaik disimpan di localStorage browser ini (kunci: yt-cardgame-best). Ini permainan gratis — tidak ada uang atau hadiah yang terlibat.",
+    faq: [
+      {
+        q: "Mengapa hasil seri kalah?",
+        a: "Ini adalah aturan yang dinyatakan dalam permainan ini, ditampilkan di halaman sebelum kamu bermain: hasil seri tidak cocok dengan «lebih tinggi» maupun «lebih rendah», jadi tebakannya gagal.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CardGameTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

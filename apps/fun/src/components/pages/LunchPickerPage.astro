@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import LunchPickerTool from "../LunchPicker";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("lunch-picker")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Add the places or dishes you are choosing between as candidates.",
+      "Remove any candidate with its Remove button.",
+      "Press Pick today's lunch; the display cycles through candidates and lands on one.",
+    ],
+    notes:
+      "Candidates are saved in this browser's localStorage (key: yt-lunch-candidates) so they are still here next time. They are never sent to a server. The pick itself is a uniform Web Crypto draw made up front; the cycling display afterwards is presentation only.",
+    faq: [
+      {
+        q: "My candidates disappeared",
+        a: "Candidates are stored per browser and per device. They do not carry over to another browser or a private window, and clearing browser data removes them.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "迷っているお店やメニューを候補として追加する。",
+      "不要な候補は「削除」で取り除ける。",
+      "「今日のランチを決める」を押すと、候補が切り替わりながら表示され、1つに決まる。",
+    ],
+    notes:
+      "候補はこのブラウザの localStorage（キー：yt-lunch-candidates）に保存され、次回開いたときも残る。サーバーへは送信されない。抽選は Web Crypto API の乱数で均等に行われ、切り替わり表示は演出で、結果は最初に決まっている。",
+    faq: [
+      {
+        q: "候補が消えてしまった",
+        a: "候補はブラウザごと・端末ごとに保存される。別のブラウザやシークレットウィンドウでは引き継がれず、ブラウザのデータ削除でも消える。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Añade como candidatos los lugares o platos entre los que estás eligiendo.",
+      "Elimina cualquier candidato con su botón Eliminar.",
+      "Pulsa Elegir el almuerzo de hoy; la pantalla recorre los candidatos y se detiene en uno.",
+    ],
+    notes:
+      "Los candidatos se guardan en el localStorage de este navegador (clave: yt-lunch-candidates) para que sigan aquí la próxima vez. Nunca se envían a un servidor. La elección en sí es un sorteo uniforme con Web Crypto realizado al principio; la pantalla que recorre los candidatos después es solo presentación.",
+    faq: [
+      {
+        q: "Mis candidatos desaparecieron",
+        a: "Los candidatos se guardan por navegador y por dispositivo. No se trasladan a otro navegador ni a una ventana privada, y borrar los datos del navegador los elimina.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Ajoutez comme candidats les endroits ou plats entre lesquels vous hésitez.",
+      "Retirez n'importe quel candidat avec son bouton Retirer.",
+      "Appuyez sur Choisir le déjeuner du jour ; l'affichage fait défiler les candidats et s'arrête sur l'un d'eux.",
+    ],
+    notes:
+      "Les candidats sont enregistrés dans le localStorage de ce navigateur (clé : yt-lunch-candidates) afin d'être encore là à votre prochaine visite. Ils ne sont jamais envoyés à un serveur. Le choix lui-même est un tirage uniforme Web Crypto effectué au départ ; l'affichage défilant ensuite n'est que de la présentation.",
+    faq: [
+      {
+        q: "Mes candidats ont disparu",
+        a: "Les candidats sont stockés par navigateur et par appareil. Ils ne sont pas transférés vers un autre navigateur ni une fenêtre privée, et l'effacement des données du navigateur les supprime.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Füge die Orte oder Gerichte, zwischen denen du dich entscheidest, als Kandidaten hinzu.",
+      "Entferne Kandidaten mit ihrer Schaltfläche „Entfernen“.",
+      "Drücke auf „Heutiges Mittagessen wählen“; die Anzeige wechselt durch die Kandidaten und bleibt bei einem stehen.",
+    ],
+    notes:
+      "Die Kandidaten werden im localStorage dieses Browsers gespeichert (Schlüssel: yt-lunch-candidates), sodass sie beim nächsten Mal noch da sind. Sie werden nie an einen Server gesendet. Die Auswahl selbst ist eine gleichmäßige Web-Crypto-Ziehung, die zu Beginn erfolgt; die anschließende Wechseldarstellung ist nur Präsentation.",
+    faq: [
+      {
+        q: "Meine Kandidaten sind verschwunden",
+        a: "Kandidaten werden pro Browser und pro Gerät gespeichert. Sie werden nicht in einen anderen Browser oder ein privates Fenster übernommen, und das Löschen der Browserdaten entfernt sie.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Adicione como candidatos os lugares ou pratos entre os quais você está escolhendo.",
+      "Remova qualquer candidato com o botão Remover dele.",
+      "Pressione Escolher o almoço de hoje; a exibição percorre os candidatos e para em um.",
+    ],
+    notes:
+      "Os candidatos são salvos no localStorage deste navegador (chave: yt-lunch-candidates) para que ainda estejam aqui da próxima vez. Eles nunca são enviados a um servidor. A escolha em si é um sorteio uniforme com Web Crypto feito no início; a exibição que percorre os candidatos depois é apenas apresentação.",
+    faq: [
+      {
+        q: "Meus candidatos sumiram",
+        a: "Os candidatos são armazenados por navegador e por dispositivo. Eles não são transferidos para outro navegador ou janela privada, e limpar os dados do navegador os remove.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "고민 중인 가게나 메뉴를 후보로 추가한다.",
+      "불필요한 후보는 삭제 버튼으로 제거할 수 있다.",
+      "오늘의 점심 정하기 버튼을 누르면 후보가 번갈아 표시되다가 하나로 정해진다.",
+    ],
+    notes:
+      "후보는 이 브라우저의 localStorage(키: yt-lunch-candidates)에 저장되어 다음에 열었을 때도 남아 있습니다. 서버로는 전송되지 않습니다. 뽑기 자체는 처음에 Web Crypto 난수로 균등하게 이루어지며, 이후 후보가 번갈아 표시되는 것은 연출일 뿐입니다.",
+    faq: [
+      {
+        q: "후보가 사라졌어요",
+        a: "후보는 브라우저마다, 기기마다 저장됩니다. 다른 브라우저나 시크릿 창으로는 이어지지 않으며, 브라우저 데이터를 삭제하면 사라집니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "将你正在犹豫的餐厅或菜品添加为候选。",
+      "用“删除”按钮移除不需要的候选。",
+      "点击“决定今天的午餐”；显示会轮流切换候选并最终定格在一个上。",
+    ],
+    notes:
+      "候选保存在此浏览器的 localStorage 中（键：yt-lunch-candidates），因此下次打开时仍然存在。它们从不发送到服务器。抽选本身在最开始就由 Web Crypto 均匀完成；之后的轮流显示只是呈现效果。",
+    faq: [
+      {
+        q: "我的候选消失了",
+        a: "候选按浏览器和设备分别保存。它们不会带到另一个浏览器或隐私窗口，清除浏览器数据也会将其删除。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "將你正在猶豫的餐廳或菜色新增為候選。",
+      "用「刪除」按鈕移除不需要的候選。",
+      "按下「決定今天的午餐」；顯示會輪流切換候選並最終停在一個上。",
+    ],
+    notes:
+      "候選保存在此瀏覽器的 localStorage 中（鍵：yt-lunch-candidates），因此下次開啟時仍然存在。它們從不傳送到伺服器。抽選本身在一開始就由 Web Crypto 均勻完成；之後的輪流顯示只是呈現效果。",
+    faq: [
+      {
+        q: "我的候選消失了",
+        a: "候選按瀏覽器和裝置分別保存。它們不會帶到另一個瀏覽器或隱私視窗，清除瀏覽器資料也會將其刪除。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "जिन जगहों या व्यंजनों में आप असमंजस में हैं, उन्हें उम्मीदवार के रूप में जोड़ें।",
+      "किसी भी उम्मीदवार को उसके हटाएँ बटन से हटाएँ।",
+      "आज का लंच तय करें दबाएँ; प्रदर्शन उम्मीदवारों में घूमता हुआ एक पर रुकता है।",
+    ],
+    notes:
+      "उम्मीदवार इस ब्राउज़र के localStorage (कुंजी: yt-lunch-candidates) में सहेजे जाते हैं ताकि अगली बार भी वे यहाँ रहें। वे कभी किसी सर्वर पर नहीं भेजे जाते। चुनाव स्वयं शुरुआत में किया गया एक एकसमान Web Crypto ड्रॉ है; उसके बाद उम्मीदवारों का घूमता प्रदर्शन केवल प्रस्तुति है।",
+    faq: [
+      {
+        q: "मेरे उम्मीदवार गायब हो गए",
+        a: "उम्मीदवार प्रति ब्राउज़र और प्रति डिवाइस संग्रहीत होते हैं। वे दूसरे ब्राउज़र या निजी विंडो में नहीं जाते, और ब्राउज़र डेटा साफ़ करने से वे हट जाते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أضف الأماكن أو الأطباق التي تحتار بينها كمرشحين.",
+      "أزل أي مرشح بزر الإزالة الخاص به.",
+      "اضغط «اختيار غداء اليوم»؛ يتنقل العرض بين المرشحين ويستقر على واحد.",
+    ],
+    notes:
+      "تُحفظ المرشحون في localStorage في هذا المتصفح (المفتاح: yt-lunch-candidates) لتبقى هنا في المرة القادمة. لا تُرسل أبدًا إلى خادم. الاختيار نفسه سحب منتظم عبر Web Crypto يتم في البداية؛ والعرض المتنقل بعده مجرد تقديم.",
+    faq: [
+      {
+        q: "اختفى المرشحون لدي",
+        a: "تُخزَّن المرشحون لكل متصفح ولكل جهاز. لا تنتقل إلى متصفح آخر أو نافذة خاصة، ومسح بيانات المتصفح يزيلها.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tambahkan tempat atau hidangan yang membuatmu ragu sebagai kandidat.",
+      "Hapus kandidat mana pun dengan tombol Hapusnya.",
+      "Tekan Pilih makan siang hari ini; tampilan berganti-ganti melalui kandidat dan berhenti pada satu.",
+    ],
+    notes:
+      "Kandidat disimpan di localStorage browser ini (kunci: yt-lunch-candidates) agar tetap ada saat kamu kembali. Kandidat tidak pernah dikirim ke server. Pemilihannya sendiri adalah undian seragam Web Crypto yang dilakukan di awal; tampilan berganti-ganti setelahnya hanyalah presentasi.",
+    faq: [
+      {
+        q: "Kandidat saya hilang",
+        a: "Kandidat disimpan per browser dan per perangkat. Kandidat tidak terbawa ke browser lain atau jendela pribadi, dan menghapus data browser akan menghilangkannya.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <LunchPickerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

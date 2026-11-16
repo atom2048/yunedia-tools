@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SpeedTestTool from "../SpeedTest.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("speed-test")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  "en": {
+    "howto": [
+      "Press Run test and the phases run in order: latency, download, upload. Latency is the average of five fetches of a small file, with jitter as the average change between successive samples. The download phase times a streamed 5 MiB test file; the upload phase repeatedly posts 1 MiB of random data to a same-origin endpoint. Everything is measured against this site only — no third-party speed service is involved."
+    ],
+    "notes": [
+      "Results are an estimate of the route between your browser and the nearest Cloudflare edge. They vary a lot with congestion, Wi-Fi conditions, VPNs and the time of day, so treat them as a comparison point, not a guarantee of your plan's speed. A full run can transfer a few dozen megabytes — mind your data allowance on mobile connections. The upload phase depends on a same-origin endpoint provided by this site's platform and may be unavailable in some environments; the download and latency results remain valid in that case."
+    ],
+    "faq": [
+      {
+        "q": "Why do other speed test sites show different numbers?",
+        "a": "They measure against different servers and routes, and many use several parallel connections. This tool uses a single connection to this site only, so it can read lower than multi-connection services."
+      },
+      {
+        "q": "Is my measurement data sent anywhere?",
+        "a": "The downloaded test file and the uploaded random data only travel between your browser and this site. Results are never stored on a server."
+      }
+    ]
+  },
+  "ja": {
+    "howto": [
+      "「測定開始」を押すと、遅延→ダウンロード→アップロードの順に測定します。遅延は小さなファイルを5回取得した平均と最小値、ジッターは連続する測定値の差の平均です。ダウンロードは5MiBのテストファイルを読み取りながら時間を計り、アップロードは1MiBのランダムデータを同一オリジンのエンドポイントへ繰り返し送信します。すべてこのサイトとの間の通信だけで測定し、第三者の計測サービスは使いません。"
+    ],
+    "notes": [
+      "結果はブラウザからCloudflareの最寄りエッジまでの経路の概算で、回線の混雑、Wi-Fiの状態、VPNの有無、測定する時間帯によって大きく変動します。契約プランの公称速度との比較には使えますが、保証値ではありません。測定では約数十MBのデータ通信が発生する場合があるため、モバイル回線では通信量に注意してください。アップロード測定はこのサイトのプラットフォームが用意する同一オリジンエンドポイントに依存し、環境によっては利用できないことがあります。その場合もダウンロードと遅延の結果は有効です。"
+    ],
+    "faq": [
+      {
+        "q": "他の速度測定サイトと結果が違うのはなぜですか？",
+        "a": "測定先のサーバーや経路、測定方法（並列接続の数など）が異なるためです。このツールは単一接続でこのサイトとの間だけを測るので、並列測定を使うサービスより低く出ることがあります。"
+      },
+      {
+        "q": "測定データはどこかに送信されますか？",
+        "a": "ダウンロードするテストファイルと、アップロードするランダムデータはどちらもこのサイトとの間だけを行き来します。測定結果がサーバーに保存されることはありません。"
+      }
+    ]
+  },
+  "es": {
+    "howto": [
+      "Pulsa Iniciar prueba y las fases se ejecutan en orden: latencia, descarga y subida. La latencia es la media de cinco descargas de un archivo pequeño, y el jitter es la variación media entre muestras sucesivas. La fase de descarga cronometra un archivo de prueba de 5 MiB transmitido en streaming; la fase de subida envía repetidamente 1 MiB de datos aleatorios a un endpoint del mismo origen. Todo se mide solo contra este sitio: no interviene ningún servicio de velocidad de terceros."
+    ],
+    "notes": [
+      "Los resultados son una estimación de la ruta entre tu navegador y el edge de Cloudflare más cercano. Varían mucho con la congestión, las condiciones del Wi-Fi, las VPN y la hora del día, así que tómalos como un punto de comparación, no como una garantía de la velocidad de tu plan. Una ejecución completa puede transferir unas decenas de megabytes: ten cuidado con tu límite de datos en conexiones móviles. La fase de subida depende de un endpoint del mismo origen proporcionado por la plataforma de este sitio y puede no estar disponible en algunos entornos; en ese caso, los resultados de descarga y latencia siguen siendo válidos."
+    ],
+    "faq": [
+      {
+        "q": "¿Por qué otros sitios de prueba de velocidad muestran cifras diferentes?",
+        "a": "Porque miden contra servidores y rutas diferentes, y muchos usan varias conexiones en paralelo. Esta herramienta usa una sola conexión y solo con este sitio, por lo que puede dar valores más bajos que los servicios con múltiples conexiones."
+      },
+      {
+        "q": "¿Mis datos de medición se envían a algún sitio?",
+        "a": "El archivo de prueba descargado y los datos aleatorios subidos solo viajan entre tu navegador y este sitio. Los resultados nunca se almacenan en un servidor."
+      }
+    ]
+  },
+  "fr": {
+    "howto": [
+      "Appuyez sur Lancer le test et les phases s'enchaînent dans l'ordre : latence, téléchargement descendant, téléversement. La latence est la moyenne de cinq récupérations d'un petit fichier, et la gigue est la variation moyenne entre échantillons successifs. La phase de téléchargement chronomètre un fichier de test de 5 Mio diffusé en streaming ; la phase de téléversement envoie à plusieurs reprises 1 Mio de données aléatoires vers un point de terminaison de même origine. Tout est mesuré uniquement avec ce site — aucun service de vitesse tiers n'est impliqué."
+    ],
+    "notes": [
+      "Les résultats sont une estimation de la route entre votre navigateur et le point d'accès Cloudflare le plus proche. Ils varient beaucoup selon la congestion, les conditions Wi-Fi, les VPN et l'heure de la journée ; considérez-les comme un point de comparaison, pas comme une garantie de la vitesse de votre forfait. Un test complet peut transférer quelques dizaines de mégaoctets — surveillez votre forfait de données sur les connexions mobiles. La phase de téléversement dépend d'un point de terminaison de même origine fourni par la plateforme de ce site et peut être indisponible dans certains environnements ; dans ce cas, les résultats de téléchargement et de latence restent valides."
+    ],
+    "faq": [
+      {
+        "q": "Pourquoi d'autres sites de test de vitesse affichent-ils des chiffres différents ?",
+        "a": "Ils mesurent avec des serveurs et des routes différents, et beaucoup utilisent plusieurs connexions parallèles. Cet outil n'utilise qu'une seule connexion, et uniquement avec ce site, il peut donc afficher des valeurs plus basses que les services multi-connexions."
+      },
+      {
+        "q": "Mes données de mesure sont-elles envoyées quelque part ?",
+        "a": "Le fichier de test téléchargé et les données aléatoires téléversées ne circulent qu'entre votre navigateur et ce site. Les résultats ne sont jamais stockés sur un serveur."
+      }
+    ]
+  },
+  "de": {
+    "howto": [
+      "Drücken Sie auf „Test starten“, und die Phasen laufen der Reihe nach: Latenz, Download, Upload. Die Latenz ist der Durchschnitt aus fünf Abrufen einer kleinen Datei, der Jitter die durchschnittliche Änderung zwischen aufeinanderfolgenden Messwerten. Die Download-Phase misst die Zeit für eine gestreamte 5-MiB-Testdatei; die Upload-Phase sendet wiederholt 1 MiB Zufallsdaten an einen gleichursprünglichen Endpunkt. Alles wird nur gegen diese Website gemessen — kein externer Geschwindigkeitsdienst ist beteiligt."
+    ],
+    "notes": [
+      "Die Ergebnisse sind eine Schätzung der Route zwischen Ihrem Browser und der nächsten Cloudflare-Edge. Sie variieren stark je nach Auslastung, WLAN-Bedingungen, VPNs und Tageszeit. Betrachten Sie sie daher als Vergleichswert, nicht als Garantie für die Geschwindigkeit Ihres Tarifs. Ein vollständiger Durchlauf kann einige Dutzend Megabyte übertragen — achten Sie bei Mobilfunkverbindungen auf Ihr Datenvolumen. Die Upload-Phase hängt von einem gleichursprünglichen Endpunkt ab, den die Plattform dieser Website bereitstellt, und ist in manchen Umgebungen möglicherweise nicht verfügbar; die Download- und Latenzergebnisse bleiben in diesem Fall gültig."
+    ],
+    "faq": [
+      {
+        "q": "Warum zeigen andere Geschwindigkeitstest-Websites andere Werte?",
+        "a": "Sie messen gegen andere Server und Routen, und viele verwenden mehrere parallele Verbindungen. Dieses Tool nutzt nur eine einzige Verbindung und nur zu dieser Website, daher können die Werte niedriger ausfallen als bei Diensten mit mehreren Verbindungen."
+      },
+      {
+        "q": "Werden meine Messdaten irgendwohin gesendet?",
+        "a": "Die heruntergeladene Testdatei und die hochgeladenen Zufallsdaten verkehren nur zwischen Ihrem Browser und dieser Website. Ergebnisse werden niemals auf einem Server gespeichert."
+      }
+    ]
+  },
+  "pt-BR": {
+    "howto": [
+      "Pressione Iniciar teste e as fases são executadas em ordem: latência, download e upload. A latência é a média de cinco buscas de um arquivo pequeno, e o jitter é a variação média entre amostras sucessivas. A fase de download cronometra um arquivo de teste de 5 MiB transmitido em streaming; a fase de upload envia repetidamente 1 MiB de dados aleatórios para um endpoint da mesma origem. Tudo é medido apenas com este site — nenhum serviço de velocidade de terceiros está envolvido."
+    ],
+    "notes": [
+      "Os resultados são uma estimativa da rota entre o seu navegador e a borda da Cloudflare mais próxima. Eles variam muito com o congestionamento, as condições do Wi-Fi, VPNs e o horário do dia, então trate-os como um ponto de comparação, não como uma garantia da velocidade do seu plano. Uma execução completa pode transferir algumas dezenas de megabytes — fique atento ao seu limite de dados em conexões móveis. A fase de upload depende de um endpoint da mesma origem fornecido pela plataforma deste site e pode estar indisponível em alguns ambientes; nesse caso, os resultados de download e latência continuam válidos."
+    ],
+    "faq": [
+      {
+        "q": "Por que outros sites de teste de velocidade mostram números diferentes?",
+        "a": "Eles medem com servidores e rotas diferentes, e muitos usam várias conexões paralelas. Esta ferramenta usa uma única conexão e apenas com este site, por isso pode apresentar valores menores do que serviços com múltiplas conexões."
+      },
+      {
+        "q": "Meus dados de medição são enviados para algum lugar?",
+        "a": "O arquivo de teste baixado e os dados aleatórios enviados viajam apenas entre o seu navegador e este site. Os resultados nunca são armazenados em um servidor."
+      }
+    ]
+  },
+  "ko": {
+    "howto": [
+      "측정 시작을 누르면 지연 시간, 다운로드, 업로드 순서로 단계가 실행됩니다. 지연 시간은 작은 파일을 5회 가져온 평균이며, 지터는 연속된 측정값 사이의 평균 변화량입니다. 다운로드 단계에서는 스트리밍되는 5MiB 테스트 파일의 시간을 측정하고, 업로드 단계에서는 1MiB의 무작위 데이터를 동일 출처 엔드포인트로 반복 전송합니다. 모든 측정은 이 사이트만을 대상으로 하며, 제3자 속도 측정 서비스는 사용하지 않습니다."
+    ],
+    "notes": [
+      "결과는 브라우저와 가장 가까운 Cloudflare 엣지 사이의 경로에 대한 추정치입니다. 혼잡, Wi-Fi 상태, VPN, 시간대에 따라 크게 달라지므로 요금제 속도의 보장이 아니라 비교 기준으로 삼으세요. 전체 측정을 실행하면 수십 MB의 데이터가 전송될 수 있으므로 모바일 연결에서는 데이터 사용량에 주의하세요. 업로드 단계는 이 사이트 플랫폼이 제공하는 동일 출처 엔드포인트에 의존하며, 일부 환경에서는 사용할 수 없을 수 있습니다. 그 경우에도 다운로드와 지연 시간 결과는 유효합니다."
+    ],
+    "faq": [
+      {
+        "q": "다른 속도 측정 사이트와 결과가 다른 이유는 무엇인가요?",
+        "a": "측정 대상 서버와 경로가 다르고, 많은 서비스가 여러 개의 병렬 연결을 사용하기 때문입니다. 이 도구는 단일 연결로 이 사이트만을 측정하므로, 다중 연결 서비스보다 낮게 나올 수 있습니다."
+      },
+      {
+        "q": "측정 데이터가 어디론가 전송되나요?",
+        "a": "다운로드하는 테스트 파일과 업로드하는 무작위 데이터는 모두 브라우저와 이 사이트 사이에서만 오갑니다. 측정 결과가 서버에 저장되는 일은 없습니다."
+      }
+    ]
+  },
+  "zh-Hans": {
+    "howto": [
+      "点击“开始测速”后，将依次执行延迟、下载、上传三个阶段。延迟是获取一个小文件 5 次的平均值，抖动是相邻样本之间的平均变化量。下载阶段对流式传输的 5 MiB 测试文件计时；上传阶段则反复向同源端点发送 1 MiB 随机数据。所有测量都只针对本站，不使用任何第三方测速服务。"
+    ],
+    "notes": [
+      "结果是浏览器与最近的 Cloudflare 边缘节点之间路径的估算值。它们会随拥塞、Wi-Fi 状况、VPN 和时段大幅变化，因此请将其作为比较参考，而不是套餐速度的保证。一次完整测速可能传输数十 MB 数据，在移动网络下请注意流量。上传阶段依赖本站平台提供的同源端点，在某些环境中可能不可用；即便如此，下载和延迟结果仍然有效。"
+    ],
+    "faq": [
+      {
+        "q": "为什么其他测速网站显示的数字不同？",
+        "a": "因为它们测量的服务器和路径不同，而且许多服务使用多个并行连接。本工具只使用单个连接且只测量本站，因此结果可能低于多连接服务。"
+      },
+      {
+        "q": "我的测量数据会被发送到别处吗？",
+        "a": "下载的测试文件和上传的随机数据只在您的浏览器与本站之间传输。测量结果不会存储在任何服务器上。"
+      }
+    ]
+  },
+  "zh-Hant": {
+    "howto": [
+      "按下「開始測速」後，將依序執行延遲、下載、上傳三個階段。延遲是取得一個小檔案 5 次的平均值，抖動是相鄰樣本之間的平均變化量。下載階段會對串流傳輸的 5 MiB 測試檔案計時；上傳階段則反覆向同源端點傳送 1 MiB 隨機資料。所有測量都只針對本站，不使用任何第三方測速服務。"
+    ],
+    "notes": [
+      "結果是瀏覽器與最近的 Cloudflare 邊緣節點之間路徑的估算值。它們會隨壅塞、Wi-Fi 狀況、VPN 和時段大幅變化，因此請將其作為比較參考，而不是方案速度的保證。一次完整測速可能傳輸數十 MB 資料，在行動網路下請注意流量。上傳階段依賴本站平台提供的同源端點，在某些環境中可能無法使用；即便如此，下載和延遲結果仍然有效。"
+    ],
+    "faq": [
+      {
+        "q": "為什麼其他測速網站顯示的數字不同？",
+        "a": "因為它們測量的伺服器和路徑不同，而且許多服務使用多個平行連線。本工具只使用單一連線且只測量本站，因此結果可能低於多連線服務。"
+      },
+      {
+        "q": "我的測量資料會被傳送到別處嗎？",
+        "a": "下載的測試檔案和上傳的隨機資料只在您的瀏覽器與本站之間傳輸。測量結果不會儲存在任何伺服器上。"
+      }
+    ]
+  },
+  "hi": {
+    "howto": [
+      "टेस्ट शुरू करें दबाएँ और चरण क्रम से चलेंगे: विलंबता, डाउनलोड, अपलोड। विलंबता एक छोटी फ़ाइल को पाँच बार प्राप्त करने का औसत है, और जिटर लगातार नमूनों के बीच का औसत परिवर्तन है। डाउनलोड चरण स्ट्रीम की गई 5 MiB टेस्ट फ़ाइल का समय मापता है; अपलोड चरण 1 MiB यादृच्छिक डेटा को बार-बार समान-मूल एंडपॉइंट पर भेजता है। सब कुछ केवल इस साइट के साथ मापा जाता है — कोई तृतीय-पक्ष गति सेवा शामिल नहीं है।"
+    ],
+    "notes": [
+      "परिणाम आपके ब्राउज़र और निकटतम Cloudflare edge के बीच के मार्ग का अनुमान हैं। ये भीड़, Wi-Fi स्थितियों, VPN और दिन के समय के अनुसार बहुत बदलते हैं, इसलिए इन्हें तुलना का बिंदु मानें, अपने प्लान की गति की गारंटी नहीं। एक पूर्ण रन में कुछ दर्जन मेगाबाइट स्थानांतरित हो सकते हैं — मोबाइल कनेक्शन पर अपने डेटा भत्ते का ध्यान रखें। अपलोड चरण इस साइट के प्लेटफ़ॉर्म द्वारा प्रदान किए गए समान-मूल एंडपॉइंट पर निर्भर करता है और कुछ परिवेशों में उपलब्ध नहीं हो सकता है; उस स्थिति में भी डाउनलोड और विलंबता परिणाम मान्य रहते हैं।"
+    ],
+    "faq": [
+      {
+        "q": "अन्य स्पीड टेस्ट साइटें अलग संख्याएँ क्यों दिखाती हैं?",
+        "a": "वे अलग-अलग सर्वरों और मार्गों के साथ मापती हैं, और कई कई समानांतर कनेक्शन का उपयोग करती हैं। यह टूल केवल एक कनेक्शन का उपयोग करता है और केवल इस साइट के साथ, इसलिए यह बहु-कनेक्शन सेवाओं से कम दिख सकता है।"
+      },
+      {
+        "q": "क्या मेरा मापन डेटा कहीं भेजा जाता है?",
+        "a": "डाउनलोड की गई टेस्ट फ़ाइल और अपलोड किया गया यादृच्छिक डेटा केवल आपके ब्राउज़र और इस साइट के बीच यात्रा करते हैं। परिणाम कभी किसी सर्वर पर संग्रहीत नहीं होते।"
+      }
+    ]
+  },
+  "ar": {
+    "howto": [
+      "اضغط على بدء الاختبار وستعمل المراحل بالترتيب: زمن الاستجابة، التنزيل، الرفع. زمن الاستجابة هو متوسط خمس عمليات جلب لملف صغير، والاهتزاز هو متوسط التغير بين العينات المتتالية. تقيس مرحلة التنزيل ملف اختبار بحجم 5 MiB يتم بثه، بينما ترسل مرحلة الرفع 1 MiB من البيانات العشوائية بشكل متكرر إلى نقطة نهاية من نفس المصدر. يتم قياس كل شيء مقابل هذا الموقع فقط — لا تشارك أي خدمة سرعة خارجية."
+    ],
+    "notes": [
+      "النتائج هي تقدير للمسار بين متصفحك وأقرب حافة Cloudflare. وتختلف كثيرًا حسب الازدحام وحالة Wi-Fi وشبكات VPN ووقت اليوم، لذا تعامل معها كنقطة مقارنة، وليست ضمانًا لسرعة خطتك. قد تنقل عملية كاملة بضع عشرات من الميجابايت — انتبه إلى حد البيانات لديك على اتصالات الجوال. تعتمد مرحلة الرفع على نقطة نهاية من نفس المصدر توفرها منصة هذا الموقع وقد تكون غير متاحة في بعض البيئات؛ وفي هذه الحالة تظل نتائج التنزيل وزمن الاستجابة صالحة."
+    ],
+    "faq": [
+      {
+        "q": "لماذا تُظهر مواقع اختبار السرعة الأخرى أرقامًا مختلفة؟",
+        "a": "لأنها تقيس مقابل خوادم ومسارات مختلفة، ويستخدم الكثير منها عدة اتصالات متوازية. تستخدم هذه الأداة اتصالًا واحدًا ومع هذا الموقع فقط، لذا قد تكون القراءة أقل من خدمات الاتصالات المتعددة."
+      },
+      {
+        "q": "هل تُرسل بيانات القياس الخاصة بي إلى أي مكان؟",
+        "a": "ملف الاختبار الذي يتم تنزيله والبيانات العشوائية التي يتم رفعها تنتقل فقط بين متصفحك وهذا الموقع. لا تُحفظ النتائج أبدًا على خادم."
+      }
+    ]
+  },
+  "id": {
+    "howto": [
+      "Tekan Mulai tes dan fase-fase akan berjalan berurutan: latensi, unduh, unggah. Latensi adalah rata-rata dari lima pengambilan file kecil, dengan jitter sebagai rata-rata perubahan antar sampel berurutan. Fase unduh mengukur waktu file pengujian 5 MiB yang dialirkan; fase unggah berulang kali mengirim 1 MiB data acak ke endpoint same-origin. Semuanya diukur hanya terhadap situs ini — tidak ada layanan kecepatan pihak ketiga yang terlibat."
+    ],
+    "notes": [
+      "Hasil adalah perkiraan rute antara browser Anda dan edge Cloudflare terdekat. Hasilnya sangat bervariasi tergantung kepadatan, kondisi Wi-Fi, VPN, dan waktu, jadi perlakukan sebagai titik perbandingan, bukan jaminan kecepatan paket Anda. Satu kali pengukuran penuh dapat mentransfer beberapa puluh megabyte — perhatikan kuota data Anda pada koneksi seluler. Fase unggah bergantung pada endpoint same-origin yang disediakan oleh platform situs ini dan mungkin tidak tersedia di beberapa lingkungan; dalam kasus tersebut, hasil unduhan dan latensi tetap valid."
+    ],
+    "faq": [
+      {
+        "q": "Mengapa situs tes kecepatan lain menunjukkan angka yang berbeda?",
+        "a": "Mereka mengukur terhadap server dan rute yang berbeda, dan banyak yang menggunakan beberapa koneksi paralel. Alat ini menggunakan satu koneksi dan hanya ke situs ini, sehingga hasilnya bisa lebih rendah daripada layanan multi-koneksi."
+      },
+      {
+        "q": "Apakah data pengukuran saya dikirim ke suatu tempat?",
+        "a": "File pengujian yang diunduh dan data acak yang diunggah hanya berpindah antara browser Anda dan situs ini. Hasil tidak pernah disimpan di server."
+      }
+    ]
+  }
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SpeedTestTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

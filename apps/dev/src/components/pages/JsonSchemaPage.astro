@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import JsonSchemaTool from "../JsonSchemaTool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("json-schema")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      `Put a JSON Schema in the first editor and the JSON data to check in the second, then press Validate. Validation uses Ajv with all-errors reporting: every mismatch is listed with its path (for example /age) and message. The Person and Product example buttons load ready-made pairs — try changing the data values to see errors appear. If the schema itself is invalid against the draft meta-schema, that is reported too.`,
+    ],
+    notes: [
+      `Everything runs locally; neither the schema nor the data leaves your browser. Note that format assertions such as format: "email" are treated as annotations by Ajv's default build (ajv-formats is not bundled), so they are not enforced — use pattern if you need to check a format here.`,
+    ],
+    faq: [
+      {
+        q: `Which JSON Schema draft is supported?`,
+        a: `Ajv's default, draft-07. Schemas declaring draft 2019-09 or later may behave differently.`,
+      },
+      {
+        q: `Why do I only see one error?`,
+        a: `All-errors reporting is enabled, so validation errors are all listed. The exception is a schema that fails to compile — that stops the process earlier.`,
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      `上の欄にJSON Schema、下の欄に検証したいJSONデータを入力し、「検証」を押します。検証にはAjvを使い、適合しない場合はすべてのエラーがパス（例： /age）とメッセージ付きで一覧表示されます。まずは「例：人物」「例：商品」ボタンで用意済みのペアを読み込み、データ側の値を変えて試すのが分かりやすいです。スキーマ自体がドラフトのメタスキーマに適合しない場合も、その旨が表示されます。`,
+    ],
+    notes: [
+      `処理はすべてブラウザ内で行われ、スキーマもデータもサーバーへ送信されません。format: "email" のような形式アサーションは、Ajvの既定設定では注釈として扱われ検証されません（ajv-formats未導入のため）。形式そのものを検証したい場合はpatternなどを使ってください。`,
+    ],
+    faq: [
+      {
+        q: `対応するJSON Schemaのドラフトは？`,
+        a: `Ajvの既定であるドラフト-07を中心に対応します。$schemaにドラフト2019-09以降を指定した場合は解釈が異なることがあります。`,
+      },
+      {
+        q: `エラーが1件しか出ないのはなぜ？`,
+        a: `このツールはallErrorsを有効にしているため、通常はすべてのエラーが表示されます。ただしスキーマのコンパイルに失敗した場合は、その時点で停止します。`,
+      },
+    ],
+  },
+  es: {
+    howto: [
+      `Coloca un JSON Schema en el primer editor y los datos JSON que quieres comprobar en el segundo, y luego pulsa Validar. La validación usa Ajv con informe de todos los errores: cada discrepancia se muestra con su ruta (por ejemplo, /age) y su mensaje. Los botones de ejemplo Persona y Producto cargan pares ya preparados: prueba a cambiar los valores de los datos para ver cómo aparecen los errores. Si el propio esquema no es válido frente al metaesquema del borrador, también se informa de ello.`,
+    ],
+    notes: [
+      `Todo se ejecuta localmente; ni el esquema ni los datos salen de tu navegador. Ten en cuenta que las aserciones de formato como format: "email" se tratan como anotaciones en la configuración predeterminada de Ajv (ajv-formats no está incluido), por lo que no se aplican: usa pattern si necesitas comprobar un formato aquí.`,
+    ],
+    faq: [
+      {
+        q: `¿Qué borrador de JSON Schema es compatible?`,
+        a: `El predeterminado de Ajv, draft-07. Los esquemas que declaran draft 2019-09 o posterior pueden comportarse de forma diferente.`,
+      },
+      {
+        q: `¿Por qué solo veo un error?`,
+        a: `El informe de todos los errores está activado, por lo que se muestran todos los errores de validación. La excepción es un esquema que no se puede compilar: eso detiene el proceso antes.`,
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      `Placez un JSON Schema dans le premier éditeur et les données JSON à vérifier dans le second, puis cliquez sur Valider. La validation utilise Ajv avec le signalement de toutes les erreurs : chaque écart est listé avec son chemin (par exemple /age) et son message. Les boutons d'exemple Personne et Produit chargent des paires prêtes à l'emploi — essayez de modifier les valeurs des données pour voir les erreurs apparaître. Si le schéma lui-même est invalide par rapport au méta-schéma du brouillon, cela est également signalé.`,
+    ],
+    notes: [
+      `Tout s'exécute localement ; ni le schéma ni les données ne quittent votre navigateur. Notez que les assertions de format comme format: "email" sont traitées comme des annotations par la configuration par défaut d'Ajv (ajv-formats n'est pas inclus), donc elles ne sont pas appliquées — utilisez pattern si vous devez vérifier un format ici.`,
+    ],
+    faq: [
+      {
+        q: `Quel brouillon de JSON Schema est pris en charge ?`,
+        a: `Celui par défaut d'Ajv, draft-07. Les schémas déclarant le brouillon 2019-09 ou ultérieur peuvent se comporter différemment.`,
+      },
+      {
+        q: `Pourquoi ne vois-je qu'une seule erreur ?`,
+        a: `Le signalement de toutes les erreurs est activé, donc toutes les erreurs de validation sont listées. L'exception est un schéma qui échoue à la compilation — cela arrête le processus plus tôt.`,
+      },
+    ],
+  },
+  de: {
+    howto: [
+      `Gib ein JSON Schema in den ersten Editor und die zu prüfenden JSON-Daten in den zweiten ein und klicke dann auf Prüfen. Die Prüfung nutzt Ajv mit vollständiger Fehlerauflistung: Jede Abweichung wird mit ihrem Pfad (zum Beispiel /age) und einer Meldung aufgeführt. Die Beispiel-Schaltflächen Person und Produkt laden fertige Paare — ändere die Datenwerte, um zu sehen, wie Fehler erscheinen. Wenn das Schema selbst nicht zum Meta-Schema des Drafts passt, wird auch das gemeldet.`,
+    ],
+    notes: [
+      `Alles läuft lokal; weder das Schema noch die Daten verlassen deinen Browser. Beachte, dass Format-Assertions wie format: "email" von Ajvs Standard-Build als Annotationen behandelt werden (ajv-formats ist nicht enthalten) und daher nicht durchgesetzt werden — verwende pattern, wenn du hier ein Format prüfen musst.`,
+    ],
+    faq: [
+      {
+        q: `Welcher JSON-Schema-Draft wird unterstützt?`,
+        a: `Ajvs Standard, draft-07. Schemas, die Draft 2019-09 oder neuer deklarieren, können sich anders verhalten.`,
+      },
+      {
+        q: `Warum sehe ich nur einen Fehler?`,
+        a: `Die vollständige Fehlerauflistung ist aktiviert, daher werden alle Validierungsfehler aufgeführt. Die Ausnahme ist ein Schema, das sich nicht kompilieren lässt — das stoppt den Vorgang früher.`,
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Coloque um JSON Schema no primeiro editor e os dados JSON a serem verificados no segundo, depois clique em Validar. A validação usa o Ajv com relatório de todos os erros: cada divergência é listada com seu caminho (por exemplo, /age) e mensagem. Os botões de exemplo Pessoa e Produto carregam pares prontos — tente alterar os valores dos dados para ver os erros aparecerem. Se o próprio esquema for inválido em relação ao metaesquema do rascunho, isso também é informado.`,
+    ],
+    notes: [
+      `Tudo é executado localmente; nem o esquema nem os dados saem do seu navegador. Observe que asserções de formato como format: "email" são tratadas como anotações pela configuração padrão do Ajv (o ajv-formats não está incluído), portanto não são aplicadas — use pattern se precisar verificar um formato aqui.`,
+    ],
+    faq: [
+      {
+        q: `Qual rascunho do JSON Schema é compatível?`,
+        a: `O padrão do Ajv, draft-07. Esquemas que declaram o rascunho 2019-09 ou posterior podem se comportar de maneira diferente.`,
+      },
+      {
+        q: `Por que vejo apenas um erro?`,
+        a: `O relatório de todos os erros está ativado, portanto todos os erros de validação são listados. A exceção é um esquema que falha ao compilar — isso interrompe o processo antes.`,
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      `첫 번째 편집기에 JSON Schema를, 두 번째 편집기에 검증할 JSON 데이터를 입력한 뒤 「검증」을 누릅니다. 검증에는 Ajv를 사용하며, 적합하지 않은 경우 모든 오류가 경로(예: /age)와 메시지 함께 목록으로 표시됩니다. 먼저 「예: 인물」「예: 상품」 버튼으로 준비된 쌍을 불러와 데이터 쪽 값을 바꿔 가며 시도해 보는 것이 이해하기 쉽습니다. 스키마 자체가 드래프트 메타스키마에 적합하지 않은 경우에도 그 사실이 표시됩니다.`,
+    ],
+    notes: [
+      `모든 처리는 브라우저 안에서 이루어지며, 스키마도 데이터도 서버로 전송되지 않습니다. format: "email" 같은 형식 어서션은 Ajv 기본 설정에서는 주석으로 취급되어 검증되지 않습니다(ajv-formats가 포함되지 않았기 때문입니다). 형식 자체를 검증하려면 pattern 등을 사용하세요.`,
+    ],
+    faq: [
+      {
+        q: `지원하는 JSON Schema 드래프트는 무엇인가요?`,
+        a: `Ajv의 기본값인 draft-07을 중심으로 지원합니다. $schema에 draft 2019-09 이후를 지정한 경우 해석이 다를 수 있습니다.`,
+      },
+      {
+        q: `오류가 하나만 표시되는 이유는 무엇인가요?`,
+        a: `이 도구는 allErrors를 활성화했으므로 일반적으로 모든 오류가 표시됩니다. 다만 스키마 컴파일에 실패한 경우에는 그 시점에서 중단됩니다.`,
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `在第一个编辑器中放入 JSON Schema，在第二个编辑器中放入要检查的 JSON 数据，然后点击“验证”。验证使用 Ajv 并报告全部错误：每个不匹配项都会连同其路径（例如 /age）和消息一起列出。“人物”和“商品”示例按钮会加载现成的配对——试着修改数据值，看看错误如何出现。如果架构本身不符合草案的元架构，也会报告这一点。`,
+    ],
+    notes: [
+      `所有处理都在本地运行；架构和数据都不会离开你的浏览器。请注意，像 format: "email" 这样的格式断言在 Ajv 的默认构建中被视为注释（未捆绑 ajv-formats），因此不会被强制执行——如果需要在此检查格式，请使用 pattern。`,
+    ],
+    faq: [
+      {
+        q: `支持哪个 JSON Schema 草案？`,
+        a: `Ajv 的默认草案 draft-07。声明 draft 2019-09 或更高版本的架构行为可能有所不同。`,
+      },
+      {
+        q: `为什么只看到一个错误？`,
+        a: `已启用全部错误报告，因此验证错误会全部列出。例外是无法编译的架构——那会在更早阶段停止处理。`,
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `在第一個編輯器中放入 JSON Schema，在第二個編輯器中放入要檢查的 JSON 資料，然後點擊「驗證」。驗證使用 Ajv 並報告全部錯誤：每個不相符項目都會連同其路徑（例如 /age）和訊息一起列出。「人物」和「商品」範例按鈕會載入現成的配對——試著修改資料值，看看錯誤如何出現。如果架構本身不符合草案的中繼架構，也會報告這一點。`,
+    ],
+    notes: [
+      `所有處理都在本機執行；架構和資料都不會離開你的瀏覽器。請注意，像 format: "email" 這樣的格式斷言在 Ajv 的預設組建中被視為註解（未隨附 ajv-formats），因此不會被強制執行——如果需要在此檢查格式，請使用 pattern。`,
+    ],
+    faq: [
+      {
+        q: `支援哪個 JSON Schema 草案？`,
+        a: `Ajv 的預設草案 draft-07。宣告 draft 2019-09 或更高版本的架構行為可能有所不同。`,
+      },
+      {
+        q: `為什麼只看到一個錯誤？`,
+        a: `已啟用全部錯誤報告，因此驗證錯誤會全部列出。例外是無法編譯的架構——那會在更早階段停止處理。`,
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      `पहले एडिटर में JSON Schema और दूसरे में जाँचने वाला JSON डेटा डालें, फिर सत्यापित करें दबाएँ। सत्यापन Ajv का उपयोग करता है और सभी त्रुटियाँ दिखाता है: हर बेमेल अपने पथ (उदाहरण के लिए /age) और संदेश के साथ सूचीबद्ध होता है। व्यक्ति और उत्पाद उदाहरण बटन तैयार जोड़े लोड करते हैं — डेटा मान बदलकर देखें कि त्रुटियाँ कैसे आती हैं। यदि स्कीमा स्वयं ड्राफ़्ट मेटा-स्कीमा के अनुसार अमान्य है, तो वह भी बताया जाता है।`,
+    ],
+    notes: [
+      `सब कुछ स्थानीय रूप से चलता है; न स्कीमा और न ही डेटा आपके ब्राउज़र से बाहर जाता है। ध्यान दें कि format: "email" जैसी फ़ॉर्मैट अभिकथन Ajv के डिफ़ॉल्ट बिल्ड में एनोटेशन के रूप में माने जाते हैं (ajv-formats शामिल नहीं है), इसलिए वे लागू नहीं होते — यदि यहाँ फ़ॉर्मैट जाँचना है तो pattern का उपयोग करें।`,
+    ],
+    faq: [
+      {
+        q: `कौन-सा JSON Schema ड्राफ़्ट समर्थित है?`,
+        a: `Ajv का डिफ़ॉल्ट, draft-07। draft 2019-09 या उसके बाद का ड्राफ़्ट घोषित करने वाले स्कीमा अलग तरह से व्यवहार कर सकते हैं।`,
+      },
+      {
+        q: `मुझे केवल एक त्रुटि क्यों दिख रही है?`,
+        a: `सभी-त्रुटि रिपोर्टिंग सक्षम है, इसलिए सत्यापन की सभी त्रुटियाँ सूचीबद्ध होती हैं। अपवाद वह स्कीमा है जो कंपाइल होने में विफल रहता है — वह प्रक्रिया को पहले ही रोक देता है।`,
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      `ضع JSON Schema في المحرر الأول وبيانات JSON المراد التحقق منها في المحرر الثاني، ثم اضغط «التحقق». يستخدم التحقق مكتبة Ajv مع الإبلاغ عن جميع الأخطاء: يُدرج كل عدم تطابق مع مساره (على سبيل المثال /age) ورسالته. يقوم زرا المثال «شخص» و«منتج» بتحميل أزواج جاهزة — جرّب تغيير قيم البيانات لترى الأخطاء تظهر. وإذا كان المخطط نفسه غير صالح وفقًا للمخطط الوصفي للمسودة، فسيتم الإبلاغ عن ذلك أيضًا.`,
+    ],
+    notes: [
+      `يعمل كل شيء محليًا؛ فلا المخطط ولا البيانات يغادران متصفحك. لاحظ أن تأكيدات التنسيق مثل format: "email" تُعامل كتعليقات توضيحية في الإعداد الافتراضي لـ Ajv (لأن ajv-formats غير مضمّن)، لذا لا يتم فرضها — استخدم pattern إذا كنت بحاجة إلى التحقق من تنسيق هنا.`,
+    ],
+    faq: [
+      {
+        q: `ما مسودة JSON Schema المدعومة؟`,
+        a: `المسودة الافتراضية لـ Ajv، وهي draft-07. قد تتصرف المخططات التي تعلن عن مسودة 2019-09 أو أحدث بشكل مختلف.`,
+      },
+      {
+        q: `لماذا أرى خطأً واحدًا فقط؟`,
+        a: `الإبلاغ عن جميع الأخطاء مفعّل، لذا تُدرج جميع أخطاء التحقق. الاستثناء هو المخطط الذي يفشل في التجميع — فذلك يوقف العملية في وقت أبكر.`,
+      },
+    ],
+  },
+  id: {
+    howto: [
+      `Masukkan JSON Schema di editor pertama dan data JSON yang akan diperiksa di editor kedua, lalu tekan Validasi. Validasi menggunakan Ajv dengan pelaporan semua kesalahan: setiap ketidakcocokan dicantumkan beserta jalurnya (misalnya /age) dan pesannya. Tombol contoh Orang dan Produk memuat pasangan siap pakai — coba ubah nilai data untuk melihat kesalahan muncul. Jika skema itu sendiri tidak valid terhadap meta-skema draf, hal itu juga akan dilaporkan.`,
+    ],
+    notes: [
+      `Semuanya berjalan secara lokal; skema maupun data tidak pernah meninggalkan browser Anda. Perhatikan bahwa pernyataan format seperti format: "email" diperlakukan sebagai anotasi oleh build default Ajv (ajv-formats tidak disertakan), jadi tidak ditegakkan — gunakan pattern jika Anda perlu memeriksa format di sini.`,
+    ],
+    faq: [
+      {
+        q: `Draf JSON Schema mana yang didukung?`,
+        a: `Draf default Ajv, draft-07. Skema yang menyatakan draf 2019-09 atau yang lebih baru mungkin berperilaku berbeda.`,
+      },
+      {
+        q: `Mengapa saya hanya melihat satu kesalahan?`,
+        a: `Pelaporan semua kesalahan diaktifkan, jadi semua kesalahan validasi dicantumkan. Pengecualiannya adalah skema yang gagal dikompilasi — itu menghentikan proses lebih awal.`,
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <JsonSchemaTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

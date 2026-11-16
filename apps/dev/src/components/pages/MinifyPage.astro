@@ -1,0 +1,125 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MinifyTool from "../MinifyTool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("minify")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: ["Select the language (JavaScript, CSS, HTML or JSON), paste your code and press Minify. JavaScript is parsed and minified with Terser, including identifier shortening. CSS and HTML use a conservative minifier that only removes comments and unnecessary whitespace — it never rewrites values, so rendering cannot change. The result shows the original size, the minified size and the saving percentage."],
+    notes: ["Everything runs in your browser. The HTML minifier leaves the contents of pre, textarea, script and style elements untouched. Minified JavaScript is not obfuscation, and no aggressive optimizations such as property renaming are applied."],
+    faq: [{ q: "Can the minified CSS change how a page renders?", a: "No — the CSS minifier only strips comments and collapses whitespace; it never rewrites values." }, { q: "Are sizes measured in characters?", a: "In UTF-8 bytes, so multibyte characters count as more than one." }],
+  },
+  ja: {
+    howto: ["言語（JavaScript / CSS / HTML / JSON）を選び、コードを貼り付けて「圧縮」を押します。JavaScriptはTerserで構文解析してから圧縮するため、変数名の短縮なども行われます。CSSとHTMLは保守的な方式で、コメントと不要な空白を取り除くだけで、意味が変わる書き換えはしません。結果には元のサイズ、圧縮後のサイズ、削減率が表示されます。"],
+    notes: ["処理はすべてブラウザ内で行われます。HTML圧縮では pre、textarea、script、style の中身は変更しません。JavaScriptの圧縮結果は難読化ではありません。プロパティ名の短縮などの高度な最適化は行いません。"],
+    faq: [{ q: "圧縮したCSSで表示が変わることはありますか？", a: "このツールのCSS圧縮はコメント除去と空白の整理のみで、値の書き換えをしないため、表示が変わることはありません。" }, { q: "サイズは文字数ですか？", a: "UTF-8のバイト数です。日本語などのマルチバイト文字は1文字で複数バイトになります。" }],
+  },
+  es: {
+    howto: ["Selecciona el idioma (JavaScript, CSS, HTML o JSON), pega tu código y pulsa Minificar. JavaScript se analiza y minifica con Terser, incluido el acortamiento de identificadores. CSS y HTML usan un minificador conservador que solo elimina comentarios y espacios innecesarios: nunca reescribe valores, así que la representación no puede cambiar. El resultado muestra el tamaño original, el tamaño minificado y el porcentaje de ahorro."],
+    notes: ["Todo se ejecuta en tu navegador. El minificador de HTML deja intacto el contenido de los elementos pre, textarea, script y style. El JavaScript minificado no es ofuscación y no se aplican optimizaciones agresivas como el renombrado de propiedades."],
+    faq: [{ q: "¿Puede el CSS minificado cambiar cómo se representa una página?", a: "No: el minificador de CSS solo elimina comentarios y compacta los espacios; nunca reescribe valores." }, { q: "¿Los tamaños se miden en caracteres?", a: "En bytes UTF-8, así que los caracteres multibyte cuentan como más de uno." }],
+  },
+  fr: {
+    howto: ["Sélectionnez le langage (JavaScript, CSS, HTML ou JSON), collez votre code et cliquez sur Minifier. JavaScript est analysé et minifié avec Terser, y compris le raccourcissement des identifiants. CSS et HTML utilisent un minifieur prudent qui ne supprime que les commentaires et les espaces inutiles — il ne réécrit jamais les valeurs, donc le rendu ne peut pas changer. Le résultat affiche la taille d'origine, la taille minifiée et le pourcentage d'économie."],
+    notes: ["Tout s'exécute dans votre navigateur. Le minifieur HTML laisse le contenu des éléments pre, textarea, script et style intact. Le JavaScript minifié n'est pas de l'obscurcissement, et aucune optimisation agressive comme le renommage des propriétés n'est appliquée."],
+    faq: [{ q: "Le CSS minifié peut-il changer le rendu d'une page ?", a: "Non — le minifieur CSS ne fait que supprimer les commentaires et compacter les espaces ; il ne réécrit jamais les valeurs." }, { q: "Les tailles sont-elles mesurées en caractères ?", a: "En octets UTF-8, donc les caractères multioctets comptent pour plus d'un." }],
+  },
+  de: {
+    howto: ["Wähle die Sprache (JavaScript, CSS, HTML oder JSON), füge deinen Code ein und klicke auf „Minifizieren“. JavaScript wird mit Terser analysiert und minifiziert, einschließlich der Kürzung von Bezeichnern. CSS und HTML verwenden einen konservativen Minifizierer, der nur Kommentare und unnötige Leerzeichen entfernt — er schreibt niemals Werte um, sodass sich die Darstellung nicht ändern kann. Das Ergebnis zeigt die Originalgröße, die minifizierte Größe und den Sparprozentsatz."],
+    notes: ["Alles läuft in deinem Browser. Der HTML-Minifizierer lässt den Inhalt der Elemente pre, textarea, script und style unverändert. Minifiziertes JavaScript ist keine Obfuskation, und es werden keine aggressiven Optimierungen wie das Umbenennen von Eigenschaften angewendet."],
+    faq: [{ q: "Kann das minifizierte CSS ändern, wie eine Seite dargestellt wird?", a: "Nein — der CSS-Minifizierer entfernt nur Kommentare und fasst Leerzeichen zusammen; er schreibt niemals Werte um." }, { q: "Werden Größen in Zeichen gemessen?", a: "In UTF-8-Bytes, sodass Multibyte-Zeichen als mehr als eines zählen." }],
+  },
+  "pt-BR": {
+    howto: ["Selecione a linguagem (JavaScript, CSS, HTML ou JSON), cole seu código e pressione Minificar. O JavaScript é analisado e minificado com o Terser, incluindo o encurtamento de identificadores. CSS e HTML usam um minificador conservador que remove apenas comentários e espaços desnecessários — ele nunca reescreve valores, portanto a renderização não pode mudar. O resultado mostra o tamanho original, o tamanho minificado e a porcentagem de economia."],
+    notes: ["Tudo é executado no seu navegador. O minificador de HTML deixa o conteúdo dos elementos pre, textarea, script e style intacto. JavaScript minificado não é ofuscação, e nenhuma otimização agressiva, como renomear propriedades, é aplicada."],
+    faq: [{ q: "O CSS minificado pode mudar como uma página é renderizada?", a: "Não — o minificador de CSS apenas remove comentários e compacta espaços; ele nunca reescreve valores." }, { q: "Os tamanhos são medidos em caracteres?", a: "Em bytes UTF-8, portanto caracteres multibyte contam como mais de um." }],
+  },
+  ko: {
+    howto: ["언어(JavaScript, CSS, HTML 또는 JSON)를 선택하고 코드를 붙여넣은 뒤 '압축'을 누르세요. JavaScript는 Terser로 구문 분석한 뒤 압축하므로 식별자 단축도 수행됩니다. CSS와 HTML은 보수적인 방식으로 주석과 불필요한 공백만 제거하며, 값을 다시 쓰지 않으므로 렌더링이 바뀔 수 없습니다. 결과에는 원본 크기, 압축 후 크기, 절약 비율이 표시됩니다."],
+    notes: ["모든 처리는 브라우저에서 실행됩니다. HTML 압축은 pre, textarea, script, style 요소의 내용을 건드리지 않습니다. 압축된 JavaScript는 난독화가 아니며, 속성 이름 변경 같은 공격적인 최적화는 적용되지 않습니다."],
+    faq: [{ q: "압축한 CSS로 페이지 표시가 바뀔 수 있나요?", a: "아니요. 이 도구의 CSS 압축은 주석 제거와 공백 정리만 수행하고 값을 다시 쓰지 않으므로 표시가 바뀌지 않습니다." }, { q: "크기는 문자 수인가요?", a: "UTF-8 바이트 수입니다. 일본어 같은 멀티바이트 문자는 한 글자가 여러 바이트가 됩니다." }],
+  },
+  "zh-Hans": {
+    howto: ["选择语言（JavaScript、CSS、HTML 或 JSON），粘贴代码并点击“压缩”。JavaScript 会用 Terser 解析并压缩，包括缩短标识符。CSS 和 HTML 使用保守的压缩方式，只删除注释和不必要的空白，绝不重写值，因此渲染不会改变。结果会显示原始大小、压缩后大小和节省百分比。"],
+    notes: ["一切都在浏览器中运行。HTML 压缩器不会改动 pre、textarea、script 和 style 元素的内容。压缩后的 JavaScript 不是混淆，也不会应用重命名属性等激进优化。"],
+    faq: [{ q: "压缩后的 CSS 会改变页面渲染吗？", a: "不会——CSS 压缩器只删除注释并折叠空白，绝不重写值。" }, { q: "大小是按字符计算的吗？", a: "按 UTF-8 字节计算，因此多字节字符会计为多个字节。" }],
+  },
+  "zh-Hant": {
+    howto: ["選擇語言（JavaScript、CSS、HTML 或 JSON），貼上程式碼並按下「壓縮」。JavaScript 會用 Terser 剖析並壓縮，包括縮短識別碼。CSS 和 HTML 使用保守的壓縮方式，只移除註解和不必要的空白，絕不重寫值，因此彩現不會改變。結果會顯示原始大小、壓縮後大小和節省百分比。"],
+    notes: ["一切都在瀏覽器中執行。HTML 壓縮器不會改動 pre、textarea、script 和 style 元素的內容。壓縮後的 JavaScript 不是混淆，也不會套用重新命名屬性等激進最佳化。"],
+    faq: [{ q: "壓縮後的 CSS 會改變頁面彩現嗎？", a: "不會——CSS 壓縮器只移除註解並摺疊空白，絕不重寫值。" }, { q: "大小是按字元計算的嗎？", a: "按 UTF-8 位元組計算，因此多位元組字元會計為多個位元組。" }],
+  },
+  hi: {
+    howto: ["भाषा (JavaScript, CSS, HTML या JSON) चुनें, अपना कोड चिपकाएँ और 'संकुचित करें' दबाएँ। JavaScript को Terser से पार्स और संकुचित किया जाता है, जिसमें पहचानकर्ताओं को छोटा करना भी शामिल है। CSS और HTML एक रूढ़िवादी संकुचक का उपयोग करते हैं जो केवल टिप्पणियाँ और अनावश्यक रिक्त स्थान हटाता है — यह कभी मानों को फिर से नहीं लिखता, इसलिए रेंडरिंग नहीं बदल सकती। परिणाम में मूल आकार, संकुचित आकार और बचत प्रतिशत दिखता है।"],
+    notes: ["सब कुछ आपके ब्राउज़र में चलता है। HTML संकुचक pre, textarea, script और style तत्वों की सामग्री को अछूता छोड़ देता है। संकुचित JavaScript अस्पष्टता (obfuscation) नहीं है, और प्रॉपर्टी का नाम बदलने जैसे आक्रामक अनुकूलन लागू नहीं किए जाते।"],
+    faq: [{ q: "क्या संकुचित CSS पेज के रेंडर होने का तरीका बदल सकता है?", a: "नहीं — CSS संकुचक केवल टिप्पणियाँ हटाता है और रिक्त स्थान संकुचित करता है; यह कभी मानों को फिर से नहीं लिखता।" }, { q: "क्या आकार वर्णों में मापा जाता है?", a: "UTF-8 बाइट्स में, इसलिए बहु-बाइट वर्ण एक से अधिक गिने जाते हैं।" }],
+  },
+  ar: {
+    howto: ["اختر اللغة (JavaScript أو CSS أو HTML أو JSON)، والصق شفرتك واضغط 'ضغط'. يتم تحليل JavaScript وضغطه باستخدام Terser، بما في ذلك تقصير المعرفات. يستخدم CSS وHTML مضغّطًا متحفظًا يزيل التعليقات والمسافات غير الضرورية فقط — ولا يعيد كتابة القيم أبدًا، لذا لا يمكن أن يتغير العرض. تُظهر النتيجة الحجم الأصلي والحجم بعد الضغط ونسبة التوفير."],
+    notes: ["كل شيء يعمل في متصفحك. يترك مضغّط HTML محتويات عناصر pre وtextarea وscript وstyle دون تغيير. JavaScript المضغوط ليس تعتيمًا، ولا تُطبَّق تحسينات عدوانية مثل إعادة تسمية الخصائص."],
+    faq: [{ q: "هل يمكن أن يغيّر CSS المضغوط كيفية عرض الصفحة؟", a: "لا — مضغّط CSS يزيل التعليقات فقط ويضغط المسافات؛ ولا يعيد كتابة القيم أبدًا." }, { q: "هل تُقاس الأحجام بالأحرف؟", a: "ببايتات UTF-8، لذا تُحسب الأحرف متعددة البايتات بأكثر من واحد." }],
+  },
+  id: {
+    howto: ["Pilih bahasa (JavaScript, CSS, HTML, atau JSON), tempel kode Anda, lalu tekan Minifikasi. JavaScript diurai dan diminifikasi dengan Terser, termasuk pemendekan pengenal. CSS dan HTML menggunakan minifier konservatif yang hanya menghapus komentar dan spasi yang tidak perlu — tidak pernah menulis ulang nilai, sehingga rendering tidak dapat berubah. Hasilnya menampilkan ukuran asli, ukuran setelah diminifikasi, dan persentase penghematan."],
+    notes: ["Semuanya berjalan di browser Anda. Minifier HTML tidak mengubah isi elemen pre, textarea, script, dan style. JavaScript yang diminifikasi bukanlah obfuskasi, dan tidak ada optimasi agresif seperti penggantian nama properti yang diterapkan."],
+    faq: [{ q: "Bisakah CSS yang diminifikasi mengubah cara halaman dirender?", a: "Tidak — minifier CSS hanya menghapus komentar dan memadatkan spasi; tidak pernah menulis ulang nilai." }, { q: "Apakah ukuran diukur dalam karakter?", a: "Dalam byte UTF-8, jadi karakter multibyte dihitung lebih dari satu." }],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MinifyTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

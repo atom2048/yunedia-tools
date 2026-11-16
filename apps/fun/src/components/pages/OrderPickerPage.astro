@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import OrderPickerTool from "../OrderPicker";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("order-picker")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter the items to order — names, tasks, songs — one per line.",
+      "Press Shuffle the order to get a numbered random order.",
+      "Reshuffle as often as you like, and copy the result with one click.",
+    ],
+    notes:
+      "Ordering uses a Fisher-Yates shuffle driven by the Web Crypto API, so every possible order is equally likely. Your items are never sent to a server or stored.",
+    faq: [
+      {
+        q: "What if I enter the same item twice?",
+        a: "Duplicates are kept as separate entries and can appear multiple times in the result; nothing is deduplicated.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "順番を決めたい項目（名前など）を1行に1つずつ入力する。",
+      "「順番を決める」を押すと、番号つきのランダムな順番が表示される。",
+      "やり直したい場合は「並べ直す」、結果はボタンでコピーできる。",
+    ],
+    notes:
+      "並べ替えは Web Crypto API の乱数を用いたフィッシャー–イェーツ・シャッフルで、どの順番も等しい確率で現れる。入力した項目はサーバーへ送信されず、保存もされない。",
+    faq: [
+      {
+        q: "同じ項目を複数行入れると？",
+        a: "重複はそのまま残り、結果にも複数回現れる。重複を取り除く処理はしていない。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce los elementos a ordenar — nombres, tareas, canciones — uno por línea.",
+      "Pulsa Mezclar el orden para obtener un orden aleatorio numerado.",
+      "Vuelve a mezclar tantas veces como quieras y copia el resultado con un clic.",
+    ],
+    notes:
+      "La ordenación usa una mezcla de Fisher-Yates impulsada por la API Web Crypto, así que todos los órdenes posibles son igualmente probables. Tus elementos nunca se envían a un servidor ni se almacenan.",
+    faq: [
+      {
+        q: "¿Qué pasa si introduzco el mismo elemento dos veces?",
+        a: "Los duplicados se mantienen como entradas separadas y pueden aparecer varias veces en el resultado; no se elimina nada.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez les éléments à ordonner — noms, tâches, chansons — un par ligne.",
+      "Appuyez sur Mélanger l'ordre pour obtenir un ordre aléatoire numéroté.",
+      "Remélangez autant de fois que vous voulez et copiez le résultat en un clic.",
+    ],
+    notes:
+      "L'ordre utilise un mélange de Fisher-Yates piloté par l'API Web Crypto, donc tous les ordres possibles sont également probables. Vos éléments ne sont jamais envoyés à un serveur ni stockés.",
+    faq: [
+      {
+        q: "Que se passe-t-il si je saisis le même élément deux fois ?",
+        a: "Les doublons sont conservés comme des entrées distinctes et peuvent apparaître plusieurs fois dans le résultat ; rien n'est dédupliqué.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib die Elemente ein, die du ordnen möchtest — Namen, Aufgaben, Songs — eines pro Zeile.",
+      "Drücke auf Reihenfolge mischen, um eine nummerierte zufällige Reihenfolge zu erhalten.",
+      "Mische so oft neu, wie du willst, und kopiere das Ergebnis mit einem Klick.",
+    ],
+    notes:
+      "Die Reihenfolge nutzt eine Fisher-Yates-Mischung mit der Web Crypto API, sodass jede mögliche Reihenfolge gleich wahrscheinlich ist. Deine Elemente werden nie an einen Server gesendet oder gespeichert.",
+    faq: [
+      {
+        q: "Was passiert, wenn ich dasselbe Element zweimal eingebe?",
+        a: "Duplikate bleiben als separate Einträge erhalten und können mehrfach im Ergebnis erscheinen; es wird nichts dedupliziert.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira os itens a ordenar — nomes, tarefas, músicas — um por linha.",
+      "Pressione Embaralhar a ordem para obter uma ordem aleatória numerada.",
+      "Embaralhe quantas vezes quiser e copie o resultado com um clique.",
+    ],
+    notes:
+      "A ordenação usa um embaralhamento de Fisher-Yates alimentado pela API Web Crypto, então todas as ordens possíveis são igualmente prováveis. Seus itens nunca são enviados a um servidor nem armazenados.",
+    faq: [
+      {
+        q: "E se eu inserir o mesmo item duas vezes?",
+        a: "As duplicatas são mantidas como entradas separadas e podem aparecer várias vezes no resultado; nada é deduplicado.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "순서를 정할 항목(이름, 할 일, 노래 등)을 한 줄에 하나씩 입력합니다.",
+      "「순서 정하기」를 누르면 번호가 붙은 무작위 순서가 표시됩니다.",
+      "원하는 만큼 다시 섞을 수 있고, 결과는 버튼으로 복사할 수 있습니다.",
+    ],
+    notes:
+      "정렬은 Web Crypto API 난수를 사용한 피셔-예이츠 셔플로, 모든 순서가 같은 확률로 나타납니다. 입력한 항목은 서버로 전송되거나 저장되지 않습니다.",
+    faq: [
+      {
+        q: "같은 항목을 여러 줄 입력하면?",
+        a: "중복은 그대로 유지되어 결과에도 여러 번 나타날 수 있습니다. 중복을 제거하는 처리는 하지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入要排序的项目——名字、任务、歌曲——每行一个。",
+      "点击「随机排序」即可得到带编号的随机顺序。",
+      "可以不限次数重新排序，并一键复制结果。",
+    ],
+    notes:
+      "排序使用由 Web Crypto API 驱动的 Fisher-Yates 洗牌算法，因此每种可能的顺序出现的概率都相同。你的项目永远不会发送到服务器或被存储。",
+    faq: [
+      {
+        q: "如果我输入了两次相同的项目会怎样？",
+        a: "重复项会作为独立条目保留，并可能在结果中出现多次；不会做去重处理。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入要排序的項目——名字、任務、歌曲——每行一個。",
+      "點擊「隨機排序」即可得到帶編號的隨機順序。",
+      "可以不限次數重新排序，並一鍵複製結果。",
+    ],
+    notes:
+      "排序使用由 Web Crypto API 驅動的 Fisher-Yates 洗牌演算法，因此每種可能的順序出現的機率都相同。你的項目永遠不會傳送到伺服器或被儲存。",
+    faq: [
+      {
+        q: "如果我輸入了兩次相同的項目會怎樣？",
+        a: "重複項會作為獨立條目保留，並可能在結果中出現多次；不會做去重處理。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "क्रम तय करने वाले आइटम — नाम, कार्य, गाने — प्रत्येक पंक्ति में एक करके दर्ज करें।",
+      "संख्याओं वाला यादृच्छिक क्रम पाने के लिए क्रम मिलाएं दबाएं।",
+      "जितनी बार चाहें फिर से मिलाएं, और एक क्लिक में परिणाम कॉपी करें।",
+    ],
+    notes:
+      "क्रम Web Crypto API द्वारा संचालित फ़िशर–येट्स शफ़ल का उपयोग करता है, इसलिए हर संभव क्रम के आने की संभावना बराबर है। आपके आइटम कभी किसी सर्वर पर नहीं भेजे जाते और न ही संग्रहीत किए जाते हैं।",
+    faq: [
+      {
+        q: "अगर मैं एक ही आइटम दो बार दर्ज करूं तो?",
+        a: "डुप्लिकेट अलग-अलग प्रविष्टियों के रूप में रखे जाते हैं और परिणाम में कई बार आ सकते हैं; कुछ भी डिडुप्लिकेट नहीं किया जाता।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل العناصر المراد ترتيبها — أسماء أو مهام أو أغانٍ — عنصرًا واحدًا في كل سطر.",
+      "اضغط «اخلط الترتيب» للحصول على ترتيب عشوائي مرقّم.",
+      "أعد الخلط بقدر ما تريد، وانسخ النتيجة بنقرة واحدة.",
+    ],
+    notes:
+      "يستخدم الترتيب خلط فيشر–ييتس المدعوم بواجهة Web Crypto، لذا كل ترتيب ممكن متساوي الاحتمال. لا تُرسل عناصرك أبدًا إلى خادم ولا تُخزَّن.",
+    faq: [
+      {
+        q: "ماذا لو أدخلت العنصر نفسه مرتين؟",
+        a: "تبقى التكرارات كإدخالات منفصلة ويمكن أن تظهر عدة مرات في النتيجة؛ لا تتم إزالة أي تكرار.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan item yang akan diurutkan — nama, tugas, lagu — satu per baris.",
+      "Tekan Acak urutan untuk mendapatkan urutan acak bernomor.",
+      "Acak ulang sesering yang kamu mau, dan salin hasilnya dengan satu klik.",
+    ],
+    notes:
+      "Pengurutan menggunakan pengacakan Fisher-Yates yang digerakkan oleh Web Crypto API, jadi setiap urutan yang mungkin sama-sama berpeluang muncul. Itemmu tidak pernah dikirim ke server atau disimpan.",
+    faq: [
+      {
+        q: "Bagaimana jika saya memasukkan item yang sama dua kali?",
+        a: "Duplikat disimpan sebagai entri terpisah dan dapat muncul beberapa kali dalam hasil; tidak ada yang dideduplikasi.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <OrderPickerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>
