@@ -1,0 +1,26 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool } from "@yunedia/tool-registry";
+import { type Locale } from "@yunedia/i18n";
+import EventView from "../EventView";
+import { PAGE_STRINGS } from "../../lib/page-strings";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("schedule")!;
+const site = `https://${tool.subdomain}.yunedia.com`;
+const c = PAGE_STRINGS[locale] ?? PAGE_STRINGS.en;
+---
+
+<BaseLayout title={c.viewTitle} description={c.viewDescription} locale={locale} path="/view" site={site} robots="noindex">
+  <ToolShell tool={tool} locale={locale}>
+    <EventView client:load locale={locale} />
+    <Fragment slot="notes">
+      <p>{c.viewNotes}</p>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

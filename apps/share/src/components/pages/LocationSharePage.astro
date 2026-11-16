@@ -1,0 +1,222 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import LocationShareTool from "../LocationShare";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("location-share")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<
+  string,
+  { howto: string[]; notes: string; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "Pick a sharing length, press \"Start sharing my location\" and allow location access.",
+      "Send the share link (or the room code) to the people who should see your location.",
+      "They connect automatically when they open the link, and the map and coordinates update live. Up to 9 viewers at once.",
+      "Press \"Stop sharing\", or let the room expire, and sharing stops automatically.",
+    ],
+    notes: "You are sharing your precise location, visible to everyone who has the room code — share only with people you trust. Location updates flow peer-to-peer between browsers; the server never receives or stores coordinates. As with any peer-to-peer connection, the other party can see your IP address. The map uses an OpenStreetMap embed, whose tile server can see the viewer's IP address and the visible map area. Some network combinations cannot connect directly, because this tool uses STUN only and no TURN relay.",
+    faq: [
+      { q: "Is my shared location stored anywhere?", a: "It is never stored on the server. It only appears on viewers' screens — although nothing can technically stop a viewer from noting it down." },
+      { q: "How accurate is the position?", a: "It depends on your device. The ± accuracy in meters is shown on screen: a few meters outdoors with GPS, tens to hundreds of meters indoors or with Wi-Fi positioning." },
+    ],
+  },
+  ja: {
+    howto: [
+      "共有時間を選び、「現在地の共有を開始」を押して位置情報の使用を許可する。",
+      "表示される共有リンク（またはルームコード）を、位置を見せたい相手に渡す。",
+      "相手はリンクを開くと自動で接続し、地図と座標が更新されていく。同時に最大9人まで。",
+      "「共有を停止」を押すか、ルームが期限切れになると、共有は自動で止まる。",
+    ],
+    notes: "共有されるのは精密な現在地であり、ルームコードを知っている全員が見ることができる。信頼できる相手にだけ共有すること。位置の更新はブラウザ間を直接流れるピアツーピア方式で、サーバーが座標を受け取ったり保存したりすることはない。ピアツーピア接続の性質上、相手には自分の IP アドレスが見える。地図の表示には OpenStreetMap の埋め込みを使い、そのタイルサーバーには閲覧者の IP アドレスと表示範囲が見える。NAT の組み合わせによっては直接接続できない場合がある（TURN 中継は提供していない）。",
+    faq: [
+      { q: "共有した位置は保存される？", a: "サーバーには保存されない。視聴者の画面に表示されるだけだが、相手が控えることは技術的に防げない。" },
+      { q: "精度はどのくらい？", a: "端末の測位しだい。画面に ±（メートル）の精度が表示される。GPS の届く屋外では数メートル、屋内や Wi-Fi 測位では数十〜数百メートルになることがある。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige una duración de uso compartido, pulsa «Empezar a compartir mi ubicación» y permite el acceso a la ubicación.",
+      "Envía el enlace para compartir (o el código de la sala) a las personas que deben ver tu ubicación.",
+      "Se conectan automáticamente al abrir el enlace, y el mapa y las coordenadas se actualizan en directo. Hasta 9 espectadores a la vez.",
+      "Pulsa «Dejar de compartir», o deja que la sala venza, y el uso compartido se detiene automáticamente.",
+    ],
+    notes: "Estás compartiendo tu ubicación precisa, visible para todas las personas que tengan el código de la sala: compártela solo con personas de confianza. Las actualizaciones de ubicación fluyen de igual a igual entre navegadores; el servidor nunca recibe ni almacena coordenadas. Como en cualquier conexión entre pares, la otra persona puede ver tu dirección IP. El mapa usa una incrustación de OpenStreetMap, cuyo servidor de mosaicos puede ver la dirección IP del espectador y el área visible del mapa. Algunas combinaciones de red no pueden conectarse directamente, porque esta herramienta usa solo STUN y ningún relé TURN.",
+    faq: [
+      { q: "¿Mi ubicación compartida se almacena en algún lugar?", a: "Nunca se almacena en el servidor. Solo aparece en las pantallas de los espectadores, aunque nada puede impedir técnicamente que un espectador la anote." },
+      { q: "¿Qué precisión tiene la posición?", a: "Depende de tu dispositivo. La precisión de ± en metros se muestra en pantalla: unos pocos metros en exteriores con GPS, decenas o cientos de metros en interiores o con posicionamiento Wi-Fi." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une durée de partage, appuyez sur « Commencer à partager ma position » et autorisez l'accès à la position.",
+      "Envoyez le lien de partage (ou le code de la salle) aux personnes qui doivent voir votre position.",
+      "Elles se connectent automatiquement lorsqu'elles ouvrent le lien, et la carte ainsi que les coordonnées se mettent à jour en direct. Jusqu'à 9 spectateurs à la fois.",
+      "Appuyez sur « Arrêter le partage », ou laissez la salle expirer, et le partage s'arrête automatiquement.",
+    ],
+    notes: "Vous partagez votre position précise, visible par toutes les personnes disposant du code de la salle — ne la partagez qu'avec des personnes de confiance. Les mises à jour de position transitent en pair à pair entre navigateurs ; le serveur ne reçoit ni ne stocke jamais les coordonnées. Comme pour toute connexion pair à pair, l'autre personne peut voir votre adresse IP. La carte utilise un module intégré OpenStreetMap, dont le serveur de tuiles peut voir l'adresse IP du spectateur et la zone de carte visible. Certaines combinaisons de réseaux ne peuvent pas se connecter directement, car cet outil utilise uniquement STUN et aucun relais TURN.",
+    faq: [
+      { q: "Ma position partagée est-elle stockée quelque part ?", a: "Elle n'est jamais stockée sur le serveur. Elle n'apparaît que sur les écrans des spectateurs — même si rien ne peut techniquement empêcher un spectateur de la noter." },
+      { q: "Quelle est la précision de la position ?", a: "Cela dépend de votre appareil. La précision ± en mètres est affichée à l'écran : quelques mètres en extérieur avec le GPS, des dizaines à des centaines de mètres en intérieur ou avec le positionnement Wi-Fi." },
+    ],
+  },
+  de: {
+    howto: [
+      "Wählen Sie eine Dauer für das Teilen, drücken Sie auf „Meinen Standort teilen“ und erlauben Sie den Standortzugriff.",
+      "Senden Sie den Link zum Teilen (oder den Raumcode) an die Personen, die Ihren Standort sehen sollen.",
+      "Sie werden beim Öffnen des Links automatisch verbunden, und Karte und Koordinaten aktualisieren sich live. Bis zu 9 Zuschauer gleichzeitig.",
+      "Drücken Sie auf „Teilen beenden“ oder lassen Sie den Raum ablaufen, und das Teilen stoppt automatisch.",
+    ],
+    notes: "Sie teilen Ihren genauen Standort, der für alle mit dem Raumcode sichtbar ist — teilen Sie ihn nur mit Personen, denen Sie vertrauen. Standortaktualisierungen fließen per Peer-to-Peer zwischen den Browsern; der Server empfängt oder speichert niemals Koordinaten. Wie bei jeder Peer-to-Peer-Verbindung kann die andere Seite Ihre IP-Adresse sehen. Die Karte verwendet eine OpenStreetMap-Einbettung, deren Kachelserver die IP-Adresse des Zuschauers und den sichtbaren Kartenbereich sehen kann. Manche Netzwerkkombinationen können sich nicht direkt verbinden, da dieses Tool nur STUN und kein TURN-Relay verwendet.",
+    faq: [
+      { q: "Wird mein geteilter Standort irgendwo gespeichert?", a: "Er wird niemals auf dem Server gespeichert. Er erscheint nur auf den Bildschirmen der Zuschauer — auch wenn technisch nichts einen Zuschauer daran hindern kann, ihn zu notieren." },
+      { q: "Wie genau ist die Position?", a: "Das hängt von Ihrem Gerät ab. Die Genauigkeit von ± in Metern wird auf dem Bildschirm angezeigt: wenige Meter im Freien mit GPS, zehn bis hunderte Meter in Innenräumen oder mit WLAN-Positionierung." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma duração de compartilhamento, pressione “Começar a compartilhar minha localização” e permita o acesso à localização.",
+      "Envie o link de compartilhamento (ou o código da sala) às pessoas que devem ver sua localização.",
+      "Elas se conectam automaticamente ao abrir o link, e o mapa e as coordenadas são atualizados ao vivo. Até 9 espectadores por vez.",
+      "Pressione “Parar de compartilhar”, ou deixe a sala expirar, e o compartilhamento para automaticamente.",
+    ],
+    notes: "Você está compartilhando sua localização precisa, visível para todos que têm o código da sala — compartilhe apenas com pessoas de confiança. As atualizações de localização trafegam ponto a ponto entre os navegadores; o servidor nunca recebe nem armazena coordenadas. Como em qualquer conexão ponto a ponto, a outra pessoa pode ver seu endereço IP. O mapa usa uma incorporação do OpenStreetMap, cujo servidor de blocos pode ver o endereço IP do espectador e a área visível do mapa. Algumas combinações de rede não conseguem se conectar diretamente, porque esta ferramenta usa apenas STUN e nenhum relé TURN.",
+    faq: [
+      { q: "Minha localização compartilhada é armazenada em algum lugar?", a: "Ela nunca é armazenada no servidor. Ela aparece apenas nas telas dos espectadores — embora nada possa tecnicamente impedir um espectador de anotá-la." },
+      { q: "Qual é a precisão da posição?", a: "Depende do seu dispositivo. A precisão de ± em metros é exibida na tela: alguns metros ao ar livre com GPS, dezenas a centenas de metros em ambientes internos ou com posicionamento Wi-Fi." },
+    ],
+  },
+  ko: {
+    howto: [
+      "공유 시간을 선택하고 '내 위치 공유 시작'을 누른 뒤 위치 접근을 허용합니다.",
+      "공유 링크(또는 방 코드)를 내 위치를 볼 상대에게 보냅니다.",
+      "상대는 링크를 열면 자동으로 연결되고, 지도와 좌표가 실시간으로 업데이트됩니다. 동시에 최대 9명까지 가능합니다.",
+      "'공유 중지'를 누르거나 방이 만료되도록 두면 공유가 자동으로 중지됩니다.",
+    ],
+    notes: "정확한 위치를 방 코드를 가진 모든 사람과 공유하고 있습니다. 신뢰할 수 있는 상대에게만 공유하세요. 위치 업데이트는 브라우저 간 P2P로 흐르며, 서버는 좌표를 받거나 저장하지 않습니다. 모든 P2P 연결과 마찬가지로 상대방이 내 IP 주소를 볼 수 있습니다. 지도는 OpenStreetMap 임베드를 사용하며, 그 타일 서버는 시청자의 IP 주소와 표시되는 지도 영역을 볼 수 있습니다. 이 도구는 STUN만 사용하고 TURN 중계가 없으므로 일부 네트워크 조합에서는 직접 연결할 수 없습니다.",
+    faq: [
+      { q: "공유한 위치가 어딘가에 저장되나요?", a: "서버에는 절대 저장되지 않습니다. 시청자의 화면에만 표시되지만, 시청자가 메모해 두는 것을 기술적으로 막을 수는 없습니다." },
+      { q: "위치 정확도는 어느 정도인가요?", a: "기기에 따라 다릅니다. 화면에 ± 정확도(미터)가 표시됩니다. GPS가 잡히는 야외에서는 수 미터, 실내나 Wi-Fi 측위에서는 수십~수백 미터가 될 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择共享时长，点击“开始共享我的位置”，并允许位置访问。",
+      "把共享链接（或房间代码）发给应该看到你位置的人。",
+      "对方打开链接后会自动连接，地图和坐标会实时更新。最多可同时有 9 名观看者。",
+      "点击“停止共享”，或让房间过期，共享即自动停止。",
+    ],
+    notes: "你正在共享你的精确位置，所有拥有房间代码的人都能看到 — 只应分享给信任的人。位置更新在浏览器之间以点对点方式流动；服务器从不接收或存储坐标。与任何点对点连接一样，对方可以看到你的 IP 地址。地图使用 OpenStreetMap 嵌入，其瓦片服务器可以看到观看者的 IP 地址和可见的地图区域。由于本工具仅使用 STUN 而没有 TURN 中继，某些网络组合无法直接连接。",
+    faq: [
+      { q: "我共享的位置会被存储吗？", a: "永远不会存储在服务器上。它只出现在观看者的屏幕上 — 尽管技术上无法阻止观看者把它记下来。" },
+      { q: "位置的精度如何？", a: "取决于你的设备。屏幕上会显示 ± 精度（米）：在户外使用 GPS 时为几米，在室内或使用 Wi-Fi 定位时为几十到几百米。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇共享時長，點擊「開始共享我的位置」，並允許位置存取。",
+      "把共享連結（或房間代碼）傳給應該看到你位置的人。",
+      "對方開啟連結後會自動連線，地圖和座標會即時更新。最多可同時有 9 名觀看者。",
+      "點擊「停止共享」，或讓房間過期，共享即自動停止。",
+    ],
+    notes: "你正在共享你的精確位置，所有擁有房間代碼的人都能看到 — 只應分享給信任的人。位置更新在瀏覽器之間以點對點方式流動；伺服器從不接收或儲存座標。與任何點對點連線一樣，對方可以看到你的 IP 位址。地圖使用 OpenStreetMap 嵌入，其瓦片伺服器可以看到觀看者的 IP 位址和可見的地圖區域。由於本工具僅使用 STUN 而沒有 TURN 中繼，某些網路組合無法直接連線。",
+    faq: [
+      { q: "我共享的位置會被儲存嗎？", a: "永遠不會儲存在伺服器上。它只出現在觀看者的螢幕上 — 儘管技術上無法阻止觀看者把它記下來。" },
+      { q: "位置的精度如何？", a: "取決於你的裝置。螢幕上會顯示 ± 精度（公尺）：在戶外使用 GPS 時為幾公尺，在室內或使用 Wi-Fi 定位時為幾十到幾百公尺。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "साझा करने की अवधि चुनें, “मेरा स्थान साझा करना शुरू करें” दबाएं और स्थान एक्सेस की अनुमति दें।",
+      "शेयर लिंक (या रूम कोड) उन लोगों को भेजें जिन्हें आपका स्थान देखना चाहिए।",
+      "लिंक खोलते ही वे अपने आप कनेक्ट हो जाते हैं, और मानचित्र व निर्देशांक लाइव अपडेट होते हैं। एक बार में अधिकतम 9 दर्शक।",
+      "“साझा करना बंद करें” दबाएं, या रूम को समाप्त होने दें, और साझा करना अपने आप रुक जाता है।",
+    ],
+    notes: "आप अपना सटीक स्थान साझा कर रहे हैं, जो रूम कोड वाले हर व्यक्ति को दिखाई देता है — केवल भरोसेमंद लोगों के साथ साझा करें। स्थान अपडेट ब्राउज़रों के बीच पीयर-टू-पीयर प्रवाहित होते हैं; सर्वर कभी निर्देशांक प्राप्त या संग्रहीत नहीं करता। किसी भी पीयर-टू-पीयर कनेक्शन की तरह, दूसरा पक्ष आपका IP पता देख सकता है। मानचित्र OpenStreetMap एम्बेड का उपयोग करता है, जिसका टाइल सर्वर दर्शक का IP पता और दिखाई देने वाला मानचित्र क्षेत्र देख सकता है। कुछ नेटवर्क संयोजन सीधे कनेक्ट नहीं हो सकते, क्योंकि यह टूल केवल STUN का उपयोग करता है और कोई TURN रिले नहीं है।",
+    faq: [
+      { q: "क्या मेरा साझा किया गया स्थान कहीं संग्रहीत होता है?", a: "यह कभी सर्वर पर संग्रहीत नहीं होता। यह केवल दर्शकों की स्क्रीन पर दिखाई देता है — हालांकि तकनीकी रूप से कोई दर्शक इसे नोट करने से नहीं रोका जा सकता।" },
+      { q: "स्थिति कितनी सटीक है?", a: "यह आपके डिवाइस पर निर्भर करता है। मीटर में ± सटीकता स्क्रीन पर दिखाई जाती है: बाहर GPS के साथ कुछ मीटर, अंदर या Wi-Fi पोज़िशनिंग के साथ दसियों से सैकड़ों मीटर।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر مدة المشاركة، واضغط على «بدء مشاركة موقعي» واسمح بالوصول إلى الموقع.",
+      "أرسل رابط المشاركة (أو رمز الغرفة) إلى الأشخاص الذين يجب أن يروا موقعك.",
+      "يتصلون تلقائيًا عند فتح الرابط، وتتحدث الخريطة والإحداثيات مباشرة. حتى 9 مشاهدين في وقت واحد.",
+      "اضغط على «إيقاف المشاركة»، أو دع الغرفة تنتهي، فتتوقف المشاركة تلقائيًا.",
+    ],
+    notes: "أنت تشارك موقعك الدقيق، المرئي لكل من لديه رمز الغرفة — شاركه فقط مع أشخاص تثق بهم. تتدفق تحديثات الموقع نظيرًا إلى نظير بين المتصفحات؛ ولا يتلقى الخادم الإحداثيات أو يخزّنها أبدًا. وكما في أي اتصال نظير إلى نظير، يمكن للطرف الآخر رؤية عنوان IP الخاص بك. تستخدم الخريطة تضمين OpenStreetMap، الذي يمكن لخادم بلاطاته رؤية عنوان IP للمشاهد ومنطقة الخريطة المرئية. لا تستطيع بعض تركيبات الشبكات الاتصال مباشرة، لأن هذه الأداة تستخدم STUN فقط ولا يوجد مرحّل TURN.",
+    faq: [
+      { q: "هل يُخزَّن موقعي المشترك في أي مكان؟", a: "لا يُخزَّن أبدًا على الخادم. يظهر فقط على شاشات المشاهدين — وإن كان لا شيء يستطيع تقنيًا منع مشاهد من تدوينه." },
+      { q: "ما مدى دقة الموقع؟", a: "يعتمد ذلك على جهازك. تظهر دقة ± بالأمتار على الشاشة: بضعة أمتار في الخارج مع GPS، وعشرات إلى مئات الأمتار في الداخل أو مع تحديد الموقع عبر Wi-Fi." },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih durasi berbagi, tekan “Mulai bagikan lokasi saya” dan izinkan akses lokasi.",
+      "Kirim tautan berbagi (atau kode ruangan) kepada orang yang harus melihat lokasi Anda.",
+      "Mereka terhubung secara otomatis saat membuka tautan, dan peta serta koordinat diperbarui secara langsung. Hingga 9 penonton sekaligus.",
+      "Tekan “Berhenti berbagi”, atau biarkan ruangan berakhir, dan berbagi berhenti secara otomatis.",
+    ],
+    notes: "Anda membagikan lokasi persis Anda, yang terlihat oleh semua orang yang memiliki kode ruangan — bagikan hanya kepada orang yang Anda percayai. Pembaruan lokasi mengalir peer-to-peer di antara browser; server tidak pernah menerima atau menyimpan koordinat. Seperti koneksi peer-to-peer lainnya, pihak lain dapat melihat alamat IP Anda. Peta menggunakan embed OpenStreetMap, yang server ubinnya dapat melihat alamat IP penonton dan area peta yang terlihat. Beberapa kombinasi jaringan tidak dapat terhubung langsung, karena alat ini hanya menggunakan STUN dan tanpa relai TURN.",
+    faq: [
+      { q: "Apakah lokasi yang saya bagikan disimpan di suatu tempat?", a: "Lokasi tidak pernah disimpan di server. Lokasi hanya muncul di layar penonton — meskipun secara teknis tidak ada yang dapat menghentikan penonton untuk mencatatnya." },
+      { q: "Seberapa akurat posisinya?", a: "Tergantung pada perangkat Anda. Akurasi ± dalam meter ditampilkan di layar: beberapa meter di luar ruangan dengan GPS, puluhan hingga ratusan meter di dalam ruangan atau dengan penentuan posisi Wi-Fi." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <LocationShareTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,371 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import TextCounter from "../TextCounter.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("text-counter")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Type or paste text into the box. All counts update as you type.",
+      "Use the target presets (400 / 800 / 1000 / 2000) or enter a custom target to track progress against a length limit.",
+      "The progress bar uses report characters — characters excluding line breaks — which is how essay and report limits are usually counted.",
+    ],
+    notes: [
+      "Characters are counted as grapheme clusters, so emoji and combined characters count the way a reader perceives them.",
+      "Bytes are the UTF-8 encoded size, which is what file size and many API limits are based on.",
+      "Your text is counted locally and never sent anywhere. Nothing is saved when you leave the page.",
+    ],
+    faq: [
+      {
+        q: "Why do “characters” and “report characters” differ?",
+        a: "Report characters exclude line breaks, following the convention used for Japanese essays and assignments. The plain character count includes line breaks as characters.",
+      },
+      {
+        q: "How are words counted in Japanese text?",
+        a: "Words are segmented with the browser's built-in Intl.Segmenter, which splits Japanese text into word-like units. It is an approximation, not a dictionary lookup.",
+      },
+      {
+        q: "Is there a length limit?",
+        a: "Counting runs on your device, so practical limits depend on your device. Very large pastes may feel slower but still work.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "テキストを入力または貼り付けると、すべての数値がリアルタイムで更新されます。",
+      "目標文字数はプリセット（400 / 800 / 1000 / 2000）かカスタム入力で設定でき、進捗バーで残りを確認できます。",
+      "進捗バーは改行を除いた「レポート文字数」を基準にします。レポートや課題の文字数制限で一般的な数え方です。",
+    ],
+    notes: [
+      "文字数は書記素クラスタ（見た目の1文字）単位で数えるため、絵文字や結合文字も読者の感覚に近い数になります。",
+      "バイト数はUTF-8エンコード時のサイズで、ファイルサイズやAPIの制限の基準になる値です。",
+      "入力したテキストは端末内で数えるだけで、どこにも送信されません。ページを離れると内容は保存されません。",
+    ],
+    faq: [
+      {
+        q: "「文字数」と「レポート文字数」は何が違いますか？",
+        a: "レポート文字数は改行を除いた数で、日本のレポートや課題で一般的な数え方です。通常の文字数は改行も含みます。",
+      },
+      {
+        q: "日本語の単語数はどう数えていますか？",
+        a: "ブラウザ標準の Intl.Segmenter で単語らしい単位に分割しています。辞書による形態素解析ではないため目安の値です。",
+      },
+      {
+        q: "文字数に上限はありますか？",
+        a: "処理は端末内で行うため、実用上の上限は端末の性能によります。非常に大きな貼り付けでは動作が重くなる場合があります。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Escribe o pega texto en el cuadro. Todos los conteos se actualizan mientras escribes.",
+      "Usa los objetivos predefinidos (400 / 800 / 1000 / 2000) o introduce un objetivo personalizado para seguir tu progreso frente a un límite de longitud.",
+      "La barra de progreso usa los caracteres de informe —caracteres sin contar los saltos de línea—, que es la forma habitual de contar los límites en ensayos e informes.",
+    ],
+    notes: [
+      "Los caracteres se cuentan como grupos de grafemas, por lo que los emoji y los caracteres combinados se cuentan tal como los percibe un lector.",
+      "Los bytes corresponden al tamaño codificado en UTF-8, en el que se basan el tamaño de los archivos y muchos límites de API.",
+      "Tu texto se cuenta localmente y nunca se envía a ningún sitio. No se guarda nada cuando sales de la página.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué difieren los «caracteres» y los «caracteres de informe»?",
+        a: "Los caracteres de informe excluyen los saltos de línea, siguiendo la convención utilizada en los ensayos y trabajos japoneses. El conteo normal de caracteres incluye los saltos de línea como caracteres.",
+      },
+      {
+        q: "¿Cómo se cuentan las palabras en el texto en japonés?",
+        a: "Las palabras se segmentan con Intl.Segmenter, integrado en el navegador, que divide el texto en japonés en unidades parecidas a palabras. Es una aproximación, no una búsqueda en un diccionario.",
+      },
+      {
+        q: "¿Hay un límite de longitud?",
+        a: "El conteo se realiza en tu dispositivo, por lo que los límites prácticos dependen de él. Los textos pegados muy grandes pueden ir más lentos, pero seguirán funcionando.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez ou collez du texte dans la zone. Tous les compteurs se mettent à jour au fur et à mesure de la saisie.",
+      "Utilisez les objectifs prédéfinis (400 / 800 / 1000 / 2000) ou saisissez un objectif personnalisé pour suivre votre progression par rapport à une limite de longueur.",
+      "La barre de progression utilise les caractères de rapport — les caractères hors sauts de ligne —, c’est-à-dire la façon dont sont généralement comptées les limites des dissertations et des rapports.",
+    ],
+    notes: [
+      "Les caractères sont comptés par groupes de graphèmes, de sorte que les emoji et les caractères combinés sont comptés tels qu’un lecteur les perçoit.",
+      "Les octets correspondent à la taille encodée en UTF-8, sur laquelle reposent la taille des fichiers et de nombreuses limites d’API.",
+      "Votre texte est compté localement et n’est jamais envoyé nulle part. Rien n’est enregistré lorsque vous quittez la page.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi les « caractères » et les « caractères de rapport » diffèrent-ils ?",
+        a: "Les caractères de rapport excluent les sauts de ligne, selon la convention utilisée pour les dissertations et les devoirs japonais. Le nombre de caractères ordinaire inclut les sauts de ligne comme caractères.",
+      },
+      {
+        q: "Comment les mots sont-ils comptés dans un texte en japonais ?",
+        a: "Les mots sont segmentés à l’aide d’Intl.Segmenter, intégré au navigateur, qui découpe le texte japonais en unités semblables à des mots. Il s’agit d’une approximation, et non d’une recherche dans un dictionnaire.",
+      },
+      {
+        q: "Y a-t-il une limite de longueur ?",
+        a: "Le comptage s’effectue sur votre appareil, donc les limites pratiques dépendent de celui-ci. Les collages très volumineux peuvent sembler plus lents, mais ils fonctionnent quand même.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib Text in das Feld ein oder füge ihn ein. Alle Zählwerte werden beim Tippen aktualisiert.",
+      "Nutze die Zielvorgaben (400 / 800 / 1000 / 2000) oder gib ein eigenes Ziel ein, um deinen Fortschritt im Verhältnis zu einer Längenbegrenzung zu verfolgen.",
+      "Die Fortschrittsleiste verwendet Berichtszeichen — Zeichen ohne Zeilenumbrüche —, so wie Zeichenlimits bei Aufsätzen und Berichten üblicherweise gezählt werden.",
+    ],
+    notes: [
+      "Zeichen werden als Graphemcluster gezählt, sodass Emojis und kombinierte Zeichen so gezählt werden, wie ein Leser sie wahrnimmt.",
+      "Bytes sind die Größe in UTF-8-Kodierung, auf der Dateigrößen und viele API-Limits basieren.",
+      "Dein Text wird lokal gezählt und nirgendwohin gesendet. Beim Verlassen der Seite wird nichts gespeichert.",
+    ],
+    faq: [
+      {
+        q: "Warum unterscheiden sich „Zeichen“ und „Berichtszeichen“?",
+        a: "Berichtszeichen schließen Zeilenumbrüche aus, entsprechend der Konvention für japanische Aufsätze und Hausaufgaben. Die normale Zeichenzahl zählt Zeilenumbrüche als Zeichen mit.",
+      },
+      {
+        q: "Wie werden Wörter in japanischem Text gezählt?",
+        a: "Wörter werden mit dem im Browser integrierten Intl.Segmenter segmentiert, der japanischen Text in wortähnliche Einheiten aufteilt. Das ist eine Näherung, keine Wörterbuchsuche.",
+      },
+      {
+        q: "Gibt es eine Längenbegrenzung?",
+        a: "Die Zählung läuft auf deinem Gerät, daher hängen die praktischen Grenzen von deinem Gerät ab. Sehr große eingefügte Texte können sich langsamer anfühlen, funktionieren aber trotzdem.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Digite ou cole o texto na caixa. Todas as contagens são atualizadas enquanto você digita.",
+      "Use as metas predefinidas (400 / 800 / 1000 / 2000) ou insira uma meta personalizada para acompanhar o progresso em relação a um limite de tamanho.",
+      "A barra de progresso usa caracteres de relatório — caracteres excluindo quebras de linha —, que é a forma como os limites de redações e relatórios costumam ser contados.",
+    ],
+    notes: [
+      "Os caracteres são contados como clusters de grafemas, então emojis e caracteres combinados são contados da forma como um leitor os percebe.",
+      "Os bytes correspondem ao tamanho codificado em UTF-8, no qual se baseiam o tamanho de arquivos e muitos limites de API.",
+      "Seu texto é contado localmente e nunca é enviado para lugar nenhum. Nada é salvo quando você sai da página.",
+    ],
+    faq: [
+      {
+        q: "Por que “caracteres” e “caracteres de relatório” são diferentes?",
+        a: "Os caracteres de relatório excluem as quebras de linha, seguindo a convenção usada em redações e trabalhos japoneses. A contagem comum de caracteres inclui as quebras de linha como caracteres.",
+      },
+      {
+        q: "Como as palavras são contadas em textos em japonês?",
+        a: "As palavras são segmentadas com o Intl.Segmenter integrado do navegador, que divide o texto em japonês em unidades semelhantes a palavras. É uma aproximação, não uma consulta a um dicionário.",
+      },
+      {
+        q: "Existe um limite de tamanho?",
+        a: "A contagem é executada no seu dispositivo, então os limites práticos dependem dele. Colagens muito grandes podem parecer mais lentas, mas ainda funcionam.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "상자에 텍스트를 입력하거나 붙여넣으세요. 입력하는 동안 모든 개수가 업데이트됩니다.",
+      "목표 프리셋(400 / 800 / 1000 / 2000)을 사용하거나 사용자 지정 목표를 입력해 분량 제한에 대한 진행 상황을 확인하세요.",
+      "진행률 표시줄은 줄바꿈을 제외한 문자인 보고서 문자를 기준으로 하며, 이는 에세이와 보고서의 분량 제한을 세는 일반적인 방식입니다.",
+    ],
+    notes: [
+      "문자는 자소 클러스터 단위로 세므로, 이모지와 결합 문자도 독자가 인식하는 방식대로 셉니다.",
+      "바이트는 UTF-8로 인코딩한 크기로, 파일 크기와 많은 API 제한의 기준이 되는 값입니다.",
+      "텍스트는 로컬에서만 세어지며 어디에도 전송되지 않습니다. 페이지를 떠나면 아무것도 저장되지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "“문자”와 “보고서 문자”는 왜 다른가요?",
+        a: "보고서 문자는 일본의 에세이와 과제에서 사용하는 관례에 따라 줄바꿈을 제외합니다. 일반 문자 수에는 줄바꿈도 문자로 포함됩니다.",
+      },
+      {
+        q: "일본어 텍스트에서 단어는 어떻게 세나요?",
+        a: "단어는 브라우저에 내장된 Intl.Segmenter로 분리되며, 일본어 텍스트를 단어와 비슷한 단위로 나눕니다. 사전 조회가 아닌 근사치입니다.",
+      },
+      {
+        q: "길이 제한이 있나요?",
+        a: "개수 세기는 사용자의 기기에서 실행되므로 실제 제한은 기기에 따라 다릅니다. 매우 큰 텍스트를 붙여넣으면 느리게 느껴질 수 있지만 그래도 동작합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在框中输入或粘贴文本。所有计数都会随输入实时更新。",
+      "使用目标预设（400 / 800 / 1000 / 2000）或输入自定义目标，以跟踪相对于长度限制的进度。",
+      "进度条使用报告字符——不包括换行符的字符——这通常是作文和报告字数限制的计算方式。",
+    ],
+    notes: [
+      "字符按字素簇计数，因此表情符号和组合字符会按照读者感知的方式计数。",
+      "字节是 UTF-8 编码后的大小，这也是文件大小和许多 API 限制所依据的值。",
+      "您的文本只在本地计数，绝不会发送到任何地方。离开页面时不会保存任何内容。",
+    ],
+    faq: [
+      {
+        q: "为什么“字符”和“报告字符”不同？",
+        a: "报告字符不包括换行符，这是日本作文和作业所采用的惯例。普通字符计数会把换行符也算作字符。",
+      },
+      {
+        q: "日语文本中的词语是如何计数的？",
+        a: "词语使用浏览器内置的 Intl.Segmenter 进行分词，它会将日语文本切分为类似词语的单位。这只是一种近似方法，而不是查词典。",
+      },
+      {
+        q: "有长度限制吗？",
+        a: "计数在您的设备上运行，因此实际限制取决于您的设备。粘贴非常大的文本时可能会感觉较慢，但仍可正常工作。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在方框中輸入或貼上文字。所有計數都會隨輸入即時更新。",
+      "使用目標預設（400 / 800 / 1000 / 2000）或輸入自訂目標，以追蹤相對於長度限制的進度。",
+      "進度列使用報告字元——不包括換行符的字元——這通常是作文和報告字數限制的計算方式。",
+    ],
+    notes: [
+      "字元按字素簇計數，因此表情符號和組合字元會按照讀者感知的方式計數。",
+      "位元組是 UTF-8 編碼後的大小，這也是檔案大小和許多 API 限制所依據的值。",
+      "您的文字只在本機計數，絕不會傳送到任何地方。離開頁面時不會儲存任何內容。",
+    ],
+    faq: [
+      {
+        q: "為什麼「字元」和「報告字元」不同？",
+        a: "報告字元不包括換行符，這是日本作文和作業所採用的慣例。一般字元計數會把換行符也算作字元。",
+      },
+      {
+        q: "日語文字中的詞語是如何計數的？",
+        a: "詞語使用瀏覽器內建的 Intl.Segmenter 進行分詞，它會將日語文字切分為類似詞語的單位。這只是一種近似方法，而不是查字典。",
+      },
+      {
+        q: "有長度限制嗎？",
+        a: "計數在您的裝置上執行，因此實際限制取決於您的裝置。貼上非常大的文字時可能會感覺較慢，但仍可正常運作。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "बॉक्स में टेक्स्ट लिखें या पेस्ट करें। लिखते समय सभी गिनतियाँ अपडेट होती रहती हैं।",
+      "लंबाई सीमा के मुकाबले प्रगति देखने के लिए लक्ष्य प्रीसेट (400 / 800 / 1000 / 2000) का उपयोग करें या कस्टम लक्ष्य दर्ज करें।",
+      "प्रगति पट्टी रिपोर्ट वर्णों का उपयोग करती है — लाइन ब्रेक को छोड़कर गिने गए वर्ण — जो आमतौर पर निबंध और रिपोर्ट की सीमाएँ गिनने का तरीका है।",
+    ],
+    notes: [
+      "वर्णों को ग्रैफ़ीम क्लस्टर के रूप में गिना जाता है, इसलिए इमोजी और संयुक्त वर्ण उसी तरह गिने जाते हैं जैसे पाठक उन्हें देखता है।",
+      "बाइट्स UTF-8 में एन्कोड किया गया आकार है, जिस पर फ़ाइल आकार और कई API सीमाएँ आधारित होती हैं।",
+      "आपका टेक्स्ट स्थानीय रूप से गिना जाता है और कभी कहीं भेजा नहीं जाता। पेज छोड़ने पर कुछ भी सहेजा नहीं जाता।",
+    ],
+    faq: [
+      {
+        q: "“वर्ण” और “रिपोर्ट वर्ण” में अंतर क्यों है?",
+        a: "रिपोर्ट वर्णों में लाइन ब्रेक शामिल नहीं होते, जो जापानी निबंधों और असाइनमेंट में अपनाई जाने वाली परिपाटी है। सामान्य वर्ण गिनती में लाइन ब्रेक भी वर्ण के रूप में शामिल होते हैं।",
+      },
+      {
+        q: "जापानी टेक्स्ट में शब्द कैसे गिने जाते हैं?",
+        a: "शब्दों को ब्राउज़र के अंतर्निहित Intl.Segmenter से विभाजित किया जाता है, जो जापानी टेक्स्ट को शब्द-जैसी इकाइयों में बाँटता है। यह एक अनुमान है, शब्दकोश खोज नहीं।",
+      },
+      {
+        q: "क्या कोई लंबाई सीमा है?",
+        a: "गिनती आपके डिवाइस पर चलती है, इसलिए व्यावहारिक सीमाएँ आपके डिवाइस पर निर्भर करती हैं। बहुत बड़े पेस्ट धीमे लग सकते हैं, लेकिन फिर भी काम करेंगे।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اكتب النص أو الصقه في المربع. تُحدَّث جميع الأعداد أثناء الكتابة.",
+      "استخدم الأهداف المعدّة مسبقًا (400 / 800 / 1000 / 2000) أو أدخل هدفًا مخصصًا لتتبع تقدمك مقارنة بحد الطول.",
+      "يستخدم شريط التقدم أحرف التقرير — الأحرف باستثناء فواصل الأسطر — وهي الطريقة المعتادة لحساب حدود المقالات والتقارير.",
+    ],
+    notes: [
+      "تُحسَب الأحرف كمجموعات غرافيم، بحيث تُحسَب الرموز التعبيرية والأحرف المُركَّبة بالطريقة التي يراها القارئ.",
+      "البايتات هي الحجم المرمّز بـ UTF-8، وهو ما تستند إليه أحجام الملفات والعديد من حدود واجهات برمجة التطبيقات (API).",
+      "يُحسَب نصك محليًا ولا يُرسَل أبدًا إلى أي مكان. لا يُحفَظ أي شيء عند مغادرة الصفحة.",
+    ],
+    faq: [
+      {
+        q: "لماذا يختلف «الأحرف» عن «أحرف التقرير»؟",
+        a: "تستثني أحرف التقرير فواصل الأسطر، وفقًا للاصطلاح المستخدم في المقالات والواجبات اليابانية. أما العدد العادي للأحرف فيشمل فواصل الأسطر بوصفها أحرفًا.",
+      },
+      {
+        q: "كيف تُحسَب الكلمات في النص الياباني؟",
+        a: "تُجزَّأ الكلمات باستخدام Intl.Segmenter المدمج في المتصفح، والذي يقسّم النص الياباني إلى وحدات شبيهة بالكلمات. هذا تقدير تقريبي، وليس بحثًا في قاموس.",
+      },
+      {
+        q: "هل يوجد حد للطول؟",
+        a: "يعمل العدّ على جهازك، لذا تعتمد الحدود العملية على جهازك. قد تبدو عمليات اللصق الكبيرة جدًا أبطأ، لكنها ستعمل مع ذلك.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Ketik atau tempel teks ke dalam kotak. Semua hitungan diperbarui saat Anda mengetik.",
+      "Gunakan preset target (400 / 800 / 1000 / 2000) atau masukkan target khusus untuk melacak kemajuan terhadap batas panjang.",
+      "Bilah kemajuan menggunakan karakter laporan — karakter tanpa jeda baris — yaitu cara batas esai dan laporan biasanya dihitung.",
+    ],
+    notes: [
+      "Karakter dihitung sebagai klaster grafem, sehingga emoji dan karakter gabungan dihitung sebagaimana pembaca melihatnya.",
+      "Byte adalah ukuran hasil pengodean UTF-8, yang menjadi dasar ukuran file dan banyak batas API.",
+      "Teks Anda dihitung secara lokal dan tidak pernah dikirim ke mana pun. Tidak ada yang disimpan saat Anda meninggalkan halaman.",
+    ],
+    faq: [
+      {
+        q: "Mengapa “karakter” dan “karakter laporan” berbeda?",
+        a: "Karakter laporan tidak menghitung jeda baris, mengikuti konvensi yang digunakan untuk esai dan tugas bahasa Jepang. Hitungan karakter biasa menyertakan jeda baris sebagai karakter.",
+      },
+      {
+        q: "Bagaimana kata dihitung dalam teks bahasa Jepang?",
+        a: "Kata disegmentasi dengan Intl.Segmenter bawaan browser, yang membagi teks bahasa Jepang menjadi unit mirip kata. Ini adalah perkiraan, bukan pencarian kamus.",
+      },
+      {
+        q: "Apakah ada batas panjang?",
+        a: "Penghitungan berjalan di perangkat Anda, jadi batas praktisnya bergantung pada perangkat Anda. Tempelan yang sangat besar mungkin terasa lebih lambat, tetapi tetap berfungsi.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <TextCounter client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </Fragment>
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <Fragment>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </Fragment>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

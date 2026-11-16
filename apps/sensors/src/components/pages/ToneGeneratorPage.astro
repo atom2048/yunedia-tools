@@ -1,0 +1,153 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ToneGeneratorTool from "../ToneGenerator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("tone-generator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: ["Make sure the volume is low, then press Play (the default volume is deliberately low).", "Change the frequency (20–20,000 Hz) with the slider or the numeric field; it updates live while playing.", "Switch waveforms (sine, square, triangle, sawtooth) to compare timbres."],
+    notes: ["Tones are synthesized on your device with a Web Audio oscillator. What you can actually hear depends on your speakers or headphones — laptop speakers often reproduce almost nothing below 100 Hz or above 16 kHz. Loud sounds, especially high frequencies and square/sawtooth waves, can damage hearing, so always start quietly."],
+    faq: [
+      { q: "I cannot hear 20,000 Hz — is something broken?", a: "Usually nothing is broken. The upper limit of hearing decreases with age, and playback hardware has its own limits. Avoid leaving an inaudible high tone playing at high volume." },
+      { q: "What are the 440 Hz and 1000 Hz buttons for?", a: "440 Hz is the standard tuning reference (A4) and 1000 Hz is a common reference frequency in audio testing. The buttons jump straight to them." },
+    ],
+  },
+  ja: {
+    howto: ["音量が小さいことを確認してから「再生」を押す（初期音量は低めに設定してある）。", "スライダーまたは数値入力で周波数（20〜20,000 Hz）を変える。再生中も即座に反映される。", "波形（サイン・矩形・三角・のこぎり）を切り替えて音色の違いを比べる。"],
+    notes: ["トーンは Web Audio のオシレーターで端末上に合成される。実際に聞こえる範囲はスピーカーやヘッドホンの性能に左右され、ノートPCのスピーカーでは 100 Hz 以下や 16 kHz 以上がほとんど再生できないことが多い。大きな音、特に高周波と矩形波・のこぎり波は聴覚を傷めるおそれがあるため、音量は小さく始めること。"],
+    faq: [
+      { q: "20,000 Hz が聞こえないのは故障？", a: "多くの場合、故障ではない。可聴域の上限は年齢とともに下がり、再生機器側の限界もある。聞こえない高音を大音量で出し続けることは避けること。" },
+      { q: "440 Hz と 1000 Hz のボタンは何のため？", a: "440 Hz は楽器のチューニング基準（A4）、1000 Hz は音響測定でよく使う基準周波数。ワンクリックで呼び出せる。" },
+    ],
+  },
+  es: {
+    howto: ["Asegúrate de que el volumen esté bajo y pulsa Reproducir (el volumen predeterminado es deliberadamente bajo).", "Cambia la frecuencia (20–20.000 Hz) con el control deslizante o el campo numérico; se actualiza en vivo mientras suena.", "Cambia de forma de onda (senoidal, cuadrada, triangular, diente de sierra) para comparar timbres."],
+    notes: ["Los tonos se sintetizan en tu dispositivo con un oscilador de Web Audio. Lo que realmente puedes oír depende de tus altavoces o auriculares: los altavoces de portátil a menudo no reproducen casi nada por debajo de 100 Hz ni por encima de 16 kHz. Los sonidos fuertes, especialmente las frecuencias altas y las ondas cuadradas o de diente de sierra, pueden dañar la audición, así que empieza siempre en silencio."],
+    faq: [
+      { q: "No oigo los 20.000 Hz, ¿se ha roto algo?", a: "Normalmente no se ha roto nada. El límite superior de la audición disminuye con la edad, y el equipo de reproducción tiene sus propios límites. Evita dejar un tono alto inaudible sonando a un volumen elevado." },
+      { q: "¿Para qué sirven los botones de 440 Hz y 1000 Hz?", a: "440 Hz es la referencia estándar de afinación (A4) y 1000 Hz es una frecuencia de referencia habitual en las pruebas de audio. Los botones saltan directamente a ellas." },
+    ],
+  },
+  fr: {
+    howto: ["Vérifiez que le volume est faible, puis appuyez sur Lire (le volume par défaut est volontairement bas).", "Modifiez la fréquence (20–20 000 Hz) avec le curseur ou le champ numérique ; elle se met à jour en direct pendant la lecture.", "Changez de forme d'onde (sinusoïdale, carrée, triangulaire, en dents de scie) pour comparer les timbres."],
+    notes: ["Les sons sont synthétisés sur votre appareil avec un oscillateur Web Audio. Ce que vous pouvez réellement entendre dépend de vos haut-parleurs ou de votre casque — les haut-parleurs d'ordinateur portable ne reproduisent souvent presque rien en dessous de 100 Hz ou au-dessus de 16 kHz. Les sons forts, en particulier les fréquences élevées et les ondes carrées ou en dents de scie, peuvent endommager l'audition, commencez donc toujours doucement."],
+    faq: [
+      { q: "Je n'entends pas 20 000 Hz — quelque chose est cassé ?", a: "En général, rien n'est cassé. La limite supérieure de l'audition diminue avec l'âge, et le matériel de lecture a ses propres limites. Évitez de laisser un son aigu inaudible jouer à volume élevé." },
+      { q: "À quoi servent les boutons 440 Hz et 1000 Hz ?", a: "440 Hz est la référence d'accord standard (A4) et 1000 Hz est une fréquence de référence courante pour les tests audio. Les boutons y accèdent directement." },
+    ],
+  },
+  de: {
+    howto: ["Stellen Sie sicher, dass die Lautstärke niedrig ist, und drücken Sie dann auf Abspielen (die Standardlautstärke ist bewusst niedrig).", "Ändern Sie die Frequenz (20–20.000 Hz) mit dem Schieberegler oder dem Zahlenfeld; sie wird während der Wiedergabe live aktualisiert.", "Wechseln Sie die Wellenform (Sinus, Rechteck, Dreieck, Sägezahn), um Klangfarben zu vergleichen."],
+    notes: ["Töne werden auf Ihrem Gerät mit einem Web-Audio-Oszillator synthetisiert. Was Sie tatsächlich hören können, hängt von Lautsprechern oder Kopfhörern ab — Laptop-Lautsprecher geben unter 100 Hz oder über 16 kHz oft fast nichts wieder. Laute Klänge, insbesondere hohe Frequenzen und Rechteck-/Sägezahnwellen, können das Gehör schädigen, beginnen Sie daher immer leise."],
+    faq: [
+      { q: "Ich kann 20.000 Hz nicht hören — ist etwas kaputt?", a: "Meist ist nichts kaputt. Die obere Hörgrenze sinkt mit dem Alter, und Wiedergabegeräte haben eigene Grenzen. Vermeiden Sie es, einen unhörbaren hohen Ton bei hoher Lautstärke weiterlaufen zu lassen." },
+      { q: "Wozu dienen die Schaltflächen 440 Hz und 1000 Hz?", a: "440 Hz ist die Standard-Stimmreferenz (A4) und 1000 Hz eine gängige Referenzfrequenz bei Audiotests. Die Schaltflächen springen direkt dorthin." },
+    ],
+  },
+  "pt-BR": {
+    howto: ["Verifique se o volume está baixo e toque em Reproduzir (o volume padrão é propositalmente baixo).", "Altere a frequência (20–20.000 Hz) com o controle deslizante ou o campo numérico; ela é atualizada ao vivo durante a reprodução.", "Alterne as formas de onda (senoidal, quadrada, triangular, dente de serra) para comparar timbres."],
+    notes: ["Os tons são sintetizados no seu dispositivo com um oscilador da Web Audio. O que você realmente consegue ouvir depende dos alto-falantes ou fones de ouvido — alto-falantes de notebook muitas vezes não reproduzem quase nada abaixo de 100 Hz ou acima de 16 kHz. Sons altos, especialmente frequências altas e ondas quadradas ou dente de serra, podem prejudicar a audição, portanto comece sempre baixo."],
+    faq: [
+      { q: "Não consigo ouvir 20.000 Hz — algo quebrou?", a: "Normalmente nada quebrou. O limite superior da audição diminui com a idade, e o equipamento de reprodução tem seus próprios limites. Evite deixar um tom alto inaudível tocando em volume alto." },
+      { q: "Para que servem os botões de 440 Hz e 1000 Hz?", a: "440 Hz é a referência padrão de afinação (A4) e 1000 Hz é uma frequência de referência comum em testes de áudio. Os botões saltam direto para elas." },
+    ],
+  },
+  ko: {
+    howto: ["볼륨이 작은지 확인한 뒤 재생을 누르세요(기본 볼륨은 의도적으로 낮게 설정되어 있습니다).", "슬라이더나 숫자 입력으로 주파수(20~20,000 Hz)를 바꾸세요. 재생 중에도 즉시 반영됩니다.", "파형(사인파, 구형파, 삼각파, 톱니파)을 전환해 음색 차이를 비교하세요."],
+    notes: ["톤은 Web Audio 오실레이터로 기기에서 합성됩니다. 실제로 들을 수 있는 범위는 스피커나 헤드폰 성능에 따라 달라지며, 노트북 스피커는 100 Hz 이하나 16 kHz 이상을 거의 재생하지 못하는 경우가 많습니다. 큰 소리, 특히 고주파와 구형파·톱니파는 청력을 손상시킬 수 있으므로 항상 작게 시작하세요."],
+    faq: [
+      { q: "20,000 Hz가 들리지 않는데 고장인가요?", a: "대부분 고장이 아닙니다. 가청 범위의 상한은 나이가 들면서 낮아지고, 재생 기기에도 한계가 있습니다. 들리지 않는 고음을 큰 볼륨으로 계속 재생하는 것은 피하세요." },
+      { q: "440 Hz와 1000 Hz 버튼은 무엇인가요?", a: "440 Hz는 악기 조율 기준(A4)이고, 1000 Hz는 오디오 측정에서 흔히 쓰는 기준 주파수입니다. 버튼 한 번으로 바로 이동할 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: ["确认音量较低后点击播放（默认音量特意设得较低）。", "用滑块或数字输入框更改频率（20–20,000 Hz）；播放时也会实时生效。", "切换波形（正弦波、方波、三角波、锯齿波）来比较音色。"],
+    notes: ["音调由 Web Audio 振荡器在你的设备上合成。实际能听到的范围取决于扬声器或耳机——笔记本电脑扬声器往往几乎无法再现 100 Hz 以下或 16 kHz 以上的声音。响亮的声音，尤其是高频以及方波和锯齿波，可能损伤听力，因此务必从低音量开始。"],
+    faq: [
+      { q: "听不到 20,000 Hz，是坏了吗？", a: "通常没有坏。听力上限会随年龄增长而下降，播放设备也有其自身限制。请避免让听不见的高音以高音量持续播放。" },
+      { q: "440 Hz 和 1000 Hz 按钮有什么用？", a: "440 Hz 是乐器调音标准（A4），1000 Hz 是音频测试中常用的参考频率。点击按钮即可直接跳转。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: ["確認音量較低後按下播放（預設音量刻意設得較低）。", "用滑桿或數字輸入框更改頻率（20–20,000 Hz）；播放時也會即時生效。", "切換波形（正弦波、方波、三角波、鋸齒波）來比較音色。"],
+    notes: ["音調由 Web Audio 振盪器在你的裝置上合成。實際能聽到的範圍取決於揚聲器或耳機——筆記型電腦揚聲器往往幾乎無法再現 100 Hz 以下或 16 kHz 以上的聲音。響亮的聲音，尤其是高頻以及方波和鋸齒波，可能損傷聽力，因此務必從低音量開始。"],
+    faq: [
+      { q: "聽不到 20,000 Hz，是壞了嗎？", a: "通常沒有壞。聽力上限會隨年齡增長而下降，播放裝置也有其自身限制。請避免讓聽不見的高音以高音量持續播放。" },
+      { q: "440 Hz 和 1000 Hz 按鈕有什麼用？", a: "440 Hz 是樂器調音標準（A4），1000 Hz 是音訊測試中常用的參考頻率。按下按鈕即可直接跳轉。" },
+    ],
+  },
+  hi: {
+    howto: ["सुनिश्चित करें कि वॉल्यूम कम है, फिर चलाएँ दबाएँ (डिफ़ॉल्ट वॉल्यूम जानबूझकर कम रखा गया है)।", "स्लाइडर या संख्यात्मक फ़ील्ड से आवृत्ति (20–20,000 Hz) बदलें; यह चलने के दौरान लाइव अपडेट होती है।", "टिम्बर की तुलना करने के लिए तरंगरूप (साइन, वर्ग, त्रिभुज, आरीदाँत) बदलें।"],
+    notes: ["टोन आपके डिवाइस पर Web Audio ऑसिलेटर से संश्लेषित किए जाते हैं। आप वास्तव में क्या सुन सकते हैं यह आपके स्पीकर या हेडफ़ोन पर निर्भर करता है — लैपटॉप स्पीकर अक्सर 100 Hz से नीचे या 16 kHz से ऊपर लगभग कुछ भी पुन: उत्पन्न नहीं करते। तेज़ आवाज़ें, विशेष रूप से उच्च आवृत्तियाँ और वर्ग/आरीदाँत तरंगें, सुनने की क्षमता को नुकसान पहुँचा सकती हैं, इसलिए हमेशा धीरे से शुरू करें।"],
+    faq: [
+      { q: "मुझे 20,000 Hz सुनाई नहीं दे रहा — क्या कुछ खराब है?", a: "आमतौर पर कुछ खराब नहीं होता। सुनने की ऊपरी सीमा उम्र के साथ घटती है, और प्लेबैक हार्डवेयर की अपनी सीमाएँ होती हैं। न सुनाई देने वाले उच्च टोन को उच्च वॉल्यूम पर चलता छोड़ने से बचें।" },
+      { q: "440 Hz और 1000 Hz बटन किस लिए हैं?", a: "440 Hz मानक ट्यूनिंग संदर्भ (A4) है और 1000 Hz ऑडियो परीक्षण में एक सामान्य संदर्भ आवृत्ति है। बटन सीधे उन पर ले जाते हैं।" },
+    ],
+  },
+  ar: {
+    howto: ["تأكد من انخفاض مستوى الصوت، ثم اضغط تشغيل (مستوى الصوت الافتراضي منخفض عن قصد).", "غيّر التردد (20–20,000 Hz) باستخدام شريط التمرير أو الحقل الرقمي؛ يتحدث مباشرةً أثناء التشغيل.", "بدّل أشكال الموجة (جيبية، مربعة، مثلثة، سن المنشار) لمقارنة الجرس الصوتي."],
+    notes: ["تُولَّد النغمات على جهازك باستخدام مذبذب Web Audio. ما يمكنك سماعه فعليًا يعتمد على مكبرات الصوت أو سماعات الرأس — فغالبًا لا تعيد مكبرات صوت الحاسوب المحمول إنتاج أي شيء تقريبًا دون 100 Hz أو فوق 16 kHz. يمكن للأصوات العالية، وخاصة الترددات العالية والموجات المربعة وسن المنشار، أن تضر بالسمع، لذا ابدأ دائمًا بهدوء."],
+    faq: [
+      { q: "لا أستطيع سماع 20,000 Hz — هل هناك عطل؟", a: "عادةً لا يوجد عطل. ينخفض الحد الأعلى للسمع مع التقدم في العمر، ولأجهزة التشغيل حدودها الخاصة. تجنب ترك نغمة عالية غير مسموعة تعمل بمستوى صوت مرتفع." },
+      { q: "ما فائدة زري 440 Hz و1000 Hz؟", a: "440 Hz هو مرجع الضبط القياسي (A4) و1000 Hz هو تردد مرجعي شائع في اختبارات الصوت. ينقلك الزرّان إليهما مباشرةً." },
+    ],
+  },
+  id: {
+    howto: ["Pastikan volume rendah, lalu tekan Putar (volume bawaan sengaja dibuat rendah).", "Ubah frekuensi (20–20.000 Hz) dengan penggeser atau kolom angka; frekuensi diperbarui secara langsung saat diputar.", "Ganti bentuk gelombang (sinus, kotak, segitiga, gigi gergaji) untuk membandingkan warna nada."],
+    notes: ["Nada disintesis di perangkat Anda dengan osilator Web Audio. Apa yang benar-benar dapat Anda dengar bergantung pada speaker atau headphone — speaker laptop sering kali hampir tidak mereproduksi apa pun di bawah 100 Hz atau di atas 16 kHz. Suara keras, terutama frekuensi tinggi dan gelombang kotak/gigi gergaji, dapat merusak pendengaran, jadi selalu mulai dengan pelan."],
+    faq: [
+      { q: "Saya tidak dapat mendengar 20.000 Hz — apakah ada yang rusak?", a: "Biasanya tidak ada yang rusak. Batas atas pendengaran menurun seiring bertambahnya usia, dan perangkat pemutaran memiliki batasnya sendiri. Hindari membiarkan nada tinggi yang tidak terdengar tetap diputar dengan volume tinggi." },
+      { q: "Untuk apa tombol 440 Hz dan 1000 Hz?", a: "440 Hz adalah referensi penyetelan standar (A4) dan 1000 Hz adalah frekuensi referensi yang umum dalam pengujian audio. Tombol-tombol tersebut langsung menuju ke sana." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ToneGeneratorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

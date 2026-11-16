@@ -1,0 +1,62 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CreateEvent from "../CreateEvent";
+import { PAGE_STRINGS } from "../../lib/page-strings";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("schedule")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const c = PAGE_STRINGS[locale] ?? PAGE_STRINGS.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CreateEvent client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((paragraph) => <p set:html={paragraph} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((entry) => (
+            <>
+              <dt>{entry.q}</dt>
+              <dd>{entry.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

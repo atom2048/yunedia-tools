@@ -1,0 +1,383 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import QrGenerator from "../QrGenerator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("qr-generator")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Choose a content type: URL, text, Wi-Fi or contact.",
+      "Fill in the fields. The QR code preview updates as you type.",
+      "Pick an image size and an error correction level. Higher correction survives more damage but makes the code denser.",
+      "Check the payload text under the preview, then download the code as PNG or SVG.",
+    ],
+    notes: [
+      "Generation happens entirely in your browser. URLs, Wi-Fi passwords and contact details are never uploaded.",
+      "A QR code has a limited capacity. Very long text will fail with an error instead of producing an unreadable code.",
+      "Anyone who scans a Wi-Fi QR code can read the password from it. Treat printed Wi-Fi codes like the password itself.",
+    ],
+    faq: [
+      {
+        q: "Which error correction level should I use?",
+        a: "M is a good default. Use Q or H when the code will be printed small, placed on a curved surface, or partly covered by a logo.",
+      },
+      {
+        q: "PNG or SVG?",
+        a: "SVG is a vector file that stays sharp at any print size. PNG is easier to paste into documents and messages.",
+      },
+      {
+        q: "Why did generation fail?",
+        a: "The content is too long for a single QR code. Shorten the text, or lower the error correction level to fit more data.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "内容の種類（URL、テキスト、Wi-Fi、連絡先）を選びます。",
+      "項目を入力すると、QRコードのプレビューがその場で更新されます。",
+      "画像サイズと誤り訂正レベルを選びます。訂正レベルが高いほど破損に強くなりますが、コードは細かくなります。",
+      "プレビュー下のペイロードを確認し、PNGまたはSVGでダウンロードします。",
+    ],
+    notes: [
+      "生成はすべてブラウザ内で行われます。URL、Wi-Fiパスワード、連絡先がアップロードされることはありません。",
+      "QRコードには容量の上限があります。長すぎるテキストは、読み取れないコードを作る代わりにエラーとして表示されます。",
+      "Wi-FiのQRコードを読み取るとパスワードも取得できます。印刷したWi-Fiコードはパスワード自体と同じに扱ってください。",
+    ],
+    faq: [
+      {
+        q: "誤り訂正レベルはどれがよいですか？",
+        a: "通常はMで十分です。小さく印刷する場合、曲面に貼る場合、ロゴで一部が隠れる場合はQまたはHを選んでください。",
+      },
+      {
+        q: "PNGとSVGのどちらがよいですか？",
+        a: "SVGはベクター形式で、どの印刷サイズでも鮮明です。PNGは文書やメッセージへ貼り付けるのに向いています。",
+      },
+      {
+        q: "生成に失敗するのはなぜですか？",
+        a: "内容がQRコード1つの容量を超えています。テキストを短くするか、誤り訂正レベルを下げると容量が増えます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un tipo de contenido: URL, texto, Wi-Fi o contacto.",
+      "Completa los campos. La vista previa del código QR se actualiza mientras escribes.",
+      "Elige un tamaño de imagen y un nivel de corrección de errores. Una corrección más alta resiste más daños, pero hace que el código sea más denso.",
+      "Revisa el texto de la carga útil debajo de la vista previa y luego descarga el código como PNG o SVG.",
+    ],
+    notes: [
+      "La generación se realiza por completo en tu navegador. Las URL, las contraseñas de Wi-Fi y los datos de contacto nunca se suben.",
+      "Un código QR tiene una capacidad limitada. Un texto demasiado largo producirá un error en lugar de generar un código ilegible.",
+      "Cualquiera que escanee un código QR de Wi-Fi puede leer la contraseña en él. Trata los códigos Wi-Fi impresos como si fueran la propia contraseña.",
+    ],
+    faq: [
+      {
+        q: "¿Qué nivel de corrección de errores debo usar?",
+        a: "M es una buena opción predeterminada. Usa Q o H cuando el código se imprima en tamaño pequeño, se coloque en una superficie curva o quede parcialmente cubierto por un logotipo.",
+      },
+      {
+        q: "¿PNG o SVG?",
+        a: "SVG es un archivo vectorial que se mantiene nítido en cualquier tamaño de impresión. PNG es más fácil de pegar en documentos y mensajes.",
+      },
+      {
+        q: "¿Por qué falló la generación?",
+        a: "El contenido es demasiado largo para un solo código QR. Acorta el texto o reduce el nivel de corrección de errores para que quepan más datos.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez un type de contenu : URL, texte, Wi-Fi ou contact.",
+      "Remplissez les champs. L'aperçu du code QR se met à jour au fur et à mesure de la saisie.",
+      "Choisissez une taille d'image et un niveau de correction d'erreurs. Une correction plus élevée résiste à davantage de dommages, mais rend le code plus dense.",
+      "Vérifiez le texte de la charge utile sous l'aperçu, puis téléchargez le code au format PNG ou SVG.",
+    ],
+    notes: [
+      "La génération s'effectue entièrement dans votre navigateur. Les URL, les mots de passe Wi-Fi et les coordonnées ne sont jamais envoyés.",
+      "Un code QR a une capacité limitée. Un texte trop long entraînera une erreur au lieu de produire un code illisible.",
+      "Toute personne qui scanne un code QR Wi-Fi peut y lire le mot de passe. Traitez les codes Wi-Fi imprimés comme le mot de passe lui-même.",
+    ],
+    faq: [
+      {
+        q: "Quel niveau de correction d'erreurs dois-je utiliser ?",
+        a: "M est un bon choix par défaut. Utilisez Q ou H lorsque le code sera imprimé en petit, placé sur une surface incurvée ou partiellement recouvert par un logo.",
+      },
+      {
+        q: "PNG ou SVG ?",
+        a: "SVG est un fichier vectoriel qui reste net à toutes les tailles d'impression. PNG est plus facile à coller dans des documents et des messages.",
+      },
+      {
+        q: "Pourquoi la génération a-t-elle échoué ?",
+        a: "Le contenu est trop long pour un seul code QR. Raccourcissez le texte ou abaissez le niveau de correction d'erreurs pour y faire tenir plus de données.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle einen Inhaltstyp: URL, Text, Wi-Fi oder Kontakt.",
+      "Fülle die Felder aus. Die Vorschau des QR-Codes wird beim Tippen aktualisiert.",
+      "Wähle eine Bildgröße und eine Stufe der Fehlerkorrektur. Eine höhere Korrektur übersteht mehr Schäden, macht den Code aber dichter.",
+      "Prüfe den Payload-Text unter der Vorschau und lade den Code dann als PNG oder SVG herunter.",
+    ],
+    notes: [
+      "Die Generierung erfolgt vollständig in deinem Browser. URLs, Wi-Fi-Passwörter und Kontaktdaten werden niemals hochgeladen.",
+      "Ein QR-Code hat eine begrenzte Kapazität. Sehr langer Text schlägt mit einem Fehler fehl, statt einen unlesbaren Code zu erzeugen.",
+      "Jeder, der einen Wi-Fi-QR-Code scannt, kann das Passwort daraus lesen. Behandle gedruckte Wi-Fi-Codes wie das Passwort selbst.",
+    ],
+    faq: [
+      {
+        q: "Welche Stufe der Fehlerkorrektur sollte ich verwenden?",
+        a: "M ist ein guter Standard. Verwende Q oder H, wenn der Code klein gedruckt wird, auf einer gekrümmten Oberfläche angebracht wird oder teilweise von einem Logo verdeckt wird.",
+      },
+      {
+        q: "PNG oder SVG?",
+        a: "SVG ist eine Vektordatei, die bei jeder Druckgröße scharf bleibt. PNG lässt sich leichter in Dokumente und Nachrichten einfügen.",
+      },
+      {
+        q: "Warum ist die Generierung fehlgeschlagen?",
+        a: "Der Inhalt ist für einen einzelnen QR-Code zu lang. Kürze den Text oder senke die Stufe der Fehlerkorrektur, damit mehr Daten hineinpassen.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um tipo de conteúdo: URL, texto, Wi-Fi ou contato.",
+      "Preencha os campos. A pré-visualização do código QR é atualizada enquanto você digita.",
+      "Escolha um tamanho de imagem e um nível de correção de erros. Uma correção mais alta resiste a mais danos, mas torna o código mais denso.",
+      "Verifique o texto do payload abaixo da pré-visualização e baixe o código como PNG ou SVG.",
+    ],
+    notes: [
+      "A geração acontece inteiramente no seu navegador. URLs, senhas de Wi-Fi e dados de contato nunca são enviados.",
+      "Um código QR tem capacidade limitada. Textos muito longos falharão com um erro em vez de produzir um código ilegível.",
+      "Qualquer pessoa que escaneie um código QR de Wi-Fi pode ler a senha nele. Trate códigos Wi-Fi impressos como a própria senha.",
+    ],
+    faq: [
+      {
+        q: "Qual nível de correção de erros devo usar?",
+        a: "M é um bom padrão. Use Q ou H quando o código for impresso pequeno, colocado em uma superfície curva ou parcialmente coberto por um logotipo.",
+      },
+      {
+        q: "PNG ou SVG?",
+        a: "SVG é um arquivo vetorial que permanece nítido em qualquer tamanho de impressão. PNG é mais fácil de colar em documentos e mensagens.",
+      },
+      {
+        q: "Por que a geração falhou?",
+        a: "O conteúdo é longo demais para um único código QR. Encurte o texto ou reduza o nível de correção de erros para caber mais dados.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "콘텐츠 유형(URL, 텍스트, Wi-Fi 또는 연락처)을 선택합니다.",
+      "필드를 입력하면 QR 코드 미리보기가 입력하는 대로 업데이트됩니다.",
+      "이미지 크기와 오류 정정 수준을 선택합니다. 정정 수준이 높을수록 손상에 강해지지만 코드가 더 촘촘해집니다.",
+      "미리보기 아래의 페이로드 텍스트를 확인한 뒤 PNG 또는 SVG로 코드를 다운로드합니다.",
+    ],
+    notes: [
+      "생성은 전적으로 브라우저에서 이루어집니다. URL, Wi-Fi 비밀번호, 연락처 정보는 절대 업로드되지 않습니다.",
+      "QR 코드에는 용량 제한이 있습니다. 너무 긴 텍스트는 읽을 수 없는 코드를 만드는 대신 오류로 표시됩니다.",
+      "Wi-Fi QR 코드를 스캔하면 누구나 그 비밀번호를 읽을 수 있습니다. 인쇄한 Wi-Fi 코드는 비밀번호 자체처럼 취급하세요.",
+    ],
+    faq: [
+      {
+        q: "어떤 오류 정정 수준을 사용해야 하나요?",
+        a: "M이 기본값으로 적합합니다. 코드를 작게 인쇄하거나 곡면에 붙이거나 로고로 일부가 가려질 때는 Q 또는 H를 사용하세요.",
+      },
+      {
+        q: "PNG와 SVG 중 어느 것이 좋나요?",
+        a: "SVG는 벡터 파일이라 어떤 인쇄 크기에서도 선명하게 유지됩니다. PNG는 문서와 메시지에 붙여 넣기가 더 쉽습니다.",
+      },
+      {
+        q: "생성에 실패한 이유는 무엇인가요?",
+        a: "콘텐츠가 QR 코드 하나의 용량을 초과했습니다. 텍스트를 줄이거나 오류 정정 수준을 낮추면 더 많은 데이터를 담을 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择内容类型：URL、文本、Wi-Fi 或联系人。",
+      "填写字段。QR 码预览会随着输入实时更新。",
+      "选择图像大小和纠错等级。纠错等级越高，抗损坏能力越强，但码也会越密集。",
+      "检查预览下方的载荷文本，然后将代码下载为 PNG 或 SVG。",
+    ],
+    notes: [
+      "生成完全在您的浏览器中进行。URL、Wi-Fi 密码和联系人信息绝不会被上传。",
+      "QR 码的容量有限。过长的文本会报错，而不会生成无法读取的代码。",
+      "任何扫描 Wi-Fi QR 码的人都能从中读取密码。请像对待密码本身一样对待打印出来的 Wi-Fi 码。",
+    ],
+    faq: [
+      {
+        q: "应该使用哪个纠错等级？",
+        a: "M 是不错的默认选择。当代码要打印得很小、贴在曲面上或被徽标部分遮挡时，请使用 Q 或 H。",
+      },
+      {
+        q: "PNG 还是 SVG？",
+        a: "SVG 是矢量文件，在任何打印尺寸下都保持清晰。PNG 更容易粘贴到文档和消息中。",
+      },
+      {
+        q: "为什么生成失败？",
+        a: "内容对于单个 QR 码来说太长了。请缩短文本，或降低纠错等级以容纳更多数据。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇內容類型：URL、文字、Wi-Fi 或聯絡人。",
+      "填寫欄位。QR 碼預覽會隨著輸入即時更新。",
+      "選擇影像大小和錯誤更正等級。更正等級越高，抗損壞能力越強，但碼也會越密集。",
+      "檢查預覽下方的承載文字，然後將代碼下載為 PNG 或 SVG。",
+    ],
+    notes: [
+      "產生完全在您的瀏覽器中進行。URL、Wi-Fi 密碼和聯絡人資料絕不會被上傳。",
+      "QR 碼的容量有限。過長的文字會顯示錯誤，而不會產生無法讀取的代碼。",
+      "任何掃描 Wi-Fi QR 碼的人都能從中讀取密碼。請像對待密碼本身一樣對待印出來的 Wi-Fi 碼。",
+    ],
+    faq: [
+      {
+        q: "應該使用哪個錯誤更正等級？",
+        a: "M 是不錯的預設選擇。當代碼要印得很小、貼在曲面上或被標誌部分遮擋時，請使用 Q 或 H。",
+      },
+      {
+        q: "PNG 還是 SVG？",
+        a: "SVG 是向量檔案，在任何列印尺寸下都保持清晰。PNG 更容易貼到文件和訊息中。",
+      },
+      {
+        q: "為什麼產生失敗？",
+        a: "內容對於單個 QR 碼來說太長了。請縮短文字，或降低錯誤更正等級以容納更多資料。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "सामग्री का प्रकार चुनें: URL, टेक्स्ट, Wi-Fi या संपर्क।",
+      "फ़ील्ड भरें। टाइप करते ही QR कोड का पूर्वावलोकन अपडेट हो जाता है।",
+      "छवि का आकार और त्रुटि सुधार स्तर चुनें। अधिक सुधार अधिक क्षति झेल सकता है, लेकिन कोड अधिक घना हो जाता है।",
+      "पूर्वावलोकन के नीचे पेलोड टेक्स्ट जांचें, फिर कोड को PNG या SVG के रूप में डाउनलोड करें।",
+    ],
+    notes: [
+      "जनरेशन पूरी तरह आपके ब्राउज़र में होता है। URL, Wi-Fi पासवर्ड और संपर्क विवरण कभी अपलोड नहीं किए जाते।",
+      "QR कोड की क्षमता सीमित होती है। बहुत लंबा टेक्स्ट अपठनीय कोड बनाने के बजाय त्रुटि के साथ विफल हो जाएगा।",
+      "जो कोई भी Wi-Fi QR कोड स्कैन करता है, वह उसमें से पासवर्ड पढ़ सकता है। मुद्रित Wi-Fi कोड को पासवर्ड की तरह ही संभालें।",
+    ],
+    faq: [
+      {
+        q: "मुझे कौन सा त्रुटि सुधार स्तर उपयोग करना चाहिए?",
+        a: "M एक अच्छा डिफ़ॉल्ट है। जब कोड छोटा मुद्रित किया जाएगा, घुमावदार सतह पर लगाया जाएगा, या लोगो से आंशिक रूप से ढका होगा, तो Q या H का उपयोग करें।",
+      },
+      {
+        q: "PNG या SVG?",
+        a: "SVG एक वेक्टर फ़ाइल है जो किसी भी प्रिंट आकार में स्पष्ट रहती है। PNG को दस्तावेज़ों और संदेशों में चिपकाना आसान है।",
+      },
+      {
+        q: "जनरेशन विफल क्यों हुआ?",
+        a: "सामग्री एक QR कोड के लिए बहुत लंबी है। टेक्स्ट छोटा करें, या अधिक डेटा समाने के लिए त्रुटि सुधार स्तर कम करें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر نوع المحتوى: URL أو نص أو Wi-Fi أو جهة اتصال.",
+      "املأ الحقول. يتم تحديث معاينة رمز QR أثناء الكتابة.",
+      "اختر حجم الصورة ومستوى تصحيح الأخطاء. يتحمل التصحيح الأعلى مزيدًا من التلف، لكنه يجعل الرمز أكثر كثافة.",
+      "تحقق من نص الحمولة أسفل المعاينة، ثم نزّل الرمز بصيغة PNG أو SVG.",
+    ],
+    notes: [
+      "يتم الإنشاء بالكامل في متصفحك. لا تُرفع عناوين URL وكلمات مرور Wi-Fi وبيانات جهات الاتصال أبدًا.",
+      "لرمز QR سعة محدودة. سيفشل النص الطويل جدًا مع ظهور خطأ بدلاً من إنتاج رمز غير قابل للقراءة.",
+      "يمكن لأي شخص يمسح رمز QR لشبكة Wi-Fi أن يقرأ كلمة المرور منه. تعامل مع رموز Wi-Fi المطبوعة كما لو كانت كلمة المرور نفسها.",
+    ],
+    faq: [
+      {
+        q: "ما مستوى تصحيح الأخطاء الذي يجب أن أستخدمه؟",
+        a: "يُعد M خيارًا افتراضيًا جيدًا. استخدم Q أو H عندما يُطبع الرمز بحجم صغير، أو يوضع على سطح منحني، أو يغطيه شعار جزئيًا.",
+      },
+      {
+        q: "PNG أم SVG؟",
+        a: "SVG ملف متجه يبقى حادًا عند أي حجم طباعة. PNG أسهل للصق في المستندات والرسائل.",
+      },
+      {
+        q: "لماذا فشل الإنشاء؟",
+        a: "المحتوى طويل جدًا بالنسبة لرمز QR واحد. اختصر النص، أو خفّض مستوى تصحيح الأخطاء ليتسع لمزيد من البيانات.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih jenis konten: URL, teks, Wi-Fi, atau kontak.",
+      "Isi kolomnya. Pratinjau kode QR diperbarui saat Anda mengetik.",
+      "Pilih ukuran gambar dan tingkat koreksi kesalahan. Koreksi yang lebih tinggi tahan terhadap lebih banyak kerusakan, tetapi membuat kode lebih padat.",
+      "Periksa teks payload di bawah pratinjau, lalu unduh kode sebagai PNG atau SVG.",
+    ],
+    notes: [
+      "Pembuatan dilakukan sepenuhnya di browser Anda. URL, kata sandi Wi-Fi, dan detail kontak tidak pernah diunggah.",
+      "Kode QR memiliki kapasitas terbatas. Teks yang terlalu panjang akan gagal dengan kesalahan, bukan menghasilkan kode yang tidak dapat dibaca.",
+      "Siapa pun yang memindai kode QR Wi-Fi dapat membaca kata sandi dari kode tersebut. Perlakukan kode Wi-Fi yang dicetak seperti kata sandi itu sendiri.",
+    ],
+    faq: [
+      {
+        q: "Tingkat koreksi kesalahan mana yang harus saya gunakan?",
+        a: "M adalah default yang baik. Gunakan Q atau H bila kode akan dicetak kecil, ditempatkan pada permukaan melengkung, atau sebagian tertutup logo.",
+      },
+      {
+        q: "PNG atau SVG?",
+        a: "SVG adalah file vektor yang tetap tajam pada ukuran cetak berapa pun. PNG lebih mudah ditempel ke dokumen dan pesan.",
+      },
+      {
+        q: "Mengapa pembuatan gagal?",
+        a: "Kontennya terlalu panjang untuk satu kode QR. Persingkat teks, atau turunkan tingkat koreksi kesalahan agar lebih banyak data dapat dimuat.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <QrGenerator client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </Fragment>
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <Fragment>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </Fragment>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,225 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CompassTool from "../Compass";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("compass")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Open this page on a phone or tablet that has a compass sensor.",
+      "Press Start compass and, if asked, allow motion sensor access.",
+      "Hold the device level; the heading in degrees and the cardinal direction are shown.",
+    ],
+    notes: [
+      "The heading comes from your device's magnetometer via DeviceOrientation events. It is relative to magnetic north; the difference from true north (declination) is not corrected. Accuracy depends heavily on the device and nearby magnetic interference from magnets, metal and electronics. For navigation or any use where accuracy matters, use a dedicated compass. Desktop computers usually have no sensor, in which case the page says so instead of showing a fake dial.",
+    ],
+    faq: [
+      { q: "The heading seems wrong", a: "Wave the device slowly in a figure-8 to calibrate, and move away from magnets and metal. Magnetic phone cases are a common cause." },
+      { q: "What happens on a desktop computer?", a: "There is no sensor, so no orientation events arrive and the page explains that. The dial never moves on its own." },
+    ],
+  },
+  ja: {
+    howto: [
+      "コンパスセンサーのあるスマートフォンやタブレットで開く。",
+      "「コンパスを開始」を押し、求められたらモーションセンサーへのアクセスを許可する。",
+      "端末を水平に持ち、向けた方向の方位角と方位が表示される。",
+    ],
+    notes: [
+      "方位は端末の磁力計（DeviceOrientation イベント）から得る。表示は磁北基準であり、真北との差（偏角）は補正しない。精度は端末と周囲の磁気環境に大きく左右され、磁石・金属・電子機器の近くでは大きくずれる。測量や登山のナビゲーションなど、正確さが必要な用途には専用のコンパスを使うこと。デスクトップPCには通常センサーがなく、その場合はデータが届かない旨を表示する。",
+    ],
+    faq: [
+      { q: "方位がずれている気がする", a: "端末を8の字にゆっくり振ってキャリブレーションし、磁石や金属から離れてみること。端末ケースの磁石が原因になることも多い。" },
+      { q: "PCで開くとどうなる？", a: "センサーがないため方位イベントが届かず、その旨の案内が表示される。ダイヤルが勝手に動くことはない。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Abre esta página en un teléfono o una tableta que tenga sensor de brújula.",
+      "Pulsa Iniciar brújula y, si se te pide, permite el acceso al sensor de movimiento.",
+      "Mantén el dispositivo nivelado; se muestran el rumbo en grados y la dirección cardinal.",
+    ],
+    notes: [
+      "El rumbo proviene del magnetometer de tu dispositivo mediante eventos DeviceOrientation. Es relativo al norte magnético; la diferencia con el norte verdadero (declinación) no se corrige. La precisión depende en gran medida del dispositivo y de las interferencias magnéticas cercanas de imanes, metales y aparatos electrónicos. Para navegación o cualquier uso donde la precisión importe, utiliza una brújula dedicada. Los ordenadores de escritorio normalmente no tienen sensor, en cuyo caso la página lo indica en lugar de mostrar una esfera falsa.",
+    ],
+    faq: [
+      { q: "El rumbo parece incorrecto", a: "Mueve el dispositivo lentamente dibujando un 8 para calibrarlo y aléjate de imanes y metales. Las fundas telefónicas magnéticas son una causa frecuente." },
+      { q: "¿Qué ocurre en un ordenador de escritorio?", a: "No hay sensor, por lo que no llegan eventos de orientación y la página lo explica. La esfera nunca se mueve por sí sola." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Ouvrez cette page sur un téléphone ou une tablette doté d'un capteur de boussole.",
+      "Appuyez sur Démarrer la boussole et, si on vous le demande, autorisez l'accès au capteur de mouvement.",
+      "Tenez l'appareil à plat ; le cap en degrés et la direction cardinale s'affichent.",
+    ],
+    notes: [
+      "Le cap provient du magnetometer de votre appareil via les événements DeviceOrientation. Il est relatif au nord magnétique ; la différence avec le nord vrai (déclinaison) n'est pas corrigée. La précision dépend fortement de l'appareil et des interférences magnétiques proches provenant d'aimants, de métaux et d'appareils électroniques. Pour la navigation ou tout usage où la précision compte, utilisez une boussole dédiée. Les ordinateurs de bureau n'ont généralement pas de capteur, auquel cas la page l'indique au lieu d'afficher un cadran factice.",
+    ],
+    faq: [
+      { q: "Le cap semble faux", a: "Agitez lentement l'appareil en dessinant un 8 pour le calibrer, et éloignez-vous des aimants et du métal. Les coques de téléphone magnétiques sont une cause fréquente." },
+      { q: "Que se passe-t-il sur un ordinateur de bureau ?", a: "Il n'y a pas de capteur, donc aucun événement d'orientation n'arrive et la page l'explique. Le cadran ne bouge jamais tout seul." },
+    ],
+  },
+  de: {
+    howto: [
+      "Öffnen Sie diese Seite auf einem Telefon oder Tablet mit Kompasssensor.",
+      "Tippen Sie auf Kompass starten und erlauben Sie, falls gefragt, den Zugriff auf den Bewegungssensor.",
+      "Halten Sie das Gerät waagerecht; die Richtung in Grad und die Himmelsrichtung werden angezeigt.",
+    ],
+    notes: [
+      "Die Richtung stammt vom magnetometer Ihres Geräts über DeviceOrientation-Ereignisse. Sie bezieht sich auf den magnetischen Norden; die Differenz zum geografischen Norden (Deklination) wird nicht korrigiert. Die Genauigkeit hängt stark vom Gerät und von magnetischen Störungen durch Magnete, Metall und Elektronik in der Nähe ab. Für Navigation oder jeden Einsatz, bei dem Genauigkeit zählt, verwenden Sie einen dedizierten Kompass. Desktop-Computer haben in der Regel keinen Sensor; in diesem Fall weist die Seite darauf hin, statt ein falsches Zifferblatt anzuzeigen.",
+    ],
+    faq: [
+      { q: "Die Richtung scheint falsch zu sein", a: "Bewegen Sie das Gerät langsam in einer Acht, um es zu kalibrieren, und entfernen Sie sich von Magneten und Metall. Magnetische Handyhüllen sind eine häufige Ursache." },
+      { q: "Was passiert auf einem Desktop-Computer?", a: "Es gibt keinen Sensor, daher treffen keine Ausrichtungsereignisse ein und die Seite erklärt das. Das Zifferblatt bewegt sich nie von selbst." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Abra esta página em um celular ou tablet que tenha sensor de bússola.",
+      "Toque em Iniciar bússola e, se solicitado, permita o acesso ao sensor de movimento.",
+      "Mantenha o dispositivo nivelado; a direção em graus e a direção cardinal são exibidas.",
+    ],
+    notes: [
+      "A direção vem do magnetometer do seu dispositivo por meio de eventos DeviceOrientation. Ela é relativa ao norte magnético; a diferença para o norte verdadeiro (declinação) não é corrigida. A precisão depende muito do dispositivo e da interferência magnética próxima de ímãs, metais e eletrônicos. Para navegação ou qualquer uso em que a precisão importe, use uma bússola dedicada. Computadores desktop normalmente não têm sensor; nesse caso, a página informa isso em vez de mostrar um mostrador falso.",
+    ],
+    faq: [
+      { q: "A direção parece errada", a: "Mova o dispositivo lentamente em forma de 8 para calibrar e afaste-se de ímãs e metais. Capas de celular magnéticas são uma causa comum." },
+      { q: "O que acontece em um computador desktop?", a: "Não há sensor, portanto nenhum evento de orientação chega e a página explica isso. O mostrador nunca se move sozinho." },
+    ],
+  },
+  ko: {
+    howto: [
+      "나침반 센서가 있는 휴대폰이나 태블릿에서 이 페이지를 여세요.",
+      "나침반 시작을 누르고, 요청받으면 동작 센서 접근을 허용하세요.",
+      "기기를 수평으로 유지하면 각도 단위의 방위와 방위명이 표시됩니다.",
+    ],
+    notes: [
+      "방위는 DeviceOrientation 이벤트를 통해 기기의 magnetometer에서 가져옵니다. 이는 자북 기준이며, 진북과의 차이(편각)는 보정되지 않습니다. 정확도는 기기와 자석, 금속, 전자 기기에서 발생하는 인근 자기 간섭에 크게 좌우됩니다. 내비게이션이나 정확도가 중요한 용도에서는 전용 나침반을 사용하세요. 데스크톱 컴퓨터에는 보통 센서가 없으며, 이 경우 페이지에서는 가짜 다이얼을 표시하는 대신 그 사실을 안내합니다.",
+    ],
+    faq: [
+      { q: "방위가 틀린 것 같습니다", a: "기기를 8자 모양으로 천천히 흔들어 보정하고, 자석과 금속에서 멀어지세요. 자석 휴대폰 케이스가 흔한 원인입니다." },
+      { q: "데스크톱 컴퓨터에서는 어떻게 되나요?", a: "센서가 없어 방향 이벤트가 도착하지 않으며, 페이지에서 그 사실을 설명합니다. 다이얼이 저절로 움직이는 일은 없습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在配备指南针传感器的手机或平板电脑上打开此页面。",
+      "点击“启动指南针”，如有提示，请允许访问运动传感器。",
+      "将设备保持水平；页面会显示以度为单位的航向和方位。",
+    ],
+    notes: [
+      "航向通过 DeviceOrientation 事件从您设备的 magnetometer 获取。它以磁北为基准；与真北的差异（磁偏角）未作校正。准确度在很大程度上取决于设备以及附近磁铁、金属和电子产品造成的磁干扰。对于导航或任何对准确度有要求的用途，请使用专用指南针。台式电脑通常没有传感器，在这种情况下，页面会说明这一点，而不会显示虚假的表盘。",
+    ],
+    faq: [
+      { q: "航向似乎不正确", a: "将设备缓慢地以 8 字形挥动进行校准，并远离磁铁和金属。磁吸手机壳是常见原因。" },
+      { q: "在台式电脑上会怎样？", a: "没有传感器，因此不会收到方向事件，页面会对此进行说明。表盘永远不会自行移动。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在配備指南針感測器的手機或平板電腦上開啟此頁面。",
+      "點按「啟動指南針」，如有提示，請允許存取動作感測器。",
+      "將裝置保持水平；頁面會顯示以度為單位的航向和方位。",
+    ],
+    notes: [
+      "航向透過 DeviceOrientation 事件從您裝置的 magnetometer 取得。它以磁北為基準；與真北的差異（磁偏角）未作校正。準確度在很大程度上取決於裝置以及附近磁鐵、金屬和電子產品造成的磁干擾。對於導航或任何對準確度有要求的用途，請使用專用指南針。桌上型電腦通常沒有感測器，在這種情況下，頁面會說明這一點，而不會顯示虛假的錶盤。",
+    ],
+    faq: [
+      { q: "航向似乎不正確", a: "將裝置緩慢地以 8 字形揮動進行校準，並遠離磁鐵和金屬。磁吸手機殼是常見原因。" },
+      { q: "在桌上型電腦上會怎樣？", a: "沒有感測器，因此不會收到方向事件，頁面會對此進行說明。錶盤永遠不會自行移動。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "इस पेज को कंपास सेंसर वाले फ़ोन या टैबलेट पर खोलें।",
+      "कंपास शुरू करें दबाएँ और, यदि पूछा जाए, तो मोशन सेंसर एक्सेस की अनुमति दें।",
+      "डिवाइस को समतल रखें; डिग्री में दिशा और मुख्य दिशा दिखाई जाती है।",
+    ],
+    notes: [
+      "दिशा DeviceOrientation इवेंट के माध्यम से आपके डिवाइस के magnetometer से आती है। यह चुंबकीय उत्तर के सापेक्ष है; वास्तविक उत्तर से अंतर (झुकाव) को ठीक नहीं किया जाता। सटीकता डिवाइस और चुंबक, धातु और इलेक्ट्रॉनिक्स से होने वाले आस-पास के चुंबकीय हस्तक्षेप पर बहुत अधिक निर्भर करती है। नेविगेशन या किसी भी ऐसे उपयोग के लिए जहाँ सटीकता मायने रखती है, एक समर्पित कंपास का उपयोग करें। डेस्कटॉप कंप्यूटरों में आमतौर पर कोई सेंसर नहीं होता, जिस स्थिति में पेज नकली डायल दिखाने के बजाय यही बताता है।",
+    ],
+    faq: [
+      { q: "दिशा गलत लग रही है", a: "कैलिब्रेट करने के लिए डिवाइस को धीरे-धीरे 8 के आकार में हिलाएँ, और चुंबक व धातु से दूर जाएँ। चुंबकीय फ़ोन केस एक आम कारण हैं।" },
+      { q: "डेस्कटॉप कंप्यूटर पर क्या होता है?", a: "कोई सेंसर नहीं है, इसलिए कोई ओरिएंटेशन इवेंट नहीं आता और पेज यह समझाता है। डायल कभी अपने आप नहीं हिलता।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "افتح هذه الصفحة على هاتف أو جهاز لوحي يحتوي على مستشعر بوصلة.",
+      "اضغط على بدء البوصلة، وإذا طُلب منك ذلك، اسمح بالوصول إلى مستشعر الحركة.",
+      "أمسك الجهاز بشكل مستوٍ؛ يتم عرض الاتجاه بالدرجات والاتجاه الرئيسي.",
+    ],
+    notes: [
+      "يأتي الاتجاه من magnetometer في جهازك عبر أحداث DeviceOrientation. وهو نسبي إلى الشمال المغناطيسي؛ لا يتم تصحيح الفرق عن الشمال الحقيقي (الانحراف). تعتمد الدقة بشكل كبير على الجهاز والتداخل المغناطيسي القريب من المغناطيسات والمعادن والإلكترونيات. للملاحة أو أي استخدام تكون فيه الدقة مهمة، استخدم بوصلة مخصصة. عادةً لا تحتوي أجهزة الكمبيوتر المكتبية على مستشعر، وفي هذه الحالة توضح الصفحة ذلك بدلاً من عرض قرص وهمي.",
+    ],
+    faq: [
+      { q: "يبدو الاتجاه خاطئًا", a: "حرّك الجهاز ببطء على شكل رقم 8 للمعايرة، وابتعد عن المغناطيسات والمعادن. تُعد أغطية الهواتف المغناطيسية سببًا شائعًا." },
+      { q: "ماذا يحدث على جهاز كمبيوتر مكتبي؟", a: "لا يوجد مستشعر، لذا لا تصل أي أحداث اتجاه وتشرح الصفحة ذلك. لا يتحرك القرص أبدًا من تلقاء نفسه." },
+    ],
+  },
+  id: {
+    howto: [
+      "Buka halaman ini di ponsel atau tablet yang memiliki sensor kompas.",
+      "Tekan Mulai kompas dan, jika diminta, izinkan akses sensor gerak.",
+      "Pegang perangkat secara rata; arah dalam derajat dan arah mata angin ditampilkan.",
+    ],
+    notes: [
+      "Arah berasal dari magnetometer perangkat Anda melalui peristiwa DeviceOrientation. Arah ini relatif terhadap utara magnetik; selisihnya dari utara sejati (deklinasi) tidak dikoreksi. Akurasi sangat bergantung pada perangkat dan interferensi magnetik di sekitar dari magnet, logam, dan elektronik. Untuk navigasi atau penggunaan apa pun yang membutuhkan akurasi, gunakan kompas khusus. Komputer desktop biasanya tidak memiliki sensor, dalam hal ini halaman akan menyatakannya alih-alih menampilkan dial palsu.",
+    ],
+    faq: [
+      { q: "Arahnya tampak salah", a: "Gerakkan perangkat perlahan membentuk angka 8 untuk mengkalibrasi, dan menjauhlah dari magnet dan logam. Casing ponsel magnetik adalah penyebab yang umum." },
+      { q: "Apa yang terjadi di komputer desktop?", a: "Tidak ada sensor, jadi tidak ada peristiwa orientasi yang tiba dan halaman menjelaskannya. Dial tidak pernah bergerak sendiri." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CompassTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

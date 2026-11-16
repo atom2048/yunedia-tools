@@ -1,0 +1,153 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MetronomeTool from "../Metronome";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("metronome")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: ["Set the tempo (30–240 BPM) with the slider, or tap the Tap tempo button a few times in rhythm.", "Choose beats per bar (2–8) and a subdivision (quarter, eighth, triplet, sixteenth).", "Press Start; the first beat of each bar clicks at a higher pitch."],
+    notes: ["Clicks are scheduled ahead of time against the Web Audio clock (a 25 ms scheduler reserving 0.1 s ahead), so the tempo stays stable even when the tab is busy. Your tempo, beats and subdivision are saved in this browser's localStorage and restored on your next visit."],
+    faq: [
+      { q: "What does the triplet subdivision do?", a: "It clicks three evenly spaced notes per beat, for practicing eighth-note triplets and similar patterns." },
+      { q: "How accurate is tap tempo?", a: "It averages the intervals of your taps within the last 2 seconds. Four or more taps give a stable result." },
+    ],
+  },
+  ja: {
+    howto: ["スライダーでテンポ（30〜240 BPM）を設定する。テンポに合わせてボタンを数回押すタップテンポでも設定できる。", "拍子（2〜8）と分割（4分・8分・3連・16分）を選ぶ。", "「開始」を押すと、小節の1拍目だけ高いクリック音で鳴る。"],
+    notes: ["クリックは Web Audio の時計で先読みスケジュール（25ms 間隔で 0.1 秒先まで予約）されるため、画面の描画やタブの負荷でテンポがずれにくい。テンポ・拍子・分割の設定はこのブラウザの localStorage に保存され、次回も引き継がれる。"],
+    faq: [
+      { q: "3連符の分割とは？", a: "1拍を3等分してクリックする。8分音符の3連符などの練習に使う。" },
+      { q: "タップテンポの精度は？", a: "直近2秒以内のタップ間隔の平均から BPM を出す。4回以上タップすると安定する。" },
+    ],
+  },
+  es: {
+    howto: ["Ajusta el tempo (30–240 BPM) con el control deslizante, o pulsa el botón Marcar tempo varias veces al ritmo.", "Elige los tiempos por compás (2–8) y una subdivisión (negra, corchea, tresillo, semicorchea).", "Pulsa Iniciar; el primer tiempo de cada compás suena con un clic más agudo."],
+    notes: ["Los clics se programan con antelación según el reloj de Web Audio (un programador de 25 ms que reserva 0,1 s por adelantado), por lo que el tempo se mantiene estable aunque la pestaña esté ocupada. Tu tempo, tiempos y subdivisión se guardan en el localStorage de este navegador y se restauran en tu próxima visita."],
+    faq: [
+      { q: "¿Qué hace la subdivisión de tresillo?", a: "Marca tres notas equidistantes por tiempo, para practicar tresillos de corchea y patrones similares." },
+      { q: "¿Qué precisión tiene el marcado de tempo?", a: "Promedia los intervalos de tus pulsaciones en los últimos 2 segundos. Cuatro o más pulsaciones dan un resultado estable." },
+    ],
+  },
+  fr: {
+    howto: ["Réglez le tempo (30–240 BPM) avec le curseur, ou appuyez plusieurs fois sur le bouton Battre le tempo en rythme.", "Choisissez les temps par mesure (2–8) et une subdivision (noire, croche, triolet, double-croche).", "Appuyez sur Démarrer ; le premier temps de chaque mesure clique à une hauteur plus aiguë."],
+    notes: ["Les clics sont planifiés à l'avance par rapport à l'horloge Web Audio (un planificateur de 25 ms réservant 0,1 s à l'avance), le tempo reste donc stable même lorsque l'onglet est chargé. Votre tempo, vos temps et votre subdivision sont enregistrés dans le localStorage de ce navigateur et restaurés lors de votre prochaine visite."],
+    faq: [
+      { q: "Que fait la subdivision en triolets ?", a: "Elle clique trois notes régulièrement espacées par temps, pour travailler les triolets de croches et les motifs similaires." },
+      { q: "Quelle est la précision du tempo battu ?", a: "Elle fait la moyenne des intervalles de vos frappes au cours des 2 dernières secondes. Quatre frappes ou plus donnent un résultat stable." },
+    ],
+  },
+  de: {
+    howto: ["Stellen Sie das Tempo (30–240 BPM) mit dem Schieberegler ein oder tippen Sie mehrmals im Rhythmus auf die Schaltfläche Tempo tippen.", "Wählen Sie Schläge pro Takt (2–8) und eine Unterteilung (Viertel, Achtel, Triole, Sechzehntel).", "Drücken Sie auf Start; der erste Schlag jedes Takts klickt in höherer Tonlage."],
+    notes: ["Klicks werden im Voraus gegen die Web-Audio-Uhr geplant (ein 25-ms-Scheduler, der 0,1 s im Voraus reserviert), sodass das Tempo auch bei ausgelastetem Tab stabil bleibt. Tempo, Schläge und Unterteilung werden im localStorage dieses Browsers gespeichert und beim nächsten Besuch wiederhergestellt."],
+    faq: [
+      { q: "Was macht die Triolen-Unterteilung?", a: "Sie klickt drei gleichmäßig verteilte Noten pro Schlag, zum Üben von Achteltriolen und ähnlichen Mustern." },
+      { q: "Wie genau ist das Tipp-Tempo?", a: "Es mittelt die Abstände Ihrer Tipper innerhalb der letzten 2 Sekunden. Vier oder mehr Tipper ergeben ein stabiles Ergebnis." },
+    ],
+  },
+  "pt-BR": {
+    howto: ["Defina o andamento (30–240 BPM) com o controle deslizante ou toque no botão Marcar andamento algumas vezes no ritmo.", "Escolha as batidas por compasso (2–8) e uma subdivisão (semínima, colcheia, tercina, semicolcheia).", "Toque em Iniciar; a primeira batida de cada compasso clica em um tom mais agudo."],
+    notes: ["Os cliques são agendados com antecedência em relação ao relógio da Web Audio (um agendador de 25 ms que reserva 0,1 s à frente), de modo que o andamento permanece estável mesmo com a guia ocupada. Seu andamento, batidas e subdivisão são salvos no localStorage deste navegador e restaurados na sua próxima visita."],
+    faq: [
+      { q: "O que a subdivisão em tercinas faz?", a: "Ela clica três notas igualmente espaçadas por batida, para praticar tercinas de colcheia e padrões semelhantes." },
+      { q: "Qual é a precisão do andamento por toque?", a: "Ele calcula a média dos intervalos dos seus toques nos últimos 2 segundos. Quatro ou mais toques geram um resultado estável." },
+    ],
+  },
+  ko: {
+    howto: ["슬라이더로 템포(30~240 BPM)를 설정하거나, 리듬에 맞춰 탭 템포 버튼을 몇 번 누르세요.", "마디당 박자(2~8)와 분할(4분음표, 8분음표, 셋잇단음표, 16분음표)을 선택하세요.", "시작을 누르면 각 마디의 첫 박자가 더 높은 클릭음으로 울립니다."],
+    notes: ["클릭은 Web Audio 시계 기준으로 미리 예약(25ms 간격으로 0.1초 앞까지 예약)되므로 탭이 바빠도 템포가 안정적으로 유지됩니다. 템포, 박자, 분할 설정은 이 브라우저의 localStorage에 저장되어 다음 방문 시 복원됩니다."],
+    faq: [
+      { q: "셋잇단음표 분할은 무엇을 하나요?", a: "박자당 균등하게 세 개의 음을 클릭합니다. 8분음표 셋잇단음표 같은 패턴 연습에 사용합니다." },
+      { q: "탭 템포의 정확도는 어느 정도인가요?", a: "최근 2초 이내 탭 간격의 평균으로 BPM을 계산합니다. 네 번 이상 탭하면 안정적인 결과가 나옵니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: ["用滑块设置速度（30–240 BPM），或按节奏多次点击敲击定速按钮。", "选择每小节拍数（2–8）和细分（四分音符、八分音符、三连音、十六分音符）。", "点击开始；每小节的第一拍会以更高的音调点击。"],
+    notes: ["点击声会提前按 Web Audio 时钟调度（每 25 ms 调度一次，预留 0.1 秒），因此即使标签页繁忙，速度也能保持稳定。你的速度、拍数和细分设置会保存在此浏览器的 localStorage 中，下次访问时恢复。"],
+    faq: [
+      { q: "三连音细分有什么作用？", a: "它在每拍均匀地点击三个音，用于练习八分音符三连音等类似节奏型。" },
+      { q: "敲击定速有多准确？", a: "它会计算最近 2 秒内敲击间隔的平均值。敲击四次或以上结果更稳定。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: ["用滑桿設定速度（30–240 BPM），或按節奏多次點擊敲擊定速按鈕。", "選擇每小節拍數（2–8）和細分（四分音符、八分音符、三連音、十六分音符）。", "按下開始；每小節的第一拍會以更高的音調點擊。"],
+    notes: ["點擊聲會提前按 Web Audio 時鐘排程（每 25 ms 排程一次，預留 0.1 秒），因此即使分頁繁忙，速度也能保持穩定。你的速度、拍數和細分設定會保存在此瀏覽器的 localStorage 中，下次造訪時還原。"],
+    faq: [
+      { q: "三連音細分有什麼作用？", a: "它在每拍均勻地點擊三個音，用於練習八分音符三連音等類似節奏型。" },
+      { q: "敲擊定速有多準確？", a: "它會計算最近 2 秒內敲擊間隔的平均值。敲擊四次或以上結果更穩定。" },
+    ],
+  },
+  hi: {
+    howto: ["स्लाइडर से टेम्पो (30–240 BPM) सेट करें, या लय में कुछ बार टैप टेम्पो बटन दबाएँ।", "प्रति बार बीट्स (2–8) और एक उपविभाजन (क्वार्टर, आठवाँ, ट्रिपलेट, सोलहवाँ) चुनें।", "शुरू करें दबाएँ; प्रत्येक बार की पहली बीट उच्च पिच पर क्लिक करती है।"],
+    notes: ["क्लिक Web Audio घड़ी के अनुसार पहले से शेड्यूल किए जाते हैं (25 ms शेड्यूलर जो 0.1 s आगे आरक्षित करता है), इसलिए टैब व्यस्त होने पर भी टेम्पो स्थिर रहता है। आपका टेम्पो, बीट्स और उपविभाजन इस ब्राउज़र के localStorage में सहेजे जाते हैं और आपकी अगली यात्रा पर बहाल किए जाते हैं।"],
+    faq: [
+      { q: "ट्रिपलेट उपविभाजन क्या करता है?", a: "यह प्रति बीट तीन समान दूरी वाले नोट क्लिक करता है, आठवें-नोट ट्रिपलेट और समान पैटर्न के अभ्यास के लिए।" },
+      { q: "टैप टेम्पो कितना सटीक है?", a: "यह पिछले 2 सेकंड के भीतर आपके टैप के अंतरालों का औसत निकालता है। चार या अधिक टैप स्थिर परिणाम देते हैं।" },
+    ],
+  },
+  ar: {
+    howto: ["اضبط الإيقاع (30–240 BPM) باستخدام شريط التمرير، أو انقر زر النقر للإيقاع عدة مرات على الإيقاع.", "اختر النبضات في كل مازورة (2–8) وتقسيمًا (ربعية، ثمنية، ثلاثية، سدس عشرية).", "اضغط بدء؛ تنقر النبضة الأولى من كل مازورة بنبرة أعلى."],
+    notes: ["تُجدوَل النقرات مسبقًا وفقًا لساعة Web Audio (مجدول كل 25 ms يحجز 0.1 ثانية مقدمًا)، فيبقى الإيقاع مستقرًا حتى عندما تكون علامة التبويب مشغولة. تُحفَظ إعدادات الإيقاع والنبضات والتقسيم في localStorage لهذا المتصفح وتُستعاد في زيارتك التالية."],
+    faq: [
+      { q: "ماذا يفعل تقسيم الثلاثيات؟", a: "ينقر ثلاث نغمات متباعدة بالتساوي في كل نبضة، للتدرب على ثلاثيات النغمات الثمنية والأنماط المشابهة." },
+      { q: "ما مدى دقة الإيقاع بالنقر؟", a: "يحسب متوسط فواصل نقراتك خلال آخر ثانيتين. أربع نقرات أو أكثر تعطي نتيجة مستقرة." },
+    ],
+  },
+  id: {
+    howto: ["Atur tempo (30–240 BPM) dengan penggeser, atau ketuk tombol Ketuk tempo beberapa kali mengikuti irama.", "Pilih ketukan per birama (2–8) dan subdivisi (seperempat, seperdelapan, triplet, seperenam belas).", "Tekan Mulai; ketukan pertama di setiap birama berbunyi klik dengan nada lebih tinggi."],
+    notes: ["Klik dijadwalkan lebih awal berdasarkan jam Web Audio (penjadwal 25 ms yang memesan 0,1 dtk ke depan), sehingga tempo tetap stabil meskipun tab sedang sibuk. Tempo, ketukan, dan subdivisi Anda disimpan di localStorage browser ini dan dipulihkan pada kunjungan berikutnya."],
+    faq: [
+      { q: "Apa fungsi subdivisi triplet?", a: "Subdivisi ini mengklik tiga not berjarak sama per ketukan, untuk berlatih triplet not seperdelapan dan pola serupa." },
+      { q: "Seberapa akurat ketuk tempo?", a: "Fitur ini merata-ratakan interval ketukan Anda dalam 2 detik terakhir. Empat ketukan atau lebih memberikan hasil yang stabil." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MetronomeTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

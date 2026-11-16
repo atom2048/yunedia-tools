@@ -1,0 +1,113 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MeasureToolComponent from "../MeasureTool";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("measure")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  "en": {
+    howto: ["Hold a standard card (85.60 × 53.98 mm, such as a bank card) against the on-screen outline and move the slider until they match exactly.", "Once calibrated, the ruler and the drag measurement show millimetres that match the real world.", "Drag inside the measuring strip to read a distance in pixels and millimetres."],
+    notes: ["A browser does not know your screen's physical size, so accurate millimetres are impossible without calibration. Until you calibrate, the page assumes 96 DPI and labels that as approximate. The calibration is stored in this browser's localStorage and is also used by the Vision Check (vision.yunedia.com) to size its optotypes. Recalibrate after changing browser zoom or display scaling."],
+    faq: [{ q: "What if I have no card to calibrate with?", a: "Pixel measurements work as-is. Millimetre values then rely on the 96 DPI assumption, so treat them as a rough guide only." }, { q: "Is calibration per device?", a: "Yes. The value is stored per browser, so each device and browser needs its own calibration." }],
+  },
+  "ja": {
+    howto: ["クレジットカードなどの標準カード（85.60 × 53.98 mm）を画面の枠線に当て、スライダーで枠線を実物にぴったり合わせる。", "校正が済むと、定規と計測のミリメートル表示が実物に合うようになる。", "計測エリアをドラッグすると、その距離をピクセルとミリメートルで表示する。"],
+    notes: ["ブラウザは画面の物理サイズを知らないため、校正なしでは正確なミリメートル表示はできない。未校正の間は 96 DPI という仮定で表示し、その旨を明記している。校正値はこのブラウザの localStorage に保存され、視覚チェック（vision.yunedia.com）の視標サイズ計算にも使われる。ブラウザのズームやディスプレイ設定を変えたら再校正が必要。"],
+    faq: [{ q: "カードを持っていない場合は？", a: "ピクセル単位の計測はそのまま使える。ミリメートル表示は 96 DPI の仮定値になるため、目安としてのみ使うこと。定規の実物（例：A4用紙は 210 × 297 mm）でも代用できるが、枠線はカード寸法専用である点に注意。" }, { q: "スマホと PC で校正は別？", a: "校正値はブラウザごとに保存されるため、端末やブラウザが変われば校正し直す必要がある。" }],
+  },
+  "es": {
+    howto: ["Coloca una tarjeta estándar (85,60 × 53,98 mm, como una tarjeta bancaria) sobre el contorno en pantalla y mueve el control deslizante hasta que coincidan exactamente.", "Una vez calibrado, la regla y la medición por arrastre muestran milímetros que coinciden con el mundo real.", "Arrastra dentro de la franja de medición para leer una distancia en píxeles y milímetros."],
+    notes: ["Un navegador no conoce el tamaño físico de tu pantalla, por lo que sin calibración no es posible mostrar milímetros exactos. Hasta que calibres, la página asume 96 DPI y lo indica como aproximado. La calibración se guarda en el localStorage de este navegador y también la usa la Revisión Visual (vision.yunedia.com) para dimensionar sus optotipos. Vuelve a calibrar tras cambiar el zoom del navegador o la escala de pantalla."],
+    faq: [{ q: "¿Qué pasa si no tengo ninguna tarjeta para calibrar?", a: "Las mediciones en píxeles funcionan tal cual. Los valores en milímetros dependen entonces de la suposición de 96 DPI, así que úsalos solo como guía aproximada." }, { q: "¿La calibración es por dispositivo?", a: "Sí. El valor se guarda por navegador, por lo que cada dispositivo y navegador necesita su propia calibración." }],
+  },
+  "fr": {
+    howto: ["Placez une carte standard (85,60 × 53,98 mm, comme une carte bancaire) contre le contour à l'écran et déplacez le curseur jusqu'à correspondance exacte.", "Une fois étalonné, la règle et la mesure par glissement affichent des millimètres conformes au réel.", "Faites glisser dans la bande de mesure pour lire une distance en pixels et en millimètres."],
+    notes: ["Un navigateur ne connaît pas la taille physique de votre écran, des millimètres exacts sont donc impossibles sans étalonnage. Tant que vous n'avez pas étalonné, la page suppose 96 DPI et l'indique comme approximatif. L'étalonnage est stocké dans le localStorage de ce navigateur et est aussi utilisé par le Test Visuel (vision.yunedia.com) pour dimensionner ses optotypes. Réétalonnez après avoir changé le zoom du navigateur ou l'échelle d'affichage."],
+    faq: [{ q: "Et si je n'ai aucune carte pour étalonner ?", a: "Les mesures en pixels fonctionnent telles quelles. Les valeurs en millimètres reposent alors sur l'hypothèse de 96 DPI, considérez-les donc comme un simple repère approximatif." }, { q: "L'étalonnage est-il propre à chaque appareil ?", a: "Oui. La valeur est stockée par navigateur, chaque appareil et chaque navigateur a donc besoin de son propre étalonnage." }],
+  },
+  "de": {
+    howto: ["Halte eine Standardkarte (85,60 × 53,98 mm, z. B. eine Bankkarte) an die Umrisslinie auf dem Bildschirm und verschiebe den Regler, bis sie genau übereinstimmen.", "Nach der Kalibrierung zeigen Lineal und Ziehmessung Millimeter, die der Wirklichkeit entsprechen.", "Ziehe innerhalb des Messstreifens, um eine Strecke in Pixeln und Millimetern abzulesen."],
+    notes: ["Ein Browser kennt die physische Größe deines Bildschirms nicht, daher sind genaue Millimeter ohne Kalibrierung unmöglich. Bis zur Kalibrierung nimmt die Seite 96 DPI an und kennzeichnet das als Näherung. Die Kalibrierung wird im localStorage dieses Browsers gespeichert und auch vom Sehtest (vision.yunedia.com) zur Größenberechnung seiner Sehzeichen verwendet. Kalibriere nach Änderung von Browserzoom oder Anzeigeskalierung neu."],
+    faq: [{ q: "Was, wenn ich keine Karte zum Kalibrieren habe?", a: "Pixelmessungen funktionieren wie gehabt. Millimeterwerte beruhen dann auf der 96-DPI-Annahme, betrachte sie also nur als grobe Orientierung." }, { q: "Gilt die Kalibrierung pro Gerät?", a: "Ja. Der Wert wird pro Browser gespeichert, daher braucht jedes Gerät und jeder Browser eine eigene Kalibrierung." }],
+  },
+  "pt-BR": {
+    howto: ["Encoste um cartão padrão (85,60 × 53,98 mm, como um cartão bancário) no contorno na tela e mova o controle deslizante até coincidirem exatamente.", "Depois de calibrado, a régua e a medição por arrastar mostram milímetros que correspondem ao mundo real.", "Arraste dentro da faixa de medição para ler uma distância em pixels e milímetros."],
+    notes: ["Um navegador não sabe o tamanho físico da sua tela, portanto milímetros precisos são impossíveis sem calibração. Até você calibrar, a página presume 96 DPI e indica isso como aproximado. A calibração é armazenada no localStorage deste navegador e também é usada pelo Teste de Visão (vision.yunedia.com) para dimensionar seus optotipos. Recalibre após alterar o zoom do navegador ou a escala de exibição."],
+    faq: [{ q: "E se eu não tiver nenhum cartão para calibrar?", a: "As medições em pixels funcionam normalmente. Os valores em milímetros dependem então da presunção de 96 DPI, portanto use-os apenas como guia aproximado." }, { q: "A calibração é por dispositivo?", a: "Sim. O valor é armazenado por navegador, portanto cada dispositivo e navegador precisa da sua própria calibração." }],
+  },
+  "ko": {
+    howto: ["표준 카드(85.60 × 53.98 mm, 은행 카드 등)를 화면의 윤곽선에 대고 정확히 일치할 때까지 슬라이더를 움직이세요.", "보정이 완료되면 자와 드래그 측정이 실제와 일치하는 밀리미터를 표시합니다.", "측정 영역 안을 드래그하면 픽셀과 밀리미터로 거리를 확인할 수 있습니다."],
+    notes: ["브라우저는 화면의 물리적 크기를 알지 못하므로 보정 없이는 정확한 밀리미터 표시가 불가능합니다. 보정하기 전까지 이 페이지는 96 DPI로 가정하고 근사값임을 표시합니다. 보정값은 이 브라우저의 localStorage에 저장되며 시력 검사(vision.yunedia.com)의 시표 크기 계산에도 사용됩니다. 브라우저 확대/축소나 디스플레이 배율을 변경한 뒤에는 다시 보정하세요."],
+    faq: [{ q: "보정에 사용할 카드가 없으면 어떻게 하나요?", a: "픽셀 측정은 그대로 사용할 수 있습니다. 밀리미터 값은 96 DPI 가정에 의존하므로 대략적인 참고용으로만 사용하세요." }, { q: "보정은 기기별로 따로 하나요?", a: "네. 값은 브라우저별로 저장되므로 기기와 브라우저마다 각각 보정해야 합니다." }],
+  },
+  "zh-Hans": {
+    howto: ["将一张标准卡片（85.60 × 53.98 mm，如银行卡）贴合屏幕上的轮廓，移动滑块，直到两者完全重合。", "校准后，标尺和拖动测量显示的毫米数将与真实世界一致。", "在测量区域内拖动，即可读取以像素和毫米为单位的距离。"],
+    notes: ["浏览器不知道屏幕的物理尺寸，因此没有校准就无法显示准确的毫米数。在校准之前，本页面按 96 DPI 估算，并标注为近似值。校准值存储在此浏览器的 localStorage 中，视力检查（vision.yunedia.com）也会用它来计算视标大小。更改浏览器缩放或显示缩放后请重新校准。"],
+    faq: [{ q: "如果没有卡片可以校准怎么办？", a: "像素测量可以照常使用。毫米值则依赖 96 DPI 的假设，因此只能作为粗略参考。" }, { q: "校准是按设备区分的吗？", a: "是的。该值按浏览器存储，因此每台设备和每个浏览器都需要各自校准。" }],
+  },
+  "zh-Hant": {
+    howto: ["將一張標準卡片（85.60 × 53.98 mm，如銀行卡）貼合螢幕上的輪廓，移動滑桿，直到兩者完全重合。", "校正後，尺和拖曳測量顯示的毫米數將與真實世界一致。", "在測量區域內拖曳，即可讀取以像素和毫米為單位的距離。"],
+    notes: ["瀏覽器不知道螢幕的實際尺寸，因此沒有校正就無法顯示準確的毫米數。在校正之前，本頁面按 96 DPI 估算，並標示為近似值。校正值儲存在此瀏覽器的 localStorage 中，視力檢查（vision.yunedia.com）也會用它來計算視標大小。變更瀏覽器縮放或顯示縮放後請重新校正。"],
+    faq: [{ q: "如果沒有卡片可以校正怎麼辦？", a: "像素測量可以照常使用。毫米值則依賴 96 DPI 的假設，因此只能作為粗略參考。" }, { q: "校正是按裝置區分的嗎？", a: "是的。該值按瀏覽器儲存，因此每台裝置和每個瀏覽器都需要各自校正。" }],
+  },
+  "hi": {
+    howto: ["एक मानक कार्ड (85.60 × 53.98 mm, जैसे बैंक कार्ड) को स्क्रीन पर दी गई रूपरेखा पर रखें और स्लाइडर को तब तक हिलाएँ जब तक वे बिल्कुल मेल न खा जाएँ।", "कैलिब्रेट हो जाने पर, रूलर और खींचकर किया गया माप वास्तविक दुनिया से मेल खाने वाले मिलीमीटर दिखाते हैं।", "माप पट्टी के अंदर खींचकर दूरी को पिक्सेल और मिलीमीटर में पढ़ें।"],
+    notes: ["ब्राउज़र आपकी स्क्रीन का भौतिक आकार नहीं जानता, इसलिए कैलिब्रेशन के बिना सटीक मिलीमीटर संभव नहीं हैं। जब तक आप कैलिब्रेट नहीं करते, पेज 96 DPI मानता है और उसे अनुमानित के रूप में दर्शाता है। कैलिब्रेशन इस ब्राउज़र के localStorage में संग्रहीत होता है और दृष्टि जाँच (vision.yunedia.com) भी अपने ऑप्टोटाइप का आकार तय करने के लिए इसका उपयोग करती है। ब्राउज़र ज़ूम या डिस्प्ले स्केलिंग बदलने के बाद फिर से कैलिब्रेट करें।"],
+    faq: [{ q: "अगर मेरे पास कैलिब्रेट करने के लिए कोई कार्ड नहीं है तो?", a: "पिक्सेल माप वैसे ही काम करते हैं। मिलीमीटर मान तब 96 DPI की धारणा पर निर्भर करते हैं, इसलिए उन्हें केवल मोटे अनुमान के रूप में लें।" }, { q: "क्या कैलिब्रेशन हर डिवाइस के लिए अलग होता है?", a: "हाँ। मान प्रति ब्राउज़र संग्रहीत होता है, इसलिए हर डिवाइस और ब्राउज़र को अपना कैलिब्रेशन चाहिए।" }],
+  },
+  "ar": {
+    howto: ["ضع بطاقة قياسية (85.60 × 53.98 mm، مثل بطاقة مصرفية) مقابل المخطط على الشاشة وحرّك المنزلق حتى يتطابقا تمامًا.", "بعد المعايرة، تعرض المسطرة وقياس السحب مليمترات تطابق العالم الحقيقي.", "اسحب داخل شريط القياس لقراءة مسافة بالبكسل والمليمتر."],
+    notes: ["لا يعرف المتصفح الحجم الفعلي لشاشتك، لذا يستحيل الحصول على مليمترات دقيقة دون معايرة. وحتى تُعاير، تفترض الصفحة 96 DPI وتوضح أنها قيمة تقريبية. تُحفظ المعايرة في localStorage في هذا المتصفح وتستخدمها أيضًا أداة فحص النظر (vision.yunedia.com) لتحديد حجم رموز الفحص. أعد المعايرة بعد تغيير زوم المتصفح أو تحجيم العرض."],
+    faq: [{ q: "ماذا لو لم يكن لدي بطاقة للمعايرة؟", a: "تعمل قياسات البكسل كما هي. أما قيم المليمتر فتعتمد عندئذ على افتراض 96 DPI، لذا عاملها كدليل تقريبي فقط." }, { q: "هل المعايرة لكل جهاز على حدة؟", a: "نعم. تُحفظ القيمة لكل متصفح، لذا يحتاج كل جهاز ومتصفح إلى معايرته الخاصة." }],
+  },
+  "id": {
+    howto: ["Tempelkan kartu standar (85,60 × 53,98 mm, seperti kartu bank) pada garis luar di layar dan geser penggeser hingga persis sama.", "Setelah dikalibrasi, penggaris dan pengukuran seret menampilkan milimeter yang sesuai dengan dunia nyata.", "Seret di dalam strip pengukuran untuk membaca jarak dalam piksel dan milimeter."],
+    notes: ["Browser tidak mengetahui ukuran fisik layar Anda, sehingga milimeter yang akurat tidak mungkin tanpa kalibrasi. Sampai Anda mengkalibrasi, halaman ini mengasumsikan 96 DPI dan menandainya sebagai perkiraan. Kalibrasi disimpan di localStorage browser ini dan juga digunakan oleh Pemeriksaan Penglihatan (vision.yunedia.com) untuk menentukan ukuran optotipnya. Kalibrasi ulang setelah mengubah zoom browser atau penskalaan tampilan."],
+    faq: [{ q: "Bagaimana jika saya tidak punya kartu untuk kalibrasi?", a: "Pengukuran piksel tetap berfungsi apa adanya. Nilai milimeter saat itu bergantung pada asumsi 96 DPI, jadi gunakan hanya sebagai panduan kasar." }, { q: "Apakah kalibrasi per perangkat?", a: "Ya. Nilainya disimpan per browser, jadi setiap perangkat dan browser memerlukan kalibrasinya sendiri." }],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MeasureToolComponent client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{c.howto.map((t) => <li set:html={t} />)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,234 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import FileShareTool from "../FileShare";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("file-share")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<
+  string,
+  { howto: string[]; notes: string; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "The sender presses \"Create a room\" and gets a room code and a share link.",
+      "Send the link (or the code) to the other person. Opening it connects them automatically.",
+      "Once connected, either side can pick a file and send it.",
+      "When the transfer finishes, the receiving side gets a download button. Keep both tabs open.",
+    ],
+    notes: "File bytes flow directly between the two browsers over a WebRTC data channel. They never pass through or are stored on a server; the server only introduces the two devices (signaling). As with any peer-to-peer connection, the other party can see your IP address. Rooms expire after 30 minutes and end when the host disconnects. Some network combinations (for example strict corporate NATs) cannot connect directly, because this tool uses STUN only and no TURN relay.",
+    faq: [
+      { q: "How large a file can I send?", a: "There is no server-side limit, because the file never touches a server. The receiving browser assembles the file in memory, so roughly 1 GB is a practical guide." },
+      { q: "What happens if a tab is closed mid-transfer?", a: "The transfer stops and the partial data is discarded. There is no resume; create a new room and send the file again." },
+      { q: "Is the transfer encrypted?", a: "WebRTC data channels are encrypted with DTLS. There is no identity verification, though, so only give the room code to people you trust." },
+    ],
+  },
+  ja: {
+    howto: [
+      "送信側が「ルームを作成」を押すと、ルームコードと共有リンクが表示される。",
+      "リンク（またはコード）を受信側に渡す。受信側が開くと自動で接続が始まる。",
+      "接続が完了したら、どちら側からでもファイルを選んで送信できる。",
+      "受信側は転送が終わるとダウンロードボタンが表示される。両方のタブを開いたままにすること。",
+    ],
+    notes: "ファイルは WebRTC のデータチャネルで2つのブラウザ間を直接流れ、サーバーを経由したり保存されたりすることは一切ない。サーバーは端末同士の紹介（シグナリング）だけを行う。ピアツーピア接続の性質上、相手には自分の IP アドレスが見える。ルームは30分で期限切れになり、ホストが切断すると終了する。NAT の組み合わせによっては（企業ネットワークなど）直接接続できない場合がある。",
+    faq: [
+      { q: "ファイルのサイズ上限は？", a: "サーバー側の上限はない（ファイルはサーバーを通らない）。ただし受信側のブラウザがメモリ上でファイルを組み立てるため、実用上の目安はおよそ 1 GB まで。" },
+      { q: "途中でタブを閉じたら？", a: "転送は中断され、途中までのデータは破棄される。再開機能はないため、新しいルームで送り直す必要がある。" },
+      { q: "暗号化されている？", a: "WebRTC のデータチャネルは DTLS で暗号化される。ただし相手の身元を保証する仕組みはないため、コードは信頼できる相手にだけ渡すこと。" },
+    ],
+  },
+  es: {
+    howto: [
+      "El remitente pulsa «Crear una sala» y obtiene un código de sala y un enlace para compartir.",
+      "Envía el enlace (o el código) a la otra persona. Al abrirlo, se conecta automáticamente.",
+      "Una vez conectado, cualquiera de los dos puede elegir un archivo y enviarlo.",
+      "Cuando termina la transferencia, el receptor obtiene un botón de descarga. Mantén abiertas ambas pestañas.",
+    ],
+    notes: "Los bytes del archivo fluyen directamente entre los dos navegadores por un canal de datos WebRTC. Nunca pasan por un servidor ni se almacenan en él; el servidor solo presenta los dos dispositivos entre sí (señalización). Como en cualquier conexión entre pares, la otra persona puede ver tu dirección IP. Las salas vencen después de 30 minutos y terminan cuando el anfitrión se desconecta. Algunas combinaciones de red (por ejemplo, NAT corporativas estrictas) no pueden conectarse directamente, porque esta herramienta usa solo STUN y ningún relé TURN.",
+    faq: [
+      { q: "¿Qué tamaño de archivo puedo enviar?", a: "No hay límite del lado del servidor, porque el archivo nunca toca un servidor. El navegador receptor arma el archivo en memoria, así que aproximadamente 1 GB es una guía práctica." },
+      { q: "¿Qué pasa si se cierra una pestaña a mitad de la transferencia?", a: "La transferencia se detiene y los datos parciales se descartan. No hay reanudación; crea una sala nueva y vuelve a enviar el archivo." },
+      { q: "¿La transferencia está cifrada?", a: "Los canales de datos WebRTC están cifrados con DTLS. Sin embargo, no hay verificación de identidad, así que entrega el código de la sala solo a personas de confianza." },
+    ],
+  },
+  fr: {
+    howto: [
+      "L'expéditeur appuie sur « Créer une salle » et obtient un code de salle et un lien de partage.",
+      "Envoyez le lien (ou le code) à l'autre personne. En l'ouvrant, elle se connecte automatiquement.",
+      "Une fois connectés, chaque côté peut choisir un fichier et l'envoyer.",
+      "Lorsque le transfert se termine, le destinataire obtient un bouton de téléchargement. Gardez les deux onglets ouverts.",
+    ],
+    notes: "Les octets du fichier transitent directement entre les deux navigateurs via un canal de données WebRTC. Ils ne passent jamais par un serveur et n'y sont jamais stockés ; le serveur ne fait que présenter les deux appareils entre eux (signalisation). Comme pour toute connexion pair à pair, l'autre personne peut voir votre adresse IP. Les salles expirent après 30 minutes et se terminent lorsque l'hôte se déconnecte. Certaines combinaisons de réseaux (par exemple des NAT d'entreprise stricts) ne peuvent pas se connecter directement, car cet outil utilise uniquement STUN et aucun relais TURN.",
+    faq: [
+      { q: "Quelle taille de fichier puis-je envoyer ?", a: "Il n'y a aucune limite côté serveur, car le fichier ne touche jamais un serveur. Le navigateur destinataire assemble le fichier en mémoire, donc environ 1 Go est un repère pratique." },
+      { q: "Que se passe-t-il si un onglet est fermé pendant le transfert ?", a: "Le transfert s'arrête et les données partielles sont jetées. Il n'y a pas de reprise ; créez une nouvelle salle et renvoyez le fichier." },
+      { q: "Le transfert est-il chiffré ?", a: "Les canaux de données WebRTC sont chiffrés avec DTLS. Il n'y a toutefois aucune vérification d'identité, alors ne donnez le code de la salle qu'à des personnes de confiance." },
+    ],
+  },
+  de: {
+    howto: [
+      "Der Absender drückt auf „Raum erstellen“ und erhält einen Raumcode und einen Link zum Teilen.",
+      "Senden Sie den Link (oder den Code) an die andere Person. Beim Öffnen wird sie automatisch verbunden.",
+      "Sobald die Verbindung steht, kann jede Seite eine Datei auswählen und senden.",
+      "Wenn die Übertragung abgeschlossen ist, erhält die empfangende Seite eine Download-Schaltfläche. Lassen Sie beide Tabs geöffnet.",
+    ],
+    notes: "Die Dateibytes fließen über einen WebRTC-Datenkanal direkt zwischen den beiden Browsern. Sie laufen niemals über einen Server und werden dort nicht gespeichert; der Server bringt die beiden Geräte nur zusammen (Signalisierung). Wie bei jeder Peer-to-Peer-Verbindung kann die andere Seite Ihre IP-Adresse sehen. Räume laufen nach 30 Minuten ab und enden, wenn der Host die Verbindung trennt. Manche Netzwerkkombinationen (zum Beispiel strenge Unternehmens-NATs) können sich nicht direkt verbinden, da dieses Tool nur STUN und kein TURN-Relay verwendet.",
+    faq: [
+      { q: "Wie groß darf eine Datei sein?", a: "Serverseitig gibt es kein Limit, weil die Datei niemals einen Server berührt. Der empfangende Browser setzt die Datei im Arbeitsspeicher zusammen, daher sind etwa 1 GB ein praktischer Richtwert." },
+      { q: "Was passiert, wenn ein Tab während der Übertragung geschlossen wird?", a: "Die Übertragung stoppt und die Teildaten werden verworfen. Es gibt keine Fortsetzung; erstellen Sie einen neuen Raum und senden Sie die Datei erneut." },
+      { q: "Ist die Übertragung verschlüsselt?", a: "WebRTC-Datenkanäle sind mit DTLS verschlüsselt. Es gibt jedoch keine Identitätsprüfung — geben Sie den Raumcode daher nur an Personen weiter, denen Sie vertrauen." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "O remetente pressiona “Criar uma sala” e recebe um código de sala e um link de compartilhamento.",
+      "Envie o link (ou o código) para a outra pessoa. Ao abri-lo, ela se conecta automaticamente.",
+      "Depois de conectado, qualquer um dos lados pode escolher um arquivo e enviá-lo.",
+      "Quando a transferência termina, o lado receptor recebe um botão de download. Mantenha as duas abas abertas.",
+    ],
+    notes: "Os bytes do arquivo trafegam diretamente entre os dois navegadores por um canal de dados WebRTC. Eles nunca passam por um servidor nem são armazenados nele; o servidor apenas apresenta os dois dispositivos entre si (sinalização). Como em qualquer conexão ponto a ponto, a outra pessoa pode ver seu endereço IP. As salas expiram após 30 minutos e terminam quando o anfitrião se desconecta. Algumas combinações de rede (por exemplo, NATs corporativos rígidos) não conseguem se conectar diretamente, porque esta ferramenta usa apenas STUN e nenhum relé TURN.",
+    faq: [
+      { q: "Qual o tamanho de arquivo que posso enviar?", a: "Não há limite do lado do servidor, porque o arquivo nunca toca um servidor. O navegador receptor monta o arquivo na memória, então aproximadamente 1 GB é um guia prático." },
+      { q: "O que acontece se uma aba for fechada no meio da transferência?", a: "A transferência para e os dados parciais são descartados. Não há retomada; crie uma nova sala e envie o arquivo novamente." },
+      { q: "A transferência é criptografada?", a: "Os canais de dados WebRTC são criptografados com DTLS. No entanto, não há verificação de identidade, portanto entregue o código da sala apenas a pessoas de confiança." },
+    ],
+  },
+  ko: {
+    howto: [
+      "보내는 사람이 '방 만들기'를 누르면 방 코드와 공유 링크가 표시됩니다.",
+      "링크(또는 코드)를 상대방에게 전달합니다. 상대방이 열면 자동으로 연결이 시작됩니다.",
+      "연결이 완료되면 어느 쪽에서든 파일을 선택해 보낼 수 있습니다.",
+      "전송이 끝나면 받는 쪽에 다운로드 버튼이 표시됩니다. 양쪽 탭을 모두 열어 두세요.",
+    ],
+    notes: "파일 바이트는 WebRTC 데이터 채널을 통해 두 브라우저 사이를 직접 흐릅니다. 서버를 거치거나 서버에 저장되는 일은 결코 없으며, 서버는 두 기기를 서로 소개(시그널링)만 합니다. 모든 P2P 연결과 마찬가지로 상대방이 내 IP 주소를 볼 수 있습니다. 방은 30분 후 만료되며 호스트가 연결을 끊으면 종료됩니다. 이 도구는 STUN만 사용하고 TURN 중계가 없으므로, 일부 네트워크 조합(예: 엄격한 기업용 NAT)에서는 직접 연결할 수 없습니다.",
+    faq: [
+      { q: "얼마나 큰 파일을 보낼 수 있나요?", a: "파일이 서버를 거치지 않으므로 서버 측 제한은 없습니다. 받는 쪽 브라우저가 파일을 메모리에서 조립하므로, 실용적인 기준은 약 1GB입니다." },
+      { q: "전송 도중 탭을 닫으면 어떻게 되나요?", a: "전송이 중단되고 부분 데이터는 버려집니다. 이어받기 기능은 없으므로 새 방을 만들어 파일을 다시 보내야 합니다." },
+      { q: "전송이 암호화되나요?", a: "WebRTC 데이터 채널은 DTLS로 암호화됩니다. 다만 신원을 확인하는 기능은 없으므로 방 코드는 신뢰할 수 있는 상대에게만 전달하세요." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "发送方点击“创建房间”，即可获得房间代码和共享链接。",
+      "把链接（或代码）发给对方。对方打开后会自动开始连接。",
+      "连接完成后，任意一方都可以选择文件并发送。",
+      "传输结束后，接收方会看到下载按钮。请保持两个标签页都打开。",
+    ],
+    notes: "文件字节通过 WebRTC 数据通道在两个浏览器之间直接流动，永远不会经过服务器或存储在服务器上；服务器只负责介绍两个设备（信令）。与任何点对点连接一样，对方可以看到你的 IP 地址。房间在 30 分钟后过期，主持人断开连接时也会结束。由于本工具仅使用 STUN 而没有 TURN 中继，某些网络组合（例如严格的企业 NAT）无法直接连接。",
+    faq: [
+      { q: "可以发送多大的文件？", a: "服务器端没有限制，因为文件从不经过服务器。接收方浏览器会在内存中组装文件，因此约 1 GB 是实际参考值。" },
+      { q: "传输中途关闭标签页会怎样？", a: "传输会停止，部分数据会被丢弃。没有续传功能；请创建新房间重新发送文件。" },
+      { q: "传输是加密的吗？", a: "WebRTC 数据通道使用 DTLS 加密。但没有身份验证机制，因此只应把房间代码给信任的人。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "傳送方點擊「建立房間」，即可取得房間代碼和共享連結。",
+      "把連結（或代碼）傳給對方。對方開啟後會自動開始連線。",
+      "連線完成後，任意一方都可以選擇檔案並傳送。",
+      "傳輸結束後，接收方會看到下載按鈕。請保持兩個分頁都開啟。",
+    ],
+    notes: "檔案位元組透過 WebRTC 資料通道在兩個瀏覽器之間直接流動，永遠不會經過伺服器或儲存在伺服器上；伺服器只負責介紹兩個裝置（信令）。與任何點對點連線一樣，對方可以看到你的 IP 位址。房間在 30 分鐘後過期，主持人中斷連線時也會結束。由於本工具僅使用 STUN 而沒有 TURN 中繼，某些網路組合（例如嚴格的企業 NAT）無法直接連線。",
+    faq: [
+      { q: "可以傳送多大的檔案？", a: "伺服器端沒有限制，因為檔案從不經過伺服器。接收方瀏覽器會在記憶體中組裝檔案，因此約 1 GB 是實際參考值。" },
+      { q: "傳輸中途關閉分頁會怎樣？", a: "傳輸會停止，部分資料會被丟棄。沒有續傳功能；請建立新房間重新傳送檔案。" },
+      { q: "傳輸是加密的嗎？", a: "WebRTC 資料通道使用 DTLS 加密。但沒有身分驗證機制，因此只應把房間代碼給信任的人。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "भेजने वाला “रूम बनाएं” दबाता है और उसे रूम कोड व शेयर लिंक मिलता है।",
+      "लिंक (या कोड) दूसरे व्यक्ति को भेजें। उसे खोलते ही वह अपने आप कनेक्ट हो जाता है।",
+      "कनेक्ट होने के बाद, कोई भी पक्ष फ़ाइल चुनकर भेज सकता है।",
+      "ट्रांसफ़र समाप्त होने पर प्राप्त करने वाले पक्ष को डाउनलोड बटन मिलता है। दोनों टैब खुले रखें।",
+    ],
+    notes: "फ़ाइल के बाइट्स WebRTC डेटा चैनल से दोनों ब्राउज़रों के बीच सीधे प्रवाहित होते हैं। वे कभी किसी सर्वर से नहीं गुज़रते और न ही वहाँ संग्रहीत होते हैं; सर्वर केवल दोनों डिवाइसों का परिचय कराता है (सिग्नलिंग)। किसी भी पीयर-टू-पीयर कनेक्शन की तरह, दूसरा पक्ष आपका IP पता देख सकता है। रूम 30 मिनट बाद समाप्त हो जाते हैं और होस्ट के डिस्कनेक्ट होने पर खत्म हो जाते हैं। कुछ नेटवर्क संयोजन (जैसे सख्त कॉर्पोरेट NAT) सीधे कनेक्ट नहीं हो सकते, क्योंकि यह टूल केवल STUN का उपयोग करता है और कोई TURN रिले नहीं है।",
+    faq: [
+      { q: "मैं कितनी बड़ी फ़ाइल भेज सकता हूँ?", a: "सर्वर-पक्ष की कोई सीमा नहीं है, क्योंकि फ़ाइल कभी सर्वर को नहीं छूती। प्राप्त करने वाला ब्राउज़र फ़ाइल को मेमोरी में जोड़ता है, इसलिए लगभग 1 GB एक व्यावहारिक मार्गदर्शिका है।" },
+      { q: "यदि ट्रांसफ़र के बीच में टैब बंद हो जाए तो क्या होगा?", a: "ट्रांसफ़र रुक जाता है और आंशिक डेटा हटा दिया जाता है। फिर से शुरू करने की सुविधा नहीं है; नया रूम बनाएं और फ़ाइल फिर से भेजें।" },
+      { q: "क्या ट्रांसफ़र एन्क्रिप्टेड है?", a: "WebRTC डेटा चैनल DTLS से एन्क्रिप्टेड होते हैं। हालांकि, पहचान सत्यापन नहीं है, इसलिए रूम कोड केवल भरोसेमंद लोगों को दें।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "يضغط المُرسل على «إنشاء غرفة» فيحصل على رمز غرفة ورابط مشاركة.",
+      "أرسل الرابط (أو الرمز) إلى الشخص الآخر. عند فتحه يتصل تلقائيًا.",
+      "بمجرد الاتصال، يمكن لأي من الطرفين اختيار ملف وإرساله.",
+      "عند انتهاء النقل، يحصل الطرف المستقبِل على زر تنزيل. أبقِ علامتي التبويب مفتوحتين.",
+    ],
+    notes: "تتدفق بايتات الملف مباشرة بين المتصفحين عبر قناة بيانات WebRTC. لا تمرّ أبدًا عبر خادم ولا تُخزَّن عليه؛ الخادم يعرّف الجهازين ببعضهما فقط (الإشارة). وكما في أي اتصال نظير إلى نظير، يمكن للطرف الآخر رؤية عنوان IP الخاص بك. تنتهي الغرف بعد 30 دقيقة وتنتهي عند قطع المضيف الاتصال. لا تستطيع بعض تركيبات الشبكات (مثل NAT الصارمة في الشركات) الاتصال مباشرة، لأن هذه الأداة تستخدم STUN فقط ولا يوجد مرحّل TURN.",
+    faq: [
+      { q: "ما حجم الملف الذي يمكنني إرساله؟", a: "لا يوجد حد من جانب الخادم، لأن الملف لا يمسّ خادمًا أبدًا. يجمع المتصفح المستقبِل الملف في الذاكرة، لذا فإن 1 غيغابايت تقريبًا دليل عملي." },
+      { q: "ماذا يحدث إذا أُغلقت علامة تبويب في منتصف النقل؟", a: "يتوقف النقل وتُرمى البيانات الجزئية. لا توجد استئناف؛ أنشئ غرفة جديدة وأرسل الملف مرة أخرى." },
+      { q: "هل النقل مشفّر؟", a: "قنوات بيانات WebRTC مشفّرة بـ DTLS. لكن لا يوجد تحقق من الهوية، لذا أعطِ رمز الغرفة فقط لأشخاص تثق بهم." },
+    ],
+  },
+  id: {
+    howto: [
+      "Pengirim menekan “Buat ruangan” dan mendapatkan kode ruangan serta tautan berbagi.",
+      "Kirim tautan (atau kode) kepada orang lain. Saat dibuka, mereka terhubung secara otomatis.",
+      "Setelah terhubung, salah satu pihak dapat memilih file dan mengirimnya.",
+      "Saat transfer selesai, pihak penerima mendapatkan tombol unduh. Biarkan kedua tab tetap terbuka.",
+    ],
+    notes: "Byte file mengalir langsung di antara kedua browser melalui saluran data WebRTC. Byte tersebut tidak pernah melewati atau disimpan di server; server hanya memperkenalkan kedua perangkat (signaling). Seperti koneksi peer-to-peer lainnya, pihak lain dapat melihat alamat IP Anda. Ruangan berakhir setelah 30 menit dan berakhir saat host memutus koneksi. Beberapa kombinasi jaringan (misalnya NAT perusahaan yang ketat) tidak dapat terhubung langsung, karena alat ini hanya menggunakan STUN dan tanpa relai TURN.",
+    faq: [
+      { q: "Seberapa besar file yang dapat saya kirim?", a: "Tidak ada batas di sisi server, karena file tidak pernah menyentuh server. Browser penerima merakit file di memori, jadi sekitar 1 GB adalah panduan praktis." },
+      { q: "Apa yang terjadi jika tab ditutup di tengah transfer?", a: "Transfer berhenti dan data sebagian dibuang. Tidak ada fitur melanjutkan; buat ruangan baru dan kirim file lagi." },
+      { q: "Apakah transfer terenkripsi?", a: "Saluran data WebRTC terenkripsi dengan DTLS. Namun tidak ada verifikasi identitas, jadi berikan kode ruangan hanya kepada orang yang Anda percayai." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <FileShareTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

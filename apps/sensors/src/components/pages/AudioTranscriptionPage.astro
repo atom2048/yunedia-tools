@@ -1,0 +1,225 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import AudioTranscriptionTool from "../AudioTranscription";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("audio-transcription")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Choose the recognition language, press Start transcription and allow microphone access.",
+      "Speak: finalized text and the in-progress (interim) text appear separately.",
+      "Press Stop, then copy the transcript or download it as a .txt file.",
+    ],
+    notes: [
+      "Recognition is performed by your browser's speech service via the Web Speech API, not by this site. In Chrome that service is provided by Google, and your audio may be sent to Google's servers to be recognized. This site only ever receives the text shown on the page and never stores or uploads your audio. In browsers without the API, such as Firefox, the page honestly shows an unsupported message instead of a fake interface.",
+    ],
+    faq: [
+      { q: "Which browsers does this work in?", a: "Currently Chrome and Edge provide speech recognition through the Web Speech API. It is not available in Firefox or many mobile browsers." },
+      { q: "Why is the accuracy poor?", a: "Accuracy depends on the browser's service, the language, your microphone and background noise. Speaking close to the microphone in a quiet place usually helps." },
+    ],
+  },
+  ja: {
+    howto: [
+      "認識言語を選び、「文字起こしを開始」を押してマイクを許可する。",
+      "話すと、確定したテキストと聞き取り中のテキストが表示される。",
+      "「停止」を押して終了し、コピーまたは .txt でダウンロードする。",
+    ],
+    notes: [
+      "認識はこのサイトではなく、ブラウザの音声サービスが行う（Web Speech API）。Chrome ではそのサービスを Google が提供しており、音声が認識のために Google のサーバーへ送信されることがある。このサイトが受け取るのは表示されるテキストのみで、音声を保存・アップロードすることはない。Firefox など、この API がないブラウザでは、使えるふりはせず非対応の案内を表示する。",
+    ],
+    faq: [
+      { q: "どのブラウザで使える？", a: "現時点では Chrome と Edge が Web Speech API の音声認識を提供している。Firefox や多くのモバイルブラウザでは利用できない。" },
+      { q: "認識精度が低いのはなぜ？", a: "精度はブラウザのサービス、言語、マイク、周囲の騒音に依存する。静かな場所でマイクに近づいて話すと改善することが多い。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige el idioma de reconocimiento, pulsa Iniciar transcripción y permite el acceso al micrófono.",
+      "Habla: el texto finalizado y el texto en curso (provisional) aparecen por separado.",
+      "Pulsa Detener y luego copia la transcripción o descárgala como archivo .txt.",
+    ],
+    notes: [
+      "El reconocimiento lo realiza el servicio de voz de tu navegador mediante la Web Speech API, no este sitio. En Chrome, ese servicio lo proporciona Google y tu audio puede enviarse a los servidores de Google para su reconocimiento. Este sitio solo recibe el texto que se muestra en la página y nunca almacena ni sube tu audio. En navegadores sin la API, como Firefox, la página muestra honestamente un mensaje de no compatible en lugar de una interfaz falsa.",
+    ],
+    faq: [
+      { q: "¿En qué navegadores funciona?", a: "Actualmente Chrome y Edge ofrecen reconocimiento de voz a través de la Web Speech API. No está disponible en Firefox ni en muchos navegadores móviles." },
+      { q: "¿Por qué la precisión es baja?", a: "La precisión depende del servicio del navegador, el idioma, tu micrófono y el ruido de fondo. Hablar cerca del micrófono en un lugar tranquilo suele ayudar." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez la langue de reconnaissance, appuyez sur Démarrer la transcription et autorisez l'accès au microphone.",
+      "Parlez : le texte finalisé et le texte en cours (provisoire) apparaissent séparément.",
+      "Appuyez sur Arrêter, puis copiez la transcription ou téléchargez-la sous forme de fichier .txt.",
+    ],
+    notes: [
+      "La reconnaissance est effectuée par le service vocal de votre navigateur via la Web Speech API, pas par ce site. Dans Chrome, ce service est fourni par Google et votre audio peut être envoyé aux serveurs de Google pour être reconnu. Ce site ne reçoit que le texte affiché sur la page et ne stocke ni ne téléverse jamais votre audio. Dans les navigateurs sans l'API, comme Firefox, la page affiche honnêtement un message d'incompatibilité au lieu d'une fausse interface.",
+    ],
+    faq: [
+      { q: "Dans quels navigateurs cela fonctionne-t-il ?", a: "Actuellement, Chrome et Edge fournissent la reconnaissance vocale via la Web Speech API. Elle n'est pas disponible dans Firefox ni dans de nombreux navigateurs mobiles." },
+      { q: "Pourquoi la précision est-elle faible ?", a: "La précision dépend du service du navigateur, de la langue, de votre microphone et du bruit de fond. Parler près du microphone dans un endroit calme aide généralement." },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle die Erkennungssprache, drücke auf „Transkription starten“ und erlaube den Zugriff auf das Mikrofon.",
+      "Sprich: Fertiger Text und der noch laufende (Zwischen-)Text erscheinen getrennt.",
+      "Drücke auf Stopp und kopiere dann das Transkript oder lade es als .txt-Datei herunter.",
+    ],
+    notes: [
+      "Die Erkennung erfolgt durch den Sprachdienst deines Browsers über die Web Speech API, nicht durch diese Website. In Chrome wird dieser Dienst von Google bereitgestellt, und dein Audio kann zur Erkennung an Googles Server gesendet werden. Diese Website erhält nur den auf der Seite angezeigten Text und speichert oder lädt dein Audio niemals hoch. In Browsern ohne die API, wie Firefox, zeigt die Seite ehrlich einen Hinweis auf fehlende Unterstützung statt einer vorgetäuschten Oberfläche.",
+    ],
+    faq: [
+      { q: "In welchen Browsern funktioniert das?", a: "Derzeit bieten Chrome und Edge Spracherkennung über die Web Speech API. In Firefox und vielen mobilen Browsern ist sie nicht verfügbar." },
+      { q: "Warum ist die Genauigkeit schlecht?", a: "Die Genauigkeit hängt vom Dienst des Browsers, der Sprache, deinem Mikrofon und Hintergrundgeräuschen ab. Nah am Mikrofon an einem ruhigen Ort zu sprechen hilft meist." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha o idioma de reconhecimento, pressione Iniciar transcrição e permita o acesso ao microfone.",
+      "Fale: o texto finalizado e o texto em andamento (provisório) aparecem separadamente.",
+      "Pressione Parar e depois copie a transcrição ou baixe-a como arquivo .txt.",
+    ],
+    notes: [
+      "O reconhecimento é feito pelo serviço de fala do seu navegador por meio da Web Speech API, não por este site. No Chrome, esse serviço é fornecido pelo Google e seu áudio pode ser enviado aos servidores do Google para reconhecimento. Este site só recebe o texto exibido na página e nunca armazena nem envia seu áudio. Em navegadores sem a API, como o Firefox, a página mostra honestamente uma mensagem de não suporte em vez de uma interface falsa.",
+    ],
+    faq: [
+      { q: "Em quais navegadores isso funciona?", a: "Atualmente, Chrome e Edge oferecem reconhecimento de fala por meio da Web Speech API. Não está disponível no Firefox nem em muitos navegadores móveis." },
+      { q: "Por que a precisão é baixa?", a: "A precisão depende do serviço do navegador, do idioma, do seu microfone e do ruído de fundo. Falar perto do microfone em um local silencioso geralmente ajuda." },
+    ],
+  },
+  ko: {
+    howto: [
+      "인식 언어를 선택하고 「전사 시작」을 눌러 마이크를 허용하세요.",
+      "말하면 확정된 텍스트와 진행 중인(임시) 텍스트가 따로 표시됩니다.",
+      "「정지」를 누른 뒤 복사하거나 .txt 파일로 다운로드하세요.",
+    ],
+    notes: [
+      "인식은 이 사이트가 아니라 브라우저의 음성 서비스가 Web Speech API를 통해 수행합니다. Chrome에서는 해당 서비스를 Google이 제공하며, 인식을 위해 음성이 Google 서버로 전송될 수 있습니다. 이 사이트가 받는 것은 페이지에 표시되는 텍스트뿐이며, 음성을 저장하거나 업로드하지 않습니다. Firefox처럼 이 API가 없는 브라우저에서는 사용할 수 있는 척하지 않고 지원하지 않는다는 안내를 정직하게 표시합니다.",
+    ],
+    faq: [
+      { q: "어떤 브라우저에서 사용할 수 있나요?", a: "현재 Chrome과 Edge가 Web Speech API를 통한 음성 인식을 제공합니다. Firefox와 많은 모바일 브라우저에서는 사용할 수 없습니다." },
+      { q: "인식 정확도가 낮은 이유는 무엇인가요?", a: "정확도는 브라우저 서비스, 언어, 마이크, 주변 소음에 따라 달라집니다. 조용한 곳에서 마이크에 가까이 대고 말하면 대개 개선됩니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择识别语言，点击“开始转写”并允许使用麦克风。",
+      "开始说话：已确定的文本和正在进行的（临时）文本会分开显示。",
+      "点击“停止”，然后复制转写结果或将其下载为 .txt 文件。",
+    ],
+    notes: [
+      "识别由您浏览器的语音服务通过 Web Speech API 执行，而不是本站。在 Chrome 中，该服务由 Google 提供，您的音频可能会被发送到 Google 的服务器进行识别。本站仅接收页面上显示的文本，绝不会存储或上传您的音频。在没有该 API 的浏览器（例如 Firefox）中，页面会如实显示不支持的消息，而不是虚假的界面。",
+    ],
+    faq: [
+      { q: "哪些浏览器可以使用？", a: "目前 Chrome 和 Edge 通过 Web Speech API 提供语音识别。Firefox 和许多移动浏览器中不可用。" },
+      { q: "为什么准确率较低？", a: "准确率取决于浏览器的服务、语言、您的麦克风和背景噪音。在安静的地方靠近麦克风说话通常会有帮助。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇辨識語言，按下「開始轉寫」並允許使用麥克風。",
+      "開始說話：已確定的文字和正在進行的（臨時）文字會分開顯示。",
+      "按下「停止」，然後複製轉寫結果或將其下載為 .txt 檔案。",
+    ],
+    notes: [
+      "辨識由您瀏覽器的語音服務透過 Web Speech API 執行，而不是本站。在 Chrome 中，該服務由 Google 提供，您的音訊可能會被傳送到 Google 的伺服器進行辨識。本站僅接收頁面上顯示的文字，絕不會儲存或上傳您的音訊。在沒有該 API 的瀏覽器（例如 Firefox）中，頁面會如實顯示不支援的訊息，而不是虛假的介面。",
+    ],
+    faq: [
+      { q: "哪些瀏覽器可以使用？", a: "目前 Chrome 和 Edge 透過 Web Speech API 提供語音辨識。Firefox 和許多行動瀏覽器中無法使用。" },
+      { q: "為什麼準確率較低？", a: "準確率取決於瀏覽器的服務、語言、您的麥克風和背景噪音。在安靜的地方靠近麥克風說話通常會有幫助。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "पहचान की भाषा चुनें, ट्रांसक्रिप्शन शुरू करें दबाएँ और microphone एक्सेस की अनुमति दें।",
+      "बोलें: अंतिम रूप दिया गया टेक्स्ट और चल रहा (अंतरिम) टेक्स्ट अलग-अलग दिखाई देता है।",
+      "बंद करें दबाएँ, फिर ट्रांसक्रिप्ट कॉपी करें या उसे .txt फ़ाइल के रूप में डाउनलोड करें।",
+    ],
+    notes: [
+      "पहचान इस साइट द्वारा नहीं, बल्कि आपके ब्राउज़र की स्पीच सेवा द्वारा Web Speech API के माध्यम से की जाती है। Chrome में वह सेवा Google द्वारा प्रदान की जाती है और आपका ऑडियो पहचान के लिए Google के सर्वरों पर भेजा जा सकता है। यह साइट केवल पेज पर दिखाया गया टेक्स्ट प्राप्त करती है और आपके ऑडियो को कभी संग्रहीत या अपलोड नहीं करती। जिन ब्राउज़रों में API नहीं है, जैसे Firefox, वहाँ पेज नकली इंटरफ़ेस के बजाय ईमानदारी से असमर्थित संदेश दिखाता है।",
+    ],
+    faq: [
+      { q: "यह किन ब्राउज़रों में काम करता है?", a: "वर्तमान में Chrome और Edge Web Speech API के माध्यम से स्पीच रिकग्निशन प्रदान करते हैं। यह Firefox और कई मोबाइल ब्राउज़रों में उपलब्ध नहीं है।" },
+      { q: "सटीकता कम क्यों है?", a: "सटीकता ब्राउज़र की सेवा, भाषा, आपके microphone और पृष्ठभूमि शोर पर निर्भर करती है। शांत जगह में microphone के पास बोलने से आमतौर पर मदद मिलती है।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر لغة التعرف، واضغط على بدء النسخ واسمح بالوصول إلى microphone.",
+      "تحدث: يظهر النص النهائي والنص الجاري (المؤقت) بشكل منفصل.",
+      "اضغط على إيقاف، ثم انسخ النص المفرّغ أو نزّله كملف .txt.",
+    ],
+    notes: [
+      "يتم التعرف بواسطة خدمة الكلام في متصفحك عبر Web Speech API، وليس بواسطة هذا الموقع. في Chrome، تقدم Google هذه الخدمة وقد يُرسل صوتك إلى خوادم Google للتعرف عليه. لا يتلقى هذا الموقع إلا النص المعروض على الصفحة ولا يخزن صوتك أو يرفعه أبدًا. في المتصفحات التي لا تحتوي على API، مثل Firefox، تعرض الصفحة بصدق رسالة عدم الدعم بدلاً من واجهة وهمية.",
+    ],
+    faq: [
+      { q: "في أي متصفحات يعمل هذا؟", a: "حاليًا يوفّر Chrome وEdge التعرف على الكلام عبر Web Speech API. وهو غير متاح في Firefox والعديد من متصفحات الجوال." },
+      { q: "لماذا الدقة منخفضة؟", a: "تعتمد الدقة على خدمة المتصفح واللغة وmicrophone وضوضاء الخلفية. عادةً ما يساعد التحدث بالقرب من microphone في مكان هادئ." },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih bahasa pengenalan, tekan Mulai transkripsi dan izinkan akses mikrofon.",
+      "Bicaralah: teks yang sudah final dan teks yang sedang berlangsung (sementara) muncul secara terpisah.",
+      "Tekan Berhenti, lalu salin transkrip atau unduh sebagai file .txt.",
+    ],
+    notes: [
+      "Pengenalan dilakukan oleh layanan ucapan browser Anda melalui Web Speech API, bukan oleh situs ini. Di Chrome, layanan tersebut disediakan oleh Google dan audio Anda dapat dikirim ke server Google untuk dikenali. Situs ini hanya menerima teks yang ditampilkan di halaman dan tidak pernah menyimpan atau mengunggah audio Anda. Di browser tanpa API, seperti Firefox, halaman dengan jujur menampilkan pesan tidak didukung alih-alih antarmuka palsu.",
+    ],
+    faq: [
+      { q: "Di browser apa saja ini berfungsi?", a: "Saat ini Chrome dan Edge menyediakan pengenalan ucapan melalui Web Speech API. Fitur ini tidak tersedia di Firefox dan banyak browser seluler." },
+      { q: "Mengapa akurasinya buruk?", a: "Akurasi bergantung pada layanan browser, bahasa, mikrofon Anda, dan kebisingan latar. Berbicara dekat dengan mikrofon di tempat yang tenang biasanya membantu." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <AudioTranscriptionTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

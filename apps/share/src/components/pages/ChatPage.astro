@@ -1,0 +1,222 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ChatRoomTool from "../ChatRoom";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("chat")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<
+  string,
+  { howto: string[]; notes: string; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "Enter a display name, pick a room lifetime (30 minutes, 2 hours or 24 hours) and press \"Create a room\".",
+      "Share the invite link or the room code with the people you want to invite.",
+      "They join with their own display name and the code. Recent messages (the last 100) are shown to people who join.",
+      "When the room expires, all of its messages are deleted.",
+    ],
+    notes: "This chat is not end-to-end encrypted. Messages are relayed by the server and the server can read them, so do not share sensitive information. There are no accounts; a display name is only a label inside the room, and anyone with the room code can join and read the conversation. Messages are stored by the relay server only until the room expires, and are deleted when it does.",
+    faq: [
+      { q: "How many people can join?", a: "Up to 20 people per room. A message can be up to 2,000 characters, and each connection is limited to 30 messages per minute." },
+      { q: "Can I close a room early?", a: "There is no early-close button for the creator. Even if everyone leaves, the room and its messages remain until expiry. Pick the shortest lifetime (30 minutes) if that matters to you." },
+    ],
+  },
+  ja: {
+    howto: [
+      "表示名を入力し、ルームの有効期間（30分・2時間・24時間）を選んで「ルームを作成」を押す。",
+      "招待リンクかルームコードを、招待したい相手に渡す。",
+      "相手は表示名とコードを入力して参加する。参加前のメッセージ（直近100件）も表示される。",
+      "ルームが期限切れになると、メッセージはすべて削除される。",
+    ],
+    notes: "このチャットはエンドツーエンド暗号化されていない。メッセージはサーバーが中継し、サーバー側で読むことができるため、機密情報は送らないこと。アカウントはなく、表示名はルーム内だけのラベルにすぎない。コードを知っている人は誰でも参加して会話を読むことができる。メッセージは中継サーバーに、ルームの期限が切れるまでの間のみ保持され、期限切れで削除される。",
+    faq: [
+      { q: "何人まで参加できる？", a: "1つのルームに最大20人まで。メッセージは1件2,000文字まで、送信は1接続あたり毎分30件までに制限される。" },
+      { q: "ルームを早く閉じる方法は？", a: "作成者が早く閉じる機能はない。全員が退出しても、ルームとメッセージは期限まで残る。気になる場合は短い有効期間（30分）を選ぶこと。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce un nombre visible, elige la duración de la sala (30 minutos, 2 horas o 24 horas) y pulsa «Crear una sala».",
+      "Comparte el enlace de invitación o el código de la sala con las personas que quieres invitar.",
+      "Ellos se unen con su propio nombre visible y el código. A quienes se unen se les muestran los mensajes recientes (los últimos 100).",
+      "Cuando la sala vence, todos sus mensajes se eliminan.",
+    ],
+    notes: "Este chat no está cifrado de extremo a extremo. Los mensajes se transmiten a través del servidor y el servidor puede leerlos, así que no compartas información sensible. No hay cuentas; un nombre visible es solo una etiqueta dentro de la sala, y cualquiera que tenga el código de la sala puede unirse y leer la conversación. Los mensajes se almacenan en el servidor de retransmisión solo hasta que la sala vence, y se eliminan en ese momento.",
+    faq: [
+      { q: "¿Cuántas personas pueden unirse?", a: "Hasta 20 personas por sala. Un mensaje puede tener hasta 2.000 caracteres, y cada conexión está limitada a 30 mensajes por minuto." },
+      { q: "¿Puedo cerrar una sala antes de tiempo?", a: "No hay un botón de cierre anticipado para el creador. Aunque todos se vayan, la sala y sus mensajes permanecen hasta que vence. Elige la duración más corta (30 minutos) si eso te importa." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez un nom affiché, choisissez une durée de vie de la salle (30 minutes, 2 heures ou 24 heures) et appuyez sur « Créer une salle ».",
+      "Partagez le lien d'invitation ou le code de la salle avec les personnes que vous souhaitez inviter.",
+      "Elles rejoignent avec leur propre nom affiché et le code. Les messages récents (les 100 derniers) sont affichés aux personnes qui rejoignent.",
+      "Lorsque la salle expire, tous ses messages sont supprimés.",
+    ],
+    notes: "Cette discussion n'est pas chiffrée de bout en bout. Les messages sont relayés par le serveur et le serveur peut les lire, alors ne partagez aucune information sensible. Il n'y a pas de comptes ; un nom affiché n'est qu'une étiquette dans la salle, et toute personne disposant du code de la salle peut la rejoindre et lire la conversation. Les messages sont stockés par le serveur relais uniquement jusqu'à l'expiration de la salle, puis supprimés.",
+    faq: [
+      { q: "Combien de personnes peuvent rejoindre ?", a: "Jusqu'à 20 personnes par salle. Un message peut contenir jusqu'à 2 000 caractères, et chaque connexion est limitée à 30 messages par minute." },
+      { q: "Puis-je fermer une salle plus tôt ?", a: "Il n'y a pas de bouton de fermeture anticipée pour le créateur. Même si tout le monde part, la salle et ses messages restent jusqu'à l'expiration. Choisissez la durée la plus courte (30 minutes) si cela compte pour vous." },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie einen Anzeigenamen ein, wählen Sie eine Raumdauer (30 Minuten, 2 Stunden oder 24 Stunden) und drücken Sie auf „Raum erstellen“.",
+      "Teilen Sie den Einladungslink oder den Raumcode mit den Personen, die Sie einladen möchten.",
+      "Sie treten mit ihrem eigenen Anzeigenamen und dem Code bei. Beitretenden werden die letzten Nachrichten (die letzten 100) angezeigt.",
+      "Wenn der Raum abläuft, werden alle seine Nachrichten gelöscht.",
+    ],
+    notes: "Dieser Chat ist nicht Ende-zu-Ende-verschlüsselt. Nachrichten werden über den Server weitergeleitet und der Server kann sie lesen — geben Sie daher keine vertraulichen Informationen weiter. Es gibt keine Konten; ein Anzeigename ist nur eine Bezeichnung innerhalb des Raums, und jeder mit dem Raumcode kann beitreten und die Unterhaltung lesen. Nachrichten werden vom Weiterleitungsserver nur bis zum Ablauf des Raums gespeichert und dann gelöscht.",
+    faq: [
+      { q: "Wie viele Personen können beitreten?", a: "Bis zu 20 Personen pro Raum. Eine Nachricht darf bis zu 2.000 Zeichen lang sein, und jede Verbindung ist auf 30 Nachrichten pro Minute begrenzt." },
+      { q: "Kann ich einen Raum vorzeitig schließen?", a: "Es gibt keine Schaltfläche zum vorzeitigen Schließen für den Ersteller. Selbst wenn alle gehen, bleiben der Raum und seine Nachrichten bis zum Ablauf bestehen. Wählen Sie die kürzeste Dauer (30 Minuten), wenn Ihnen das wichtig ist." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Digite um nome de exibição, escolha a duração da sala (30 minutos, 2 horas ou 24 horas) e pressione “Criar uma sala”.",
+      "Compartilhe o link de convite ou o código da sala com as pessoas que você quer convidar.",
+      "Elas entram com seu próprio nome de exibição e o código. As mensagens recentes (as últimas 100) são exibidas para quem entra.",
+      "Quando a sala expira, todas as suas mensagens são excluídas.",
+    ],
+    notes: "Este chat não tem criptografia de ponta a ponta. As mensagens são retransmitidas pelo servidor e o servidor pode lê-las, portanto não compartilhe informações sensíveis. Não há contas; um nome de exibição é apenas um rótulo dentro da sala, e qualquer pessoa com o código da sala pode entrar e ler a conversa. As mensagens são armazenadas pelo servidor de retransmissão apenas até a sala expirar, e então são excluídas.",
+    faq: [
+      { q: "Quantas pessoas podem entrar?", a: "Até 20 pessoas por sala. Uma mensagem pode ter até 2.000 caracteres, e cada conexão é limitada a 30 mensagens por minuto." },
+      { q: "Posso fechar uma sala mais cedo?", a: "Não há botão de fechamento antecipado para o criador. Mesmo que todos saiam, a sala e suas mensagens permanecem até expirar. Escolha a duração mais curta (30 minutos) se isso for importante para você." },
+    ],
+  },
+  ko: {
+    howto: [
+      "표시 이름을 입력하고 방 유지 시간(30분, 2시간, 24시간)을 선택한 뒤 '방 만들기'를 누릅니다.",
+      "초대 링크나 방 코드를 초대할 상대에게 공유합니다.",
+      "상대는 자신의 표시 이름과 코드로 참여합니다. 참여한 사람에게는 최근 메시지(최근 100개)가 표시됩니다.",
+      "방이 만료되면 모든 메시지가 삭제됩니다.",
+    ],
+    notes: "이 채팅은 종단간 암호화가 적용되지 않습니다. 메시지는 서버를 통해 중계되며 서버에서 읽을 수 있으므로 민감한 정보는 공유하지 마세요. 계정은 없으며, 표시 이름은 방 안에서만 쓰이는 라벨이고, 방 코드를 가진 누구나 참여해 대화를 읽을 수 있습니다. 메시지는 중계 서버에 방이 만료될 때까지만 저장되며, 만료 시 삭제됩니다.",
+    faq: [
+      { q: "몇 명까지 참여할 수 있나요?", a: "방당 최대 20명까지 가능합니다. 메시지는 최대 2,000자까지 가능하며, 각 연결은 분당 30개로 제한됩니다." },
+      { q: "방을 일찍 닫을 수 있나요?", a: "만든 사람이 일찍 닫는 버튼은 없습니다. 모두가 나가도 방과 메시지는 만료될 때까지 남습니다. 신경 쓰인다면 가장 짧은 유지 시간(30분)을 선택하세요." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入显示名称，选择房间有效期（30 分钟、2 小时或 24 小时），然后点击“创建房间”。",
+      "把邀请链接或房间代码分享给你想邀请的人。",
+      "对方用自己的显示名称和代码加入。加入者会看到最近的消息（最近 100 条）。",
+      "房间过期时，其所有消息都会被删除。",
+    ],
+    notes: "此聊天未进行端到端加密。消息经服务器中继，服务器可以读取，因此请勿分享敏感信息。没有账户；显示名称只是房间内的一个标签，任何拥有房间代码的人都可以加入并阅读对话。消息仅由中继服务器保存至房间过期为止，过期后即被删除。",
+    faq: [
+      { q: "可以有多少人加入？", a: "每个房间最多 20 人。每条消息最多 2,000 个字符，每个连接每分钟最多发送 30 条消息。" },
+      { q: "可以提前关闭房间吗？", a: "创建者没有提前关闭的按钮。即使所有人都离开，房间及其消息仍会保留到过期为止。如果在意这一点，请选择最短的有效期（30 分钟）。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入顯示名稱，選擇房間有效期（30 分鐘、2 小時或 24 小時），然後點擊「建立房間」。",
+      "把邀請連結或房間代碼分享給你想邀請的人。",
+      "對方用自己的顯示名稱和代碼加入。加入者會看到最近的訊息（最近 100 則）。",
+      "房間過期時，其所有訊息都會被刪除。",
+    ],
+    notes: "此聊天未進行端到端加密。訊息經伺服器中繼，伺服器可以讀取，因此請勿分享敏感資訊。沒有帳戶；顯示名稱只是房間內的一個標籤，任何擁有房間代碼的人都可以加入並閱讀對話。訊息僅由中繼伺服器保存至房間過期為止，過期後即被刪除。",
+    faq: [
+      { q: "可以有多少人加入？", a: "每個房間最多 20 人。每則訊息最多 2,000 個字元，每個連線每分鐘最多傳送 30 則訊息。" },
+      { q: "可以提前關閉房間嗎？", a: "建立者沒有提前關閉的按鈕。即使所有人都離開，房間及其訊息仍會保留到過期為止。如果在意這一點，請選擇最短的有效期（30 分鐘）。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "प्रदर्शन नाम दर्ज करें, रूम की अवधि (30 मिनट, 2 घंटे या 24 घंटे) चुनें और “रूम बनाएं” दबाएं।",
+      "आमंत्रण लिंक या रूम कोड उन लोगों के साथ साझा करें जिन्हें आप आमंत्रित करना चाहते हैं।",
+      "वे अपने प्रदर्शन नाम और कोड के साथ जुड़ते हैं। जुड़ने वालों को हाल के संदेश (अंतिम 100) दिखाए जाते हैं।",
+      "जब रूम की समय-सीमा समाप्त होती है, तो उसके सभी संदेश हटा दिए जाते हैं।",
+    ],
+    notes: "यह चैट एंड-टू-एंड एन्क्रिप्टेड नहीं है। संदेश सर्वर के माध्यम से भेजे जाते हैं और सर्वर उन्हें पढ़ सकता है, इसलिए संवेदनशील जानकारी साझा न करें। कोई खाते नहीं हैं; प्रदर्शन नाम रूम के अंदर केवल एक लेबल है, और रूम कोड वाला कोई भी व्यक्ति जुड़कर बातचीत पढ़ सकता है। संदेश रिले सर्वर पर केवल रूम की समय-सीमा समाप्त होने तक संग्रहीत रहते हैं और फिर हटा दिए जाते हैं।",
+    faq: [
+      { q: "कितने लोग जुड़ सकते हैं?", a: "प्रति रूम अधिकतम 20 लोग। एक संदेश अधिकतम 2,000 अक्षरों का हो सकता है, और प्रत्येक कनेक्शन प्रति मिनट 30 संदेशों तक सीमित है।" },
+      { q: "क्या मैं रूम को जल्दी बंद कर सकता हूँ?", a: "निर्माता के लिए जल्दी बंद करने का बटन नहीं है। भले ही सभी चले जाएं, रूम और उसके संदेश समय-सीमा समाप्त होने तक बने रहते हैं। यदि यह आपके लिए मायने रखता है तो सबसे छोटी अवधि (30 मिनट) चुनें।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل اسم عرض، واختر مدة الغرفة (30 دقيقة أو ساعتان أو 24 ساعة) واضغط على «إنشاء غرفة».",
+      "شارك رابط الدعوة أو رمز الغرفة مع الأشخاص الذين تريد دعوتهم.",
+      "ينضمون باسم العرض الخاص بهم والرمز. تظهر الرسائل الأخيرة (آخر 100) للمنضمين.",
+      "عند انتهاء الغرفة، تُحذف جميع رسائلها.",
+    ],
+    notes: "هذه المحادثة ليست مشفّرة من الطرف إلى الطرف. تُرحَّل الرسائل عبر الخادم ويمكن للخادم قراءتها، لذا لا تشارك معلومات حساسة. لا توجد حسابات؛ اسم العرض مجرد تصنيف داخل الغرفة، ويمكن لأي شخص لديه رمز الغرفة الانضمام وقراءة المحادثة. تُحفظ الرسائل لدى خادم الترحيل فقط حتى انتهاء الغرفة، ثم تُحذف.",
+    faq: [
+      { q: "كم شخصًا يمكنه الانضمام؟", a: "حتى 20 شخصًا في الغرفة الواحدة. يمكن أن تصل الرسالة إلى 2,000 حرف، وكل اتصال محدود بـ 30 رسالة في الدقيقة." },
+      { q: "هل يمكنني إغلاق غرفة مبكرًا؟", a: "لا يوجد زر إغلاق مبكر للمُنشئ. حتى لو غادر الجميع، تبقى الغرفة ورسائلها حتى انتهائها. اختر أقصر مدة (30 دقيقة) إذا كان ذلك مهمًا لك." },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan nama tampilan, pilih masa berlaku ruangan (30 menit, 2 jam, atau 24 jam) dan tekan “Buat ruangan”.",
+      "Bagikan tautan undangan atau kode ruangan kepada orang yang ingin Anda undang.",
+      "Mereka bergabung dengan nama tampilan mereka sendiri dan kode tersebut. Pesan terbaru (100 terakhir) ditampilkan kepada orang yang bergabung.",
+      "Saat ruangan berakhir, semua pesannya dihapus.",
+    ],
+    notes: "Obrolan ini tidak terenkripsi end-to-end. Pesan diteruskan melalui server dan server dapat membacanya, jadi jangan bagikan informasi sensitif. Tidak ada akun; nama tampilan hanyalah label di dalam ruangan, dan siapa pun yang memiliki kode ruangan dapat bergabung dan membaca percakapan. Pesan disimpan oleh server relai hanya sampai ruangan berakhir, lalu dihapus.",
+    faq: [
+      { q: "Berapa banyak orang yang dapat bergabung?", a: "Hingga 20 orang per ruangan. Satu pesan dapat mencapai 2.000 karakter, dan setiap koneksi dibatasi 30 pesan per menit." },
+      { q: "Bisakah saya menutup ruangan lebih awal?", a: "Tidak ada tombol tutup lebih awal untuk pembuatnya. Meskipun semua orang keluar, ruangan dan pesannya tetap ada hingga berakhir. Pilih masa berlaku terpendek (30 menit) jika hal itu penting bagi Anda." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ChatRoomTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

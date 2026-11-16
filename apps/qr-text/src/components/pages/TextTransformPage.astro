@@ -1,0 +1,383 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import TextTransform from "../TextTransform.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("text-transform")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Paste the text you want to change into the input box.",
+      "Choose an operation. Extra fields appear when the operation needs them, such as the find and replace strings.",
+      "Press Apply. The result appears in the output box with a short report, for example how many replacements were made.",
+      "Copy the output, or use “Use output as input” to chain another operation onto the result.",
+    ],
+    notes: [
+      "All transformations run in your browser. Your text is never uploaded.",
+      "Regular expression replace always applies globally. Invalid patterns are reported as errors instead of failing silently.",
+      "Removing duplicate lines keeps the first occurrence of each line and preserves the original order of the rest.",
+    ],
+    faq: [
+      {
+        q: "What is the difference between literal and regex replace?",
+        a: "Literal replace matches the exact characters you type. Regex replace interprets the find field as a regular expression, so patterns like \\d+ or ^...$ work, and $1 in the replacement refers to a capture group.",
+      },
+      {
+        q: "Does sorting understand numbers?",
+        a: "Yes. Lines are compared with a locale-aware collator with numeric ordering, so “item2” sorts before “item10”.",
+      },
+      {
+        q: "What does full-width / half-width conversion cover?",
+        a: "ASCII letters, digits, punctuation and spaces are converted between their full-width and half-width forms. Kanji and other characters are left unchanged.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "変換したいテキストを入力欄に貼り付けます。",
+      "操作を選びます。置換文字列など、操作に必要な追加項目が表示されます。",
+      "「実行」を押すと結果が出力欄に表示され、置換件数などの簡易レポートも出ます。",
+      "出力をコピーするか、「出力を入力にする」で結果に続けて別の操作を重ねられます。",
+    ],
+    notes: [
+      "すべての変換はブラウザ内で行われ、テキストがアップロードされることはありません。",
+      "正規表現の置換は常に対象全体に適用されます。不正なパターンは無言で失敗せず、エラーとして表示されます。",
+      "重複行の削除では各行の最初の出現を残し、残りの順序は元のまま保持します。",
+    ],
+    faq: [
+      {
+        q: "通常の置換と正規表現の置換は何が違いますか？",
+        a: "通常の置換は入力した文字列そのものを探します。正規表現では検索欄をパターンとして解釈するため、\\d+ や ^...$ が使え、置換文字列の $1 でキャプチャグループを参照できます。",
+      },
+      {
+        q: "並べ替えは数値を理解しますか？",
+        a: "はい。ロケール対応の照合で数値を数値として比較するため、「item2」が「item10」より前に来ます。",
+      },
+      {
+        q: "全角・半角変換の対象は何ですか？",
+        a: "ASCIIの英字、数字、記号、スペースを全角・半角の相互に変換します。漢字などはそのまま保持されます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pega el texto que quieres cambiar en el cuadro de entrada.",
+      "Elige una operación. Aparecen campos adicionales cuando la operación los necesita, como las cadenas de búsqueda y reemplazo.",
+      "Pulsa Aplicar. El resultado aparece en el cuadro de salida con un breve informe, por ejemplo cuántos reemplazos se hicieron.",
+      "Copia la salida, o usa «Usar salida como entrada» para encadenar otra operación sobre el resultado.",
+    ],
+    notes: [
+      "Todas las transformaciones se ejecutan en tu navegador. Tu texto nunca se sube.",
+      "El reemplazo con expresión regular siempre se aplica de forma global. Los patrones no válidos se notifican como errores en lugar de fallar en silencio.",
+      "Al eliminar líneas duplicadas se conserva la primera aparición de cada línea y se mantiene el orden original del resto.",
+    ],
+    faq: [
+      {
+        q: "¿Cuál es la diferencia entre el reemplazo literal y el reemplazo con regex?",
+        a: "El reemplazo literal coincide con los caracteres exactos que escribes. El reemplazo con regex interpreta el campo de búsqueda como una expresión regular, por lo que funcionan patrones como \\d+ o ^...$, y $1 en el reemplazo hace referencia a un grupo de captura.",
+      },
+      {
+        q: "¿La ordenación entiende los números?",
+        a: "Sí. Las líneas se comparan con un clasificador adaptado a la configuración regional con ordenación numérica, por lo que “item2” se ordena antes que “item10”.",
+      },
+      {
+        q: "¿Qué cubre la conversión de ancho completo / medio ancho?",
+        a: "Las letras ASCII, los dígitos, la puntuación y los espacios se convierten entre sus formas de ancho completo y medio ancho. Los kanji y otros caracteres se dejan sin cambios.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Collez le texte que vous souhaitez modifier dans la zone de saisie.",
+      "Choisissez une opération. Des champs supplémentaires apparaissent lorsque l’opération en a besoin, comme les chaînes de recherche et de remplacement.",
+      "Appuyez sur Appliquer. Le résultat apparaît dans la zone de sortie avec un bref rapport, par exemple le nombre de remplacements effectués.",
+      "Copiez la sortie, ou utilisez « Utiliser la sortie comme entrée » pour enchaîner une autre opération sur le résultat.",
+    ],
+    notes: [
+      "Toutes les transformations s’exécutent dans votre navigateur. Votre texte n’est jamais téléversé.",
+      "Le remplacement par expression régulière s’applique toujours globalement. Les motifs non valides sont signalés comme des erreurs au lieu d’échouer silencieusement.",
+      "La suppression des lignes en double conserve la première occurrence de chaque ligne et préserve l’ordre d’origine des autres.",
+    ],
+    faq: [
+      {
+        q: "Quelle est la différence entre le remplacement littéral et le remplacement par regex ?",
+        a: "Le remplacement littéral correspond aux caractères exacts que vous saisissez. Le remplacement par regex interprète le champ de recherche comme une expression régulière, de sorte que des motifs comme \\d+ ou ^...$ fonctionnent, et $1 dans le remplacement fait référence à un groupe de capture.",
+      },
+      {
+        q: "Le tri comprend-il les nombres ?",
+        a: "Oui. Les lignes sont comparées avec un collateur sensible à la locale avec tri numérique, de sorte que “item2” se classe avant “item10”.",
+      },
+      {
+        q: "Que couvre la conversion pleine largeur / demi-largeur ?",
+        a: "Les lettres ASCII, les chiffres, la ponctuation et les espaces sont convertis entre leurs formes pleine largeur et demi-largeur. Les kanji et les autres caractères restent inchangés.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Füge den Text, den du ändern möchtest, in das Eingabefeld ein.",
+      "Wähle einen Vorgang. Zusätzliche Felder werden angezeigt, wenn der Vorgang sie benötigt, z. B. die Such- und Ersetzungszeichenfolgen.",
+      "Drücke auf Anwenden. Das Ergebnis erscheint im Ausgabefeld mit einem kurzen Bericht, z. B. wie viele Ersetzungen vorgenommen wurden.",
+      "Kopiere die Ausgabe oder verwende „Ausgabe als Eingabe verwenden“, um einen weiteren Vorgang auf das Ergebnis anzuwenden.",
+    ],
+    notes: [
+      "Alle Transformationen laufen in deinem Browser. Dein Text wird niemals hochgeladen.",
+      "Das Ersetzen mit regulären Ausdrücken wird immer global angewendet. Ungültige Muster werden als Fehler gemeldet, anstatt still zu fehlschlagen.",
+      "Beim Entfernen doppelter Zeilen bleibt das erste Vorkommen jeder Zeile erhalten und die ursprüngliche Reihenfolge der übrigen Zeilen wird beibehalten.",
+    ],
+    faq: [
+      {
+        q: "Was ist der Unterschied zwischen wörtlichem und Regex-Ersetzen?",
+        a: "Beim wörtlichen Ersetzen werden genau die Zeichen gesucht, die du eingibst. Beim Regex-Ersetzen wird das Suchfeld als regulärer Ausdruck interpretiert, sodass Muster wie \\d+ oder ^...$ funktionieren und $1 in der Ersetzung auf eine Erfassungsgruppe verweist.",
+      },
+      {
+        q: "Versteht die Sortierung Zahlen?",
+        a: "Ja. Zeilen werden mit einem gebietsschemabewussten Kollator mit numerischer Reihenfolge verglichen, sodass “item2” vor “item10” sortiert wird.",
+      },
+      {
+        q: "Was deckt die Umwandlung zwischen voller und halber Breite ab?",
+        a: "ASCII-Buchstaben, Ziffern, Satzzeichen und Leerzeichen werden zwischen ihrer Form in voller und halber Breite umgewandelt. Kanji und andere Zeichen bleiben unverändert.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Cole o texto que você deseja alterar na caixa de entrada.",
+      "Escolha uma operação. Campos extras aparecem quando a operação precisa deles, como as cadeias de localização e substituição.",
+      "Pressione Aplicar. O resultado aparece na caixa de saída com um breve relatório, por exemplo, quantas substituições foram feitas.",
+      "Copie a saída ou use “Usar saída como entrada” para encadear outra operação ao resultado.",
+    ],
+    notes: [
+      "Todas as transformações são executadas no seu navegador. Seu texto nunca é enviado.",
+      "A substituição por expressão regular sempre é aplicada globalmente. Padrões inválidos são relatados como erros em vez de falharem silenciosamente.",
+      "A remoção de linhas duplicadas mantém a primeira ocorrência de cada linha e preserva a ordem original das demais.",
+    ],
+    faq: [
+      {
+        q: "Qual é a diferença entre substituição literal e substituição por regex?",
+        a: "A substituição literal corresponde aos caracteres exatos que você digita. A substituição por regex interpreta o campo de localização como uma expressão regular, então padrões como \\d+ ou ^...$ funcionam, e $1 na substituição refere-se a um grupo de captura.",
+      },
+      {
+        q: "A ordenação entende números?",
+        a: "Sim. As linhas são comparadas com um agrupador com reconhecimento de localidade e ordenação numérica, de modo que “item2” é ordenado antes de “item10”.",
+      },
+      {
+        q: "O que a conversão de largura total / meia largura abrange?",
+        a: "Letras ASCII, dígitos, pontuação e espaços são convertidos entre suas formas de largura total e meia largura. Kanji e outros caracteres permanecem inalterados.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "변경할 텍스트를 입력 상자에 붙여넣으세요.",
+      "작업을 선택하세요. 찾기 및 바꾸기 문자열처럼 작업에 필요한 추가 필드가 나타납니다.",
+      "적용을 누르세요. 결과는 출력 상자에 표시되며, 몇 건이 바뀌었는지 같은 간단한 보고서도 함께 표시됩니다.",
+      "출력을 복사하거나 “출력을 입력으로 사용”을 사용해 결과에 다른 작업을 이어서 적용하세요.",
+    ],
+    notes: [
+      "모든 변환은 브라우저에서 실행됩니다. 텍스트가 업로드되는 일은 없습니다.",
+      "정규식 바꾸기는 항상 전체에 적용됩니다. 잘못된 패턴은 조용히 실패하지 않고 오류로 보고됩니다.",
+      "중복 줄을 제거하면 각 줄의 첫 번째 항목이 유지되고 나머지의 원래 순서가 보존됩니다.",
+    ],
+    faq: [
+      {
+        q: "일반 바꾸기와 정규식 바꾸기의 차이점은 무엇인가요?",
+        a: "일반 바꾸기는 입력한 문자와 정확히 일치하는 부분을 찾습니다. 정규식 바꾸기는 찾기 필드를 정규식으로 해석하므로 \\d+나 ^...$ 같은 패턴을 사용할 수 있고, 바꿀 내용의 $1은 캡처 그룹을 참조합니다.",
+      },
+      {
+        q: "정렬이 숫자를 이해하나요?",
+        a: "예. 줄은 숫자 순서를 지원하는 로케일 인식 비교기로 비교되므로 “item2”가 “item10”보다 앞에 정렬됩니다.",
+      },
+      {
+        q: "전각·반각 변환은 무엇을 대상으로 하나요?",
+        a: "ASCII 문자, 숫자, 구두점, 공백이 전각과 반각 형식 간에 변환됩니다. 한자 및 기타 문자는 변경되지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "将要更改的文本粘贴到输入框中。",
+      "选择一项操作。当操作需要时，会显示额外字段，例如查找和替换字符串。",
+      "按应用。结果会显示在输出框中，并附带简要报告，例如进行了多少处替换。",
+      "复制输出，或使用“将输出用作输入”将另一项操作链接到结果上。",
+    ],
+    notes: [
+      "所有转换都在您的浏览器中运行。您的文本永远不会被上传。",
+      "正则表达式替换始终全局应用。无效的模式会报告为错误，而不是静默失败。",
+      "删除重复行会保留每行的第一次出现，并保留其余行的原始顺序。",
+    ],
+    faq: [
+      {
+        q: "字面替换和正则替换有什么区别？",
+        a: "字面替换匹配您输入的确切字符。正则替换将查找字段解释为正则表达式，因此像 \\d+ 或 ^...$ 这样的模式可以工作，替换中的 $1 指的是捕获组。",
+      },
+      {
+        q: "排序能理解数字吗？",
+        a: "可以。系统会使用支持数字排序的区域设置感知排序器对行进行比较，因此“item2”会排在“item10”之前。",
+      },
+      {
+        q: "全角/半角转换涵盖什么？",
+        a: "ASCII 字母、数字、标点符号和空格会在全角和半角形式之间转换。汉字和其他字符保持不变。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "將要變更的文字貼到輸入框中。",
+      "選擇一項操作。當操作需要時，會顯示額外欄位，例如尋找和取代字串。",
+      "按套用。結果會顯示在輸出框中，並附帶簡要報告，例如進行了多少處取代。",
+      "複製輸出，或使用「將輸出用作輸入」將另一項操作連結到結果上。",
+    ],
+    notes: [
+      "所有轉換都在您的瀏覽器中執行。您的文字永遠不會被上傳。",
+      "正規表示式取代始終全域套用。無效的模式會報告為錯誤，而不是無聲失敗。",
+      "移除重複行會保留每一行的第一次出現，並保留其餘行的原始順序。",
+    ],
+    faq: [
+      {
+        q: "字面取代和正規取代有什麼區別？",
+        a: "字面取代會比對您輸入的確切字元。正規取代會將尋找欄位解讀為正規表示式，因此像 \\d+ 或 ^...$ 這樣的模式可以運作，取代中的 $1 指的是擷取群組。",
+      },
+      {
+        q: "排序能理解數字嗎？",
+        a: "可以。系統會使用支援數字排序的地區設定感知排序器對行進行比較，因此“item2”會排在“item10”之前。",
+      },
+      {
+        q: "全形/半形轉換涵蓋什麼？",
+        a: "ASCII 字母、數字、標點符號和空格會在全形和半形形式之間轉換。漢字和其他字元保持不變。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "जिस टेक्स्ट को आप बदलना चाहते हैं उसे इनपुट बॉक्स में पेस्ट करें।",
+      "एक ऑपरेशन चुनें। जब ऑपरेशन को उनकी आवश्यकता होती है तो अतिरिक्त फ़ील्ड दिखाई देते हैं, जैसे खोजें और बदलें स्ट्रिंग।",
+      "लागू करें दबाएँ। परिणाम आउटपुट बॉक्स में एक संक्षिप्त रिपोर्ट के साथ दिखाई देता है, उदाहरण के लिए कितने प्रतिस्थापन किए गए।",
+      "आउटपुट कॉपी करें, या परिणाम पर एक और ऑपरेशन जोड़ने के लिए “आउटपुट को इनपुट के रूप में उपयोग करें” का उपयोग करें।",
+    ],
+    notes: [
+      "सभी रूपांतरण आपके ब्राउज़र में चलते हैं। आपका टेक्स्ट कभी अपलोड नहीं किया जाता।",
+      "रेगुलर एक्सप्रेशन प्रतिस्थापन हमेशा वैश्विक रूप से लागू होता है। अमान्य पैटर्न को चुपचाप विफल होने के बजाय त्रुटियों के रूप में रिपोर्ट किया जाता है।",
+      "डुप्लिकेट पंक्तियाँ हटाने से प्रत्येक पंक्ति की पहली उपस्थिति बनी रहती है और शेष का मूल क्रम संरक्षित रहता है।",
+    ],
+    faq: [
+      {
+        q: "शाब्दिक और रेगेक्स प्रतिस्थापन में क्या अंतर है?",
+        a: "शाब्दिक प्रतिस्थापन आपके द्वारा टाइप किए गए सटीक वर्णों से मेल खाता है। रेगेक्स प्रतिस्थापन खोज फ़ील्ड को रेगुलर एक्सप्रेशन के रूप में व्याख्या करता है, इसलिए \\d+ या ^...$ जैसे पैटर्न काम करते हैं, और प्रतिस्थापन में $1 एक कैप्चर समूह को संदर्भित करता है।",
+      },
+      {
+        q: "क्या क्रमबद्धता संख्याओं को समझती है?",
+        a: "हाँ। पंक्तियों की तुलना संख्यात्मक क्रम के साथ लोकेल-जागरूक कोलेटर से की जाती है, इसलिए “item2” “item10” से पहले क्रमबद्ध होता है।",
+      },
+      {
+        q: "पूर्ण-चौड़ाई / आधी-चौड़ाई रूपांतरण में क्या शामिल है?",
+        a: "ASCII अक्षर, अंक, विराम चिह्न और स्पेस उनके पूर्ण-चौड़ाई और आधी-चौड़ाई रूपों के बीच बदले जाते हैं। कांजी और अन्य वर्ण अपरिवर्तित रहते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "الصق النص الذي تريد تغييره في مربع الإدخال.",
+      "اختر عملية. تظهر حقول إضافية عندما تحتاجها العملية، مثل سلاسل البحث والاستبدال.",
+      "اضغط على تطبيق. تظهر النتيجة في مربع الإخراج مع تقرير موجز، على سبيل المثال عدد الاستبدالات التي تم إجراؤها.",
+      "انسخ الإخراج، أو استخدم «استخدام الإخراج كإدخال» لربط عملية أخرى بالنتيجة.",
+    ],
+    notes: [
+      "تعمل جميع التحويلات في متصفحك. لا يتم تحميل نصك أبدًا.",
+      "يُطبق استبدال التعبير النمطي دائمًا بشكل شامل. يتم الإبلاغ عن الأنماط غير الصالحة كأخطاء بدلاً من الفشل بصمت.",
+      "تحافظ إزالة الأسطر المكررة على أول ظهور لكل سطر وتحافظ على الترتيب الأصلي للباقي.",
+    ],
+    faq: [
+      {
+        q: "ما الفرق بين الاستبدال الحرفي والاستبدال بالتعبير النمطي؟",
+        a: "يطابق الاستبدال الحرفي الأحرف الدقيقة التي تكتبها. يفسر الاستبدال بالتعبير النمطي حقل البحث كتعبير نمطي، لذا تعمل أنماط مثل \\d+ أو ^...$، ويشير $1 في الاستبدال إلى مجموعة التقاط.",
+      },
+      {
+        q: "هل يفهم الفرز الأرقام؟",
+        a: "نعم. تتم مقارنة الأسطر باستخدام مُرتّب مدرك للإعدادات المحلية مع ترتيب رقمي، لذا يُفرز “item2” قبل “item10”.",
+      },
+      {
+        q: "ماذا يغطي تحويل العرض الكامل / نصف العرض؟",
+        a: "يتم تحويل أحرف ASCII والأرقام وعلامات الترقيم والمسافات بين أشكالها كاملة العرض ونصف العرض. تبقى أحرف الكانجي والأحرف الأخرى دون تغيير.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tempel teks yang ingin Anda ubah ke dalam kotak masukan.",
+      "Pilih operasi. Kolom tambahan muncul saat operasi membutuhkannya, seperti string cari dan ganti.",
+      "Tekan Terapkan. Hasilnya muncul di kotak keluaran dengan laporan singkat, misalnya berapa banyak penggantian yang dilakukan.",
+      "Salin keluaran, atau gunakan “Gunakan keluaran sebagai masukan” untuk merangkai operasi lain ke hasil tersebut.",
+    ],
+    notes: [
+      "Semua transformasi berjalan di browser Anda. Teks Anda tidak pernah diunggah.",
+      "Penggantian ekspresi reguler selalu diterapkan secara global. Pola yang tidak valid dilaporkan sebagai kesalahan alih-alih gagal secara diam-diam.",
+      "Menghapus baris duplikat mempertahankan kemunculan pertama setiap baris dan mempertahankan urutan asli sisanya.",
+    ],
+    faq: [
+      {
+        q: "Apa perbedaan antara penggantian literal dan penggantian regex?",
+        a: "Penggantian literal mencocokkan karakter persis yang Anda ketik. Penggantian regex menafsirkan kolom cari sebagai ekspresi reguler, sehingga pola seperti \\d+ atau ^...$ berfungsi, dan $1 dalam penggantian merujuk ke grup tangkapan.",
+      },
+      {
+        q: "Apakah pengurutan memahami angka?",
+        a: "Ya. Baris dibandingkan dengan kolator yang peka terhadap lokal dengan pengurutan numerik, sehingga “item2” diurutkan sebelum “item10”.",
+      },
+      {
+        q: "Apa saja yang dicakup oleh konversi lebar penuh / setengah lebar?",
+        a: "Huruf ASCII, digit, tanda baca, dan spasi dikonversi antara bentuk lebar penuh dan setengah lebarnya. Kanji dan karakter lain dibiarkan tidak berubah.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <TextTransform client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </Fragment>
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <Fragment>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </Fragment>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

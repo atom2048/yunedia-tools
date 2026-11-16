@@ -1,0 +1,383 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import TextCompare from "../TextCompare.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("text-compare")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Paste the original text on the left and the revised text on the right.",
+      "The comparison updates automatically as you type; the Compare button runs it immediately.",
+      "Removed lines are shown with a red tint, added lines with a green tint. When a line was edited, the exact characters that changed are highlighted inside the line pair.",
+      "Use Swap to exchange the two sides when you want to read the diff in the opposite direction.",
+    ],
+    notes: [
+      "Comparison runs entirely in your browser using a longest-common-subsequence diff. Neither text is uploaded.",
+      "Each side is limited to 5,000 lines to keep the comparison fast. Larger inputs are reported as an error with the limit stated.",
+      "Trailing empty lines count as lines, so a final newline difference appears as an added or removed empty line.",
+    ],
+    faq: [
+      {
+        q: "Why is a whole edited line not paired with character highlights?",
+        a: "Character highlighting is applied when a removed line is immediately followed by an added line, which is the typical shape of an edited line. Larger rearrangements are shown as separate removals and additions.",
+      },
+      {
+        q: "Does it ignore whitespace differences?",
+        a: "No. Lines are compared exactly, including spaces. To normalize whitespace first, run the text through the Text Transform tool.",
+      },
+      {
+        q: "Can I compare code?",
+        a: "Yes. The diff is line-based and language-agnostic, so source code, configuration files and logs all work.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "左に元の文章、右に変更後の文章を貼り付けます。",
+      "比較は入力に合わせて自動で更新されます。「比較する」ボタンですぐに実行もできます。",
+      "削除行は赤、追加行は緑で表示されます。行が編集された場合は、その行ペアの中で変わった文字がハイライトされます。",
+      "「左右を入れ替え」を使うと、差分の向きを逆にして読めます。",
+    ],
+    notes: [
+      "比較は最長共通部分列による差分計算をブラウザ内で行います。どちらの文章もアップロードされません。",
+      "高速に処理するため、各側は5,000行までに制限しています。超える場合は上限を明示したエラーになります。",
+      "末尾の空行も行として数えるため、最後の改行の有無は空行の追加・削除として表示されます。",
+    ],
+    faq: [
+      {
+        q: "編集された行全体に文字ハイライトが付かないのはなぜですか？",
+        a: "文字ハイライトは、削除行の直後に追加行が続く場合に適用されます。これは行の編集で典型的な形です。大きな並べ替えは削除と追加として別々に表示されます。",
+      },
+      {
+        q: "空白の違いは無視されますか？",
+        a: "いいえ。行は空白も含めて完全一致で比較します。空白をそろえたい場合は、先にテキスト変換ツールで整形してください。",
+      },
+      {
+        q: "コードの比較にも使えますか？",
+        a: "はい。差分は行単位で言語に依存しないため、ソースコード、設定ファイル、ログにも使えます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pega el texto original a la izquierda y el texto revisado a la derecha.",
+      "La comparación se actualiza automáticamente mientras escribes; el botón «Comparar» la ejecuta de inmediato.",
+      "Las líneas eliminadas se muestran con un tinte rojo y las líneas añadidas con un tinte verde. Cuando se ha editado una línea, los caracteres exactos que cambiaron se resaltan dentro del par de líneas.",
+      "Usa «Intercambiar» para intercambiar los dos lados cuando quieras leer la diferencia en sentido contrario.",
+    ],
+    notes: [
+      "La comparación se ejecuta por completo en tu navegador mediante una diferencia de subsecuencia común más larga. Ninguno de los textos se sube.",
+      "Cada lado está limitado a 5,000 líneas para que la comparación sea rápida. Las entradas más grandes se notifican como un error en el que se indica el límite.",
+      "Las líneas vacías al final cuentan como líneas, por lo que una diferencia en el salto de línea final aparece como una línea vacía añadida o eliminada.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué una línea editada completa no se empareja con resaltado de caracteres?",
+        a: "El resaltado de caracteres se aplica cuando una línea eliminada va seguida inmediatamente de una línea añadida, que es la forma típica de una línea editada. Las reorganizaciones más grandes se muestran como eliminaciones y adiciones separadas.",
+      },
+      {
+        q: "¿Ignora las diferencias de espacios en blanco?",
+        a: "No. Las líneas se comparan exactamente, incluidos los espacios. Para normalizar primero los espacios en blanco, pasa el texto por la herramienta de transformación de texto.",
+      },
+      {
+        q: "¿Puedo comparar código?",
+        a: "Sí. La diferencia se basa en líneas y no depende del lenguaje, por lo que funcionan el código fuente, los archivos de configuración y los registros.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Collez le texte original à gauche et le texte révisé à droite.",
+      "La comparaison se met à jour automatiquement pendant la saisie ; le bouton « Comparer » l'exécute immédiatement.",
+      "Les lignes supprimées sont affichées avec une teinte rouge, les lignes ajoutées avec une teinte verte. Lorsqu'une ligne a été modifiée, les caractères exacts qui ont changé sont mis en évidence dans la paire de lignes.",
+      "Utilisez « Inverser » pour échanger les deux côtés lorsque vous voulez lire le diff dans le sens inverse.",
+    ],
+    notes: [
+      "La comparaison s'exécute entièrement dans votre navigateur à l'aide d'un diff par plus longue sous-séquence commune. Aucun des deux textes n'est téléversé.",
+      "Chaque côté est limité à 5,000 lignes pour que la comparaison reste rapide. Les entrées plus volumineuses sont signalées comme une erreur indiquant la limite.",
+      "Les lignes vides de fin comptent comme des lignes, de sorte qu'une différence de retour à la ligne final apparaît comme une ligne vide ajoutée ou supprimée.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi une ligne entière modifiée n'est-elle pas associée à une mise en évidence des caractères ?",
+        a: "La mise en évidence des caractères est appliquée lorsqu'une ligne supprimée est immédiatement suivie d'une ligne ajoutée, ce qui est la forme typique d'une ligne modifiée. Les réorganisations plus importantes sont affichées comme des suppressions et des ajouts distincts.",
+      },
+      {
+        q: "Ignore-t-il les différences d'espaces ?",
+        a: "Non. Les lignes sont comparées exactement, espaces compris. Pour normaliser d'abord les espaces, passez le texte dans l'outil de transformation de texte.",
+      },
+      {
+        q: "Puis-je comparer du code ?",
+        a: "Oui. Le diff est basé sur les lignes et indépendant du langage, donc le code source, les fichiers de configuration et les journaux fonctionnent tous.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Fügen Sie den Originaltext links und den überarbeiteten Text rechts ein.",
+      "Der Vergleich wird beim Tippen automatisch aktualisiert; die Schaltfläche „Vergleichen“ führt ihn sofort aus.",
+      "Entfernte Zeilen werden mit einer roten Tönung, hinzugefügte Zeilen mit einer grünen Tönung angezeigt. Wenn eine Zeile bearbeitet wurde, werden die genau geänderten Zeichen innerhalb des Zeilenpaars hervorgehoben.",
+      "Verwenden Sie „Tauschen“, um die beiden Seiten zu vertauschen, wenn Sie das Diff in umgekehrter Richtung lesen möchten.",
+    ],
+    notes: [
+      "Der Vergleich läuft vollständig in Ihrem Browser mit einem Diff auf Basis der längsten gemeinsamen Teilsequenz. Keiner der beiden Texte wird hochgeladen.",
+      "Jede Seite ist auf 5,000 Zeilen begrenzt, damit der Vergleich schnell bleibt. Größere Eingaben werden als Fehler gemeldet, bei dem das Limit angegeben ist.",
+      "Leere Zeilen am Ende zählen als Zeilen, sodass ein Unterschied beim abschließenden Zeilenumbruch als hinzugefügte oder entfernte leere Zeile erscheint.",
+    ],
+    faq: [
+      {
+        q: "Warum wird eine ganze bearbeitete Zeile nicht mit Zeichenmarkierungen gepaart?",
+        a: "Die Zeichenmarkierung wird angewendet, wenn auf eine entfernte Zeile unmittelbar eine hinzugefügte Zeile folgt, was die typische Form einer bearbeiteten Zeile ist. Größere Umordnungen werden als separate Entfernungen und Hinzufügungen angezeigt.",
+      },
+      {
+        q: "Ignoriert es Unterschiede bei Leerzeichen?",
+        a: "Nein. Zeilen werden exakt verglichen, einschließlich Leerzeichen. Um Leerzeichen zuerst zu normalisieren, lassen Sie den Text durch das Texttransformations-Tool laufen.",
+      },
+      {
+        q: "Kann ich Code vergleichen?",
+        a: "Ja. Das Diff ist zeilenbasiert und sprachunabhängig, sodass Quellcode, Konfigurationsdateien und Protokolle alle funktionieren.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Cole o texto original à esquerda e o texto revisado à direita.",
+      "A comparação é atualizada automaticamente enquanto você digita; o botão “Comparar” a executa imediatamente.",
+      "As linhas removidas são exibidas com um tom vermelho e as linhas adicionadas com um tom verde. Quando uma linha foi editada, os caracteres exatos que mudaram são destacados dentro do par de linhas.",
+      "Use “Trocar” para trocar os dois lados quando quiser ler o diff na direção oposta.",
+    ],
+    notes: [
+      "A comparação é executada inteiramente no seu navegador usando um diff de maior subsequência comum. Nenhum dos textos é enviado.",
+      "Cada lado é limitado a 5,000 linhas para manter a comparação rápida. Entradas maiores são relatadas como um erro com o limite indicado.",
+      "As linhas vazias no final contam como linhas, portanto uma diferença na quebra de linha final aparece como uma linha vazia adicionada ou removida.",
+    ],
+    faq: [
+      {
+        q: "Por que uma linha editada inteira não é pareada com destaques de caracteres?",
+        a: "O destaque de caracteres é aplicado quando uma linha removida é seguida imediatamente por uma linha adicionada, que é o formato típico de uma linha editada. Reorganizações maiores são exibidas como remoções e adições separadas.",
+      },
+      {
+        q: "Ele ignora diferenças de espaços em branco?",
+        a: "Não. As linhas são comparadas exatamente, incluindo espaços. Para normalizar os espaços em branco primeiro, passe o texto pela ferramenta de transformação de texto.",
+      },
+      {
+        q: "Posso comparar código?",
+        a: "Sim. O diff é baseado em linhas e independente de linguagem, portanto código-fonte, arquivos de configuração e logs funcionam.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "왼쪽에 원본 텍스트를, 오른쪽에 수정된 텍스트를 붙여넣으세요.",
+      "비교는 입력에 따라 자동으로 업데이트됩니다. 「비교하기」 버튼을 누르면 즉시 실행됩니다.",
+      "삭제된 줄은 빨간색, 추가된 줄은 초록색으로 표시됩니다. 줄이 편집된 경우, 줄 쌍 안에서 변경된 정확한 문자가 강조 표시됩니다.",
+      "「좌우 바꾸기」를 사용하면 차이의 방향을 반대로 바꿔 읽을 수 있습니다.",
+    ],
+    notes: [
+      "비교는 최장 공통 부분 수열 diff를 사용해 브라우저에서 완전히 실행됩니다. 두 텍스트 모두 업로드되지 않습니다.",
+      "비교 속도를 유지하기 위해 각 쪽은 5,000줄로 제한됩니다. 더 큰 입력은 제한이 명시된 오류로 보고됩니다.",
+      "끝의 빈 줄도 줄로 계산되므로, 마지막 줄바꿈의 차이는 빈 줄이 추가되거나 삭제된 것으로 표시됩니다.",
+    ],
+    faq: [
+      {
+        q: "편집된 줄 전체가 문자 강조와 쌍을 이루지 않는 이유는 무엇인가요?",
+        a: "문자 강조는 삭제된 줄 바로 뒤에 추가된 줄이 오는 경우에 적용되며, 이는 편집된 줄의 일반적인 형태입니다. 더 큰 재배열은 별도의 삭제와 추가로 표시됩니다.",
+      },
+      {
+        q: "공백 차이를 무시하나요?",
+        a: "아니요. 줄은 공백을 포함해 정확히 비교됩니다. 공백을 먼저 정규화하려면 텍스트를 텍스트 변환 도구로 처리하세요.",
+      },
+      {
+        q: "코드를 비교할 수 있나요?",
+        a: "예. diff는 줄 기반이며 언어에 의존하지 않으므로 소스 코드, 설정 파일, 로그 모두 사용할 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "将原文粘贴到左侧，将修订后的文本粘贴到右侧。",
+      "比较会随着输入自动更新；点击“比较”按钮可立即执行。",
+      "删除的行以红色显示，添加的行以绿色显示。当一行被编辑时，该行对中发生变化的确切字符会被高亮显示。",
+      "使用“交换”可以交换两侧，以便反方向阅读差异。",
+    ],
+    notes: [
+      "比较完全在浏览器中使用最长公共子序列 diff 运行。两个文本都不会上传。",
+      "每侧限制为 5,000 行，以保持比较速度。更大的输入会报告为错误，并注明限制。",
+      "末尾的空行也计为行，因此末尾换行符的差异会显示为添加或删除的空行。",
+    ],
+    faq: [
+      {
+        q: "为什么整个编辑过的行没有配对字符高亮？",
+        a: "当删除的行紧接着是添加的行时，会应用字符高亮，这是编辑行的典型形式。较大的重新排列会显示为单独的删除和添加。",
+      },
+      {
+        q: "它会忽略空白差异吗？",
+        a: "不会。行会精确比较，包括空格。如需先规范空白，请先通过文本转换工具处理文本。",
+      },
+      {
+        q: "可以比较代码吗？",
+        a: "可以。diff 基于行且与语言无关，因此源代码、配置文件和日志都可以使用。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "將原文貼到左側，將修訂後的文字貼到右側。",
+      "比較會隨著輸入自動更新；按一下「比較」按鈕可立即執行。",
+      "刪除的行以紅色顯示，新增的行以綠色顯示。當一行被編輯時，該行對中發生變化的確切字元會被醒目顯示。",
+      "使用「交換」可以交換兩側，以便反方向閱讀差異。",
+    ],
+    notes: [
+      "比較完全在瀏覽器中使用最長公共子序列 diff 執行。兩個文字都不會上傳。",
+      "每側限制為 5,000 行，以保持比較速度。更大的輸入會回報為錯誤，並註明限制。",
+      "結尾的空行也計為行，因此結尾換行符的差異會顯示為新增或刪除的空行。",
+    ],
+    faq: [
+      {
+        q: "為什麼整個編輯過的行沒有配對字元醒目顯示？",
+        a: "當刪除的行緊接著是新增的行時，會套用字元醒目顯示，這是編輯行的典型形式。較大的重新排列會顯示為個別的刪除和新增。",
+      },
+      {
+        q: "它會忽略空白差異嗎？",
+        a: "不會。行會精確比較，包括空格。如需先規範空白，請先透過文字轉換工具處理文字。",
+      },
+      {
+        q: "可以比較程式碼嗎？",
+        a: "可以。diff 以行為基礎且與語言無關，因此原始程式碼、設定檔和記錄檔都可以使用。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "मूल पाठ को बाईं ओर और संशोधित पाठ को दाईं ओर चिपकाएँ।",
+      "आपके टाइप करते ही तुलना अपने आप अपडेट हो जाती है; “तुलना करें” बटन इसे तुरंत चलाता है।",
+      "हटाई गई पंक्तियाँ लाल रंग में और जोड़ी गई पंक्तियाँ हरे रंग में दिखाई जाती हैं। जब कोई पंक्ति संपादित की गई हो, तो पंक्ति जोड़ी के अंदर बदले गए सटीक वर्ण हाइलाइट किए जाते हैं।",
+      "जब आप अंतर को विपरीत दिशा में पढ़ना चाहें, तो दोनों ओर को बदलने के लिए “अदला-बदली करें” का उपयोग करें।",
+    ],
+    notes: [
+      "तुलना पूरी तरह आपके ब्राउज़र में longest-common-subsequence diff का उपयोग करके चलती है। कोई भी पाठ अपलोड नहीं किया जाता।",
+      "तुलना को तेज़ रखने के लिए प्रत्येक ओर 5,000 पंक्तियों तक सीमित है। बड़ी इनपुट को सीमा बताते हुए त्रुटि के रूप में रिपोर्ट किया जाता है।",
+      "अंत की खाली पंक्तियाँ भी पंक्तियों के रूप में गिनी जाती हैं, इसलिए अंतिम नई पंक्ति का अंतर जोड़ी गई या हटाई गई खाली पंक्ति के रूप में दिखाई देता है।",
+    ],
+    faq: [
+      {
+        q: "पूरी संपादित पंक्ति वर्ण हाइलाइट के साथ क्यों नहीं जोड़ी जाती?",
+        a: "वर्ण हाइलाइट तब लागू होता है जब हटाई गई पंक्ति के तुरंत बाद जोड़ी गई पंक्ति आती है, जो संपादित पंक्ति का सामान्य रूप है। बड़ी पुनर्व्यवस्थाएँ अलग-अलग हटाने और जोड़ने के रूप में दिखाई जाती हैं।",
+      },
+      {
+        q: "क्या यह खाली स्थान के अंतर को अनदेखा करता है?",
+        a: "नहीं। पंक्तियों की तुलना रिक्त स्थानों सहित बिल्कुल सटीक रूप से की जाती है। रिक्त स्थान को पहले सामान्य करने के लिए, पाठ को पाठ रूपांतरण टूल से गुज़ारें।",
+      },
+      {
+        q: "क्या मैं कोड की तुलना कर सकता हूँ?",
+        a: "हाँ। diff पंक्ति-आधारित है और भाषा-निरपेक्ष है, इसलिए स्रोत कोड, कॉन्फ़िगरेशन फ़ाइलें और लॉग सभी काम करते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "الصق النص الأصلي على اليسار والنص المعدَّل على اليمين.",
+      "يتم تحديث المقارنة تلقائيًا أثناء الكتابة؛ ويقوم زر «مقارنة» بتشغيلها فورًا.",
+      "تظهر الأسطر المحذوفة بصبغة حمراء والأسطر المضافة بصبغة خضراء. عندما يتم تحرير سطر، يتم تمييز الأحرف الدقيقة التي تغيرت داخل زوج الأسطر.",
+      "استخدم «تبديل» لتبادل الجانبين عندما تريد قراءة الفرق في الاتجاه المعاكس.",
+    ],
+    notes: [
+      "تعمل المقارنة بالكامل في متصفحك باستخدام diff يعتمد على أطول متتالية فرعية مشتركة. لا يتم رفع أي من النصين.",
+      "يقتصر كل جانب على 5,000 سطر للحفاظ على سرعة المقارنة. يتم الإبلاغ عن المدخلات الأكبر كخطأ مع ذكر الحد.",
+      "تُحسب الأسطر الفارغة في النهاية كأسطر، لذا يظهر اختلاف فاصل الأسطر الأخير كسطر فارغ مضاف أو محذوف.",
+    ],
+    faq: [
+      {
+        q: "لماذا لا يتم إقران سطر محرر بالكامل بتمييز الأحرف؟",
+        a: "يتم تطبيق تمييز الأحرف عندما يتبع السطر المحذوف مباشرةً سطر مضاف، وهو الشكل النموذجي للسطر المحرر. تظهر عمليات إعادة الترتيب الأكبر كعمليات حذف وإضافة منفصلة.",
+      },
+      {
+        q: "هل يتجاهل فروقات المسافات البيضاء؟",
+        a: "لا. تتم مقارنة الأسطر بدقة، بما في ذلك المسافات. لتطبيع المسافات البيضاء أولًا، مرر النص عبر أداة تحويل النص.",
+      },
+      {
+        q: "هل يمكنني مقارنة التعليمات البرمجية؟",
+        a: "نعم. يعتمد الفرق على الأسطر ولا يعتمد على اللغة، لذا تعمل التعليمات البرمجية المصدر وملفات التكوين والسجلات جميعها.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tempel teks asli di sebelah kiri dan teks revisi di sebelah kanan.",
+      "Perbandingan diperbarui secara otomatis saat Anda mengetik; tombol “Bandingkan” menjalankannya segera.",
+      "Baris yang dihapus ditampilkan dengan warna merah, baris yang ditambahkan dengan warna hijau. Ketika sebuah baris diedit, karakter persis yang berubah disorot di dalam pasangan baris.",
+      "Gunakan “Tukar” untuk menukar kedua sisi saat Anda ingin membaca diff dalam arah sebaliknya.",
+    ],
+    notes: [
+      "Perbandingan berjalan sepenuhnya di browser Anda menggunakan diff longest-common-subsequence. Tidak ada teks yang diunggah.",
+      "Setiap sisi dibatasi hingga 5,000 baris agar perbandingan tetap cepat. Input yang lebih besar dilaporkan sebagai kesalahan dengan batas yang dinyatakan.",
+      "Baris kosong di akhir dihitung sebagai baris, sehingga perbedaan baris baru terakhir muncul sebagai baris kosong yang ditambahkan atau dihapus.",
+    ],
+    faq: [
+      {
+        q: "Mengapa seluruh baris yang diedit tidak dipasangkan dengan sorotan karakter?",
+        a: "Sorotan karakter diterapkan ketika baris yang dihapus segera diikuti oleh baris yang ditambahkan, yang merupakan bentuk khas dari baris yang diedit. Penataan ulang yang lebih besar ditampilkan sebagai penghapusan dan penambahan terpisah.",
+      },
+      {
+        q: "Apakah perbedaan whitespace diabaikan?",
+        a: "Tidak. Baris dibandingkan secara persis, termasuk spasi. Untuk menormalkan whitespace terlebih dahulu, jalankan teks melalui alat Transformasi Teks.",
+      },
+      {
+        q: "Bisakah saya membandingkan kode?",
+        a: "Ya. Diff berbasis baris dan tidak bergantung pada bahasa, jadi kode sumber, file konfigurasi, dan log semuanya berfungsi.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <TextCompare client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </Fragment>
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <Fragment>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </Fragment>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

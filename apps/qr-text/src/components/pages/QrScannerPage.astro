@@ -1,0 +1,383 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import QrScanner from "../QrScanner.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("qr-scanner")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Camera mode: press “Start camera” and allow camera access when the browser asks.",
+      "Point the camera at a QR code. The decoded text appears in the result panel.",
+      "Image file mode: choose a screenshot or photo that contains a QR code instead.",
+      "Press “Stop” when you are done. The camera turns off immediately.",
+    ],
+    notes: [
+      "Decoding happens entirely on your device. Camera frames and image files are never uploaded to a server.",
+      "QR codes can contain malicious links. The decoded text is only shown as text — nothing is opened automatically. If it is a link, check the address carefully and open it only when you trust it.",
+      "The camera is used only while scanning is active, and every track is stopped when you press Stop or leave the page.",
+    ],
+    faq: [
+      {
+        q: "The camera does not start. What should I check?",
+        a: "Camera access requires a secure (HTTPS) page and your permission. Check the browser's site settings, and make sure no other app is using the camera. You can always fall back to the image file mode.",
+      },
+      {
+        q: "Can it read a QR code from a screenshot?",
+        a: "Yes. Use the image file mode and choose the screenshot. A larger, sharper image decodes more reliably.",
+      },
+      {
+        q: "What happens with Wi-Fi or phone QR codes?",
+        a: "Their content is shown as plain text (for example a WIFI: payload). This page does not connect to networks or place calls for you.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "カメラモードで「カメラを開始」を押し、ブラウザに求められたらカメラの許可を与えます。",
+      "QRコードをカメラに映すと、読み取り結果がその場に表示されます。",
+      "画像ファイルモードでは、QRコードを含むスクリーンショットや写真を選んでも読み取れます。",
+      "終わったら「停止」を押してください。カメラは直ちに止まります。",
+    ],
+    notes: [
+      "読み取りはすべて端末内で行われます。カメラ映像や画像ファイルがサーバーへアップロードされることはありません。",
+      "QRコードには悪意のあるリンクが含まれている場合があります。読み取り結果はテキストとして表示するだけで、自動で開くことはありません。リンクの場合はアドレスをよく確認し、信頼できる場合のみ開いてください。",
+      "カメラは読み取り中のみ使用し、「停止」を押すかページを離れるとすべてのトラックを停止します。",
+    ],
+    faq: [
+      {
+        q: "カメラが起動しません。何を確認すればよいですか？",
+        a: "カメラの利用にはHTTPSページと許可が必要です。ブラウザのサイト設定を確認し、他のアプリがカメラを使用していないか確かめてください。画像ファイルモードでも読み取れます。",
+      },
+      {
+        q: "スクリーンショットのQRコードも読めますか？",
+        a: "はい。画像ファイルモードでスクリーンショットを選んでください。大きく鮮明な画像ほど確実に読み取れます。",
+      },
+      {
+        q: "Wi-Fiや電話番号のQRコードはどうなりますか？",
+        a: "内容はプレーンテキスト（例：WIFI: から始まる文字列）として表示されます。このページがネットワークへ接続したり電話をかけたりすることはありません。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Modo cámara: pulsa “Iniciar cámara” y permite el acceso a la cámara cuando el navegador lo solicite.",
+      "Apunta la cámara a un código QR. El texto decodificado aparece en el panel de resultados.",
+      "Modo de archivo de imagen: elige en su lugar una captura de pantalla o una foto que contenga un código QR.",
+      "Pulsa “Detener” cuando hayas terminado. La cámara se apaga inmediatamente.",
+    ],
+    notes: [
+      "La decodificación se realiza por completo en tu dispositivo. Los fotogramas de la cámara y los archivos de imagen nunca se suben a un servidor.",
+      "Los códigos QR pueden contener enlaces maliciosos. El texto decodificado solo se muestra como texto: no se abre nada automáticamente. Si es un enlace, comprueba la dirección con atención y ábrelo solo si confías en él.",
+      "La cámara solo se usa mientras el escaneo está activo, y todas las pistas se detienen cuando pulsas Detener o abandonas la página.",
+    ],
+    faq: [
+      {
+        q: "La cámara no se inicia. ¿Qué debo comprobar?",
+        a: "El acceso a la cámara requiere una página segura (HTTPS) y tu permiso. Comprueba los ajustes del sitio en el navegador y asegúrate de que ninguna otra aplicación esté usando la cámara. Siempre puedes recurrir al modo de archivo de imagen.",
+      },
+      {
+        q: "¿Puede leer un código QR de una captura de pantalla?",
+        a: "Sí. Usa el modo de archivo de imagen y elige la captura de pantalla. Una imagen más grande y nítida se decodifica con mayor fiabilidad.",
+      },
+      {
+        q: "¿Qué ocurre con los códigos QR de Wi-Fi o de teléfono?",
+        a: "Su contenido se muestra como texto sin formato (por ejemplo, una carga útil WIFI:). Esta página no se conecta a redes ni realiza llamadas por ti.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Mode caméra : appuyez sur “Démarrer la caméra” et autorisez l'accès à la caméra lorsque le navigateur le demande.",
+      "Pointez la caméra vers un code QR. Le texte décodé apparaît dans le panneau de résultats.",
+      "Mode fichier image : choisissez plutôt une capture d'écran ou une photo contenant un code QR.",
+      "Appuyez sur “Arrêter” lorsque vous avez terminé. La caméra s'éteint immédiatement.",
+    ],
+    notes: [
+      "Le décodage s'effectue entièrement sur votre appareil. Les images de la caméra et les fichiers image ne sont jamais envoyés à un serveur.",
+      "Les codes QR peuvent contenir des liens malveillants. Le texte décodé est uniquement affiché sous forme de texte — rien n'est ouvert automatiquement. S'il s'agit d'un lien, vérifiez attentivement l'adresse et ne l'ouvrez que si vous lui faites confiance.",
+      "La caméra n'est utilisée que pendant l'analyse, et toutes les pistes sont arrêtées lorsque vous appuyez sur Arrêter ou quittez la page.",
+    ],
+    faq: [
+      {
+        q: "La caméra ne démarre pas. Que dois-je vérifier ?",
+        a: "L'accès à la caméra nécessite une page sécurisée (HTTPS) et votre autorisation. Vérifiez les paramètres du site dans le navigateur et assurez-vous qu'aucune autre application n'utilise la caméra. Vous pouvez toujours utiliser le mode fichier image.",
+      },
+      {
+        q: "Peut-il lire un code QR à partir d'une capture d'écran ?",
+        a: "Oui. Utilisez le mode fichier image et choisissez la capture d'écran. Une image plus grande et plus nette se décode de manière plus fiable.",
+      },
+      {
+        q: "Que se passe-t-il avec les codes QR Wi-Fi ou téléphoniques ?",
+        a: "Leur contenu est affiché sous forme de texte brut (par exemple une charge utile WIFI:). Cette page ne se connecte pas aux réseaux et ne passe pas d'appels pour vous.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Kameramodus: Drücken Sie auf “Kamera starten” und erlauben Sie den Kamerazugriff, wenn der Browser danach fragt.",
+      "Richten Sie die Kamera auf einen QR-Code. Der decodierte Text erscheint im Ergebnisbereich.",
+      "Bilddatei-Modus: Wählen Sie stattdessen einen Screenshot oder ein Foto, das einen QR-Code enthält.",
+      "Drücken Sie auf “Stopp”, wenn Sie fertig sind. Die Kamera schaltet sich sofort aus.",
+    ],
+    notes: [
+      "Die Decodierung erfolgt vollständig auf Ihrem Gerät. Kamerabilder und Bilddateien werden niemals auf einen Server hochgeladen.",
+      "QR-Codes können schädliche Links enthalten. Der decodierte Text wird nur als Text angezeigt — es wird nichts automatisch geöffnet. Wenn es sich um einen Link handelt, prüfen Sie die Adresse sorgfältig und öffnen Sie ihn nur, wenn Sie ihm vertrauen.",
+      "Die Kamera wird nur verwendet, während der Scan aktiv ist, und jeder Track wird gestoppt, wenn Sie auf Stopp drücken oder die Seite verlassen.",
+    ],
+    faq: [
+      {
+        q: "Die Kamera startet nicht. Was sollte ich prüfen?",
+        a: "Für den Kamerazugriff ist eine sichere (HTTPS) Seite und Ihre Erlaubnis erforderlich. Überprüfen Sie die Website-Einstellungen des Browsers und stellen Sie sicher, dass keine andere App die Kamera verwendet. Sie können jederzeit auf den Bilddatei-Modus zurückgreifen.",
+      },
+      {
+        q: "Kann es einen QR-Code aus einem Screenshot lesen?",
+        a: "Ja. Verwenden Sie den Bilddatei-Modus und wählen Sie den Screenshot. Ein größeres, schärferes Bild lässt sich zuverlässiger decodieren.",
+      },
+      {
+        q: "Was passiert mit WLAN- oder Telefon-QR-Codes?",
+        a: "Ihr Inhalt wird als Klartext angezeigt (zum Beispiel eine WIFI:-Nutzlast). Diese Seite verbindet sich nicht mit Netzwerken und tätigt keine Anrufe für Sie.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Modo câmera: pressione “Iniciar câmera” e permita o acesso à câmera quando o navegador solicitar.",
+      "Aponte a câmera para um código QR. O texto decodificado aparece no painel de resultados.",
+      "Modo de arquivo de imagem: escolha uma captura de tela ou foto que contenha um código QR.",
+      "Pressione “Parar” quando terminar. A câmera desliga imediatamente.",
+    ],
+    notes: [
+      "A decodificação acontece inteiramente no seu dispositivo. Os quadros da câmera e os arquivos de imagem nunca são enviados a um servidor.",
+      "Códigos QR podem conter links maliciosos. O texto decodificado é exibido apenas como texto — nada é aberto automaticamente. Se for um link, verifique o endereço com atenção e abra-o somente se confiar nele.",
+      "A câmera é usada apenas enquanto a leitura está ativa, e todas as faixas são interrompidas quando você pressiona Parar ou sai da página.",
+    ],
+    faq: [
+      {
+        q: "A câmera não inicia. O que devo verificar?",
+        a: "O acesso à câmera requer uma página segura (HTTPS) e sua permissão. Verifique as configurações do site no navegador e certifique-se de que nenhum outro aplicativo esteja usando a câmera. Você sempre pode usar o modo de arquivo de imagem.",
+      },
+      {
+        q: "Ele consegue ler um código QR de uma captura de tela?",
+        a: "Sim. Use o modo de arquivo de imagem e escolha a captura de tela. Uma imagem maior e mais nítida é decodificada com mais confiabilidade.",
+      },
+      {
+        q: "O que acontece com códigos QR de Wi-Fi ou telefone?",
+        a: "O conteúdo deles é exibido como texto simples (por exemplo, um payload WIFI:). Esta página não se conecta a redes nem faz chamadas para você.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "카메라 모드: “카메라 시작”을 누르고 브라우저가 요청하면 카메라 접근을 허용하세요.",
+      "카메라를 QR 코드에 맞추면 디코딩된 텍스트가 결과 패널에 표시됩니다.",
+      "이미지 파일 모드: 대신 QR 코드가 포함된 스크린샷이나 사진을 선택하세요.",
+      "완료하면 “중지”를 누르세요. 카메라가 즉시 꺼집니다.",
+    ],
+    notes: [
+      "디코딩은 전적으로 사용자의 기기에서 이루어집니다. 카메라 프레임과 이미지 파일은 서버에 업로드되지 않습니다.",
+      "QR 코드에는 악성 링크가 포함될 수 있습니다. 디코딩된 텍스트는 텍스트로만 표시되며, 자동으로 열리는 것은 없습니다. 링크인 경우 주소를 주의 깊게 확인하고 신뢰할 수 있을 때만 여세요.",
+      "카메라는 스캔이 활성화된 동안에만 사용되며, 중지를 누르거나 페이지를 떠나면 모든 트랙이 중지됩니다.",
+    ],
+    faq: [
+      {
+        q: "카메라가 시작되지 않습니다. 무엇을 확인해야 하나요?",
+        a: "카메라 접근에는 보안(HTTPS) 페이지와 사용자의 권한이 필요합니다. 브라우저의 사이트 설정을 확인하고 다른 앱이 카메라를 사용하고 있지 않은지 확인하세요. 언제든 이미지 파일 모드를 사용할 수 있습니다.",
+      },
+      {
+        q: "스크린샷에서 QR 코드를 읽을 수 있나요?",
+        a: "예. 이미지 파일 모드를 사용해 스크린샷을 선택하세요. 더 크고 선명한 이미지일수록 더 안정적으로 디코딩됩니다.",
+      },
+      {
+        q: "Wi-Fi나 전화 QR 코드는 어떻게 되나요?",
+        a: "해당 내용은 일반 텍스트로 표시됩니다(예: WIFI: 페이로드). 이 페이지는 네트워크에 연결하거나 전화를 걸지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "相机模式：点击“启动相机”，并在浏览器询问时允许相机访问。",
+      "将相机对准 QR 码。解码后的文本会显示在结果面板中。",
+      "图像文件模式：改为选择包含 QR 码的截图或照片。",
+      "完成后点击“停止”。相机将立即关闭。",
+    ],
+    notes: [
+      "解码完全在您的设备上进行。相机画面和图像文件不会上传到服务器。",
+      "QR 码可能包含恶意链接。解码后的文本仅以文本形式显示——不会自动打开任何内容。如果是链接，请仔细检查地址，仅在信任时才打开。",
+      "相机仅在扫描处于活动状态时使用，当您点击停止或离开页面时，所有轨道都会停止。",
+    ],
+    faq: [
+      {
+        q: "相机无法启动。我应该检查什么？",
+        a: "相机访问需要安全（HTTPS）页面和您的许可。请检查浏览器的网站设置，并确保没有其他应用正在使用相机。您随时可以改用图像文件模式。",
+      },
+      {
+        q: "它能读取截图中的 QR 码吗？",
+        a: "可以。使用图像文件模式并选择截图。更大、更清晰的图片解码更可靠。",
+      },
+      {
+        q: "Wi-Fi 或电话 QR 码会怎样？",
+        a: "其内容以纯文本形式显示（例如 WIFI: 载荷）。本页面不会为您连接网络或拨打电话。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "相機模式：按下“啟動相機”，並在瀏覽器詢問時允許相機存取。",
+      "將相機對準 QR 碼。解碼後的文字會顯示在結果面板中。",
+      "圖像檔案模式：改為選擇包含 QR 碼的截圖或照片。",
+      "完成後按下“停止”。相機將立即關閉。",
+    ],
+    notes: [
+      "解碼完全在您的裝置上進行。相機畫面和圖像檔案不會上傳到伺服器。",
+      "QR 碼可能包含惡意連結。解碼後的文字僅以文字形式顯示——不會自動開啟任何內容。如果是連結，請仔細檢查網址，僅在信任時才開啟。",
+      "相機僅在掃描處於啟用狀態時使用，當您按下停止或離開頁面時，所有軌道都會停止。",
+    ],
+    faq: [
+      {
+        q: "相機無法啟動。我應該檢查什麼？",
+        a: "相機存取需要安全（HTTPS）頁面和您的許可。請檢查瀏覽器的網站設定，並確保沒有其他應用程式正在使用相機。您隨時可以改用圖像檔案模式。",
+      },
+      {
+        q: "它能讀取截圖中的 QR 碼嗎？",
+        a: "可以。使用圖像檔案模式並選擇截圖。更大、更清晰的圖片解碼更可靠。",
+      },
+      {
+        q: "Wi-Fi 或電話 QR 碼會怎樣？",
+        a: "其內容以純文字形式顯示（例如 WIFI: 承載內容）。本頁面不會為您連接網路或撥打電話。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "कैमरा मोड: “कैमरा शुरू करें” दबाएं और ब्राउज़र के पूछने पर कैमरा एक्सेस की अनुमति दें।",
+      "कैमरे को QR कोड की ओर करें। डीकोड किया गया टेक्स्ट परिणाम पैनल में दिखाई देता है।",
+      "इमेज फ़ाइल मोड: इसके बजाय QR कोड वाला स्क्रीनशॉट या फ़ोटो चुनें।",
+      "जब काम पूरा हो जाए तो “रोकें” दबाएं। कैमरा तुरंत बंद हो जाता है।",
+    ],
+    notes: [
+      "डीकोडिंग पूरी तरह आपके डिवाइस पर होती है। कैमरा फ़्रेम और इमेज फ़ाइलें कभी किसी सर्वर पर अपलोड नहीं होतीं।",
+      "QR कोड में दुर्भावनापूर्ण लिंक हो सकते हैं। डीकोड किया गया टेक्स्ट केवल टेक्स्ट के रूप में दिखाया जाता है — कुछ भी अपने आप नहीं खुलता। यदि यह लिंक है, तो पते को ध्यान से जांचें और केवल तभी खोलें जब आपको उस पर भरोसा हो।",
+      "कैमरा केवल तब उपयोग होता है जब स्कैनिंग सक्रिय होती है, और जब आप रोकें दबाते हैं या पेज छोड़ते हैं तो हर ट्रैक बंद हो जाता है।",
+    ],
+    faq: [
+      {
+        q: "कैमरा शुरू नहीं होता। मुझे क्या जांचना चाहिए?",
+        a: "कैमरा एक्सेस के लिए सुरक्षित (HTTPS) पेज और आपकी अनुमति आवश्यक है। ब्राउज़र की साइट सेटिंग जांचें, और सुनिश्चित करें कि कोई अन्य ऐप कैमरा का उपयोग नहीं कर रहा है। आप हमेशा इमेज फ़ाइल मोड का उपयोग कर सकते हैं।",
+      },
+      {
+        q: "क्या यह स्क्रीनशॉट से QR कोड पढ़ सकता है?",
+        a: "हां। इमेज फ़ाइल मोड का उपयोग करें और स्क्रीनशॉट चुनें। बड़ी, अधिक स्पष्ट इमेज अधिक विश्वसनीय रूप से डीकोड होती है।",
+      },
+      {
+        q: "Wi-Fi या फ़ोन QR कोड का क्या होता है?",
+        a: "उनकी सामग्री सादे टेक्स्ट के रूप में दिखाई जाती है (उदाहरण के लिए WIFI: पेलोड)। यह पेज आपके लिए नेटवर्क से कनेक्ट नहीं करता या कॉल नहीं करता।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "وضع الكاميرا: اضغط على “تشغيل الكاميرا” واسمح بالوصول إلى الكاميرا عندما يطلب المتصفح ذلك.",
+      "وجّه الكاميرا نحو رمز QR. يظهر النص المفكوك في لوحة النتائج.",
+      "وضع ملف الصورة: اختر بدلاً من ذلك لقطة شاشة أو صورة تحتوي على رمز QR.",
+      "اضغط على “إيقاف” عند الانتهاء. تتوقف الكاميرا فورًا.",
+    ],
+    notes: [
+      "تتم عملية فك الترميز بالكامل على جهازك. لا تُرفع إطارات الكاميرا وملفات الصور إلى خادم أبدًا.",
+      "يمكن أن تحتوي رموز QR على روابط ضارة. يتم عرض النص المفكوك كنص فقط — لا يتم فتح أي شيء تلقائيًا. إذا كان رابطًا، فتحقق من العنوان بعناية وافتحه فقط عندما تثق به.",
+      "تُستخدم الكاميرا فقط أثناء نشاط المسح، ويتم إيقاف كل مسار عند الضغط على إيقاف أو مغادرة الصفحة.",
+    ],
+    faq: [
+      {
+        q: "الكاميرا لا تعمل. ما الذي يجب التحقق منه؟",
+        a: "يتطلب الوصول إلى الكاميرا صفحة آمنة (HTTPS) وإذنك. تحقق من إعدادات موقع المتصفح، وتأكد من عدم استخدام أي تطبيق آخر للكاميرا. يمكنك دائمًا استخدام وضع ملف الصورة.",
+      },
+      {
+        q: "هل يمكنه قراءة رمز QR من لقطة شاشة؟",
+        a: "نعم. استخدم وضع ملف الصورة واختر لقطة الشاشة. الصورة الأكبر والأوضح تُفكّ بشكل أكثر موثوقية.",
+      },
+      {
+        q: "ماذا يحدث مع رموز QR الخاصة بـ Wi-Fi أو الهاتف؟",
+        a: "يتم عرض محتواها كنص عادي (على سبيل المثال حمولة WIFI:). لا تتصل هذه الصفحة بالشبكات ولا تجري مكالمات نيابة عنك.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Mode kamera: tekan “Mulai kamera” dan izinkan akses kamera saat browser meminta.",
+      "Arahkan kamera ke kode QR. Teks yang didekode muncul di panel hasil.",
+      "Mode file gambar: pilih tangkapan layar atau foto yang berisi kode QR sebagai gantinya.",
+      "Tekan “Hentikan” setelah selesai. Kamera langsung mati.",
+    ],
+    notes: [
+      "Dekode dilakukan sepenuhnya di perangkat Anda. Bingkai kamera dan file gambar tidak pernah diunggah ke server.",
+      "Kode QR dapat berisi tautan berbahaya. Teks yang didekode hanya ditampilkan sebagai teks — tidak ada yang dibuka secara otomatis. Jika itu tautan, periksa alamatnya dengan cermat dan buka hanya jika Anda mempercayainya.",
+      "Kamera hanya digunakan saat pemindaian aktif, dan setiap trek dihentikan saat Anda menekan Hentikan atau meninggalkan halaman.",
+    ],
+    faq: [
+      {
+        q: "Kamera tidak mau menyala. Apa yang harus saya periksa?",
+        a: "Akses kamera memerlukan halaman yang aman (HTTPS) dan izin Anda. Periksa pengaturan situs browser, dan pastikan tidak ada aplikasi lain yang menggunakan kamera. Anda selalu dapat menggunakan mode file gambar.",
+      },
+      {
+        q: "Bisakah membaca kode QR dari tangkapan layar?",
+        a: "Ya. Gunakan mode file gambar dan pilih tangkapan layar. Gambar yang lebih besar dan tajam didekode dengan lebih andal.",
+      },
+      {
+        q: "Apa yang terjadi dengan kode QR Wi-Fi atau telepon?",
+        a: "Kontennya ditampilkan sebagai teks biasa (misalnya payload WIFI:). Halaman ini tidak terhubung ke jaringan atau melakukan panggilan untuk Anda.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <QrScanner client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </Fragment>
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <Fragment>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </Fragment>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

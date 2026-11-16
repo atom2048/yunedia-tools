@@ -1,0 +1,153 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TextToSpeechTool from "../TextToSpeech";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("text-to-speech")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: ["Type or paste the text you want to hear.", "Optionally choose a voice and adjust speed and pitch.", "Press Speak. You can pause, resume and stop at any time."],
+    notes: ["Speech uses the voices built into your device and browser (speechSynthesis). The available voices, languages and quality differ by device, and this page adds no voices of its own. Your text is passed to the speech engine on this device and is not sent to this site's server, although some browser voices are provided by an OS-level online service."],
+    faq: [
+      { q: "Why is the voice list empty?", a: "Some browsers load voices a moment after the page opens; waiting a few seconds usually fills the list. If it stays empty, the device may have no speech voices installed." },
+      { q: "Can it read long texts?", a: "Some browsers have a known limit where very long utterances stop partway. Splitting long texts into paragraphs makes playback more reliable." },
+    ],
+  },
+  ja: {
+    howto: ["テキストを入力または貼り付ける。", "必要に応じて音声・速度・ピッチを選ぶ。", "「読み上げ」を押す。一時停止・再開・停止もできる。"],
+    notes: ["読み上げには端末とブラウザが持つ音声合成（speechSynthesis）を使う。利用できる音声の種類・言語・品質は端末ごとに異なり、このページが音声を追加することはない。テキストはこの端末上の音声エンジンに渡され、このサイトのサーバーには送信されない（ただし一部のブラウザ音声は OS 側のオンラインサービスを使う場合がある）。"],
+    faq: [
+      { q: "音声のリストが空なのはなぜ？", a: "ブラウザによっては音声の読み込みに少し時間がかかる。数秒待つと表示されることが多い。それでも空の場合は、その端末に音声合成の音声がインストールされていない可能性がある。" },
+      { q: "長い文章でも読み上げられる？", a: "ブラウザによっては長い発話が途中で止まる既知の制限がある。長い文章は段落ごとに分けて読み上げると安定する。" },
+    ],
+  },
+  es: {
+    howto: ["Escribe o pega el texto que quieres escuchar.", "Si quieres, elige una voz y ajusta la velocidad y el tono.", "Pulsa Leer. Puedes pausar, reanudar y detener en cualquier momento."],
+    notes: ["La lectura usa las voces integradas en tu dispositivo y navegador (speechSynthesis). Las voces disponibles, los idiomas y la calidad varían según el dispositivo, y esta página no añade voces propias. Tu texto se entrega al motor de voz de este dispositivo y no se envía al servidor de este sitio, aunque algunas voces del navegador las proporciona un servicio en línea del sistema operativo."],
+    faq: [
+      { q: "¿Por qué está vacía la lista de voces?", a: "Algunos navegadores cargan las voces unos instantes después de abrir la página; esperar unos segundos suele completar la lista. Si sigue vacía, es posible que el dispositivo no tenga voces de síntesis instaladas." },
+      { q: "¿Puede leer textos largos?", a: "Algunos navegadores tienen un límite conocido por el que las locuciones muy largas se detienen a mitad. Dividir los textos largos en párrafos hace que la reproducción sea más fiable." },
+    ],
+  },
+  fr: {
+    howto: ["Saisissez ou collez le texte que vous souhaitez entendre.", "Choisissez éventuellement une voix et réglez la vitesse et la hauteur.", "Appuyez sur Lire. Vous pouvez mettre en pause, reprendre et arrêter à tout moment."],
+    notes: ["La lecture utilise les voix intégrées à votre appareil et à votre navigateur (speechSynthesis). Les voix disponibles, les langues et la qualité varient selon l'appareil, et cette page n'ajoute aucune voix. Votre texte est transmis au moteur vocal de cet appareil et n'est pas envoyé au serveur de ce site, bien que certaines voix du navigateur soient fournies par un service en ligne du système d'exploitation."],
+    faq: [
+      { q: "Pourquoi la liste des voix est-elle vide ?", a: "Certains navigateurs chargent les voix quelques instants après l'ouverture de la page ; attendre quelques secondes suffit généralement à remplir la liste. Si elle reste vide, l'appareil n'a peut-être aucune voix de synthèse installée." },
+      { q: "Peut-il lire de longs textes ?", a: "Certains navigateurs ont une limite connue où les énoncés très longs s'arrêtent en cours de route. Découper les longs textes en paragraphes rend la lecture plus fiable." },
+    ],
+  },
+  de: {
+    howto: ["Geben Sie den Text ein oder fügen Sie ihn ein.", "Wählen Sie optional eine Stimme und passen Sie Geschwindigkeit und Tonhöhe an.", "Drücken Sie auf Vorlesen. Sie können jederzeit pausieren, fortsetzen und stoppen."],
+    notes: ["Zum Vorlesen werden die in Gerät und Browser integrierten Stimmen verwendet (speechSynthesis). Verfügbare Stimmen, Sprachen und Qualität unterscheiden sich je nach Gerät, und diese Seite fügt keine eigenen Stimmen hinzu. Ihr Text wird an die Sprach-Engine auf diesem Gerät übergeben und nicht an den Server dieser Website gesendet, auch wenn manche Browserstimmen von einem Online-Dienst des Betriebssystems bereitgestellt werden."],
+    faq: [
+      { q: "Warum ist die Stimmenliste leer?", a: "Manche Browser laden die Stimmen erst kurz nach dem Öffnen der Seite; nach wenigen Sekunden ist die Liste meist gefüllt. Bleibt sie leer, sind auf dem Gerät möglicherweise keine Sprachstimmen installiert." },
+      { q: "Kann es lange Texte vorlesen?", a: "Manche Browser haben eine bekannte Begrenzung, bei der sehr lange Äußerungen mittendrin stoppen. Lange Texte in Absätze aufzuteilen macht die Wiedergabe zuverlässiger." },
+    ],
+  },
+  "pt-BR": {
+    howto: ["Digite ou cole o texto que você quer ouvir.", "Se quiser, escolha uma voz e ajuste a velocidade e o tom.", "Toque em Ler. Você pode pausar, continuar e parar a qualquer momento."],
+    notes: ["A leitura usa as vozes integradas ao seu dispositivo e navegador (speechSynthesis). As vozes disponíveis, os idiomas e a qualidade variam conforme o dispositivo, e esta página não adiciona vozes próprias. Seu texto é entregue ao mecanismo de fala deste dispositivo e não é enviado ao servidor deste site, embora algumas vozes do navegador sejam fornecidas por um serviço online do sistema operacional."],
+    faq: [
+      { q: "Por que a lista de vozes está vazia?", a: "Alguns navegadores carregam as vozes instantes após a abertura da página; esperar alguns segundos costuma preencher a lista. Se continuar vazia, o dispositivo pode não ter vozes de fala instaladas." },
+      { q: "Ele consegue ler textos longos?", a: "Alguns navegadores têm um limite conhecido em que falas muito longas param no meio. Dividir textos longos em parágrafos torna a reprodução mais confiável." },
+    ],
+  },
+  ko: {
+    howto: ["듣고 싶은 텍스트를 입력하거나 붙여넣으세요.", "필요하면 음성을 선택하고 속도와 높낮이를 조절하세요.", "읽기를 누르세요. 언제든 일시 정지, 계속, 정지할 수 있습니다."],
+    notes: ["읽기에는 기기와 브라우저에 내장된 음성(speechSynthesis)을 사용합니다. 사용할 수 있는 음성, 언어, 품질은 기기마다 다르며, 이 페이지는 음성을 따로 추가하지 않습니다. 입력한 텍스트는 이 기기의 음성 엔진에 전달되어 이 사이트의 서버로 전송되지 않지만, 일부 브라우저 음성은 OS 수준의 온라인 서비스에서 제공될 수 있습니다."],
+    faq: [
+      { q: "음성 목록이 비어 있는 이유는 무엇인가요?", a: "일부 브라우저는 페이지를 연 뒤 잠시 후에 음성을 불러옵니다. 몇 초 기다리면 대개 목록이 채워집니다. 그래도 비어 있다면 기기에 음성 합성 음성이 설치되어 있지 않을 수 있습니다." },
+      { q: "긴 텍스트도 읽을 수 있나요?", a: "일부 브라우저에는 매우 긴 발화가 중간에 멈추는 알려진 제한이 있습니다. 긴 텍스트를 단락별로 나누면 재생이 더 안정적입니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: ["输入或粘贴你想听的文本。", "可根据需要选择语音并调整语速和音调。", "点击朗读。随时可以暂停、继续和停止。"],
+    notes: ["朗读使用设备和浏览器内置的语音（speechSynthesis）。可用语音、语言和音质因设备而异，本页面不会添加任何语音。你的文本会交给本设备上的语音引擎处理，不会发送到本站服务器，不过某些浏览器语音由操作系统层面的在线服务提供。"],
+    faq: [
+      { q: "为什么语音列表是空的？", a: "某些浏览器会在页面打开后稍等片刻才加载语音；等待几秒钟通常就能填满列表。如果一直为空，设备上可能没有安装语音合成语音。" },
+      { q: "可以朗读长文本吗？", a: "某些浏览器存在已知限制，过长的朗读会在中途停止。将长文本按段落拆分可让播放更稳定。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: ["輸入或貼上你想聽的文字。", "可視需要選擇語音並調整語速和音調。", "按下朗讀。隨時可以暫停、繼續和停止。"],
+    notes: ["朗讀使用裝置和瀏覽器內建的語音（speechSynthesis）。可用語音、語言和音質因裝置而異，本頁面不會新增任何語音。你的文字會交給本裝置上的語音引擎處理，不會傳送到本站伺服器，不過某些瀏覽器語音由作業系統層級的線上服務提供。"],
+    faq: [
+      { q: "為什麼語音清單是空的？", a: "某些瀏覽器會在頁面開啟後稍等片刻才載入語音；等待幾秒鐘通常就能填滿清單。如果一直為空，裝置上可能沒有安裝語音合成語音。" },
+      { q: "可以朗讀長文字嗎？", a: "某些瀏覽器存在已知限制，過長的朗讀會在中途停止。將長文字按段落拆分可讓播放更穩定。" },
+    ],
+  },
+  hi: {
+    howto: ["वह पाठ लिखें या चिपकाएँ जो आप सुनना चाहते हैं।", "चाहें तो आवाज़ चुनें और गति व पिच समायोजित करें।", "बोलें दबाएँ। आप कभी भी रोक सकते हैं, जारी रख सकते हैं और बंद कर सकते हैं।"],
+    notes: ["पढ़ने के लिए आपके डिवाइस और ब्राउज़र में बनी आवाज़ों (speechSynthesis) का उपयोग होता है। उपलब्ध आवाज़ें, भाषाएँ और गुणवत्ता डिवाइस के अनुसार अलग-अलग होती हैं, और यह पेज अपनी कोई आवाज़ नहीं जोड़ता। आपका पाठ इस डिवाइस के स्पीच इंजन को दिया जाता है और इस साइट के सर्वर पर नहीं भेजा जाता, हालाँकि कुछ ब्राउज़र आवाज़ें OS-स्तर की ऑनलाइन सेवा द्वारा प्रदान की जाती हैं।"],
+    faq: [
+      { q: "आवाज़ों की सूची खाली क्यों है?", a: "कुछ ब्राउज़र पेज खुलने के कुछ क्षण बाद आवाज़ें लोड करते हैं; कुछ सेकंड प्रतीक्षा करने से आमतौर पर सूची भर जाती है। यदि यह खाली रहती है, तो डिवाइस पर कोई स्पीच आवाज़ स्थापित नहीं हो सकती है।" },
+      { q: "क्या यह लंबे पाठ पढ़ सकता है?", a: "कुछ ब्राउज़रों में एक ज्ञात सीमा है जहाँ बहुत लंबे उच्चारण बीच में रुक जाते हैं। लंबे पाठों को अनुच्छेदों में बाँटने से प्लेबैक अधिक विश्वसनीय हो जाता है।" },
+    ],
+  },
+  ar: {
+    howto: ["اكتب أو الصق النص الذي تريد سماعه.", "اختر صوتًا واضبط السرعة ودرجة الصوت إذا أردت.", "اضغط قراءة. يمكنك الإيقاف المؤقت والاستئناف والإيقاف في أي وقت."],
+    notes: ["تستخدم القراءة الأصوات المدمجة في جهازك ومتصفحك (speechSynthesis). تختلف الأصوات واللغات والجودة المتاحة حسب الجهاز، ولا تضيف هذه الصفحة أي أصوات خاصة بها. يُسلَّم نصك إلى محرك الكلام على هذا الجهاز ولا يُرسَل إلى خادم هذا الموقع، وإن كانت بعض أصوات المتصفح توفرها خدمة إلكترونية على مستوى نظام التشغيل."],
+    faq: [
+      { q: "لماذا قائمة الأصوات فارغة؟", a: "تقوم بعض المتصفحات بتحميل الأصوات بعد لحظات من فتح الصفحة؛ وعادةً ما يملأ الانتظار بضع ثوانٍ القائمة. إذا بقيت فارغة، فقد لا تكون هناك أصوات كلام مثبتة على الجهاز." },
+      { q: "هل يمكنه قراءة نصوص طويلة؟", a: "لدى بعض المتصفحات حد معروف تتوقف عنده العبارات الطويلة جدًا في المنتصف. تقسيم النصوص الطويلة إلى فقرات يجعل التشغيل أكثر موثوقية." },
+    ],
+  },
+  id: {
+    howto: ["Ketik atau tempel teks yang ingin Anda dengar.", "Jika mau, pilih suara dan sesuaikan kecepatan serta nada.", "Tekan Bacakan. Anda dapat menjeda, melanjutkan, dan berhenti kapan saja."],
+    notes: ["Pembacaan menggunakan suara bawaan perangkat dan browser Anda (speechSynthesis). Suara, bahasa, dan kualitas yang tersedia berbeda-beda di setiap perangkat, dan halaman ini tidak menambahkan suara sendiri. Teks Anda diserahkan ke mesin ucapan di perangkat ini dan tidak dikirim ke server situs ini, meskipun beberapa suara browser disediakan oleh layanan online tingkat OS."],
+    faq: [
+      { q: "Mengapa daftar suara kosong?", a: "Beberapa browser memuat suara sesaat setelah halaman dibuka; menunggu beberapa detik biasanya akan mengisi daftar. Jika tetap kosong, perangkat mungkin tidak memiliki suara ucapan yang terpasang." },
+      { q: "Bisakah membaca teks panjang?", a: "Beberapa browser memiliki batas yang diketahui di mana ucapan yang sangat panjang berhenti di tengah. Membagi teks panjang menjadi paragraf membuat pemutaran lebih andal." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TextToSpeechTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

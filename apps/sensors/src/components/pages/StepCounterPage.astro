@@ -1,0 +1,113 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import StepCounterTool from "../StepCounter";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("step-counter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  "en": {
+    howto: ["Open this page on your phone, press Start counting and allow motion sensor access.", "Walk with the page open; steps are estimated from the accelerometer.", "Set your step length to also see an estimated distance. Counting stops when the page closes."],
+    notes: ["Steps are estimated with a simple peak detector over the acceleration magnitude (a dynamic threshold plus a 300 ms refractory period). Walking style, how the phone is carried (hand, pocket, bag) and the device model all change the result substantially, and it will not match a dedicated pedometer or fitness tracker. It is an estimate, not a medical or fitness device. Only the daily total number is stored; no motion data is recorded or sent anywhere."],
+    faq: [{ q: "Does it keep counting with the screen off?", a: "No. A browser page cannot keep reading sensors in the background, and on many phones the events stop entirely when the screen locks. There is no way for a web page to work around that." }, { q: "Will it count steps in a car or train?", a: "It can: some vibration patterns look like steps to a simple detector. Pause it while riding in a vehicle." }],
+  },
+  "ja": {
+    howto: ["スマートフォンで開き、「カウント開始」を押してモーションセンサーへのアクセスを許可する。", "ページを開いたまま歩くと、加速度センサーから歩数を推定して数える。", "歩幅を設定すると推定距離も表示される。ページを閉じるとカウントは止まる。"],
+    notes: ["歩数は加速度の大きさに対する単純なピーク検出（動的しきい値＋300ms の不感時間）で推定している。歩き方、端末の持ち方（手・ポケット・バッグ）、端末の機種で結果は大きく変わり、専用歩数計やフィットネストラッカーの値とは一致しない。医療・フィットネス機器ではなく、あくまで目安である。保存されるのは日ごとの合計歩数の数字だけで、モーションデータ自体は記録も送信もされない。"],
+    faq: [{ q: "画面を閉じても数えられる？", a: "数えられない。ブラウザのページはバックグラウンドでセンサーを読み続けられず、多くの端末では画面ロックでイベント自体が止まる。この制約はページ側では回避できない。" }, { q: "車や電車でも増えてしまう？", a: "振動のパターンによっては誤って数えることがある。乗り物に乗る間は一時停止すること。" }],
+  },
+  "es": {
+    howto: ["Abre esta página en tu teléfono, pulsa Empezar a contar y permite el acceso a los sensores de movimiento.", "Camina con la página abierta; los pasos se estiman a partir del acelerómetro.", "Ajusta tu longitud de zancada para ver también una distancia estimada. El conteo se detiene al cerrar la página."],
+    notes: ["Los pasos se estiman con un detector de picos sencillo sobre la magnitud de la aceleración (un umbral dinámico más un periodo refractario de 300 ms). El estilo al caminar, cómo llevas el teléfono (mano, bolsillo, bolso) y el modelo del dispositivo cambian mucho el resultado, y no coincidirá con un podómetro dedicado ni un rastreador de actividad. Es una estimación, no un dispositivo médico ni de fitness. Solo se guarda el número total diario; ningún dato de movimiento se registra ni se envía a ningún sitio."],
+    faq: [{ q: "¿Sigue contando con la pantalla apagada?", a: "No. Una página del navegador no puede seguir leyendo sensores en segundo plano, y en muchos teléfonos los eventos se detienen por completo al bloquearse la pantalla. Una página web no tiene forma de evitarlo." }, { q: "¿Contará pasos en un coche o un tren?", a: "Puede hacerlo: algunos patrones de vibración parecen pasos para un detector sencillo. Ponlo en pausa mientras viajas en un vehículo." }],
+  },
+  "fr": {
+    howto: ["Ouvrez cette page sur votre téléphone, appuyez sur Commencer le comptage et autorisez l'accès aux capteurs de mouvement.", "Marchez avec la page ouverte ; les pas sont estimés à partir de l'accéléromètre.", "Réglez votre longueur de foulée pour voir aussi une distance estimée. Le comptage s'arrête à la fermeture de la page."],
+    notes: ["Les pas sont estimés par un simple détecteur de pics sur l'amplitude de l'accélération (seuil dynamique plus période réfractaire de 300 ms). La façon de marcher, la manière de porter le téléphone (main, poche, sac) et le modèle de l'appareil modifient sensiblement le résultat, qui ne correspondra pas à un podomètre dédié ni à un tracker d'activité. C'est une estimation, pas un dispositif médical ou de fitness. Seul le nombre total quotidien est conservé ; aucune donnée de mouvement n'est enregistrée ni envoyée nulle part."],
+    faq: [{ q: "Continue-t-il à compter écran éteint ?", a: "Non. Une page de navigateur ne peut pas continuer à lire les capteurs en arrière-plan, et sur de nombreux téléphones les événements s'arrêtent complètement lorsque l'écran se verrouille. Une page web ne peut pas contourner cette limite." }, { q: "Comptera-t-il des pas en voiture ou en train ?", a: "C'est possible : certains motifs de vibration ressemblent à des pas pour un détecteur simple. Mettez-le en pause pendant vos trajets." }],
+  },
+  "de": {
+    howto: ["Öffne diese Seite auf deinem Handy, tippe auf Zählen starten und erlaube den Zugriff auf die Bewegungssensoren.", "Gehe mit geöffneter Seite; Schritte werden aus dem Beschleunigungssensor geschätzt.", "Stelle deine Schrittlänge ein, um auch eine geschätzte Strecke zu sehen. Die Zählung stoppt, wenn die Seite geschlossen wird."],
+    notes: ["Schritte werden mit einem einfachen Spitzen-Detektor über dem Betrag der Beschleunigung geschätzt (dynamische Schwelle plus 300 ms Refraktärzeit). Gangart, Trageweise des Handys (Hand, Tasche, Beutel) und Gerätemodell verändern das Ergebnis erheblich, und es stimmt nicht mit einem dedizierten Schrittzähler oder Fitness-Tracker überein. Es ist eine Schätzung, kein Medizin- oder Fitnessgerät. Gespeichert wird nur die tägliche Gesamtzahl; Bewegungsdaten werden weder aufgezeichnet noch irgendwohin gesendet."],
+    faq: [{ q: "Zählt es bei ausgeschaltetem Bildschirm weiter?", a: "Nein. Eine Browserseite kann Sensoren im Hintergrund nicht weiter auslesen, und auf vielen Handys stoppen die Ereignisse bei Bildschirmsperre ganz. Eine Webseite kann das nicht umgehen." }, { q: "Zählt es im Auto oder Zug Schritte?", a: "Das kann passieren: Manche Vibrationsmuster sehen für einen einfachen Detektor wie Schritte aus. Pausiere es während der Fahrt." }],
+  },
+  "pt-BR": {
+    howto: ["Abra esta página no celular, toque em Começar a contar e permita o acesso aos sensores de movimento.", "Ande com a página aberta; os passos são estimados a partir do acelerômetro.", "Defina o comprimento do seu passo para ver também uma distância estimada. A contagem para quando a página fecha."],
+    notes: ["Os passos são estimados com um detector de picos simples sobre a magnitude da aceleração (um limiar dinâmico mais um período refratário de 300 ms). O jeito de andar, como o celular é carregado (mão, bolso, bolsa) e o modelo do aparelho alteram bastante o resultado, e ele não vai coincidir com um pedômetro dedicado ou rastreador fitness. É uma estimativa, não um dispositivo médico ou de fitness. Apenas o número total diário é armazenado; nenhum dado de movimento é registrado ou enviado para lugar algum."],
+    faq: [{ q: "Continua contando com a tela desligada?", a: "Não. Uma página do navegador não consegue continuar lendo sensores em segundo plano, e em muitos celulares os eventos param completamente quando a tela bloqueia. Não há como uma página web contornar isso." }, { q: "Vai contar passos em um carro ou trem?", a: "Pode contar: alguns padrões de vibração parecem passos para um detector simples. Pause durante o trajeto em um veículo." }],
+  },
+  "ko": {
+    howto: ["휴대전화에서 이 페이지를 열고 세기 시작을 누른 뒤 모션 센서 접근을 허용하세요.", "페이지를 열어 둔 채 걸으면 가속도 센서로 걸음을 추정합니다.", "보폭을 설정하면 추정 거리도 볼 수 있습니다. 페이지를 닫으면 세기가 중단됩니다."],
+    notes: ["걸음 수는 가속도 크기에 대한 단순한 피크 검출(동적 임계값 + 300ms 불응기)로 추정합니다. 걷는 방식, 휴대전화 휴대 방법(손, 주머니, 가방), 기기 모델에 따라 결과가 크게 달라지며 전용 만보계나 피트니스 트래커와 일치하지 않습니다. 의료·피트니스 기기가 아닌 추정치입니다. 저장되는 것은 하루 총합 숫자뿐이며 모션 데이터는 기록되거나 어디로도 전송되지 않습니다."],
+    faq: [{ q: "화면을 꺼도 계속 세나요?", a: "아니요. 브라우저 페이지는 백그라운드에서 센서를 계속 읽을 수 없으며, 많은 휴대전화에서는 화면이 잠기면 이벤트 자체가 완전히 중단됩니다. 웹페이지가 이를 우회할 방법은 없습니다." }, { q: "차나 기차에서도 걸음으로 세나요?", a: "그럴 수 있습니다. 일부 진동 패턴은 단순한 검출기에 걸음처럼 보입니다. 차량에 탑승 중에는 일시 정지하세요." }],
+  },
+  "zh-Hans": {
+    howto: ["在手机上打开此页面，点击开始计数并允许访问运动传感器。", "保持页面打开并行走；步数根据加速度计估算。", "设置步长后还可以查看估计距离。关闭页面后计数即停止。"],
+    notes: ["步数通过对加速度大小进行简单的峰值检测来估算（动态阈值加 300 毫秒不应期）。走路方式、手机携带方式（手持、口袋、包里）以及设备型号都会显著改变结果，且不会与专用计步器或健身追踪器的数值一致。这是估计值，不是医疗或健身设备。仅存储每日总步数；不会记录或发送任何运动数据。"],
+    faq: [{ q: "关屏后还会继续计数吗？", a: "不会。浏览器页面无法在后台持续读取传感器，而且在许多手机上，锁屏后事件会完全停止。网页无法绕过这一限制。" }, { q: "在汽车或火车上会误计步数吗？", a: "可能会：某些振动模式在简单的检测器看来就像脚步。乘坐车辆时请暂停。" }],
+  },
+  "zh-Hant": {
+    howto: ["在手機上開啟此頁面，點按開始計數並允許存取運動感應器。", "保持頁面開啟並行走；步數根據加速度計估算。", "設定步長後還可以查看估計距離。關閉頁面後計數即停止。"],
+    notes: ["步數透過對加速度大小進行簡單的峰值偵測來估算（動態閾值加 300 毫秒不反應期）。走路方式、手機攜帶方式（手持、口袋、包包）以及裝置型號都會顯著改變結果，且不會與專用計步器或健身追蹤器的數值一致。這是估計值，不是醫療或健身裝置。僅儲存每日總步數；不會記錄或傳送任何運動資料。"],
+    faq: [{ q: "關閉螢幕後還會繼續計數嗎？", a: "不會。瀏覽器頁面無法在背景持續讀取感應器，而且在許多手機上，鎖定螢幕後事件會完全停止。網頁無法繞過這項限制。" }, { q: "在汽車或火車上會誤計步數嗎？", a: "可能會：某些震動模式在簡單的偵測器看來就像腳步。乘車時請暫停。" }],
+  },
+  "hi": {
+    howto: ["इस पेज को अपने फ़ोन पर खोलें, गिनना शुरू करें दबाएँ और मोशन सेंसर तक पहुँच की अनुमति दें।", "पेज खुला रखकर चलें; कदम एक्सेलेरोमीटर से अनुमानित किए जाते हैं।", "अनुमानित दूरी भी देखने के लिए अपने कदम की लंबाई सेट करें। पेज बंद होते ही गिनती रुक जाती है।"],
+    notes: ["कदम त्वरण के परिमाण पर एक सरल पीक डिटेक्टर (गतिशील थ्रेशोल्ड + 300 ms की अप्रतिक्रिया अवधि) से अनुमानित किए जाते हैं। चलने का तरीका, फ़ोन रखने का तरीका (हाथ, जेब, बैग) और डिवाइस मॉडल परिणाम को काफी बदल देते हैं, और यह किसी समर्पित पेडोमीटर या फ़िटनेस ट्रैकर से मेल नहीं खाएगा। यह एक अनुमान है, चिकित्सा या फ़िटनेस डिवाइस नहीं। केवल दैनिक कुल संख्या संग्रहीत होती है; कोई मोशन डेटा रिकॉर्ड या कहीं भेजा नहीं जाता।"],
+    faq: [{ q: "क्या स्क्रीन बंद होने पर भी गिनती जारी रहती है?", a: "नहीं। ब्राउज़र पेज पृष्ठभूमि में सेंसर पढ़ना जारी नहीं रख सकता, और कई फ़ोनों पर स्क्रीन लॉक होते ही इवेंट पूरी तरह रुक जाते हैं। कोई वेब पेज इसका कोई उपाय नहीं कर सकता।" }, { q: "क्या यह कार या ट्रेन में भी कदम गिनेगा?", a: "गिन सकता है: कुछ कंपन पैटर्न एक सरल डिटेक्टर को कदम जैसे लगते हैं। वाहन में सवारी करते समय इसे रोक दें।" }],
+  },
+  "ar": {
+    howto: ["افتح هذه الصفحة على هاتفك، واضغط بدء العدّ واسمح بالوصول إلى مستشعرات الحركة.", "امشِ مع إبقاء الصفحة مفتوحة؛ تُقدَّر الخطوات من مقياس التسارع.", "عيّن طول خطوتك لترى أيضًا مسافة مقدّرة. يتوقف العدّ عند إغلاق الصفحة."],
+    notes: ["تُقدَّر الخطوات بكاشف قمم بسيط على مقدار التسارع (عتبة ديناميكية بالإضافة إلى فترة امتناع 300 ms). فأسلوب المشي وطريقة حمل الهاتف (اليد أو الجيب أو الحقيبة) وطراز الجهاز كلها تغيّر النتيجة بشكل كبير، ولن تتطابق مع عدّاد خطوات مخصص أو متعقب لياقة. هذا تقدير وليس جهازًا طبيًا أو للياقة. يُحفظ فقط الرقم الإجمالي اليومي؛ ولا تُسجَّل أي بيانات حركة ولا تُرسل إلى أي مكان."],
+    faq: [{ q: "هل يستمر العدّ مع إطفاء الشاشة؟", a: "لا. لا تستطيع صفحة المتصفح الاستمرار في قراءة المستشعرات في الخلفية، وفي كثير من الهواتف تتوقف الأحداث تمامًا عند قفل الشاشة. ولا توجد طريقة لصفحة ويب لتجاوز ذلك." }, { q: "هل سيعدّ خطوات في سيارة أو قطار؟", a: "قد يفعل: بعض أنماط الاهتزاز تبدو كخطوات لكاشف بسيط. أوقفه مؤقتًا أثناء ركوب مركبة." }],
+  },
+  "id": {
+    howto: ["Buka halaman ini di ponsel Anda, tekan Mulai menghitung dan izinkan akses sensor gerak.", "Berjalanlah dengan halaman tetap terbuka; langkah diperkirakan dari akselerometer.", "Atur panjang langkah Anda untuk melihat juga perkiraan jarak. Penghitungan berhenti saat halaman ditutup."],
+    notes: ["Langkah diperkirakan dengan detektor puncak sederhana atas magnitudo akselerasi (ambang dinamis ditambah periode refraktori 300 ms). Gaya berjalan, cara membawa ponsel (tangan, saku, tas), dan model perangkat semuanya mengubah hasil secara signifikan, dan tidak akan cocok dengan pedometer khusus atau pelacak kebugaran. Ini perkiraan, bukan perangkat medis atau kebugaran. Hanya angka total harian yang disimpan; tidak ada data gerak yang direkam atau dikirim ke mana pun."],
+    faq: [{ q: "Apakah tetap menghitung saat layar mati?", a: "Tidak. Halaman browser tidak dapat terus membaca sensor di latar belakang, dan di banyak ponsel peristiwa berhenti sepenuhnya saat layar terkunci. Tidak ada cara bagi halaman web untuk mengatasinya." }, { q: "Apakah akan menghitung langkah di mobil atau kereta?", a: "Bisa saja: beberapa pola getaran terlihat seperti langkah bagi detektor sederhana. Jeda saat naik kendaraan." }],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <StepCounterTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{c.howto.map((t) => <li set:html={t} />)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

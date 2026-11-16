@@ -1,0 +1,297 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VisionCheckTool from "../VisionCheck";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("vision-check")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Color plates: read the number hidden in each circle of dots and type it (6 plates).",
+      "Acuity check: sit at the chosen distance and say which way the E points.",
+      "Treat both results as rough references only, and get a professional examination for anything that matters.",
+    ],
+    notes: [
+      "This page is not a medical diagnosis. The color plates are generated on the spot from dot hues with lightness jitter; their reproduction conditions are fundamentally different from printed professional plates under controlled lighting and inks. Acuity optotype sizes are computed from your screen calibration (or a 96 DPI assumption), and the check stops at 20/25 because smaller letters are only a few pixels tall on typical displays. A good or bad result here cannot conclude anything about your eyes.",
+    ],
+    faq: [
+      {
+        q: "If I cannot see a plate number, do I have a color vision deficiency?",
+        a: "No. Screen color rendering, brightness, room lighting and fatigue all change what you see. Only a professional examination with proper plates can assess color vision.",
+      },
+      {
+        q: "Why does the acuity result differ from my usual vision?",
+        a: "Distance, screen calibration, pixel density and zoom all affect the result. In particular, any browser zoom other than 100% changes the optotype size.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "色覚プレート：ドットの円盤に隠れた数字を読み、入力する（6枚）。",
+      "視力チェック：指定した距離だけ離れ、E の棒が向いている方向を答える。",
+      "どちらも結果は目安としてのみ扱い、気になる場合は眼科で検査を受ける。",
+    ],
+    notes: [
+      "このページは医学的診断ではない。色覚プレートはドットの色相と明度のばらつきでその場で生成しており、印刷された正式なプレート（管理された照明と印刷色）とは再現条件が根本的に異なる。視力チェックの視標サイズは画面校正値（なければ 96 DPI の仮定）から計算しており、画面のピクセル密度の限界から 20/25 までしか扱わない。結果が良くても悪くても、目の状態について何かを結論づけることはできない。",
+    ],
+    faq: [
+      {
+        q: "プレートの数字が見えない＝色覚異常？",
+        a: "そうとは言えない。画面の色再現、明るさ、照明、疲労でも見え方は変わる。判定には専門機関での正式な検査が必要。",
+      },
+      {
+        q: "視力の結果が普段の視力と違うのはなぜ？",
+        a: "距離・画面校正・ピクセル密度・ズーム率がすべて結果に影響する。特にブラウザのズームが 100% でないと視標サイズがずれる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Láminas de color: lee el número oculto en cada círculo de puntos y escríbelo (6 láminas).",
+      "Prueba de agudeza: siéntate a la distancia elegida y di hacia dónde apunta la E.",
+      "Trata ambos resultados solo como referencias aproximadas y hazte un examen profesional para cualquier cosa importante.",
+    ],
+    notes: [
+      "Esta página no es un diagnóstico médico. Las láminas de color se generan al momento a partir de tonalidades de puntos con variación de luminosidad; sus condiciones de reproducción son fundamentalmente diferentes de las láminas profesionales impresas bajo iluminación y tintas controladas. Los tamaños de los optotipos de agudeza se calculan a partir de la calibración de tu pantalla (o una suposición de 96 DPI), y la prueba se detiene en 20/25 porque las letras más pequeñas tienen solo unos pocos píxeles de altura en las pantallas típicas. Un resultado bueno o malo aquí no puede concluir nada sobre tus ojos.",
+    ],
+    faq: [
+      {
+        q: "Si no puedo ver el número de una lámina, ¿tengo una deficiencia de la visión cromática?",
+        a: "No. La reproducción del color de la pantalla, el brillo, la iluminación de la habitación y el cansancio cambian lo que ves. Solo un examen profesional con láminas adecuadas puede evaluar la visión cromática.",
+      },
+      {
+        q: "¿Por qué el resultado de agudeza difiere de mi visión habitual?",
+        a: "La distancia, la calibración de la pantalla, la densidad de píxeles y el zoom afectan al resultado. En particular, cualquier zoom del navegador distinto del 100 % cambia el tamaño del optotipo.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Planches de couleurs : lisez le nombre caché dans chaque cercle de points et saisissez-le (6 planches).",
+      "Test d'acuité : asseyez-vous à la distance choisie et dites vers où pointe le E.",
+      "Traitez les deux résultats comme de simples références approximatives et faites un examen professionnel pour tout ce qui compte.",
+    ],
+    notes: [
+      "Cette page n'est pas un diagnostic médical. Les planches de couleurs sont générées sur place à partir de teintes de points avec une variation de luminosité ; leurs conditions de reproduction sont fondamentalement différentes des planches professionnelles imprimées sous un éclairage et avec des encres contrôlés. Les tailles des optotypes d'acuité sont calculées à partir de l'étalonnage de votre écran (ou d'une hypothèse de 96 DPI), et le test s'arrête à 20/25 car les lettres plus petites ne font que quelques pixels de haut sur les écrans typiques. Un bon ou un mauvais résultat ici ne permet de rien conclure sur vos yeux.",
+    ],
+    faq: [
+      {
+        q: "Si je ne vois pas le nombre d'une planche, ai-je un trouble de la vision des couleurs ?",
+        a: "Non. Le rendu des couleurs de l'écran, la luminosité, l'éclairage de la pièce et la fatigue modifient ce que vous voyez. Seul un examen professionnel avec des planches appropriées peut évaluer la vision des couleurs.",
+      },
+      {
+        q: "Pourquoi le résultat d'acuité diffère-t-il de ma vision habituelle ?",
+        a: "La distance, l'étalonnage de l'écran, la densité de pixels et le zoom influent tous sur le résultat. En particulier, tout zoom du navigateur autre que 100 % modifie la taille de l'optotype.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Farbtafeln: Lesen Sie die in jedem Punktkreis versteckte Zahl und geben Sie sie ein (6 Tafeln).",
+      "Sehschärfetest: Setzen Sie sich in den gewählten Abstand und geben Sie an, in welche Richtung das E zeigt.",
+      "Behandeln Sie beide Ergebnisse nur als grobe Anhaltspunkte und lassen Sie alles Wichtige professionell untersuchen.",
+    ],
+    notes: [
+      "Diese Seite ist keine medizinische Diagnose. Die Farbtafeln werden vor Ort aus Punktfarbtönen mit Helligkeitsschwankungen erzeugt; ihre Wiedergabebedingungen unterscheiden sich grundlegend von gedruckten professionellen Tafeln unter kontrollierter Beleuchtung und Druckfarben. Die Optotypengrößen für die Sehschärfe werden aus Ihrer Bildschirmkalibrierung (oder einer Annahme von 96 DPI) berechnet, und der Test endet bei 20/25, weil kleinere Buchstaben auf typischen Displays nur wenige Pixel hoch sind. Ein gutes oder schlechtes Ergebnis hier erlaubt keinen Rückschluss auf Ihre Augen.",
+    ],
+    faq: [
+      {
+        q: "Habe ich eine Farbsehschwäche, wenn ich eine Tafelzahl nicht erkennen kann?",
+        a: "Nein. Farbwiedergabe des Bildschirms, Helligkeit, Raumbeleuchtung und Müdigkeit verändern alle, was Sie sehen. Nur eine professionelle Untersuchung mit richtigen Tafeln kann das Farbsehen beurteilen.",
+      },
+      {
+        q: "Warum unterscheidet sich das Sehschärfeergebnis von meinem üblichen Sehen?",
+        a: "Abstand, Bildschirmkalibrierung, Pixeldichte und Zoom beeinflussen alle das Ergebnis. Insbesondere verändert jeder Browser-Zoom außer 100 % die Optotypengröße.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Pranchas de cores: leia o número oculto em cada círculo de pontos e digite-o (6 pranchas).",
+      "Teste de acuidade: sente-se na distância escolhida e diga para onde o E aponta.",
+      "Trate ambos os resultados apenas como referências aproximadas e faça um exame profissional para qualquer coisa importante.",
+    ],
+    notes: [
+      "Esta página não é um diagnóstico médico. As pranchas de cores são geradas na hora a partir de tonalidades de pontos com variação de luminosidade; suas condições de reprodução são fundamentalmente diferentes das pranchas profissionais impressas sob iluminação e tintas controladas. Os tamanhos dos optotipos de acuidade são calculados a partir da calibração da sua tela (ou de uma suposição de 96 DPI), e o teste para em 20/25 porque letras menores têm apenas alguns pixels de altura em telas típicas. Um resultado bom ou ruim aqui não pode concluir nada sobre seus olhos.",
+    ],
+    faq: [
+      {
+        q: "Se eu não conseguir ver o número de uma prancha, tenho deficiência na visão de cores?",
+        a: "Não. A reprodução de cores da tela, o brilho, a iluminação do ambiente e o cansaço alteram o que você vê. Somente um exame profissional com pranchas adequadas pode avaliar a visão de cores.",
+      },
+      {
+        q: "Por que o resultado de acuidade difere da minha visão habitual?",
+        a: "Distância, calibração da tela, densidade de pixels e zoom afetam o resultado. Em particular, qualquer zoom do navegador diferente de 100% altera o tamanho do optotipo.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "색각 검사판: 점으로 된 원 안에 숨겨진 숫자를 읽고 입력하세요 (6개).",
+      "시력 검사: 선택한 거리만큼 떨어져 앉아 E가 향하는 방향을 답하세요.",
+      "두 결과 모두 대략적인 참고로만 취급하고, 중요한 사항은 전문가 검사를 받으세요.",
+    ],
+    notes: [
+      "이 페이지는 의학적 진단이 아닙니다. 색각 검사판은 명도 변동을 준 점 색상으로 그 자리에서 생성되며, 통제된 조명과 잉크로 인쇄된 전문 검사판과는 재현 조건이 근본적으로 다릅니다. 시력 시표 크기는 화면 보정값(없으면 96 DPI 가정)으로 계산하며, 더 작은 글자는 일반적인 디스플레이에서 몇 픽셀 높이에 불과하므로 검사는 20/25까지만 다룹니다. 여기서 결과가 좋든 나쁘든 눈 상태에 대해 어떤 결론도 내릴 수 없습니다.",
+    ],
+    faq: [
+      {
+        q: "검사판 숫자가 보이지 않으면 색각 이상인가요?",
+        a: "그렇지 않습니다. 화면 색 재현, 밝기, 실내 조명, 피로 모두 보이는 방식에 영향을 줍니다. 색각을 평가할 수 있는 것은 적절한 검사판을 이용한 전문가 검사뿐입니다.",
+      },
+      {
+        q: "시력 결과가 평소 시력과 다른 이유는 무엇인가요?",
+        a: "거리, 화면 보정, 픽셀 밀도, 확대/축소 모두 결과에 영향을 줍니다. 특히 브라우저 확대/축소가 100%가 아니면 시표 크기가 달라집니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "色觉图版：读出每个圆点圆盘中隐藏的数字并输入（共 6 张）。",
+      "视力检查：坐在所选距离处，说出 E 指向的方向。",
+      "请将两项结果仅作为粗略参考，重要事项请进行专业检查。",
+    ],
+    notes: [
+      "本页不是医学诊断。色觉图版是根据圆点色调并加入明度抖动现场生成的；其再现条件与在受控光线和油墨下印刷的专业图版根本不同。视力视标尺寸根据您的屏幕校准值（或假定 96 DPI）计算，本检查止于 20/25，因为更小的字母在普通显示器上只有几像素高。这里结果的好坏都不能对您的眼睛状况得出任何结论。",
+    ],
+    faq: [
+      {
+        q: "如果我看不到图版上的数字，是不是有色觉缺陷？",
+        a: "不是。屏幕色彩呈现、亮度、室内光线和疲劳都会改变您看到的内容。只有使用正规图版的专业检查才能评估色觉。",
+      },
+      {
+        q: "为什么视力结果与我平时的视力不同？",
+        a: "距离、屏幕校准、像素密度和缩放都会影响结果。尤其是浏览器缩放不是 100% 时，视标尺寸会发生变化。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "色覺圖版：讀出每個圓點圓盤中隱藏的數字並輸入（共 6 張）。",
+      "視力檢查：坐在所選距離處，說出 E 指向的方向。",
+      "請將兩項結果僅作為粗略參考，重要事項請進行專業檢查。",
+    ],
+    notes: [
+      "本頁不是醫學診斷。色覺圖版是根據圓點色調並加入明度抖動現場生成的；其再現條件與在受控光線和油墨下印刷的專業圖版根本不同。視力視標尺寸根據您的螢幕校準值（或假定 96 DPI）計算，本檢查止於 20/25，因為更小的字母在普通顯示器上只有幾像素高。這裡結果的好壞都不能對您的眼睛狀況得出任何結論。",
+    ],
+    faq: [
+      {
+        q: "如果我看不到圖版上的數字，是不是有色覺缺陷？",
+        a: "不是。螢幕色彩呈現、亮度、室內光線和疲勞都會改變您看到的內容。只有使用正規圖版的專業檢查才能評估色覺。",
+      },
+      {
+        q: "為什麼視力結果與我平時的視力不同？",
+        a: "距離、螢幕校準、像素密度和縮放都會影響結果。尤其是瀏覽器縮放不是 100% 時，視標尺寸會發生變化。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "रंग प्लेटें: बिंदुओं के प्रत्येक घेरे में छिपी संख्या पढ़ें और उसे लिखें (6 प्लेटें)।",
+      "तीक्ष्णता जांच: चुनी गई दूरी पर बैठें और बताएं कि E किस ओर इशारा करता है।",
+      "दोनों परिणामों को केवल मोटे संदर्भ के रूप में लें, और किसी भी महत्वपूर्ण बात के लिए पेशेवर जांच करवाएं।",
+    ],
+    notes: [
+      "यह पृष्ठ चिकित्सा निदान नहीं है। रंग प्लेटें बिंदुओं के रंगों में हल्केपन के बदलाव के साथ मौके पर ही बनाई जाती हैं; उनकी पुनरुत्पादन स्थितियां नियंत्रित रोशनी और स्याही में छपी पेशेवर प्लेटों से मूल रूप से भिन्न हैं। तीक्ष्णता ऑप्टोटाइप आकार आपकी स्क्रीन कैलिब्रेशन (या 96 DPI की धारणा) से गणना किए जाते हैं, और जांच 20/25 पर रुक जाती है क्योंकि छोटे अक्षर सामान्य डिस्प्ले पर केवल कुछ पिक्सेल ऊंचे होते हैं। यहां अच्छा या बुरा परिणाम आपकी आंखों के बारे में कुछ भी निष्कर्ष नहीं निकाल सकता।",
+    ],
+    faq: [
+      {
+        q: "यदि मुझे प्लेट का नंबर नहीं दिखता, तो क्या मुझे रंग दृष्टि की कमी है?",
+        a: "नहीं। स्क्रीन पर रंगों का प्रदर्शन, चमक, कमरे की रोशनी और थकान — ये सब बदल देते हैं कि आप क्या देखते हैं। केवल उचित प्लेटों के साथ पेशेवर जांच ही रंग दृष्टि का आकलन कर सकती है।",
+      },
+      {
+        q: "तीक्ष्णता परिणाम मेरी सामान्य दृष्टि से अलग क्यों है?",
+        a: "दूरी, स्क्रीन कैलिब्रेशन, पिक्सेल घनत्व और ज़ूम सभी परिणाम को प्रभावित करते हैं। विशेष रूप से, 100% के अलावा कोई भी ब्राउज़र ज़ूम ऑप्टोटाइप का आकार बदल देता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "لوحات الألوان: اقرأ الرقم المخفي في كل دائرة من النقاط واكتبه (6 لوحات).",
+      "فحص حدة البصر: اجلس على المسافة المختارة وحدّد الاتجاه الذي يشير إليه حرف E.",
+      "تعامل مع كلتا النتيجتين كمرجع تقريبي فقط، وأجرِ فحصًا احترافيًا لأي أمر مهم.",
+    ],
+    notes: [
+      "هذه الصفحة ليست تشخيصًا طبيًا. تُنشأ لوحات الألوان في الحال من درجات ألوان النقاط مع تباين في الإضاءة؛ وظروف إعادة إنتاجها تختلف جذريًا عن اللوحات الاحترافية المطبوعة تحت إضاءة وأحبار مضبوطة. تُحسب أحجام أنماط حدة البصر من معايرة شاشتك (أو افتراض 96 DPI)، ويتوقف الفحص عند 20/25 لأن الأحرف الأصغر لا يزيد ارتفاعها عن بضع بكسلات على الشاشات النموذجية. النتيجة الجيدة أو السيئة هنا لا يمكن أن تستنتج أي شيء عن عينيك.",
+    ],
+    faq: [
+      {
+        q: "إذا لم أستطع رؤية رقم اللوحة، فهل لدي قصور في رؤية الألوان؟",
+        a: "لا. عرض ألوان الشاشة والسطوع وإضاءة الغرفة والتعب كلها تغيّر ما تراه. وحده الفحص الاحترافي بلوحات مناسبة يمكنه تقييم رؤية الألوان.",
+      },
+      {
+        q: "لماذا تختلف نتيجة حدة البصر عن بصري المعتاد؟",
+        a: "تؤثر المسافة ومعايرة الشاشة وكثافة البكسل والتكبير كلها على النتيجة. وعلى وجه الخصوص، أي تكبير للمتصفح غير 100% يغيّر حجم النمط البصري.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pelat warna: baca angka yang tersembunyi di setiap lingkaran titik dan ketik angka tersebut (6 pelat).",
+      "Pemeriksaan ketajaman: duduklah pada jarak yang dipilih dan sebutkan ke arah mana E menunjuk.",
+      "Perlakukan kedua hasil hanya sebagai referensi kasar, dan lakukan pemeriksaan profesional untuk hal apa pun yang penting.",
+    ],
+    notes: [
+      "Halaman ini bukan diagnosis medis. Pelat warna dibuat di tempat dari rona titik dengan variasi kecerahan; kondisi reproduksinya pada dasarnya berbeda dari pelat profesional yang dicetak di bawah pencahayaan dan tinta terkontrol. Ukuran optotipe ketajaman dihitung dari kalibrasi layar Anda (atau asumsi 96 DPI), dan pemeriksaan berhenti pada 20/25 karena huruf yang lebih kecil hanya setinggi beberapa piksel di layar biasa. Hasil baik atau buruk di sini tidak dapat menyimpulkan apa pun tentang mata Anda.",
+    ],
+    faq: [
+      {
+        q: "Jika saya tidak dapat melihat angka pelat, apakah saya memiliki kekurangan penglihatan warna?",
+        a: "Tidak. Rendering warna layar, kecerahan, pencahayaan ruangan, dan kelelahan semuanya mengubah apa yang Anda lihat. Hanya pemeriksaan profesional dengan pelat yang tepat yang dapat menilai penglihatan warna.",
+      },
+      {
+        q: "Mengapa hasil ketajaman berbeda dari penglihatan saya biasanya?",
+        a: "Jarak, kalibrasi layar, kepadatan piksel, dan zoom semuanya memengaruhi hasil. Secara khusus, zoom browser selain 100% akan mengubah ukuran optotipe.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VisionCheckTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

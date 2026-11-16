@@ -1,0 +1,419 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import Translator from "../Translator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("translate")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Choose the source and target languages. Pairs that translate to or from English are supported on-device.",
+      "The first time you use a pair, its translation model (named in the notice above the input) downloads from Hugging Face. After that, your browser loads it from cache.",
+      "Type or paste up to 2,000 characters and press Translate. Longer text is translated sentence by sentence, and line breaks are kept.",
+    ],
+    notes: [
+      "Translation runs entirely on your device with Transformers.js and small OPUS-MT models. Your text is never sent to a server; the only download is the model files themselves.",
+      "Quality is that of small OPUS-MT models and is below large cloud translators, especially for long, idiomatic or technical text. Treat the result as a draft.",
+      "Pairs between two non-English languages (for example Japanese to French) are not offered, because no direct on-device model is loaded for them. Translate via English in two steps instead.",
+    ],
+    faq: [
+      {
+        q: "Why did the first translation take a while?",
+        a: "The model for that language pair (tens of megabytes) has to download once from Hugging Face and start up in WebAssembly. Your browser caches it, so later translations of the same pair start much faster.",
+      },
+      {
+        q: "Does my text leave this device?",
+        a: "No. The model files are downloaded from Hugging Face, but the text you type is translated locally in your browser and is never transmitted anywhere.",
+      },
+      {
+        q: "Why is my language pair not available?",
+        a: "Only pairs to or from English have OPUS-MT models wired up here, because those are the pairs with reliable on-device (ONNX) builds. For other pairs, translate into English first, then from English into the target language.",
+      },
+      {
+        q: "Why does long text sometimes read awkwardly?",
+        a: "OPUS-MT models are small and were trained mostly on single sentences. This page therefore splits long input into sentence-sized chunks and translates them one by one, which keeps each chunk in the models' comfort zone but can lose some flow across sentences.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "翻訳元と翻訳先の言語を選びます。端末内翻訳に対応しているのは、英語とのペアです。",
+      "ペアを初めて使うときは、翻訳モデル（入力欄の上にモデル名を表示します）を Hugging Face からダウンロードします。次回からはブラウザのキャッシュから読み込まれます。",
+      "2,000文字まで入力して「翻訳する」を押します。長いテキストは文ごとに分割して翻訳し、改行は保持されます。",
+    ],
+    notes: [
+      "翻訳は Transformers.js と小型の OPUS-MT モデルで、すべて端末内で実行されます。入力したテキストがサーバーに送信されることはなく、ダウンロードされるのはモデルファイルだけです。",
+      "品質は小型の OPUS-MT モデル相応で、大規模なクラウド翻訳より劣ります。特に長文・慣用表現・専門用語では差が出るため、結果は下書きとして扱ってください。",
+      "英語以外の言語同士のペア（例：日本語→フランス語）は、直接使える端末内モデルがないため提供していません。英語を経由して2段階で翻訳してください。",
+    ],
+    faq: [
+      {
+        q: "最初の翻訳だけ時間がかかるのはなぜですか？",
+        a: "その言語ペアのモデル（数十MB）を Hugging Face から一度ダウンロードし、WebAssembly で起動する必要があるためです。ブラウザにキャッシュされるので、同じペアの2回目以降は速く始まります。",
+      },
+      {
+        q: "入力したテキストは端末の外に出ますか？",
+        a: "出ません。モデルファイルは Hugging Face から取得しますが、入力したテキストはブラウザ内でローカルに翻訳され、どこにも送信されません。",
+      },
+      {
+        q: "使いたい言語ペアがないのはなぜですか？",
+        a: "端末内で動く ONNX 版が安定して存在するのが英語とのペアの OPUS-MT モデルであるため、ここではそのペアのみを組み込んでいます。他のペアは、まず英語に翻訳し、次に英語から目的の言語に翻訳してください。",
+      },
+      {
+        q: "長文の翻訳がぎこちなくなることがあるのはなぜですか？",
+        a: "OPUS-MT モデルは小型で、主に単文で学習されています。そのためこのページでは長文を文サイズに分割して1つずつ翻訳します。各文はモデルの得意な範囲に収まりますが、文をまたいだ流れは失われる場合があります。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige los idiomas de origen y destino. Los pares que traducen hacia o desde el inglés son compatibles en el dispositivo.",
+      "La primera vez que uses un par, su modelo de traducción (cuyo nombre aparece en el aviso sobre el campo de entrada) se descarga desde Hugging Face. Después, tu navegador lo carga desde la caché.",
+      "Escribe o pega hasta 2,000 caracteres y pulsa Traducir. Los textos más largos se traducen frase por frase y se conservan los saltos de línea.",
+    ],
+    notes: [
+      "La traducción se ejecuta por completo en tu dispositivo con Transformers.js y modelos OPUS-MT pequeños. Tu texto nunca se envía a un servidor; lo único que se descarga son los propios archivos del modelo.",
+      "La calidad es la de los modelos OPUS-MT pequeños y está por debajo de los grandes traductores en la nube, especialmente en textos largos, idiomáticos o técnicos. Trata el resultado como un borrador.",
+      "Los pares entre dos idiomas distintos del inglés (por ejemplo, de japonés a francés) no se ofrecen, porque no se carga ningún modelo directo en el dispositivo para ellos. Traduce pasando por el inglés en dos pasos.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué tardó un poco la primera traducción?",
+        a: "El modelo de ese par de idiomas (decenas de megabytes) tiene que descargarse una vez desde Hugging Face e iniciarse en WebAssembly. Tu navegador lo guarda en caché, por lo que las traducciones posteriores del mismo par empiezan mucho más rápido.",
+      },
+      {
+        q: "¿Sale mi texto de este dispositivo?",
+        a: "No. Los archivos del modelo se descargan desde Hugging Face, pero el texto que escribes se traduce localmente en tu navegador y nunca se transmite a ningún sitio.",
+      },
+      {
+        q: "¿Por qué no está disponible mi par de idiomas?",
+        a: "Solo los pares hacia o desde el inglés tienen modelos OPUS-MT integrados aquí, porque son los pares con versiones fiables para el dispositivo (ONNX). Para otros pares, traduce primero al inglés y luego del inglés al idioma de destino.",
+      },
+      {
+        q: "¿Por qué un texto largo a veces se lee de forma extraña?",
+        a: "Los modelos OPUS-MT son pequeños y se entrenaron principalmente con frases individuales. Por eso, esta página divide las entradas largas en fragmentos del tamaño de una frase y los traduce uno por uno, lo que mantiene cada fragmento dentro de la zona de confort de los modelos, pero puede hacer que se pierda algo de fluidez entre frases.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez les langues source et cible. Les paires qui traduisent vers ou depuis l'anglais sont prises en charge sur l'appareil.",
+      "La première fois que vous utilisez une paire, son modèle de traduction (dont le nom figure dans l'avis au-dessus du champ de saisie) est téléchargé depuis Hugging Face. Ensuite, votre navigateur le charge depuis le cache.",
+      "Saisissez ou collez jusqu'à 2 000 caractères et appuyez sur Traduire. Les textes plus longs sont traduits phrase par phrase, et les sauts de ligne sont conservés.",
+    ],
+    notes: [
+      "La traduction s'exécute entièrement sur votre appareil avec Transformers.js et de petits modèles OPUS-MT. Votre texte n'est jamais envoyé à un serveur ; le seul téléchargement concerne les fichiers du modèle eux-mêmes.",
+      "La qualité est celle de petits modèles OPUS-MT et reste inférieure à celle des grands traducteurs cloud, surtout pour les textes longs, idiomatiques ou techniques. Considérez le résultat comme un brouillon.",
+      "Les paires entre deux langues autres que l'anglais (par exemple du japonais vers le français) ne sont pas proposées, car aucun modèle direct sur l'appareil n'est chargé pour elles. Traduisez plutôt via l'anglais en deux étapes.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi la première traduction a-t-elle pris un certain temps ?",
+        a: "Le modèle de cette paire de langues (plusieurs dizaines de mégaoctets) doit être téléchargé une fois depuis Hugging Face et démarrer en WebAssembly. Votre navigateur le met en cache, de sorte que les traductions ultérieures de la même paire démarrent beaucoup plus vite.",
+      },
+      {
+        q: "Mon texte quitte-t-il cet appareil ?",
+        a: "Non. Les fichiers du modèle sont téléchargés depuis Hugging Face, mais le texte que vous saisissez est traduit localement dans votre navigateur et n'est jamais transmis où que ce soit.",
+      },
+      {
+        q: "Pourquoi ma paire de langues n'est-elle pas disponible ?",
+        a: "Seules les paires vers ou depuis l'anglais disposent ici de modèles OPUS-MT intégrés, car ce sont les paires avec des versions fiables pour l'appareil (ONNX). Pour les autres paires, traduisez d'abord vers l'anglais, puis de l'anglais vers la langue cible.",
+      },
+      {
+        q: "Pourquoi un texte long semble-t-il parfois maladroit ?",
+        a: "Les modèles OPUS-MT sont petits et ont été entraînés principalement sur des phrases isolées. Cette page divise donc les longues entrées en fragments de la taille d'une phrase et les traduit un par un, ce qui maintient chaque fragment dans la zone de confort des modèles, mais peut faire perdre un peu de fluidité entre les phrases.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wählen Sie die Ausgangs- und Zielsprache. Paare, die ins Englische oder aus dem Englischen übersetzen, werden auf dem Gerät unterstützt.",
+      "Wenn Sie ein Paar zum ersten Mal verwenden, wird sein Übersetzungsmodell (dessen Name im Hinweis über dem Eingabefeld steht) von Hugging Face heruntergeladen. Danach lädt Ihr Browser es aus dem Cache.",
+      "Geben Sie bis zu 2.000 Zeichen ein oder fügen Sie sie ein und drücken Sie auf Übersetzen. Längere Texte werden Satz für Satz übersetzt, und Zeilenumbrüche bleiben erhalten.",
+    ],
+    notes: [
+      "Die Übersetzung läuft vollständig auf Ihrem Gerät mit Transformers.js und kleinen OPUS-MT-Modellen. Ihr Text wird niemals an einen Server gesendet; heruntergeladen werden nur die Modelldateien selbst.",
+      "Die Qualität entspricht der kleiner OPUS-MT-Modelle und liegt unter der großer Cloud-Übersetzer, insbesondere bei langen, idiomatischen oder technischen Texten. Betrachten Sie das Ergebnis als Entwurf.",
+      "Paare zwischen zwei Nicht-Englisch-Sprachen (zum Beispiel Japanisch nach Französisch) werden nicht angeboten, weil für sie kein direktes Modell auf dem Gerät geladen wird. Übersetzen Sie stattdessen in zwei Schritten über Englisch.",
+    ],
+    faq: [
+      {
+        q: "Warum hat die erste Übersetzung eine Weile gedauert?",
+        a: "Das Modell für dieses Sprachpaar (mehrere Dutzend Megabyte) muss einmal von Hugging Face heruntergeladen und in WebAssembly gestartet werden. Ihr Browser speichert es im Cache, sodass spätere Übersetzungen desselben Paares viel schneller starten.",
+      },
+      {
+        q: "Verlässt mein Text dieses Gerät?",
+        a: "Nein. Die Modelldateien werden von Hugging Face heruntergeladen, aber der von Ihnen eingegebene Text wird lokal in Ihrem Browser übersetzt und niemals irgendwohin übertragen.",
+      },
+      {
+        q: "Warum ist mein Sprachpaar nicht verfügbar?",
+        a: "Nur Paare ins Englische oder aus dem Englischen haben hier OPUS-MT-Modelle eingebunden, weil dies die Paare mit zuverlässigen On-Device-Versionen (ONNX) sind. Übersetzen Sie bei anderen Paaren zuerst ins Englische und dann vom Englischen in die Zielsprache.",
+      },
+      {
+        q: "Warum liest sich langer Text manchmal holprig?",
+        a: "OPUS-MT-Modelle sind klein und wurden hauptsächlich mit einzelnen Sätzen trainiert. Diese Seite teilt lange Eingaben daher in satzgroße Abschnitte und übersetzt sie einzeln, wodurch jeder Abschnitt im Wohlfühlbereich der Modelle bleibt, aber etwas Fluss zwischen den Sätzen verloren gehen kann.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha os idiomas de origem e de destino. Pares que traduzem para ou do inglês são compatíveis no dispositivo.",
+      "Na primeira vez que você usa um par, o modelo de tradução dele (cujo nome aparece no aviso acima do campo de entrada) é baixado do Hugging Face. Depois disso, seu navegador o carrega do cache.",
+      "Digite ou cole até 2.000 caracteres e pressione Traduzir. Textos mais longos são traduzidos frase por frase, e as quebras de linha são mantidas.",
+    ],
+    notes: [
+      "A tradução é executada inteiramente no seu dispositivo com Transformers.js e modelos OPUS-MT pequenos. Seu texto nunca é enviado a um servidor; o único download são os próprios arquivos do modelo.",
+      "A qualidade é a de modelos OPUS-MT pequenos e fica abaixo da de grandes tradutores em nuvem, especialmente em textos longos, idiomáticos ou técnicos. Trate o resultado como um rascunho.",
+      "Pares entre dois idiomas que não são o inglês (por exemplo, de japonês para francês) não são oferecidos, porque nenhum modelo direto no dispositivo é carregado para eles. Em vez disso, traduza passando pelo inglês em duas etapas.",
+    ],
+    faq: [
+      {
+        q: "Por que a primeira tradução demorou um pouco?",
+        a: "O modelo desse par de idiomas (dezenas de megabytes) precisa ser baixado uma vez do Hugging Face e iniciado em WebAssembly. Seu navegador o armazena em cache, então traduções posteriores do mesmo par começam muito mais rápido.",
+      },
+      {
+        q: "Meu texto sai deste dispositivo?",
+        a: "Não. Os arquivos do modelo são baixados do Hugging Face, mas o texto que você digita é traduzido localmente no seu navegador e nunca é transmitido para lugar nenhum.",
+      },
+      {
+        q: "Por que meu par de idiomas não está disponível?",
+        a: "Apenas pares para ou do inglês têm modelos OPUS-MT integrados aqui, porque são os pares com versões confiáveis para o dispositivo (ONNX). Para outros pares, traduza primeiro para o inglês e depois do inglês para o idioma de destino.",
+      },
+      {
+        q: "Por que textos longos às vezes soam estranhos?",
+        a: "Os modelos OPUS-MT são pequenos e foram treinados principalmente com frases isoladas. Por isso, esta página divide entradas longas em trechos do tamanho de uma frase e os traduz um por um, o que mantém cada trecho na zona de conforto dos modelos, mas pode perder um pouco da fluidez entre as frases.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "출발 언어와 도착 언어를 선택하세요. 영어로 또는 영어에서 번역하는 쌍이 기기에서 지원됩니다.",
+      "쌍을 처음 사용할 때는 해당 번역 모델(입력란 위의 안내에 이름이 표시됨)이 Hugging Face에서 다운로드됩니다. 이후에는 브라우저가 캐시에서 불러옵니다.",
+      "최대 2,000자까지 입력하거나 붙여넣고 번역을 누르세요. 긴 텍스트는 문장별로 번역되며 줄바꿈이 유지됩니다.",
+    ],
+    notes: [
+      "번역은 Transformers.js와 소형 OPUS-MT 모델로 전적으로 사용자의 기기에서 실행됩니다. 입력한 텍스트는 서버로 전송되지 않으며, 다운로드되는 것은 모델 파일뿐입니다.",
+      "품질은 소형 OPUS-MT 모델 수준으로 대형 클라우드 번역기보다 낮습니다. 특히 길거나 관용적이거나 기술적인 텍스트에서 차이가 큽니다. 결과는 초안으로 취급하세요.",
+      "영어가 아닌 두 언어 사이의 쌍(예: 일본어에서 프랑스어)은 기기에서 직접 사용할 수 있는 모델이 로드되지 않으므로 제공되지 않습니다. 대신 영어를 거쳐 두 단계로 번역하세요.",
+    ],
+    faq: [
+      {
+        q: "첫 번역이 오래 걸린 이유는 무엇인가요?",
+        a: "해당 언어 쌍의 모델(수십 메가바이트)을 Hugging Face에서 한 번 다운로드하고 WebAssembly로 시작해야 하기 때문입니다. 브라우저에 캐시되므로 같은 쌍의 이후 번역은 훨씬 빠르게 시작됩니다.",
+      },
+      {
+        q: "내 텍스트가 이 기기를 벗어나나요?",
+        a: "아니요. 모델 파일은 Hugging Face에서 다운로드되지만, 입력한 텍스트는 브라우저에서 로컬로 번역되며 어디로도 전송되지 않습니다.",
+      },
+      {
+        q: "내 언어 쌍을 사용할 수 없는 이유는 무엇인가요?",
+        a: "여기에는 영어로 또는 영어에서 번역하는 쌍만 OPUS-MT 모델이 연결되어 있습니다. 이는 기기에서 안정적으로 동작하는(ONNX) 빌드가 있는 쌍이기 때문입니다. 다른 쌍은 먼저 영어로 번역한 뒤 영어에서 대상 언어로 번역하세요.",
+      },
+      {
+        q: "긴 텍스트가 가끔 어색하게 읽히는 이유는 무엇인가요?",
+        a: "OPUS-MT 모델은 작고 주로 단일 문장으로 학습되었습니다. 따라서 이 페이지는 긴 입력을 문장 크기의 조각으로 나누어 하나씩 번역합니다. 각 조각은 모델이 잘 처리하는 범위 안에 머물지만, 문장 사이의 흐름이 다소 손실될 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择源语言和目标语言。支持在设备上翻译与英语互译的语言对。",
+      "首次使用某个语言对时，其翻译模型（名称显示在输入框上方的提示中）会从 Hugging Face 下载。之后，浏览器会从缓存中加载它。",
+      "输入或粘贴最多 2,000 个字符，然后按翻译。较长的文本会逐句翻译，并保留换行符。",
+    ],
+    notes: [
+      "翻译完全在您的设备上使用 Transformers.js 和小型 OPUS-MT 模型运行。您的文本绝不会发送到服务器；唯一下载的是模型文件本身。",
+      "质量为小型 OPUS-MT 模型的水平，低于大型云端翻译器，尤其是在处理长文本、习语或技术文本时。请将结果视为草稿。",
+      "不提供两个非英语语言之间的语言对（例如日语到法语），因为没有为它们加载直接的设备端模型。请改为通过英语分两步翻译。",
+    ],
+    faq: [
+      {
+        q: "为什么第一次翻译花了一些时间？",
+        a: "该语言对的模型（数十兆字节）需要从 Hugging Face 下载一次，并在 WebAssembly 中启动。浏览器会缓存它，因此同一语言对的后续翻译启动速度会快得多。",
+      },
+      {
+        q: "我的文本会离开这台设备吗？",
+        a: "不会。模型文件从 Hugging Face 下载，但您输入的文本在浏览器中本地翻译，绝不会传输到任何地方。",
+      },
+      {
+        q: "为什么我的语言对不可用？",
+        a: "这里仅接入了与英语互译的 OPUS-MT 模型，因为这些语言对具有可靠的设备端 (ONNX) 构建版本。对于其他语言对，请先翻译成英语，再从英语翻译成目标语言。",
+      },
+      {
+        q: "为什么长文本有时读起来很生硬？",
+        a: "OPUS-MT 模型较小，主要是在单个句子上训练的。因此，本页会将长输入拆分为句子大小的片段并逐个翻译，这使每个片段都保持在模型擅长的范围内，但可能会损失一些跨句子的流畅性。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇來源語言和目標語言。支援在裝置上翻譯與英語互譯的語言對。",
+      "首次使用某個語言對時，其翻譯模型（名稱顯示在輸入框上方的提示中）會從 Hugging Face 下載。之後，瀏覽器會從快取中載入它。",
+      "輸入或貼上最多 2,000 個字元，然後按翻譯。較長的文字會逐句翻譯，並保留換行符。",
+    ],
+    notes: [
+      "翻譯完全在您的裝置上使用 Transformers.js 和小型 OPUS-MT 模型執行。您的文字絕不會傳送到伺服器；唯一下載的是模型檔案本身。",
+      "品質為小型 OPUS-MT 模型的水平，低於大型雲端翻譯器，尤其是在處理長文字、慣用語或技術文字時。請將結果視為草稿。",
+      "不提供兩個非英語語言之間的語言對（例如日語到法語），因為沒有為它們載入直接的裝置端模型。請改為透過英語分兩步驟翻譯。",
+    ],
+    faq: [
+      {
+        q: "為什麼第一次翻譯花了一些時間？",
+        a: "該語言對的模型（數十 MB）需要從 Hugging Face 下載一次，並在 WebAssembly 中啟動。瀏覽器會快取它，因此同一語言對的後續翻譯啟動速度會快得多。",
+      },
+      {
+        q: "我的文字會離開這台裝置嗎？",
+        a: "不會。模型檔案從 Hugging Face 下載，但您輸入的文字在瀏覽器中本地翻譯，絕不會傳輸到任何地方。",
+      },
+      {
+        q: "為什麼我的語言對不可用？",
+        a: "這裡僅接入了與英語互譯的 OPUS-MT 模型，因為這些語言對具有可靠的裝置端 (ONNX) 建置版本。對於其他語言對，請先翻譯成英語，再從英語翻譯成目標語言。",
+      },
+      {
+        q: "為什麼長文字有時讀起來很生硬？",
+        a: "OPUS-MT 模型較小，主要是以單一句子訓練的。因此，本頁會將長輸入拆分為句子大小的片段並逐個翻譯，這使每個片段都保持在模型擅長的範圍內，但可能會損失一些跨句子的流暢性。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "स्रोत और लक्ष्य भाषाएँ चुनें। अंग्रेज़ी से या अंग्रेज़ी में अनुवाद करने वाले जोड़े डिवाइस पर समर्थित हैं।",
+      "जब आप किसी जोड़े का पहली बार उपयोग करते हैं, तो उसका अनुवाद मॉडल (जिसका नाम इनपुट के ऊपर सूचना में दिया गया है) Hugging Face से डाउनलोड होता है। उसके बाद, आपका ब्राउज़र उसे कैश से लोड करता है।",
+      "2,000 वर्ण तक टाइप या पेस्ट करें और अनुवाद करें दबाएँ। लंबे पाठ का अनुवाद वाक्य-दर-वाक्य किया जाता है, और लाइन ब्रेक बने रहते हैं।",
+    ],
+    notes: [
+      "अनुवाद Transformers.js और छोटे OPUS-MT मॉडलों के साथ पूरी तरह आपके डिवाइस पर चलता है। आपका पाठ कभी किसी सर्वर पर नहीं भेजा जाता; केवल मॉडल फ़ाइलें ही डाउनलोड होती हैं।",
+      "गुणवत्ता छोटे OPUS-MT मॉडलों की है और बड़े क्लाउड अनुवादकों से कम है, विशेष रूप से लंबे, मुहावरेदार या तकनीकी पाठ के लिए। परिणाम को एक मसौदे के रूप में मानें।",
+      "दो गैर-अंग्रेज़ी भाषाओं के बीच के जोड़े (उदाहरण के लिए जापानी से फ़्रेंच) पेश नहीं किए जाते, क्योंकि उनके लिए कोई सीधा ऑन-डिवाइस मॉडल लोड नहीं किया गया है। इसके बजाय अंग्रेज़ी के माध्यम से दो चरणों में अनुवाद करें।",
+    ],
+    faq: [
+      {
+        q: "पहले अनुवाद में कुछ समय क्यों लगा?",
+        a: "उस भाषा जोड़े के मॉडल (दसियों मेगाबाइट) को Hugging Face से एक बार डाउनलोड करना होता है और WebAssembly में शुरू करना होता है। आपका ब्राउज़र उसे कैश कर लेता है, इसलिए उसी जोड़े के बाद के अनुवाद बहुत तेज़ी से शुरू होते हैं।",
+      },
+      {
+        q: "क्या मेरा पाठ इस डिवाइस से बाहर जाता है?",
+        a: "नहीं। मॉडल फ़ाइलें Hugging Face से डाउनलोड होती हैं, लेकिन आप जो पाठ टाइप करते हैं उसका अनुवाद आपके ब्राउज़र में स्थानीय रूप से होता है और वह कभी कहीं प्रसारित नहीं होता।",
+      },
+      {
+        q: "मेरा भाषा जोड़ा उपलब्ध क्यों नहीं है?",
+        a: "यहाँ केवल अंग्रेज़ी से या अंग्रेज़ी में अनुवाद वाले जोड़ों के लिए OPUS-MT मॉडल जोड़े गए हैं, क्योंकि ये वे जोड़े हैं जिनके विश्वसनीय ऑन-डिवाइस (ONNX) बिल्ड उपलब्ध हैं। अन्य जोड़ों के लिए, पहले अंग्रेज़ी में अनुवाद करें, फिर अंग्रेज़ी से लक्ष्य भाषा में अनुवाद करें।",
+      },
+      {
+        q: "लंबा पाठ कभी-कभी अटपटा क्यों लगता है?",
+        a: "OPUS-MT मॉडल छोटे हैं और मुख्य रूप से एकल वाक्यों पर प्रशिक्षित किए गए थे। इसलिए यह पृष्ठ लंबे इनपुट को वाक्य-आकार के टुकड़ों में बाँटता है और उन्हें एक-एक करके अनुवाद करता है, जिससे प्रत्येक टुकड़ा मॉडलों के आराम क्षेत्र में रहता है, लेकिन वाक्यों के बीच कुछ प्रवाह खो सकता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر لغتي المصدر والهدف. الأزواج التي تترجم إلى الإنجليزية أو منها مدعومة على الجهاز.",
+      "في أول مرة تستخدم فيها زوجًا، يتم تنزيل نموذج الترجمة الخاص به (المذكور اسمه في الإشعار أعلى حقل الإدخال) من Hugging Face. بعد ذلك، يقوم متصفحك بتحميله من ذاكرة التخزين المؤقت.",
+      "اكتب أو الصق ما يصل إلى 2,000 حرف واضغط على ترجمة. تتم ترجمة النصوص الأطول جملة بجملة، ويتم الاحتفاظ بفواصل الأسطر.",
+    ],
+    notes: [
+      "تعمل الترجمة بالكامل على جهازك باستخدام Transformers.js ونماذج OPUS-MT الصغيرة. لا يتم إرسال نصك أبدًا إلى خادم؛ التنزيل الوحيد هو ملفات النموذج نفسها.",
+      "الجودة هي جودة نماذج OPUS-MT الصغيرة وهي أقل من مترجمات السحابة الكبيرة، خاصة للنصوص الطويلة أو الاصطلاحية أو التقنية. تعامل مع النتيجة كمسودة.",
+      "لا يتم تقديم الأزواج بين لغتين غير الإنجليزية (على سبيل المثال من اليابانية إلى الفرنسية)، لأنه لا يتم تحميل أي نموذج مباشر على الجهاز لها. ترجم عبر الإنجليزية في خطوتين بدلاً من ذلك.",
+    ],
+    faq: [
+      {
+        q: "لماذا استغرقت الترجمة الأولى بعض الوقت؟",
+        a: "يجب تنزيل نموذج زوج اللغة هذا (عشرات الميجابايت) مرة واحدة من Hugging Face وبدء تشغيله في WebAssembly. يقوم متصفحك بتخزينه مؤقتًا، لذا تبدأ الترجمات اللاحقة لنفس الزوج بشكل أسرع بكثير.",
+      },
+      {
+        q: "هل يغادر نصي هذا الجهاز؟",
+        a: "لا. يتم تنزيل ملفات النموذج من Hugging Face، لكن النص الذي تكتبه يُترجم محليًا في متصفحك ولا يُرسل أبدًا إلى أي مكان.",
+      },
+      {
+        q: "لماذا زوج اللغة الخاص بي غير متاح؟",
+        a: "فقط الأزواج إلى الإنجليزية أو منها لديها نماذج OPUS-MT موصولة هنا، لأن هذه هي الأزواج ذات البنيات الموثوقة على الجهاز (ONNX). للأزواج الأخرى، ترجم إلى الإنجليزية أولاً، ثم من الإنجليزية إلى اللغة الهدف.",
+      },
+      {
+        q: "لماذا يبدو النص الطويل أحيانًا غير سلس؟",
+        a: "نماذج OPUS-MT صغيرة وتم تدريبها في الغالب على جمل مفردة. لذلك تقسم هذه الصفحة الإدخال الطويل إلى أجزاء بحجم الجملة وتترجمها واحدًا تلو الآخر، مما يبقي كل جزء في منطقة راحة النماذج لكنه قد يفقد بعض الانسيابية عبر الجمل.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih bahasa sumber dan bahasa target. Pasangan yang menerjemahkan ke atau dari bahasa Inggris didukung di perangkat.",
+      "Pertama kali Anda menggunakan sebuah pasangan, model terjemahannya (yang namanya tercantum dalam pemberitahuan di atas kolom input) diunduh dari Hugging Face. Setelah itu, browser Anda memuatnya dari cache.",
+      "Ketik atau tempel hingga 2.000 karakter dan tekan Terjemahkan. Teks yang lebih panjang diterjemahkan kalimat demi kalimat, dan jeda baris dipertahankan.",
+    ],
+    notes: [
+      "Terjemahan berjalan sepenuhnya di perangkat Anda dengan Transformers.js dan model OPUS-MT kecil. Teks Anda tidak pernah dikirim ke server; satu-satunya unduhan adalah file model itu sendiri.",
+      "Kualitasnya adalah kualitas model OPUS-MT kecil dan berada di bawah penerjemah cloud besar, terutama untuk teks yang panjang, idiomatik, atau teknis. Anggap hasilnya sebagai draf.",
+      "Pasangan antara dua bahasa non-Inggris (misalnya Jepang ke Prancis) tidak ditawarkan, karena tidak ada model langsung di perangkat yang dimuat untuk mereka. Terjemahkan melalui bahasa Inggris dalam dua langkah sebagai gantinya.",
+    ],
+    faq: [
+      {
+        q: "Mengapa terjemahan pertama memakan waktu?",
+        a: "Model untuk pasangan bahasa tersebut (puluhan megabita) harus diunduh sekali dari Hugging Face dan dijalankan di WebAssembly. Browser Anda menyimpannya dalam cache, jadi terjemahan berikutnya untuk pasangan yang sama dimulai jauh lebih cepat.",
+      },
+      {
+        q: "Apakah teks saya meninggalkan perangkat ini?",
+        a: "Tidak. File model diunduh dari Hugging Face, tetapi teks yang Anda ketik diterjemahkan secara lokal di browser Anda dan tidak pernah dikirim ke mana pun.",
+      },
+      {
+        q: "Mengapa pasangan bahasa saya tidak tersedia?",
+        a: "Hanya pasangan ke atau dari bahasa Inggris yang memiliki model OPUS-MT yang terhubung di sini, karena pasangan tersebutlah yang memiliki build di perangkat (ONNX) yang andal. Untuk pasangan lain, terjemahkan ke bahasa Inggris terlebih dahulu, lalu dari bahasa Inggris ke bahasa target.",
+      },
+      {
+        q: "Mengapa teks panjang terkadang terasa kaku?",
+        a: "Model OPUS-MT berukuran kecil dan dilatih sebagian besar pada kalimat tunggal. Oleh karena itu, halaman ini membagi input panjang menjadi potongan seukuran kalimat dan menerjemahkannya satu per satu, yang menjaga setiap potongan dalam zona nyaman model tetapi dapat menghilangkan sebagian alur antar kalimat.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <Translator client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <ul>
+        {c.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </Fragment>
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <Fragment>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </Fragment>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

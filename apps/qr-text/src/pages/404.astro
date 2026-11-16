@@ -1,0 +1,22 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import "../styles.css";
+---
+
+<BaseLayout offline
+  title="Page not found – Yunedia Tools"
+  description="The page you requested could not be found on Yunedia Tools."
+  locale="en"
+  path="/404"
+  site="https://qr.yunedia.com"
+>
+  <h1>Page not found</h1>
+  <p class="yt-muted">
+    The page you requested does not exist. You can browse all tools on the
+    <a href="https://tools.yunedia.com/">Yunedia Tools portal</a>.
+  </p>
+  <p class="yt-muted" lang="ja">
+    お探しのページは見つかりませんでした。ツール一覧は
+    <a href="https://tools.yunedia.com/ja/">Yunedia Tools ポータル</a>からご覧いただけます。
+  </p>
+</BaseLayout>

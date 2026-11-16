@@ -1,0 +1,213 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SoundEffectsTool from "../SoundEffects";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("sound-effects")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Adjust the master volume.",
+      "Press any effect button to play it; each sound is synthesized on the spot.",
+    ],
+    notes: [
+      "Every effect is synthesized in real time with the Web Audio API — no audio files are loaded at all. Beeps and chimes come from oscillators, and the whoosh is filtered noise. There is no download feature, so these sounds cannot be taken as audio files for video editing or other projects.",
+    ],
+    faq: [
+      { q: "Why is there no sound?", a: "Check the device mute switch, the browser tab's mute state and the volume slider. On mobile, silent mode often blocks speaker output." },
+      { q: "Can I record the effects for my own project?", a: "This page has no recording or export feature. You could technically capture playback with the Audio Recorder (audio.yunedia.com), but the quality depends entirely on your setup." },
+    ],
+  },
+  ja: {
+    howto: [
+      "全体の音量を調整する。",
+      "効果音のボタンを押すと、その場で合成された音が再生される。",
+    ],
+    notes: [
+      "効果音はすべて Web Audio API でリアルタイムに合成しており、音声ファイルは一切読み込まない。ビープやチャイムはオシレーター、風切り音はフィルタを通したノイズで作っている。ダウンロード機能はないため、動画編集などに音源ファイルとして使うことはできない。",
+    ],
+    faq: [
+      { q: "音が出ないのはなぜ？", a: "端末の消音設定、ブラウザのタブ消音、音量スライダーを確認すること。モバイルではマナーモード中はスピーカーから音が出ないことがある。" },
+      { q: "効果音を録音して使える？", a: "このページに録音・保存機能はない。録音ツール（audio.yunedia.com）で再生音を録ることは技術的には可能だが、聞き取りやすい形で録れるかは環境に依存する。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Ajusta el volumen principal.",
+      "Pulsa cualquier botón de efecto para reproducirlo; cada sonido se sintetiza al instante.",
+    ],
+    notes: [
+      "Cada efecto se sintetiza en tiempo real con la Web Audio API, sin cargar ningún archivo de audio. Los pitidos y las campanadas provienen de osciladores, y el soplo es ruido filtrado. No hay función de descarga, por lo que estos sonidos no pueden extraerse como archivos de audio para edición de vídeo u otros proyectos.",
+    ],
+    faq: [
+      { q: "¿Por qué no se escucha nada?", a: "Comprueba el interruptor de silencio del dispositivo, el estado de silencio de la pestaña del navegador y el control de volumen. En el móvil, el modo silencioso suele bloquear la salida por el altavoz." },
+      { q: "¿Puedo grabar los efectos para mi propio proyecto?", a: "Esta página no tiene función de grabación ni de exportación. Técnicamente podrías capturar la reproducción con la Grabadora de audio (audio.yunedia.com), pero la calidad depende por completo de tu configuración." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Réglez le volume principal.",
+      "Appuyez sur n'importe quel bouton d'effet pour le lire ; chaque son est synthétisé sur place.",
+    ],
+    notes: [
+      "Chaque effet est synthétisé en temps réel avec la Web Audio API — aucun fichier audio n'est chargé. Les bips et les carillons proviennent d'oscillateurs, et le souffle est un bruit filtré. Il n'y a pas de fonction de téléchargement, ces sons ne peuvent donc pas être récupérés comme fichiers audio pour le montage vidéo ou d'autres projets.",
+    ],
+    faq: [
+      { q: "Pourquoi n'y a-t-il aucun son ?", a: "Vérifiez le commutateur de sourdine de l'appareil, l'état de sourdine de l'onglet du navigateur et le curseur de volume. Sur mobile, le mode silencieux bloque souvent la sortie haut-parleur." },
+      { q: "Puis-je enregistrer les effets pour mon propre projet ?", a: "Cette page n'a aucune fonction d'enregistrement ou d'exportation. Vous pourriez techniquement capturer la lecture avec l'Enregistreur audio (audio.yunedia.com), mais la qualité dépend entièrement de votre installation." },
+    ],
+  },
+  de: {
+    howto: [
+      "Stellen Sie die Gesamtlautstärke ein.",
+      "Drücken Sie eine beliebige Effekt-Schaltfläche, um sie abzuspielen; jeder Klang wird direkt vor Ort synthetisiert.",
+    ],
+    notes: [
+      "Jeder Effekt wird in Echtzeit mit der Web Audio API synthetisiert — es werden überhaupt keine Audiodateien geladen. Pieptöne und Glockenspiele stammen von Oszillatoren, und das Sausen ist gefiltertes Rauschen. Es gibt keine Download-Funktion, daher können diese Klänge nicht als Audiodateien für Videobearbeitung oder andere Projekte übernommen werden.",
+    ],
+    faq: [
+      { q: "Warum ist kein Ton zu hören?", a: "Prüfen Sie den Stummschalter des Geräts, den Stumm-Status des Browser-Tabs und den Lautstärkeregler. Auf Mobilgeräten blockiert der Lautlos-Modus oft die Lautsprecherausgabe." },
+      { q: "Kann ich die Effekte für mein eigenes Projekt aufnehmen?", a: "Diese Seite hat keine Aufnahme- oder Exportfunktion. Sie könnten die Wiedergabe technisch mit dem Audio-Rekorder (audio.yunedia.com) aufnehmen, aber die Qualität hängt vollständig von Ihrem Setup ab." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Ajuste o volume principal.",
+      "Pressione qualquer botão de efeito para reproduzi-lo; cada som é sintetizado na hora.",
+    ],
+    notes: [
+      "Cada efeito é sintetizado em tempo real com a Web Audio API — nenhum arquivo de áudio é carregado. Bipes e sinos vêm de osciladores, e o sopro é ruído filtrado. Não há recurso de download, portanto esses sons não podem ser extraídos como arquivos de áudio para edição de vídeo ou outros projetos.",
+    ],
+    faq: [
+      { q: "Por que não há som?", a: "Verifique a chave de silêncio do dispositivo, o estado de silêncio da guia do navegador e o controle de volume. No celular, o modo silencioso costuma bloquear a saída pelo alto-falante." },
+      { q: "Posso gravar os efeitos para meu próprio projeto?", a: "Esta página não tem recurso de gravação ou exportação. Tecnicamente, você poderia capturar a reprodução com o Gravador de Áudio (audio.yunedia.com), mas a qualidade depende inteiramente da sua configuração." },
+    ],
+  },
+  ko: {
+    howto: [
+      "전체 볼륨을 조정하세요.",
+      "효과 버튼을 누르면 재생됩니다. 각 소리는 그 자리에서 합성됩니다.",
+    ],
+    notes: [
+      "모든 효과음은 Web Audio API로 실시간 합성되며, 오디오 파일은 전혀 불러오지 않습니다. 비프음과 차임은 오실레이터로, 바람 소리는 필터를 거친 노이즈로 만듭니다. 다운로드 기능이 없으므로 이 소리들을 동영상 편집 등 다른 프로젝트용 오디오 파일로 가져갈 수는 없습니다.",
+    ],
+    faq: [
+      { q: "소리가 나지 않는 이유는 무엇인가요?", a: "기기의 음소거 스위치, 브라우저 탭의 음소거 상태, 볼륨 슬라이더를 확인하세요. 모바일에서는 무음 모드가 스피커 출력을 차단하는 경우가 많습니다." },
+      { q: "효과음을 녹음해서 제 프로젝트에 사용할 수 있나요?", a: "이 페이지에는 녹음이나 내보내기 기능이 없습니다. 오디오 레코더(audio.yunedia.com)로 재생 소리를 캡처하는 것은 기술적으로 가능하지만, 품질은 전적으로 사용 환경에 달려 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "调整主音量。",
+      "按下任意音效按钮即可播放；每个声音都是现场合成的。",
+    ],
+    notes: [
+      "每个音效都使用 Web Audio API 实时合成——完全不加载任何音频文件。哔声和铃声来自振荡器，呼啸声是经过滤波的噪声。没有下载功能，因此这些声音无法作为音频文件用于视频编辑或其他项目。",
+    ],
+    faq: [
+      { q: "为什么没有声音？", a: "请检查设备的静音开关、浏览器标签页的静音状态和音量滑块。在移动设备上，静音模式通常会阻止扬声器输出。" },
+      { q: "我可以录制这些音效用于自己的项目吗？", a: "本页面没有录制或导出功能。您在技术上可以使用录音工具（audio.yunedia.com）捕获播放声音，但质量完全取决于您的设备环境。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "調整主音量。",
+      "按下任意音效按鈕即可播放；每個聲音都是現場合成的。",
+    ],
+    notes: [
+      "每個音效都使用 Web Audio API 即時合成——完全不載入任何音訊檔案。嗶聲和鈴聲來自振盪器，呼嘯聲是經過濾波的雜訊。沒有下載功能，因此這些聲音無法作為音訊檔案用於影片編輯或其他專案。",
+    ],
+    faq: [
+      { q: "為什麼沒有聲音？", a: "請檢查裝置的靜音開關、瀏覽器分頁的靜音狀態和音量滑桿。在行動裝置上，靜音模式通常會阻止喇叭輸出。" },
+      { q: "我可以錄製這些音效用於自己的專案嗎？", a: "本頁面沒有錄製或匯出功能。您在技術上可以使用錄音工具（audio.yunedia.com）擷取播放聲音，但品質完全取決於您的裝置環境。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "मुख्य वॉल्यूम समायोजित करें।",
+      "किसी भी प्रभाव बटन को दबाकर उसे चलाएँ; प्रत्येक ध्वनि मौके पर ही संश्लेषित की जाती है।",
+    ],
+    notes: [
+      "प्रत्येक प्रभाव Web Audio API के साथ वास्तविक समय में संश्लेषित किया जाता है — कोई ऑडियो फ़ाइल बिल्कुल भी लोड नहीं होती। बीप और झंकार ऑसिलेटर से आती हैं, और सरसराहट फ़िल्टर किया गया शोर है। कोई डाउनलोड सुविधा नहीं है, इसलिए इन ध्वनियों को वीडियो संपादन या अन्य प्रोजेक्ट के लिए ऑडियो फ़ाइल के रूप में नहीं लिया जा सकता।",
+    ],
+    faq: [
+      { q: "ध्वनि क्यों नहीं आ रही है?", a: "डिवाइस का म्यूट स्विच, ब्राउज़र टैब की म्यूट स्थिति और वॉल्यूम स्लाइडर जाँचें। मोबाइल पर, साइलेंट मोड अक्सर स्पीकर आउटपुट को रोक देता है।" },
+      { q: "क्या मैं अपने प्रोजेक्ट के लिए प्रभाव रिकॉर्ड कर सकता हूँ?", a: "इस पेज में कोई रिकॉर्डिंग या निर्यात सुविधा नहीं है। आप तकनीकी रूप से ऑडियो रिकॉर्डर (audio.yunedia.com) से प्लेबैक कैप्चर कर सकते हैं, लेकिन गुणवत्ता पूरी तरह से आपके सेटअप पर निर्भर करती है।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "اضبط مستوى الصوت الرئيسي.",
+      "اضغط على أي زر مؤثر لتشغيله؛ يتم توليف كل صوت على الفور.",
+    ],
+    notes: [
+      "يتم توليف كل مؤثر في الوقت الفعلي باستخدام Web Audio API — لا يتم تحميل أي ملفات صوتية على الإطلاق. تأتي الصافرات والأجراس من المذبذبات، والحفيف عبارة عن ضوضاء مُرشّحة. لا توجد ميزة تنزيل، لذا لا يمكن أخذ هذه الأصوات كملفات صوتية لتحرير الفيديو أو مشاريع أخرى.",
+    ],
+    faq: [
+      { q: "لماذا لا يوجد صوت؟", a: "تحقق من مفتاح كتم الصوت في الجهاز وحالة كتم علامة تبويب المتصفح ومنزلق مستوى الصوت. على الهاتف المحمول، غالبًا ما يحظر الوضع الصامت إخراج الصوت من مكبر الصوت." },
+      { q: "هل يمكنني تسجيل المؤثرات لمشروعي الخاص؟", a: "لا تحتوي هذه الصفحة على ميزة تسجيل أو تصدير. يمكنك تقنيًا التقاط التشغيل باستخدام مسجل الصوت (audio.yunedia.com)، لكن الجودة تعتمد بالكامل على إعداداتك." },
+    ],
+  },
+  id: {
+    howto: [
+      "Sesuaikan volume utama.",
+      "Tekan tombol efek apa pun untuk memutarnya; setiap suara disintesis saat itu juga.",
+    ],
+    notes: [
+      "Setiap efek disintesis secara real time dengan Web Audio API — tidak ada file audio yang dimuat sama sekali. Bip dan lonceng berasal dari osilator, dan desau adalah noise yang difilter. Tidak ada fitur unduhan, jadi suara-suara ini tidak dapat diambil sebagai file audio untuk pengeditan video atau proyek lain.",
+    ],
+    faq: [
+      { q: "Mengapa tidak ada suara?", a: "Periksa sakelar bisu perangkat, status bisu tab browser, dan penggeser volume. Di ponsel, mode senyap sering memblokir keluaran speaker." },
+      { q: "Bisakah saya merekam efek untuk proyek saya sendiri?", a: "Halaman ini tidak memiliki fitur perekaman atau ekspor. Secara teknis Anda dapat menangkap pemutaran dengan Perekam Audio (audio.yunedia.com), tetapi kualitasnya sepenuhnya bergantung pada pengaturan Anda." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SoundEffectsTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

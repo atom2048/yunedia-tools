@@ -1,0 +1,222 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CameraShareTool from "../CameraShare";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("camera-share")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<
+  string,
+  { howto: string[]; notes: string; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "Pick a sharing length, press \"Start camera & create room\" and allow camera access.",
+      "Send the share link (or the room code) to your viewers.",
+      "Viewers who open the link connect automatically and see the video. Up to 4 viewers at once.",
+      "Press \"Stop sharing\" to stop the camera; the room ends after a short grace period.",
+    ],
+    notes: "Video flows peer-to-peer between browsers; this service never records or stores it. Viewers could still record on their own side, so share only with people you trust. As with any peer-to-peer connection, the other party can see your IP address. The camera starts only from the explicit start button and its tracks stop the moment you stop sharing or leave the page. Some network combinations cannot connect directly, because this tool uses STUN only and no TURN relay.",
+    faq: [
+      { q: "Is audio shared too?", a: "Only video is shared. The microphone is never used." },
+      { q: "Do viewers need an account?", a: "No. Anyone with the link or code can watch in a WebRTC-capable browser." },
+    ],
+  },
+  ja: {
+    howto: [
+      "共有時間を選び、「カメラを開始してルームを作成」を押してカメラの使用を許可する。",
+      "表示される共有リンク（またはルームコード）を視聴者に渡す。",
+      "視聴者はリンクを開くと自動で接続し、映像が表示される。同時に最大4人まで。",
+      "「共有を停止」を押すとカメラが止まり、ルームは短い猶予期間の後に終了する。",
+    ],
+    notes: "映像はブラウザ間を直接流れるピアツーピア方式で、このサービスが映像を記録・保存することはない。ただし視聴者は自分の側で録画できるため、信頼できる相手にだけ共有すること。ピアツーピア接続の性質上、相手には自分の IP アドレスが見える。カメラは開始ボタンを押したときにのみ起動し、停止やページ離脱で即座に止まる。NAT の組み合わせによっては直接接続できない場合がある（TURN 中継は提供していない）。",
+    faq: [
+      { q: "音声も共有される？", a: "共有されるのは映像のみ。マイクは使わない。" },
+      { q: "視聴者にアカウントは必要？", a: "不要。リンクかコードがあれば、対応ブラウザでそのまま視聴できる。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige una duración de uso compartido, pulsa «Iniciar la cámara y crear la sala» y permite el acceso a la cámara.",
+      "Envía el enlace para compartir (o el código de la sala) a tus espectadores.",
+      "Los espectadores que abren el enlace se conectan automáticamente y ven el vídeo. Hasta 4 espectadores a la vez.",
+      "Pulsa «Dejar de compartir» para detener la cámara; la sala termina tras un breve periodo de gracia.",
+    ],
+    notes: "El vídeo fluye de igual a igual entre navegadores; este servicio nunca lo graba ni lo almacena. Aun así, los espectadores podrían grabarlo por su cuenta, así que compártelo solo con personas de confianza. Como en cualquier conexión entre pares, la otra persona puede ver tu dirección IP. La cámara se inicia solo desde el botón de inicio explícito y sus pistas se detienen en el momento en que dejas de compartir o sales de la página. Algunas combinaciones de red no pueden conectarse directamente, porque esta herramienta usa solo STUN y ningún relé TURN.",
+    faq: [
+      { q: "¿También se comparte el audio?", a: "Solo se comparte el vídeo. El micrófono nunca se usa." },
+      { q: "¿Los espectadores necesitan una cuenta?", a: "No. Cualquiera que tenga el enlace o el código puede verlo en un navegador compatible con WebRTC." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une durée de partage, appuyez sur « Démarrer la caméra et créer la salle » et autorisez l'accès à la caméra.",
+      "Envoyez le lien de partage (ou le code de la salle) à vos spectateurs.",
+      "Les spectateurs qui ouvrent le lien se connectent automatiquement et voient la vidéo. Jusqu'à 4 spectateurs à la fois.",
+      "Appuyez sur « Arrêter le partage » pour arrêter la caméra ; la salle se termine après un court délai de grâce.",
+    ],
+    notes: "La vidéo transite en pair à pair entre navigateurs ; ce service ne l'enregistre ni ne la stocke jamais. Les spectateurs pourraient toutefois l'enregistrer de leur côté, alors ne partagez qu'avec des personnes de confiance. Comme pour toute connexion pair à pair, l'autre personne peut voir votre adresse IP. La caméra ne démarre qu'à partir du bouton de démarrage explicite et ses pistes s'arrêtent dès que vous cessez le partage ou quittez la page. Certaines combinaisons de réseaux ne peuvent pas se connecter directement, car cet outil utilise uniquement STUN et aucun relais TURN.",
+    faq: [
+      { q: "L'audio est-il partagé aussi ?", a: "Seule la vidéo est partagée. Le microphone n'est jamais utilisé." },
+      { q: "Les spectateurs ont-ils besoin d'un compte ?", a: "Non. Toute personne disposant du lien ou du code peut regarder dans un navigateur compatible WebRTC." },
+    ],
+  },
+  de: {
+    howto: [
+      "Wählen Sie eine Dauer für das Teilen, drücken Sie auf „Kamera starten & Raum erstellen“ und erlauben Sie den Kamerazugriff.",
+      "Senden Sie den Link zum Teilen (oder den Raumcode) an Ihre Zuschauer.",
+      "Zuschauer, die den Link öffnen, werden automatisch verbunden und sehen das Video. Bis zu 4 Zuschauer gleichzeitig.",
+      "Drücken Sie auf „Teilen beenden“, um die Kamera zu stoppen; der Raum endet nach einer kurzen Nachfrist.",
+    ],
+    notes: "Das Video fließt per Peer-to-Peer zwischen den Browsern; dieser Dienst zeichnet es niemals auf und speichert es nicht. Zuschauer könnten es auf ihrer Seite dennoch aufnehmen — teilen Sie daher nur mit Personen, denen Sie vertrauen. Wie bei jeder Peer-to-Peer-Verbindung kann die andere Seite Ihre IP-Adresse sehen. Die Kamera startet nur über die ausdrückliche Start-Schaltfläche, und ihre Spuren stoppen in dem Moment, in dem Sie das Teilen beenden oder die Seite verlassen. Manche Netzwerkkombinationen können sich nicht direkt verbinden, da dieses Tool nur STUN und kein TURN-Relay verwendet.",
+    faq: [
+      { q: "Wird auch Audio geteilt?", a: "Es wird nur Video geteilt. Das Mikrofon wird niemals verwendet." },
+      { q: "Brauchen Zuschauer ein Konto?", a: "Nein. Jeder mit dem Link oder Code kann in einem WebRTC-fähigen Browser zusehen." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma duração de compartilhamento, pressione “Iniciar a câmera e criar a sala” e permita o acesso à câmera.",
+      "Envie o link de compartilhamento (ou o código da sala) aos seus espectadores.",
+      "Os espectadores que abrem o link se conectam automaticamente e veem o vídeo. Até 4 espectadores por vez.",
+      "Pressione “Parar de compartilhar” para parar a câmera; a sala termina após um curto período de tolerância.",
+    ],
+    notes: "O vídeo trafega ponto a ponto entre os navegadores; este serviço nunca o grava nem o armazena. Mesmo assim, os espectadores poderiam gravar do seu lado, então compartilhe apenas com pessoas de confiança. Como em qualquer conexão ponto a ponto, a outra pessoa pode ver seu endereço IP. A câmera só inicia a partir do botão de início explícito e suas faixas param no momento em que você para de compartilhar ou sai da página. Algumas combinações de rede não conseguem se conectar diretamente, porque esta ferramenta usa apenas STUN e nenhum relé TURN.",
+    faq: [
+      { q: "O áudio também é compartilhado?", a: "Apenas o vídeo é compartilhado. O microfone nunca é usado." },
+      { q: "Os espectadores precisam de uma conta?", a: "Não. Qualquer pessoa com o link ou o código pode assistir em um navegador compatível com WebRTC." },
+    ],
+  },
+  ko: {
+    howto: [
+      "공유 시간을 선택하고 '카메라 시작하고 방 만들기'를 누른 뒤 카메라 접근을 허용합니다.",
+      "공유 링크(또는 방 코드)를 시청자에게 보냅니다.",
+      "링크를 연 시청자는 자동으로 연결되어 영상을 봅니다. 동시에 최대 4명까지 가능합니다.",
+      "'공유 중지'를 누르면 카메라가 멈추고, 짧은 유예 기간 후 방이 종료됩니다.",
+    ],
+    notes: "영상은 브라우저 간 P2P로 흐르며, 이 서비스는 영상을 녹화하거나 저장하지 않습니다. 그래도 시청자가 자기 측에서 녹화할 수는 있으므로 신뢰할 수 있는 상대에게만 공유하세요. 모든 P2P 연결과 마찬가지로 상대방이 내 IP 주소를 볼 수 있습니다. 카메라는 명시적인 시작 버튼을 눌렀을 때만 켜지며, 공유를 중지하거나 페이지를 떠나는 순간 트랙이 중지됩니다. 이 도구는 STUN만 사용하고 TURN 중계가 없으므로 일부 네트워크 조합에서는 직접 연결할 수 없습니다.",
+    faq: [
+      { q: "오디오도 공유되나요?", a: "영상만 공유됩니다. 마이크는 절대 사용되지 않습니다." },
+      { q: "시청자에게 계정이 필요한가요?", a: "아니요. 링크나 코드가 있으면 WebRTC를 지원하는 브라우저에서 바로 시청할 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择共享时长，点击“启动摄像头并创建房间”，并允许摄像头访问。",
+      "把共享链接（或房间代码）发给你的观看者。",
+      "观看者打开链接后会自动连接并看到视频。最多可同时有 4 名观看者。",
+      "点击“停止共享”即可停止摄像头；房间会在短暂的宽限期后结束。",
+    ],
+    notes: "视频在浏览器之间以点对点方式流动；本服务从不录制或存储视频。但观看者仍可以在自己一侧录制，因此只应分享给信任的人。与任何点对点连接一样，对方可以看到你的 IP 地址。摄像头只会通过明确的开始按钮启动，一旦停止共享或离开页面，其轨道会立即停止。由于本工具仅使用 STUN 而没有 TURN 中继，某些网络组合无法直接连接。",
+    faq: [
+      { q: "音频也会共享吗？", a: "只共享视频。从不使用麦克风。" },
+      { q: "观看者需要账户吗？", a: "不需要。任何拥有链接或代码的人都可以在支持 WebRTC 的浏览器中观看。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇共享時長，點擊「啟動攝影機並建立房間」，並允許攝影機存取。",
+      "把共享連結（或房間代碼）傳給你的觀看者。",
+      "觀看者開啟連結後會自動連線並看到影片。最多可同時有 4 名觀看者。",
+      "點擊「停止共享」即可停止攝影機；房間會在短暫的寬限期後結束。",
+    ],
+    notes: "影片在瀏覽器之間以點對點方式流動；本服務從不錄製或儲存影片。但觀看者仍可以在自己一側錄製，因此只應分享給信任的人。與任何點對點連線一樣，對方可以看到你的 IP 位址。攝影機只會透過明確的開始按鈕啟動，一旦停止共享或離開頁面，其軌道會立即停止。由於本工具僅使用 STUN 而沒有 TURN 中繼，某些網路組合無法直接連線。",
+    faq: [
+      { q: "音訊也會共享嗎？", a: "只共享影片。從不使用麥克風。" },
+      { q: "觀看者需要帳戶嗎？", a: "不需要。任何擁有連結或代碼的人都可以在支援 WebRTC 的瀏覽器中觀看。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "साझा करने की अवधि चुनें, “कैमरा शुरू करें और रूम बनाएं” दबाएं और कैमरा एक्सेस की अनुमति दें।",
+      "शेयर लिंक (या रूम कोड) अपने दर्शकों को भेजें।",
+      "लिंक खोलने वाले दर्शक अपने आप कनेक्ट हो जाते हैं और वीडियो देखते हैं। एक बार में अधिकतम 4 दर्शक।",
+      "कैमरा रोकने के लिए “साझा करना बंद करें” दबाएं; रूम थोड़ी छूट अवधि के बाद समाप्त हो जाता है।",
+    ],
+    notes: "वीडियो ब्राउज़रों के बीच पीयर-टू-पीयर प्रवाहित होता है; यह सेवा इसे कभी रिकॉर्ड या संग्रहीत नहीं करती। फिर भी दर्शक अपने पक्ष से रिकॉर्ड कर सकते हैं, इसलिए केवल भरोसेमंद लोगों के साथ साझा करें। किसी भी पीयर-टू-पीयर कनेक्शन की तरह, दूसरा पक्ष आपका IP पता देख सकता है। कैमरा केवल स्पष्ट प्रारंभ बटन से शुरू होता है और जैसे ही आप साझा करना बंद करते हैं या पेज छोड़ते हैं, उसके ट्रैक उसी क्षण रुक जाते हैं। कुछ नेटवर्क संयोजन सीधे कनेक्ट नहीं हो सकते, क्योंकि यह टूल केवल STUN का उपयोग करता है और कोई TURN रिले नहीं है।",
+    faq: [
+      { q: "क्या ऑडियो भी साझा होता है?", a: "केवल वीडियो साझा होता है। माइक्रोफ़ोन का कभी उपयोग नहीं होता।" },
+      { q: "क्या दर्शकों को खाता चाहिए?", a: "नहीं। लिंक या कोड वाला कोई भी व्यक्ति WebRTC-सक्षम ब्राउज़र में देख सकता है।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر مدة المشاركة، واضغط على «بدء الكاميرا وإنشاء غرفة» واسمح بالوصول إلى الكاميرا.",
+      "أرسل رابط المشاركة (أو رمز الغرفة) إلى مشاهديك.",
+      "المشاهدون الذين يفتحون الرابط يتصلون تلقائيًا ويرون الفيديو. حتى 4 مشاهدين في وقت واحد.",
+      "اضغط على «إيقاف المشاركة» لإيقاف الكاميرا؛ وتنتهي الغرفة بعد فترة سماح قصيرة.",
+    ],
+    notes: "يتدفق الفيديو نظيرًا إلى نظير بين المتصفحات؛ ولا تسجّله هذه الخدمة ولا تخزّنه أبدًا. ومع ذلك يمكن للمشاهدين التسجيل من جانبهم، لذا شارك فقط مع أشخاص تثق بهم. وكما في أي اتصال نظير إلى نظير، يمكن للطرف الآخر رؤية عنوان IP الخاص بك. لا تعمل الكاميرا إلا من زر البدء الصريح، وتتوقف مساراتها في اللحظة التي تتوقف فيها عن المشاركة أو تغادر الصفحة. لا تستطيع بعض تركيبات الشبكات الاتصال مباشرة، لأن هذه الأداة تستخدم STUN فقط ولا يوجد مرحّل TURN.",
+    faq: [
+      { q: "هل يُشارك الصوت أيضًا؟", a: "يُشارك الفيديو فقط. لا يُستخدم الميكروفون أبدًا." },
+      { q: "هل يحتاج المشاهدون إلى حساب؟", a: "لا. يمكن لأي شخص لديه الرابط أو الرمز المشاهدة في متصفح يدعم WebRTC." },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih durasi berbagi, tekan “Mulai kamera & buat ruangan” dan izinkan akses kamera.",
+      "Kirim tautan berbagi (atau kode ruangan) kepada penonton Anda.",
+      "Penonton yang membuka tautan terhubung secara otomatis dan melihat video. Hingga 4 penonton sekaligus.",
+      "Tekan “Berhenti berbagi” untuk menghentikan kamera; ruangan berakhir setelah masa tenggang singkat.",
+    ],
+    notes: "Video mengalir peer-to-peer di antara browser; layanan ini tidak pernah merekam atau menyimpannya. Namun penonton tetap dapat merekam dari sisi mereka, jadi bagikan hanya kepada orang yang Anda percayai. Seperti koneksi peer-to-peer lainnya, pihak lain dapat melihat alamat IP Anda. Kamera hanya menyala dari tombol mulai yang eksplisit dan track-nya berhenti saat Anda berhenti berbagi atau meninggalkan halaman. Beberapa kombinasi jaringan tidak dapat terhubung langsung, karena alat ini hanya menggunakan STUN dan tanpa relai TURN.",
+    faq: [
+      { q: "Apakah audio juga dibagikan?", a: "Hanya video yang dibagikan. Mikrofon tidak pernah digunakan." },
+      { q: "Apakah penonton memerlukan akun?", a: "Tidak. Siapa pun yang memiliki tautan atau kode dapat menonton di browser yang mendukung WebRTC." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CameraShareTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

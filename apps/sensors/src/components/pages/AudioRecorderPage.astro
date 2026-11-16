@@ -1,0 +1,225 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import AudioRecorderTool from "../AudioRecorder";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("audio-recorder")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Press Start recording and allow microphone access in the browser prompt.",
+      "Press Stop when you are done; you can also pause and resume.",
+      "The recording is saved on this device, where you can play, download or delete it.",
+    ],
+    notes: [
+      "The microphone is used only while recording and is released when you stop. Recordings are stored in this browser's IndexedDB and are never uploaded to a server. The recording format is chosen by your browser (typically WebM/Opus in Chrome, MP4/AAC in Safari), so the page shows the actual format used.",
+    ],
+    faq: [
+      { q: "Can my recordings disappear?", a: "Yes: clearing the browser's site data, or recording in a private/incognito window, removes them. Download anything important and keep it elsewhere." },
+      { q: "What happens in an unsupported browser?", a: "If MediaRecorder is unavailable, the page shows an explanation instead of the recorder controls rather than presenting a UI that cannot work." },
+    ],
+  },
+  ja: {
+    howto: [
+      "「録音を開始」を押して、ブラウザにマイクの使用を許可する。",
+      "話し終えたら「停止」を押す。一時停止と再開もできる。",
+      "録音はこの端末に保存され、一覧から再生・ダウンロード・削除ができる。",
+    ],
+    notes: [
+      "マイクは録音中のみ使われ、停止すると解放される。録音ファイルはこのブラウザの IndexedDB に保存され、サーバーへアップロードされることは一切ない。録音形式はブラウザが決める（Chrome では WebM/Opus、Safari では MP4/AAC が一般的）ため、実際に使われた形式を画面に表示している。",
+    ],
+    faq: [
+      { q: "録音が消えることはある？", a: "ブラウザのサイトデータを削除したり、シークレットモードで使ったりすると録音も消える。大切な録音はダウンロードして別に保管すること。" },
+      { q: "対応していないブラウザではどうなる？", a: "MediaRecorder が使えないブラウザでは、録音ボタンの代わりに対応していない旨の案内を表示する。動くふりをする UI は出さない。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Pulsa Iniciar grabación y permite el acceso al micrófono en el aviso del navegador.",
+      "Pulsa Detener cuando termines; también puedes pausar y reanudar.",
+      "La grabación se guarda en este dispositivo, donde puedes reproducirla, descargarla o eliminarla.",
+    ],
+    notes: [
+      "El micrófono solo se usa mientras grabas y se libera al detener. Las grabaciones se guardan en IndexedDB de este navegador y nunca se suben a un servidor. El formato de grabación lo elige tu navegador (normalmente WebM/Opus en Chrome, MP4/AAC en Safari), por lo que la página muestra el formato real utilizado.",
+    ],
+    faq: [
+      { q: "¿Pueden desaparecer mis grabaciones?", a: "Sí: al borrar los datos del sitio del navegador, o al grabar en una ventana privada/de incógnito, se eliminan. Descarga todo lo importante y guárdalo en otro lugar." },
+      { q: "¿Qué ocurre en un navegador no compatible?", a: "Si MediaRecorder no está disponible, la página muestra una explicación en lugar de los controles de grabación, en vez de presentar una interfaz que no puede funcionar." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Appuyez sur Démarrer l'enregistrement et autorisez l'accès au microphone dans l'invite du navigateur.",
+      "Appuyez sur Arrêter quand vous avez terminé ; vous pouvez aussi mettre en pause et reprendre.",
+      "L'enregistrement est sauvegardé sur cet appareil, où vous pouvez le lire, le télécharger ou le supprimer.",
+    ],
+    notes: [
+      "Le microphone n'est utilisé que pendant l'enregistrement et il est libéré dès que vous arrêtez. Les enregistrements sont stockés dans IndexedDB de ce navigateur et ne sont jamais téléversés vers un serveur. Le format d'enregistrement est choisi par votre navigateur (généralement WebM/Opus dans Chrome, MP4/AAC dans Safari), la page affiche donc le format réellement utilisé.",
+    ],
+    faq: [
+      { q: "Mes enregistrements peuvent-ils disparaître ?", a: "Oui : effacer les données de site du navigateur, ou enregistrer dans une fenêtre privée/de navigation privée, les supprime. Téléchargez tout ce qui est important et conservez-le ailleurs." },
+      { q: "Que se passe-t-il dans un navigateur non pris en charge ?", a: "Si MediaRecorder est indisponible, la page affiche une explication au lieu des commandes d'enregistrement, plutôt que de présenter une interface qui ne peut pas fonctionner." },
+    ],
+  },
+  de: {
+    howto: [
+      "Drücke auf „Aufnahme starten“ und erlaube im Browser-Hinweis den Zugriff auf das Mikrofon.",
+      "Drücke auf Stopp, wenn du fertig bist; du kannst auch pausieren und fortsetzen.",
+      "Die Aufnahme wird auf diesem Gerät gespeichert, wo du sie abspielen, herunterladen oder löschen kannst.",
+    ],
+    notes: [
+      "Das Mikrofon wird nur während der Aufnahme verwendet und beim Stoppen freigegeben. Aufnahmen werden in der IndexedDB dieses Browsers gespeichert und niemals auf einen Server hochgeladen. Das Aufnahmeformat wird von deinem Browser gewählt (typischerweise WebM/Opus in Chrome, MP4/AAC in Safari), daher zeigt die Seite das tatsächlich verwendete Format an.",
+    ],
+    faq: [
+      { q: "Können meine Aufnahmen verschwinden?", a: "Ja: Das Löschen der Website-Daten des Browsers oder das Aufnehmen in einem privaten/Inkognito-Fenster entfernt sie. Lade alles Wichtige herunter und bewahre es woanders auf." },
+      { q: "Was passiert in einem nicht unterstützten Browser?", a: "Wenn MediaRecorder nicht verfügbar ist, zeigt die Seite eine Erklärung statt der Aufnahme-Steuerelemente, statt eine Oberfläche zu präsentieren, die nicht funktionieren kann." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Pressione Iniciar gravação e permita o acesso ao microfone no aviso do navegador.",
+      "Pressione Parar quando terminar; você também pode pausar e retomar.",
+      "A gravação é salva neste dispositivo, onde você pode reproduzi-la, baixá-la ou excluí-la.",
+    ],
+    notes: [
+      "O microfone só é usado durante a gravação e é liberado quando você para. As gravações ficam no IndexedDB deste navegador e nunca são enviadas a um servidor. O formato de gravação é escolhido pelo seu navegador (normalmente WebM/Opus no Chrome, MP4/AAC no Safari), por isso a página mostra o formato real usado.",
+    ],
+    faq: [
+      { q: "Minhas gravações podem desaparecer?", a: "Sim: limpar os dados do site no navegador, ou gravar em uma janela privada/anônima, as remove. Baixe tudo o que for importante e guarde em outro lugar." },
+      { q: "O que acontece em um navegador sem suporte?", a: "Se o MediaRecorder não estiver disponível, a página mostra uma explicação em vez dos controles de gravação, em vez de apresentar uma interface que não pode funcionar." },
+    ],
+  },
+  ko: {
+    howto: [
+      "「녹음 시작」을 누르고 브라우저 안내에서 마이크 사용을 허용하세요.",
+      "다 말했으면 「정지」를 누르세요. 일시 정지와 재개도 가능합니다.",
+      "녹음은 이 기기에 저장되며, 목록에서 재생·다운로드·삭제할 수 있습니다.",
+    ],
+    notes: [
+      "마이크는 녹음 중에만 사용되며 정지하면 해제됩니다. 녹음 파일은 이 브라우저의 IndexedDB에 저장되며 서버로 업로드되는 일은 절대 없습니다. 녹음 형식은 브라우저가 결정하므로(Chrome에서는 WebM/Opus, Safari에서는 MP4/AAC가 일반적), 실제로 사용된 형식을 화면에 표시합니다.",
+    ],
+    faq: [
+      { q: "녹음이 사라질 수 있나요?", a: "브라우저의 사이트 데이터를 삭제하거나 시크릿 모드에서 사용하면 녹음도 사라집니다. 중요한 녹음은 다운로드해 따로 보관하세요." },
+      { q: "지원하지 않는 브라우저에서는 어떻게 되나요?", a: "MediaRecorder를 사용할 수 없는 브라우저에서는 녹음 버튼 대신 지원하지 않는다는 안내를 표시합니다. 동작하는 척하는 UI는 표시하지 않습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击“开始录音”，并在浏览器提示中允许使用麦克风。",
+      "说完后点击“停止”；也可以暂停和继续。",
+      "录音保存在此设备上，您可以在此处播放、下载或删除它。",
+    ],
+    notes: [
+      "麦克风仅在录音期间使用，停止后即释放。录音保存在此浏览器的 IndexedDB 中，绝不会上传到服务器。录音格式由您的浏览器决定（Chrome 中通常为 WebM/Opus，Safari 中通常为 MP4/AAC），因此页面会显示实际使用的格式。",
+    ],
+    faq: [
+      { q: "我的录音会消失吗？", a: "会：清除浏览器的网站数据，或在隐私/无痕窗口中录音，都会将其删除。请下载重要的内容并保存在其他地方。" },
+      { q: "在不支持的浏览器中会怎样？", a: "如果 MediaRecorder 不可用，页面会显示说明而不是录音控件，而不是呈现无法工作的界面。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "按下「開始錄音」，並在瀏覽器提示中允許使用麥克風。",
+      "說完後按下「停止」；也可以暫停和繼續。",
+      "錄音儲存在此裝置上，您可以在此播放、下載或刪除它。",
+    ],
+    notes: [
+      "麥克風僅在錄音期間使用，停止後即釋放。錄音儲存在此瀏覽器的 IndexedDB 中，絕不會上傳到伺服器。錄音格式由您的瀏覽器決定（Chrome 中通常為 WebM/Opus，Safari 中通常為 MP4/AAC），因此頁面會顯示實際使用的格式。",
+    ],
+    faq: [
+      { q: "我的錄音會消失嗎？", a: "會：清除瀏覽器的網站資料，或在私密/無痕視窗中錄音，都會將其刪除。請下載重要的內容並保存在其他地方。" },
+      { q: "在不支援的瀏覽器中會怎樣？", a: "如果 MediaRecorder 無法使用，頁面會顯示說明而不是錄音控件，而不是呈現無法工作的介面。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "रिकॉर्डिंग शुरू करें दबाएँ और ब्राउज़र प्रॉम्प्ट में microphone एक्सेस की अनुमति दें।",
+      "जब आपका काम हो जाए तो बंद करें दबाएँ; आप रोककर फिर जारी भी रख सकते हैं।",
+      "रिकॉर्डिंग इस डिवाइस पर सहेजी जाती है, जहाँ आप उसे चला, डाउनलोड या हटा सकते हैं।",
+    ],
+    notes: [
+      "Microphone का उपयोग केवल रिकॉर्डिंग के दौरान होता है और बंद करते ही उसे छोड़ दिया जाता है। रिकॉर्डिंग इस ब्राउज़र के IndexedDB में संग्रहीत होती हैं और कभी किसी सर्वर पर अपलोड नहीं होतीं। रिकॉर्डिंग फ़ॉर्मेट आपका ब्राउज़र चुनता है (आमतौर पर Chrome में WebM/Opus, Safari में MP4/AAC), इसलिए पेज वास्तविक उपयोग किया गया फ़ॉर्मेट दिखाता है।",
+    ],
+    faq: [
+      { q: "क्या मेरी रिकॉर्डिंग गायब हो सकती हैं?", a: "हाँ: ब्राउज़र का साइट डेटा साफ़ करने, या निजी/गुप्त विंडो में रिकॉर्ड करने से वे हट जाती हैं। महत्वपूर्ण चीज़ें डाउनलोड करके कहीं और रखें।" },
+      { q: "असमर्थित ब्राउज़र में क्या होता है?", a: "यदि MediaRecorder उपलब्ध नहीं है, तो पेज रिकॉर्डर नियंत्रणों के बजाय एक स्पष्टीकरण दिखाता है, बजाय ऐसी इंटरफ़ेस पेश करने के जो काम नहीं कर सकती।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "اضغط على بدء التسجيل واسمح بالوصول إلى microphone في مطالبة المتصفح.",
+      "اضغط على إيقاف عند الانتهاء؛ يمكنك أيضًا الإيقاف المؤقت والاستئناف.",
+      "يُحفظ التسجيل على هذا الجهاز، حيث يمكنك تشغيله أو تنزيله أو حذفه.",
+    ],
+    notes: [
+      "لا يُستخدم microphone إلا أثناء التسجيل ويتم تحريره عند الإيقاف. تُحفظ التسجيلات في IndexedDB الخاص بهذا المتصفح ولا تُرفع أبدًا إلى خادم. يختار متصفحك تنسيق التسجيل (عادة WebM/Opus في Chrome وMP4/AAC في Safari)، لذا تعرض الصفحة التنسيق الفعلي المستخدم.",
+    ],
+    faq: [
+      { q: "هل يمكن أن تختفي تسجيلاتي؟", a: "نعم: يؤدي مسح بيانات الموقع في المتصفح، أو التسجيل في نافذة خاصة/متخفية، إلى إزالتها. نزّل أي شيء مهم واحتفظ به في مكان آخر." },
+      { q: "ماذا يحدث في متصفح غير مدعوم؟", a: "إذا لم يكن MediaRecorder متاحًا، تعرض الصفحة شرحًا بدلاً من عناصر التحكم في التسجيل، بدلاً من تقديم واجهة لا يمكنها العمل." },
+    ],
+  },
+  id: {
+    howto: [
+      "Tekan Mulai merekam dan izinkan akses mikrofon pada prompt browser.",
+      "Tekan Berhenti setelah selesai; Anda juga dapat menjeda dan melanjutkan.",
+      "Rekaman disimpan di perangkat ini, tempat Anda dapat memutar, mengunduh, atau menghapusnya.",
+    ],
+    notes: [
+      "Mikrofon hanya digunakan saat merekam dan dilepas saat Anda berhenti. Rekaman disimpan di IndexedDB browser ini dan tidak pernah diunggah ke server. Format rekaman dipilih oleh browser Anda (biasanya WebM/Opus di Chrome, MP4/AAC di Safari), jadi halaman menampilkan format sebenarnya yang digunakan.",
+    ],
+    faq: [
+      { q: "Bisakah rekaman saya hilang?", a: "Ya: menghapus data situs browser, atau merekam di jendela privat/incognito, akan menghapusnya. Unduh hal penting apa pun dan simpan di tempat lain." },
+      { q: "Apa yang terjadi di browser yang tidak didukung?", a: "Jika MediaRecorder tidak tersedia, halaman menampilkan penjelasan alih-alih kontrol perekam, daripada menyajikan antarmuka yang tidak dapat bekerja." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <AudioRecorderTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

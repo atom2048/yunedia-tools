@@ -1,0 +1,297 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VolumeMeterTool from "../VolumeMeter";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("volume-meter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Press Start measuring and allow microphone access.",
+      "Watch the current level (in dBFS) and the peak-hold value update in real time.",
+      "Press Stop to release the microphone.",
+    ],
+    notes: [
+      "The reading is in dBFS (decibels relative to digital full scale), not the dB SPL (sound pressure level) a sound level meter measures. 0 dBFS only means the digital input is at its maximum; the same sound gives different values on different devices, microphones and gain settings. It cannot tell you how loud a sound is — it is only useful for comparing levels on the same device. Audio is analyzed on your device and is never recorded or sent anywhere.",
+    ],
+    faq: [
+      {
+        q: "Why does a quiet room read around -50 dB?",
+        a: "dBFS measures distance from the digital maximum, so quiet environments normally read as large negative values. Closer to 0 means closer to clipping — it is not a measure of physical loudness.",
+      },
+      {
+        q: "Can this replace a sound level meter?",
+        a: "No. An uncalibrated microphone and a dBFS readout cannot support legal or health-related decisions. Use a calibrated sound level meter for those.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「測定を開始」を押してマイクを許可する。",
+      "現在のレベル（dBFS）とピークホールド値がリアルタイムに表示される。",
+      "「停止」を押すとマイクが解放される。",
+    ],
+    notes: [
+      "表示値は dBFS（フルスケール比デシベル）であり、騒音計が測る dB SPL（音圧レベル）ではない。0 dBFS はデジタル入力の上限という意味でしかなく、同じ音でも端末・マイク・自動ゲイン制御によって値は変わる。騒音の大きさを判断する用途には使えず、同じ端末での相対比較専用である。音声は端末上で解析され、録音も送信もされない。",
+    ],
+    faq: [
+      {
+        q: "静かなのに -50 dB 前後になるのはなぜ？",
+        a: "dBFS はデジタル上限との差を表すため、静かな環境では大きな負の値になるのが正常。0 に近いほど入力が上限に近いという意味で、音の大きさそのものではない。",
+      },
+      {
+        q: "騒音計の代わりに使える？",
+        a: "使えない。校正されていないマイクと dBFS 表示では、法令や健康に関わる判断はできない。必要なら校正済みの騒音計を使うこと。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pulsa Iniciar medición y permite el acceso al micrófono.",
+      "Observa cómo el nivel actual (en dBFS) y el valor de pico retenido se actualizan en tiempo real.",
+      "Pulsa Detener para liberar el micrófono.",
+    ],
+    notes: [
+      "La lectura está en dBFS (decibelios relativos a la escala completa digital), no en el dB SPL (nivel de presión sonora) que mide un sonómetro. 0 dBFS solo significa que la entrada digital está en su máximo; el mismo sonido da valores diferentes en distintos dispositivos, micrófonos y ajustes de ganancia. No puede indicar qué tan fuerte es un sonido: solo sirve para comparar niveles en el mismo dispositivo. El audio se analiza en tu dispositivo y nunca se graba ni se envía a ningún sitio.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué una habitación silenciosa marca alrededor de -50 dB?",
+        a: "dBFS mide la distancia respecto al máximo digital, por lo que los entornos silenciosos normalmente se leen como valores negativos grandes. Cuanto más cerca de 0, más cerca de la saturación: no es una medida de la intensidad física.",
+      },
+      {
+        q: "¿Puede reemplazar a un sonómetro?",
+        a: "No. Un micrófono sin calibrar y una lectura en dBFS no pueden respaldar decisiones legales o relacionadas con la salud. Para eso, usa un sonómetro calibrado.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Appuyez sur Démarrer la mesure et autorisez l'accès au microphone.",
+      "Regardez le niveau actuel (en dBFS) et la valeur de crête maintenue se mettre à jour en temps réel.",
+      "Appuyez sur Arrêter pour libérer le microphone.",
+    ],
+    notes: [
+      "La lecture est en dBFS (décibels par rapport à la pleine échelle numérique), et non en dB SPL (niveau de pression acoustique) que mesure un sonomètre. 0 dBFS signifie seulement que l'entrée numérique est à son maximum ; le même son donne des valeurs différentes selon les appareils, microphones et réglages de gain. Elle ne peut pas indiquer l'intensité d'un son — elle sert uniquement à comparer des niveaux sur le même appareil. L'audio est analysé sur votre appareil et n'est jamais enregistré ni envoyé où que ce soit.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi une pièce silencieuse affiche-t-elle environ -50 dB ?",
+        a: "dBFS mesure la distance par rapport au maximum numérique, les environnements silencieux s'affichent donc normalement comme de grandes valeurs négatives. Plus on est proche de 0, plus on est proche de la saturation — ce n'est pas une mesure de l'intensité physique.",
+      },
+      {
+        q: "Peut-il remplacer un sonomètre ?",
+        a: "Non. Un microphone non calibré et une lecture en dBFS ne peuvent pas justifier des décisions juridiques ou liées à la santé. Utilisez un sonomètre calibré pour cela.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Drücken Sie auf Messung starten und erlauben Sie den Mikrofonzugriff.",
+      "Beobachten Sie, wie sich der aktuelle Pegel (in dBFS) und der gehaltene Spitzenwert in Echtzeit aktualisieren.",
+      "Drücken Sie auf Stopp, um das Mikrofon freizugeben.",
+    ],
+    notes: [
+      "Der Messwert ist in dBFS (Dezibel relativ zum digitalen Vollpegel) angegeben, nicht in dem dB SPL (Schalldruckpegel), den ein Schallpegelmesser misst. 0 dBFS bedeutet nur, dass der digitale Eingang sein Maximum erreicht hat; derselbe Klang ergibt auf verschiedenen Geräten, Mikrofonen und Verstärkungseinstellungen unterschiedliche Werte. Er kann nicht angeben, wie laut ein Geräusch ist — er ist nur zum Vergleichen von Pegeln auf demselben Gerät nützlich. Audio wird auf Ihrem Gerät analysiert und niemals aufgezeichnet oder irgendwohin gesendet.",
+    ],
+    faq: [
+      {
+        q: "Warum zeigt ein ruhiger Raum etwa -50 dB an?",
+        a: "dBFS misst den Abstand zum digitalen Maximum, daher werden ruhige Umgebungen normalerweise als große negative Werte angezeigt. Näher an 0 bedeutet näher an der Übersteuerung — es ist kein Maß für die physikalische Lautstärke.",
+      },
+      {
+        q: "Kann dies einen Schallpegelmesser ersetzen?",
+        a: "Nein. Ein unkalibriertes Mikrofon und eine dBFS-Anzeige können keine rechtlichen oder gesundheitsbezogenen Entscheidungen stützen. Verwenden Sie dafür einen kalibrierten Schallpegelmesser.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Pressione Iniciar medição e permita o acesso ao microfone.",
+      "Veja o nível atual (em dBFS) e o valor de pico retido serem atualizados em tempo real.",
+      "Pressione Parar para liberar o microfone.",
+    ],
+    notes: [
+      "A leitura está em dBFS (decibéis relativos à escala completa digital), não no dB SPL (nível de pressão sonora) que um medidor de nível sonoro mede. 0 dBFS significa apenas que a entrada digital está no máximo; o mesmo som apresenta valores diferentes em dispositivos, microfones e configurações de ganho diferentes. Não pode indicar o quão alto um som é — serve apenas para comparar níveis no mesmo dispositivo. O áudio é analisado no seu dispositivo e nunca é gravado nem enviado para lugar nenhum.",
+    ],
+    faq: [
+      {
+        q: "Por que um ambiente silencioso marca cerca de -50 dB?",
+        a: "O dBFS mede a distância em relação ao máximo digital, portanto ambientes silenciosos normalmente aparecem como valores negativos grandes. Quanto mais perto de 0, mais perto da saturação — não é uma medida de volume físico.",
+      },
+      {
+        q: "Isso pode substituir um medidor de nível sonoro?",
+        a: "Não. Um microfone não calibrado e uma leitura em dBFS não podem embasar decisões legais ou relacionadas à saúde. Use um medidor de nível sonoro calibrado para isso.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "측정 시작을 누르고 마이크를 허용하세요.",
+      "현재 레벨(dBFS)과 피크 홀드 값이 실시간으로 업데이트되는 것을 확인하세요.",
+      "중지를 누르면 마이크가 해제됩니다.",
+    ],
+    notes: [
+      "측정값은 dBFS(디지털 풀 스케일 기준 데시벨)이며, 소음계가 측정하는 dB SPL(음압 레벨)이 아닙니다. 0 dBFS는 디지털 입력이 최대치에 도달했다는 의미일 뿐이며, 같은 소리라도 기기, 마이크, 게인 설정에 따라 값이 달라집니다. 소리가 얼마나 큰지 알려줄 수 없으며, 같은 기기에서 레벨을 비교하는 용도로만 유용합니다. 오디오는 사용자의 기기에서 분석되며 녹음되거나 어디로도 전송되지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "조용한 방인데 왜 약 -50 dB로 표시되나요?",
+        a: "dBFS는 디지털 최대값으로부터의 거리를 측정하므로 조용한 환경에서는 보통 큰 음수 값으로 표시되는 것이 정상입니다. 0에 가까울수록 클리핑에 가깝다는 의미이며, 물리적인 음량의 척도는 아닙니다.",
+      },
+      {
+        q: "소음계를 대체할 수 있나요?",
+        a: "아니요. 보정되지 않은 마이크와 dBFS 측정값으로는 법적 또는 건강 관련 판단을 내릴 수 없습니다. 그런 용도에는 보정된 소음계를 사용하세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击“开始测量”并允许使用麦克风。",
+      "观看当前电平（dBFS）和峰值保持值实时更新。",
+      "点击停止以释放麦克风。",
+    ],
+    notes: [
+      "读数单位为 dBFS（相对于数字满刻度的分贝），而不是声级计测量的 dB SPL（声压级）。0 dBFS 仅表示数字输入已达到最大值；同一声音在不同设备、麦克风和增益设置下会给出不同的值。它无法说明声音有多响——仅适用于在同一设备上比较电平。音频在您的设备上分析，绝不会被录制或发送到任何地方。",
+    ],
+    faq: [
+      {
+        q: "为什么安静的房间读数约为 -50 dB？",
+        a: "dBFS 测量的是与数字最大值之间的距离，因此安静的环境通常会显示为较大的负值。越接近 0 表示越接近削波——它不是物理响度的量度。",
+      },
+      {
+        q: "这能代替声级计吗？",
+        a: "不能。未经校准的麦克风和 dBFS 读数无法支撑法律或健康相关的决策。此类用途请使用经过校准的声级计。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "按下「開始測量」並允許使用麥克風。",
+      "觀看目前電平（dBFS）和峰值保持值即時更新。",
+      "按下停止以釋放麥克風。",
+    ],
+    notes: [
+      "讀數單位為 dBFS（相對於數位滿刻度的分貝），而不是噪音計測量的 dB SPL（聲壓級）。0 dBFS 僅表示數位輸入已達到最大值；同一聲音在不同裝置、麥克風和增益設定下會給出不同的值。它無法說明聲音有多大聲——僅適用於在同一裝置上比較電平。音訊在您的裝置上分析，絕不會被錄製或傳送到任何地方。",
+    ],
+    faq: [
+      {
+        q: "為什麼安靜的房間讀數約為 -50 dB？",
+        a: "dBFS 測量的是與數位最大值之間的距離，因此安靜的環境通常會顯示為較大的負值。越接近 0 表示越接近削波——它不是物理響度的量度。",
+      },
+      {
+        q: "這能代替噪音計嗎？",
+        a: "不能。未經校準的麥克風和 dBFS 讀數無法支撐法律或健康相關的決策。此類用途請使用經過校準的噪音計。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "माप शुरू करें दबाएँ और माइक्रोफ़ोन एक्सेस की अनुमति दें।",
+      "वर्तमान स्तर (dBFS में) और पीक-होल्ड मान को रीयल टाइम में अपडेट होते देखें।",
+      "माइक्रोफ़ोन रिलीज़ करने के लिए रोकें दबाएँ।",
+    ],
+    notes: [
+      "रीडिंग dBFS (डिजिटल फुल स्केल के सापेक्ष डेसिबल) में है, न कि उस dB SPL (ध्वनि दबाव स्तर) में जिसे ध्वनि स्तर मीटर मापता है। 0 dBFS का मतलब केवल इतना है कि डिजिटल इनपुट अपने अधिकतम पर है; एक ही ध्वनि अलग-अलग डिवाइस, माइक्रोफ़ोन और गेन सेटिंग पर अलग-अलग मान देती है। यह नहीं बता सकता कि कोई ध्वनि कितनी तेज़ है — यह केवल एक ही डिवाइस पर स्तरों की तुलना के लिए उपयोगी है। ऑडियो का विश्लेषण आपके डिवाइस पर किया जाता है और इसे कभी रिकॉर्ड या कहीं भेजा नहीं जाता।",
+    ],
+    faq: [
+      {
+        q: "शांत कमरा लगभग -50 dB क्यों दिखाता है?",
+        a: "dBFS डिजिटल अधिकतम से दूरी मापता है, इसलिए शांत वातावरण सामान्यतः बड़े ऋणात्मक मानों के रूप में दिखते हैं। 0 के करीब होने का मतलब है क्लिपिंग के करीब होना — यह भौतिक तीव्रता का माप नहीं है।",
+      },
+      {
+        q: "क्या यह ध्वनि स्तर मीटर की जगह ले सकता है?",
+        a: "नहीं। बिना कैलिब्रेशन वाला माइक्रोफ़ोन और dBFS रीडआउट कानूनी या स्वास्थ्य-संबंधी निर्णयों का समर्थन नहीं कर सकते। उनके लिए कैलिब्रेट किया गया ध्वनि स्तर मीटर उपयोग करें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اضغط على بدء القياس واسمح بالوصول إلى الميكروفون.",
+      "شاهد المستوى الحالي (بوحدة dBFS) وقيمة تثبيت الذروة تتحدثان في الوقت الفعلي.",
+      "اضغط على إيقاف لتحرير الميكروفون.",
+    ],
+    notes: [
+      "القراءة بوحدة dBFS (ديسيبل نسبة إلى المقياس الرقمي الكامل)، وليست dB SPL (مستوى ضغط الصوت) الذي يقيسه مقياس مستوى الصوت. 0 dBFS تعني فقط أن الإدخال الرقمي في حده الأقصى؛ والصوت نفسه يعطي قيمًا مختلفة على أجهزة وميكروفونات وإعدادات كسب مختلفة. لا يمكنها إخبارك بمدى ارتفاع الصوت — إنها مفيدة فقط لمقارنة المستويات على الجهاز نفسه. يتم تحليل الصوت على جهازك ولا يتم تسجيله أو إرساله إلى أي مكان أبدًا.",
+    ],
+    faq: [
+      {
+        q: "لماذا تقرأ الغرفة الهادئة حوالي -50 dB؟",
+        a: "تقيس dBFS المسافة من الحد الأقصى الرقمي، لذا تظهر البيئات الهادئة عادةً كقيم سالبة كبيرة. الاقتراب من 0 يعني الاقتراب من القص — إنها ليست مقياسًا للارتفاع الفعلي.",
+      },
+      {
+        q: "هل يمكن أن يحل هذا محل مقياس مستوى الصوت؟",
+        a: "لا. لا يمكن لميكروفون غير معاير وقراءة dBFS أن يدعما قرارات قانونية أو متعلقة بالصحة. استخدم مقياس مستوى صوت معايرًا لذلك.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tekan Mulai mengukur dan izinkan akses mikrofon.",
+      "Lihat level saat ini (dalam dBFS) dan nilai tahan puncak diperbarui secara real time.",
+      "Tekan Berhenti untuk melepaskan mikrofon.",
+    ],
+    notes: [
+      "Pembacaan dalam dBFS (desibel relatif terhadap skala penuh digital), bukan dB SPL (level tekanan suara) yang diukur oleh pengukur level suara. 0 dBFS hanya berarti input digital berada pada maksimumnya; suara yang sama memberikan nilai berbeda pada perangkat, mikrofon, dan pengaturan gain yang berbeda. Ini tidak dapat menunjukkan seberapa keras suatu suara — hanya berguna untuk membandingkan level pada perangkat yang sama. Audio dianalisis di perangkat Anda dan tidak pernah direkam atau dikirim ke mana pun.",
+    ],
+    faq: [
+      {
+        q: "Mengapa ruangan yang sepi terbaca sekitar -50 dB?",
+        a: "dBFS mengukur jarak dari maksimum digital, sehingga lingkungan yang sepi biasanya terbaca sebagai nilai negatif yang besar. Semakin dekat ke 0 berarti semakin dekat ke clipping — ini bukan ukuran kenyaringan fisik.",
+      },
+      {
+        q: "Bisakah ini menggantikan pengukur level suara?",
+        a: "Tidak. Mikrofon yang tidak terkalibrasi dan pembacaan dBFS tidak dapat mendukung keputusan hukum atau terkait kesehatan. Gunakan pengukur level suara yang terkalibrasi untuk itu.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VolumeMeterTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

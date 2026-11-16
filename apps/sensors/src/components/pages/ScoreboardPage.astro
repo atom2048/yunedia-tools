@@ -1,0 +1,113 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ScoreboardTool from "../Scoreboard";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("scoreboard")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  "en": {
+    howto: ["Type a name and press Add player to register up to 8 players.", "Use each player's +1 / +5 / +10 buttons to add points; changing the step value rescales the buttons.", "The leading player is marked with a crown. You can reset everyone or remove individual players."],
+    notes: ["Scores are saved in this browser's localStorage and survive page reloads. Nothing is sent to a server and nothing syncs between devices. Clearing the browser's site data removes the board."],
+    faq: [{ q: "Can scores go negative?", a: "Yes. The minus button subtracts the current step value, and there is no lower limit." }, { q: "Can I keep separate boards for different games?", a: "This tool keeps a single board. To separate games, note the results and reset between matches." }],
+  },
+  "ja": {
+    howto: ["名前を入力して「プレイヤーを追加」で参加者（最大8人）を登録する。", "各プレイヤーの +1 / +5 / +10 ボタンで得点を加える。増減幅を変えるとボタンの値も変わる。", "トップのプレイヤーには王冠マークがつく。全員リセットや個別削除もできる。"],
+    notes: ["スコアはこのブラウザの localStorage に保存され、ページを再読み込みしても残る。サーバーへの送信はなく、他の端末と同期もされない。ブラウザのサイトデータを削除するとスコアも消える。"],
+    faq: [{ q: "マイナスの得点はつけられる？", a: "つけられる。−ボタンで現在の増減幅だけ減点され、下限はない。" }, { q: "複数の試合を分けて管理できる？", a: "このツールは1つのボードだけを扱う。試合ごとに分けたい場合は、終わった試合の結果を控えてからリセットすること。" }],
+  },
+  "es": {
+    howto: ["Escribe un nombre y pulsa Añadir jugador para registrar hasta 8 jugadores.", "Usa los botones +1 / +5 / +10 de cada jugador para sumar puntos; cambiar el incremento reescala los botones.", "El jugador en cabeza se marca con una corona. Puedes reiniciar a todos o eliminar jugadores individuales."],
+    notes: ["Las puntuaciones se guardan en el localStorage de este navegador y se mantienen al recargar la página. No se envía nada a un servidor ni se sincroniza nada entre dispositivos. Borrar los datos del sitio del navegador elimina el marcador."],
+    faq: [{ q: "¿Las puntuaciones pueden ser negativas?", a: "Sí. El botón menos resta el valor del incremento actual y no hay límite inferior." }, { q: "¿Puedo llevar marcadores separados para partidas distintas?", a: "Esta herramienta mantiene un único marcador. Para separar partidas, anota los resultados y reinicia entre partidas." }],
+  },
+  "fr": {
+    howto: ["Saisissez un nom et appuyez sur Ajouter un joueur pour inscrire jusqu'à 8 joueurs.", "Utilisez les boutons +1 / +5 / +10 de chaque joueur pour ajouter des points ; changer la valeur du pas redimensionne les boutons.", "Le joueur en tête est marqué d'une couronne. Vous pouvez tout réinitialiser ou supprimer des joueurs un par un."],
+    notes: ["Les scores sont enregistrés dans le localStorage de ce navigateur et survivent aux rechargements de page. Rien n'est envoyé à un serveur et rien ne se synchronise entre appareils. Effacer les données de site du navigateur supprime le tableau."],
+    faq: [{ q: "Les scores peuvent-ils devenir négatifs ?", a: "Oui. Le bouton moins soustrait la valeur du pas actuelle, sans limite inférieure." }, { q: "Puis-je garder des tableaux séparés pour différentes parties ?", a: "Cet outil ne conserve qu'un seul tableau. Pour séparer les parties, notez les résultats et réinitialisez entre chaque partie." }],
+  },
+  "de": {
+    howto: ["Gib einen Namen ein und tippe auf Spieler hinzufügen, um bis zu 8 Spieler zu registrieren.", "Verwende die +1 / +5 / +10-Schaltflächen jedes Spielers, um Punkte zu vergeben; eine Änderung der Schrittweite skaliert die Schaltflächen neu.", "Der führende Spieler ist mit einer Krone markiert. Du kannst alle zurücksetzen oder einzelne Spieler entfernen."],
+    notes: ["Punkte werden im localStorage dieses Browsers gespeichert und bleiben beim Neuladen erhalten. Nichts wird an einen Server gesendet und nichts wird zwischen Geräten synchronisiert. Das Löschen der Website-Daten im Browser entfernt die Tafel."],
+    faq: [{ q: "Können Punkte negativ werden?", a: "Ja. Die Minus-Schaltfläche zieht den aktuellen Schrittweitenwert ab, und es gibt keine Untergrenze." }, { q: "Kann ich getrennte Tafeln für verschiedene Spiele führen?", a: "Dieses Werkzeug führt nur eine einzige Tafel. Um Spiele zu trennen, notiere die Ergebnisse und setze zwischen den Partien zurück." }],
+  },
+  "pt-BR": {
+    howto: ["Digite um nome e pressione Adicionar jogador para registrar até 8 jogadores.", "Use os botões +1 / +5 / +10 de cada jogador para somar pontos; alterar o incremento reescala os botões.", "O jogador líder é marcado com uma coroa. Você pode redefinir todos ou remover jogadores individuais."],
+    notes: ["As pontuações são salvas no localStorage deste navegador e permanecem após recarregar a página. Nada é enviado a um servidor e nada é sincronizado entre dispositivos. Limpar os dados do site no navegador apaga o placar."],
+    faq: [{ q: "As pontuações podem ficar negativas?", a: "Sim. O botão de menos subtrai o valor atual do incremento e não há limite inferior." }, { q: "Posso manter placares separados para jogos diferentes?", a: "Esta ferramenta mantém um único placar. Para separar os jogos, anote os resultados e redefina entre as partidas." }],
+  },
+  "ko": {
+    howto: ["이름을 입력하고 플레이어 추가를 눌러 최대 8명까지 등록하세요.", "각 플레이어의 +1 / +5 / +10 버튼으로 점수를 더하세요. 증감 단위를 바꾸면 버튼 값도 바뀝니다.", "선두 플레이어에게는 왕관 표시가 붙습니다. 전체 초기화나 개별 삭제도 가능합니다."],
+    notes: ["점수는 이 브라우저의 localStorage에 저장되어 페이지를 새로고침해도 유지됩니다. 서버로 전송되는 것은 없으며 기기 간 동기화도 되지 않습니다. 브라우저의 사이트 데이터를 지우면 보드도 삭제됩니다."],
+    faq: [{ q: "점수가 마이너스가 될 수 있나요?", a: "네. 마이너스 버튼으로 현재 증감 단위만큼 차감되며 하한은 없습니다." }, { q: "게임마다 보드를 따로 관리할 수 있나요?", a: "이 도구는 보드를 하나만 관리합니다. 게임을 나누려면 결과를 기록한 뒤 경기 사이에 초기화하세요." }],
+  },
+  "zh-Hans": {
+    howto: ["输入姓名并点击添加玩家，最多可注册 8 名玩家。", "使用每位玩家的 +1 / +5 / +10 按钮加分；更改步进值会重新调整按钮数值。", "领先的玩家会标有皇冠。你可以重置所有人或删除单个玩家。"],
+    notes: ["分数保存在此浏览器的 localStorage 中，重新加载页面后仍会保留。不会向服务器发送任何内容，也不会在设备之间同步。清除浏览器的网站数据会删除记分板。"],
+    faq: [{ q: "分数可以为负数吗？", a: "可以。减号按钮会减去当前的步进值，且没有下限。" }, { q: "可以为不同的比赛分别保存记分板吗？", a: "此工具只维护一个记分板。如需区分比赛，请记录结果并在比赛之间重置。" }],
+  },
+  "zh-Hant": {
+    howto: ["輸入姓名並點按新增玩家，最多可註冊 8 名玩家。", "使用每位玩家的 +1 / +5 / +10 按鈕加分；變更步進值會重新調整按鈕數值。", "領先的玩家會標有皇冠。你可以重設所有人或刪除單個玩家。"],
+    notes: ["分數儲存在此瀏覽器的 localStorage 中，重新載入頁面後仍會保留。不會向伺服器傳送任何內容，也不會在裝置之間同步。清除瀏覽器的網站資料會刪除計分板。"],
+    faq: [{ q: "分數可以為負數嗎？", a: "可以。減號按鈕會減去目前的步進值，且沒有下限。" }, { q: "可以為不同的比賽分別保存計分板嗎？", a: "此工具只維護一個計分板。如需區分比賽，請記錄結果並在比賽之間重設。" }],
+  },
+  "hi": {
+    howto: ["नाम लिखें और खिलाड़ी जोड़ें दबाकर अधिकतम 8 खिलाड़ी दर्ज करें।", "हर खिलाड़ी के +1 / +5 / +10 बटनों से अंक जोड़ें; चरण मान बदलने से बटनों के मान भी बदल जाते हैं।", "अग्रणी खिलाड़ी पर मुकुट का चिह्न लगता है। आप सभी को रीसेट कर सकते हैं या अलग-अलग खिलाड़ियों को हटा सकते हैं।"],
+    notes: ["स्कोर इस ब्राउज़र के localStorage में सहेजे जाते हैं और पेज फिर से लोड करने पर भी बने रहते हैं। सर्वर पर कुछ नहीं भेजा जाता और डिवाइसों के बीच कुछ सिंक नहीं होता। ब्राउज़र का साइट डेटा साफ़ करने से बोर्ड हट जाता है।"],
+    faq: [{ q: "क्या स्कोर ऋणात्मक हो सकते हैं?", a: "हाँ। ऋण बटन वर्तमान चरण मान घटाता है, और कोई निचली सीमा नहीं है।" }, { q: "क्या मैं अलग-अलग खेलों के लिए अलग बोर्ड रख सकता हूँ?", a: "यह टूल केवल एक ही बोर्ड रखता है। खेलों को अलग रखने के लिए परिणाम नोट करें और मैचों के बीच रीसेट करें।" }],
+  },
+  "ar": {
+    howto: ["اكتب اسمًا واضغط إضافة لاعب لتسجيل حتى 8 لاعبين.", "استخدم أزرار +1 / +5 / +10 لكل لاعب لإضافة النقاط؛ تغيير قيمة الخطوة يعيد ضبط قيم الأزرار.", "يُميَّز اللاعب المتصدر بتاج. يمكنك إعادة تعيين الجميع أو إزالة لاعبين فرديين."],
+    notes: ["تُحفظ النتائج في localStorage في هذا المتصفح وتبقى بعد إعادة تحميل الصفحة. لا يُرسل أي شيء إلى خادم ولا يتزامن أي شيء بين الأجهزة. مسح بيانات الموقع في المتصفح يزيل اللوحة."],
+    faq: [{ q: "هل يمكن أن تصبح النتائج سالبة؟", a: "نعم. زر الطرح يخصم قيمة الخطوة الحالية، ولا يوجد حد أدنى." }, { q: "هل يمكنني الاحتفاظ بلوحات منفصلة لألعاب مختلفة؟", a: "تحتفظ هذه الأداة بلوحة واحدة فقط. لفصل الألعاب، دوّن النتائج وأعد التعيين بين المباريات." }],
+  },
+  "id": {
+    howto: ["Ketik nama dan tekan Tambah pemain untuk mendaftarkan hingga 8 pemain.", "Gunakan tombol +1 / +5 / +10 setiap pemain untuk menambah poin; mengubah nilai langkah akan menyesuaikan tombolnya.", "Pemain yang memimpin ditandai dengan mahkota. Anda dapat mengatur ulang semua atau menghapus pemain satu per satu."],
+    notes: ["Skor disimpan di localStorage browser ini dan tetap ada setelah halaman dimuat ulang. Tidak ada yang dikirim ke server dan tidak ada yang disinkronkan antarperangkat. Menghapus data situs browser akan menghapus papan skor."],
+    faq: [{ q: "Bisakah skor menjadi negatif?", a: "Ya. Tombol minus mengurangi nilai langkah saat ini, dan tidak ada batas bawah." }, { q: "Bisakah saya menyimpan papan terpisah untuk permainan yang berbeda?", a: "Alat ini hanya menyimpan satu papan. Untuk memisahkan permainan, catat hasilnya dan atur ulang di antara pertandingan." }],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ScoreboardTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{c.howto.map((t) => <li set:html={t} />)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

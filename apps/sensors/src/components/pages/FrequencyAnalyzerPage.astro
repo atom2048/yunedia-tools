@@ -1,0 +1,297 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import FrequencyAnalyzerTool from "../FrequencyAnalyzer";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("frequency-analyzer")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "In microphone mode, press Start microphone, allow access, and make a sound.",
+      "In file mode, choose an audio file and press Play.",
+      "The spectrum (logarithmic frequency axis), the dominant frequency and the nearest musical note are shown.",
+    ],
+    notes: [
+      "Analysis runs on your device with the Web Audio AnalyserNode (FFT size 8192). The microphone is released as soon as you stop, and files are decoded locally, never uploaded. The dominant frequency is the strongest FFT bin; for sounds rich in harmonics it may be a harmonic rather than the fundamental.",
+    ],
+    faq: [
+      {
+        q: "What does the cents value mean?",
+        a: "It is the deviation from the nearest note; 100 cents equals one semitone. A plus means the sound is sharper than the note, a minus flatter. A4 = 440 Hz is the reference.",
+      },
+      {
+        q: "Why are very low notes hard to read?",
+        a: "FFT resolution and the microphone's own low-frequency sensitivity are the limits; below about 50 Hz the reading becomes unstable.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "マイクモードでは「マイクを開始」を押して許可し、音を出す。",
+      "ファイルモードでは音声ファイルを選んで再生する。",
+      "スペクトル（対数周波数軸）と、最も強い周波数・最も近い音名が表示される。",
+    ],
+    notes: [
+      "解析は Web Audio の AnalyserNode（FFT 8192）で端末上に行われる。マイクは停止と同時に解放され、開いたファイルはローカルでデコードされるだけでアップロードされない。主成分の周波数は最もエネルギーの大きい FFT ビンであり、倍音の多い音では基音ではなく倍音が選ばれることがある。",
+    ],
+    faq: [
+      {
+        q: "音名の「セント」とは？",
+        a: "最も近い音名からのずれを表し、100セントで半音1つ分。+ はその音より高く、− は低いことを示す。A4 = 440 Hz を基準にしている。",
+      },
+      {
+        q: "低い音がうまく測れないのはなぜ？",
+        a: "FFT の分解能とマイク自体の低音感度が限界になるため。50 Hz 以下では値が不安定になりやすい。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "En modo micrófono, pulsa Iniciar micrófono, permite el acceso y emite un sonido.",
+      "En modo archivo, elige un archivo de audio y pulsa Reproducir.",
+      "Se muestran el espectro (eje de frecuencia logarítmico), la frecuencia dominante y la nota musical más cercana.",
+    ],
+    notes: [
+      "El análisis se realiza en tu dispositivo con el AnalyserNode de Web Audio (tamaño de FFT 8192). El micrófono se libera en cuanto detienes, y los archivos se decodifican localmente, nunca se suben. La frecuencia dominante es el bin de FFT más fuerte; en sonidos ricos en armónicos puede ser un armónico en lugar del fundamental.",
+    ],
+    faq: [
+      {
+        q: "¿Qué significa el valor en cents?",
+        a: "Es la desviación respecto a la nota más cercana; 100 cents equivalen a un semitono. Un signo más significa que el sonido es más agudo que la nota, un signo menos, más grave. A4 = 440 Hz es la referencia.",
+      },
+      {
+        q: "¿Por qué las notas muy graves son difíciles de leer?",
+        a: "La resolución de la FFT y la propia sensibilidad del micrófono a las bajas frecuencias son los límites; por debajo de unos 50 Hz la lectura se vuelve inestable.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "En mode microphone, appuyez sur Démarrer le microphone, autorisez l'accès et émettez un son.",
+      "En mode fichier, choisissez un fichier audio et appuyez sur Lire.",
+      "Le spectre (axe de fréquence logarithmique), la fréquence dominante et la note de musique la plus proche s'affichent.",
+    ],
+    notes: [
+      "L'analyse s'effectue sur votre appareil avec l'AnalyserNode de Web Audio (taille de FFT 8192). Le microphone est libéré dès que vous arrêtez, et les fichiers sont décodés localement, jamais téléversés. La fréquence dominante est le bin FFT le plus fort ; pour les sons riches en harmoniques, il peut s'agir d'une harmonique plutôt que de la fondamentale.",
+    ],
+    faq: [
+      {
+        q: "Que signifie la valeur en cents ?",
+        a: "C'est l'écart par rapport à la note la plus proche ; 100 cents valent un demi-ton. Un plus signifie que le son est plus aigu que la note, un moins plus grave. A4 = 440 Hz est la référence.",
+      },
+      {
+        q: "Pourquoi les notes très graves sont-elles difficiles à lire ?",
+        a: "La résolution de la FFT et la sensibilité propre du microphone aux basses fréquences sont les limites ; en dessous d'environ 50 Hz, la lecture devient instable.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Drücken Sie im Mikrofonmodus auf Mikrofon starten, erlauben Sie den Zugriff und erzeugen Sie einen Ton.",
+      "Wählen Sie im Dateimodus eine Audiodatei aus und drücken Sie auf Abspielen.",
+      "Das Spektrum (logarithmische Frequenzachse), die dominante Frequenz und die nächste Musiknote werden angezeigt.",
+    ],
+    notes: [
+      "Die Analyse erfolgt auf Ihrem Gerät mit dem Web Audio AnalyserNode (FFT-Größe 8192). Das Mikrofon wird freigegeben, sobald Sie stoppen, und Dateien werden lokal dekodiert, niemals hochgeladen. Die dominante Frequenz ist der stärkste FFT-Bin; bei obertonreichen Klängen kann es sich um einen Oberton statt um den Grundton handeln.",
+    ],
+    faq: [
+      {
+        q: "Was bedeutet der Cent-Wert?",
+        a: "Er ist die Abweichung von der nächsten Note; 100 Cent entsprechen einem Halbton. Ein Plus bedeutet, der Klang ist höher als die Note, ein Minus tiefer. A4 = 440 Hz ist die Referenz.",
+      },
+      {
+        q: "Warum sind sehr tiefe Noten schwer abzulesen?",
+        a: "Die FFT-Auflösung und die eigene Tieftonempfindlichkeit des Mikrofons sind die Grenzen; unter etwa 50 Hz wird der Messwert instabil.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "No modo microfone, pressione Iniciar microfone, permita o acesso e emita um som.",
+      "No modo arquivo, escolha um arquivo de áudio e pressione Reproduzir.",
+      "São exibidos o espectro (eixo de frequência logarítmico), a frequência dominante e a nota musical mais próxima.",
+    ],
+    notes: [
+      "A análise é executada no seu dispositivo com o AnalyserNode do Web Audio (tamanho de FFT 8192). O microfone é liberado assim que você para, e os arquivos são decodificados localmente, nunca enviados. A frequência dominante é o bin de FFT mais forte; em sons ricos em harmônicos, pode ser um harmônico em vez da fundamental.",
+    ],
+    faq: [
+      {
+        q: "O que significa o valor em cents?",
+        a: "É o desvio em relação à nota mais próxima; 100 cents equivalem a um semitom. Um sinal de mais significa que o som é mais agudo que a nota, um de menos, mais grave. A4 = 440 Hz é a referência.",
+      },
+      {
+        q: "Por que notas muito graves são difíceis de ler?",
+        a: "A resolução da FFT e a própria sensibilidade do microfone a baixas frequências são os limites; abaixo de cerca de 50 Hz, a leitura fica instável.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "마이크 모드에서는 마이크 시작을 누르고 접근을 허용한 뒤 소리를 내세요.",
+      "파일 모드에서는 오디오 파일을 선택하고 재생을 누르세요.",
+      "스펙트럼(로그 주파수 축), 주요 주파수, 가장 가까운 음이 표시됩니다.",
+    ],
+    notes: [
+      "분석은 Web Audio AnalyserNode(FFT 크기 8192)로 사용자의 기기에서 실행됩니다. 마이크는 중지하면 즉시 해제되며, 파일은 로컬에서 디코딩되고 업로드되지 않습니다. 주요 주파수는 가장 강한 FFT 빈이며, 배음이 풍부한 소리에서는 기본음이 아닌 배음이 선택될 수 있습니다.",
+    ],
+    faq: [
+      {
+        q: "센트 값은 무엇을 의미하나요?",
+        a: "가장 가까운 음으로부터의 편차를 나타내며, 100센트는 반음 하나와 같습니다. 플러스는 그 음보다 높고, 마이너스는 낮다는 의미입니다. 기준은 A4 = 440 Hz입니다.",
+      },
+      {
+        q: "아주 낮은 음은 왜 읽기 어렵나요?",
+        a: "FFT 해상도와 마이크 자체의 저주파 감도가 한계이기 때문입니다. 약 50 Hz 이하에서는 측정값이 불안정해집니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在麦克风模式下，点击启动麦克风，允许访问，然后发出声音。",
+      "在文件模式下，选择音频文件并点击播放。",
+      "页面会显示频谱（对数频率轴）、主导频率和最接近的音符。",
+    ],
+    notes: [
+      "分析通过 Web Audio AnalyserNode（FFT 大小 8192）在您的设备上运行。停止后麦克风会立即释放，文件仅在本地解码，绝不会上传。主导频率是最强的 FFT 频点；对于谐波丰富的声音，它可能是谐波而不是基频。",
+    ],
+    faq: [
+      {
+        q: "音分值是什么意思？",
+        a: "它表示与最接近音符的偏差；100 音分等于一个半音。加号表示声音比该音符偏高，减号表示偏低。参考标准为 A4 = 440 Hz。",
+      },
+      {
+        q: "为什么极低的音很难读取？",
+        a: "FFT 分辨率和麦克风自身的低频灵敏度是限制因素；在约 50 Hz 以下，读数会变得不稳定。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在麥克風模式下，按下啟動麥克風，允許存取，然後發出聲音。",
+      "在檔案模式下，選擇音訊檔案並按下播放。",
+      "頁面會顯示頻譜（對數頻率軸）、主導頻率和最接近的音符。",
+    ],
+    notes: [
+      "分析透過 Web Audio AnalyserNode（FFT 大小 8192）在您的裝置上執行。停止後麥克風會立即釋放，檔案僅在本機解碼，絕不會上傳。主導頻率是最強的 FFT 頻點；對於諧波豐富的聲音，它可能是諧波而不是基頻。",
+    ],
+    faq: [
+      {
+        q: "音分值是什麼意思？",
+        a: "它表示與最接近音符的偏差；100 音分等於一個半音。加號表示聲音比該音符偏高，減號表示偏低。參考標準為 A4 = 440 Hz。",
+      },
+      {
+        q: "為什麼極低的音很難讀取？",
+        a: "FFT 解析度和麥克風本身的低頻靈敏度是限制因素；在約 50 Hz 以下，讀數會變得不穩定。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "माइक्रोफ़ोन मोड में, माइक्रोफ़ोन शुरू करें दबाएँ, एक्सेस की अनुमति दें और आवाज़ करें।",
+      "फ़ाइल मोड में, ऑडियो फ़ाइल चुनें और चलाएँ दबाएँ।",
+      "स्पेक्ट्रम (लघुगणकीय आवृत्ति अक्ष), प्रमुख आवृत्ति और निकटतम संगीत नोट दिखाए जाते हैं।",
+    ],
+    notes: [
+      "विश्लेषण Web Audio AnalyserNode (FFT आकार 8192) के साथ आपके डिवाइस पर चलता है। जैसे ही आप रोकते हैं माइक्रोफ़ोन रिलीज़ हो जाता है, और फ़ाइलें स्थानीय रूप से डीकोड होती हैं, कभी अपलोड नहीं होतीं। प्रमुख आवृत्ति सबसे मज़बूत FFT बिन है; हार्मोनिक्स से भरपूर ध्वनियों में यह मूल आवृत्ति के बजाय कोई हार्मोनिक हो सकती है।",
+    ],
+    faq: [
+      {
+        q: "सेंट मान का क्या अर्थ है?",
+        a: "यह निकटतम नोट से विचलन है; 100 सेंट एक सेमीटोन के बराबर होता है। प्लस का मतलब है ध्वनि नोट से ऊँची है, माइनस का मतलब नीची। A4 = 440 Hz संदर्भ है।",
+      },
+      {
+        q: "बहुत नीचे नोट पढ़ना कठिन क्यों है?",
+        a: "FFT रिज़ॉल्यूशन और माइक्रोफ़ोन की अपनी निम्न-आवृत्ति संवेदनशीलता सीमाएँ हैं; लगभग 50 Hz से नीचे रीडिंग अस्थिर हो जाती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "في وضع الميكروفون، اضغط على بدء الميكروفون، واسمح بالوصول، وأصدِر صوتًا.",
+      "في وضع الملف، اختر ملفًا صوتيًا واضغط على تشغيل.",
+      "يتم عرض الطيف (محور تردد لوغاريتمي) والتردد السائد وأقرب نغمة موسيقية.",
+    ],
+    notes: [
+      "يتم التحليل على جهازك باستخدام Web Audio AnalyserNode (حجم FFT 8192). يتم تحرير الميكروفون بمجرد الإيقاف، ويتم فك تشفير الملفات محليًا ولا يتم تحميلها أبدًا. التردد السائد هو أقوى FFT bin؛ وفي الأصوات الغنية بالتوافقيات قد يكون توافقية وليس الأساسي.",
+    ],
+    faq: [
+      {
+        q: "ماذا تعني قيمة السنت؟",
+        a: "هي الانحراف عن أقرب نغمة؛ 100 سنت تساوي نصف نغمة. علامة الزائد تعني أن الصوت أحدّ من النغمة، والناقص أخفض. A4 = 440 Hz هو المرجع.",
+      },
+      {
+        q: "لماذا يصعب قراءة النغمات المنخفضة جدًا؟",
+        a: "دقة FFT وحساسية الميكروفون نفسه للترددات المنخفضة هما الحد؛ فأقل من حوالي 50 Hz تصبح القراءة غير مستقرة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Dalam mode mikrofon, tekan Mulai mikrofon, izinkan akses, dan buat suara.",
+      "Dalam mode file, pilih file audio dan tekan Putar.",
+      "Spektrum (sumbu frekuensi logaritmik), frekuensi dominan, dan nada musik terdekat ditampilkan.",
+    ],
+    notes: [
+      "Analisis berjalan di perangkat Anda dengan Web Audio AnalyserNode (ukuran FFT 8192). Mikrofon dilepaskan segera setelah Anda berhenti, dan file didekode secara lokal, tidak pernah diunggah. Frekuensi dominan adalah bin FFT terkuat; untuk suara yang kaya harmonik, frekuensi tersebut mungkin harmonik, bukan fundamental.",
+    ],
+    faq: [
+      {
+        q: "Apa arti nilai sen?",
+        a: "Ini adalah penyimpangan dari nada terdekat; 100 sen sama dengan satu semitone. Tanda plus berarti suara lebih tinggi dari nada tersebut, tanda minus lebih rendah. A4 = 440 Hz adalah referensinya.",
+      },
+      {
+        q: "Mengapa nada yang sangat rendah sulit dibaca?",
+        a: "Resolusi FFT dan sensitivitas frekuensi rendah mikrofon itu sendiri adalah batasnya; di bawah sekitar 50 Hz pembacaan menjadi tidak stabil.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <FrequencyAnalyzerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

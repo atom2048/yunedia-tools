@@ -1,0 +1,297 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import HealthCalculatorsTool from "../HealthCalculators";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("health-calculators")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Enter your sex, age (18 or over), height and weight.",
+      "Switch between calculators with the tabs: BMI; BMR and estimated daily energy needs; body fat estimated from circumferences; and the weight range matching a BMI of 18.5–24.9.",
+      "Treat every result as general information only, never as a health assessment.",
+    ],
+    notes: [
+      "Only published standard formulas are used: BMI with WHO categories, the Mifflin-St Jeor equation for BMR, and the US Navy circumference method for body fat. All of them are population-level estimates that can be far off for an individual. This page offers no diagnosis, no health assessment and no recommendation to gain or lose weight. Nothing you enter is stored or sent anywhere, and because the calculators are for adults, results are not shown for ages under 18.",
+    ],
+    faq: [
+      {
+        q: "Why can BMI look normal while body fat looks high?",
+        a: "BMI uses only height and weight and cannot distinguish muscle from fat. The circumference method is also an estimate, and two estimates disagreeing is common.",
+      },
+      {
+        q: "Which BMR formula is used?",
+        a: "The Mifflin-St Jeor equation (1990): for men, 10 × weight (kg) + 6.25 × height (cm) − 5 × age + 5; for women, the same minus 161. Multiplying by an activity factor gives the TDEE estimate.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "性別・年齢（18歳以上）・身長・体重を入力する。",
+      "タブで計算を切り替える：BMI、基礎代謝と推定消費カロリー、周囲径からの体脂肪率推定、BMI 18.5–24.9 に対応する体重範囲。",
+      "結果は一般情報としてのみ扱い、健康判断には使わない。",
+    ],
+    notes: [
+      "使っているのは公開された標準式のみ：BMI と WHO の区分、基礎代謝の Mifflin-St Jeor 式、体脂肪率の米海軍周囲径法。いずれも集団向けの推定式であり、個人では大きく外れることがある。このページは診断・健康評価・減量や増量の推奨を一切行わない。入力値は保存も送信もされず、タブを閉じれば消える。成人向けのため、年齢が18歳未満では結果を表示しない。",
+    ],
+    faq: [
+      {
+        q: "BMI が普通なのに体脂肪率が高いのはなぜ？",
+        a: "BMI は身長と体重だけの指標で、筋肉量と脂肪量を区別できない。周囲径法も推定にすぎず、2つの推定が食い違うことは珍しくない。",
+      },
+      {
+        q: "基礎代謝の式はどちらを使っている？",
+        a: "Mifflin-St Jeor 式（1990年）を使っている。男性：10×体重kg + 6.25×身長cm − 5×年齢 + 5、女性：同式 − 161。活動係数を掛けたものが TDEE の推定になる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce tu sexo, edad (18 años o más), altura y peso.",
+      "Cambia de calculadora con las pestañas: BMI; BMR y necesidades energéticas diarias estimadas; grasa corporal estimada a partir de las circunferencias; y el rango de peso correspondiente a un BMI de 18.5–24.9.",
+      "Trata cada resultado solo como información general, nunca como una evaluación de salud.",
+    ],
+    notes: [
+      "Solo se utilizan fórmulas estándar publicadas: BMI con las categorías de la OMS, la ecuación de Mifflin-St Jeor para el BMR y el método de circunferencias de la Marina de EE. UU. para la grasa corporal. Todas son estimaciones a nivel poblacional que pueden desviarse mucho en una persona. Esta página no ofrece ningún diagnóstico, ninguna evaluación de salud ni ninguna recomendación para ganar o perder peso. Nada de lo que introduces se guarda ni se envía a ningún sitio y, como las calculadoras son para adultos, no se muestran resultados para menores de 18 años.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué el BMI puede parecer normal mientras la grasa corporal parece alta?",
+        a: "El BMI solo utiliza la altura y el peso y no puede distinguir el músculo de la grasa. El método de circunferencias también es una estimación, y es frecuente que dos estimaciones no coincidan.",
+      },
+      {
+        q: "¿Qué fórmula de BMR se utiliza?",
+        a: "La ecuación de Mifflin-St Jeor (1990): para los hombres, 10 × peso (kg) + 6.25 × altura (cm) − 5 × edad + 5; para las mujeres, lo mismo menos 161. Al multiplicar por un factor de actividad se obtiene la estimación del TDEE.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez votre sexe, votre âge (18 ans ou plus), votre taille et votre poids.",
+      "Basculez entre les calculateurs à l'aide des onglets : BMI ; BMR et besoins énergétiques quotidiens estimés ; masse grasse estimée à partir des circonférences ; et plage de poids correspondant à un BMI de 18.5–24.9.",
+      "Considérez chaque résultat uniquement comme une information générale, jamais comme une évaluation de santé.",
+    ],
+    notes: [
+      "Seules des formules standard publiées sont utilisées : le BMI avec les catégories de l'OMS, l'équation de Mifflin-St Jeor pour le BMR et la méthode des circonférences de la marine américaine pour la masse grasse. Toutes sont des estimations à l'échelle de la population qui peuvent être très éloignées pour un individu. Cette page ne propose aucun diagnostic, aucune évaluation de santé et aucune recommandation de prendre ou de perdre du poids. Rien de ce que vous saisissez n'est enregistré ni envoyé où que ce soit et, les calculateurs étant réservés aux adultes, aucun résultat n'est affiché pour les moins de 18 ans.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi le BMI peut-il sembler normal alors que la masse grasse semble élevée ?",
+        a: "Le BMI n'utilise que la taille et le poids et ne peut pas distinguer le muscle de la graisse. La méthode des circonférences est elle aussi une estimation, et il est fréquent que deux estimations ne concordent pas.",
+      },
+      {
+        q: "Quelle formule de BMR est utilisée ?",
+        a: "L'équation de Mifflin-St Jeor (1990) : pour les hommes, 10 × poids (kg) + 6.25 × taille (cm) − 5 × âge + 5 ; pour les femmes, la même chose moins 161. La multiplication par un facteur d'activité donne l'estimation du TDEE.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie Ihr Geschlecht, Ihr Alter (18 Jahre oder älter), Ihre Körpergröße und Ihr Gewicht ein.",
+      "Wechseln Sie mit den Tabs zwischen den Rechnern: BMI; BMR und geschätzter täglicher Energiebedarf; Körperfett geschätzt anhand von Umfängen; und der Gewichtsbereich, der einem BMI von 18.5–24.9 entspricht.",
+      "Behandeln Sie jedes Ergebnis nur als allgemeine Information, niemals als Bewertung Ihrer Gesundheit.",
+    ],
+    notes: [
+      "Es werden nur veröffentlichte Standardformeln verwendet: BMI mit den WHO-Kategorien, die Mifflin-St-Jeor-Gleichung für den BMR und die Umfangsmethode der US Navy für das Körperfett. Alle sind Schätzungen auf Bevölkerungsebene, die für eine einzelne Person stark abweichen können. Diese Seite bietet keine Diagnose, keine Gesundheitsbewertung und keine Empfehlung, zu- oder abzunehmen. Nichts von dem, was Sie eingeben, wird gespeichert oder irgendwohin gesendet, und da die Rechner für Erwachsene sind, werden für unter 18-Jährige keine Ergebnisse angezeigt.",
+    ],
+    faq: [
+      {
+        q: "Warum kann der BMI normal aussehen, während das Körperfett hoch aussieht?",
+        a: "Der BMI verwendet nur Größe und Gewicht und kann Muskel- und Fettmasse nicht unterscheiden. Auch die Umfangsmethode ist nur eine Schätzung, und es ist normal, dass zwei Schätzungen voneinander abweichen.",
+      },
+      {
+        q: "Welche BMR-Formel wird verwendet?",
+        a: "Die Mifflin-St-Jeor-Gleichung (1990): für Männer 10 × Gewicht (kg) + 6.25 × Größe (cm) − 5 × Alter + 5; für Frauen dasselbe minus 161. Die Multiplikation mit einem Aktivitätsfaktor ergibt die TDEE-Schätzung.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Informe seu sexo, idade (18 anos ou mais), altura e peso.",
+      "Alterne entre as calculadoras usando as abas: BMI; BMR e necessidade energética diária estimada; gordura corporal estimada a partir das circunferências; e a faixa de peso correspondente a um BMI de 18.5–24.9.",
+      "Trate cada resultado apenas como informação geral, nunca como uma avaliação de saúde.",
+    ],
+    notes: [
+      "São usadas apenas fórmulas padrão publicadas: BMI com as categorias da OMS, a equação de Mifflin-St Jeor para o BMR e o método de circunferências da Marinha dos EUA para a gordura corporal. Todas são estimativas em nível populacional que podem ficar bem distantes para uma pessoa. Esta página não oferece diagnóstico, avaliação de saúde nem recomendação para ganhar ou perder peso. Nada do que você informa é armazenado ou enviado para qualquer lugar e, como as calculadoras são para adultos, os resultados não são exibidos para menores de 18 anos.",
+    ],
+    faq: [
+      {
+        q: "Por que o BMI pode parecer normal enquanto a gordura corporal parece alta?",
+        a: "O BMI usa apenas altura e peso e não consegue distinguir músculo de gordura. O método de circunferências também é uma estimativa, e é comum que duas estimativas não coincidam.",
+      },
+      {
+        q: "Qual fórmula de BMR é usada?",
+        a: "A equação de Mifflin-St Jeor (1990): para homens, 10 × peso (kg) + 6.25 × altura (cm) − 5 × idade + 5; para mulheres, o mesmo menos 161. Multiplicar por um fator de atividade resulta na estimativa do TDEE.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "성별, 나이(18세 이상), 키, 몸무게를 입력하세요.",
+      "탭으로 계산기를 전환하세요: BMI; BMR 및 추정 일일 에너지 필요량; 둘레를 이용한 체지방 추정; BMI 18.5–24.9에 해당하는 체중 범위.",
+      "모든 결과는 일반 정보로만 취급하고, 건강 평가로 사용하지 마세요.",
+    ],
+    notes: [
+      "공개된 표준 공식만 사용합니다: WHO 분류를 적용한 BMI, BMR을 위한 Mifflin-St Jeor 방정식, 체지방을 위한 미 해군 둘레 측정법입니다. 모두 집단 수준의 추정치로, 개인에게는 크게 벗어날 수 있습니다. 이 페이지는 진단, 건강 평가, 체중 증가나 감소에 대한 권고를 제공하지 않습니다. 입력한 내용은 어디에도 저장되거나 전송되지 않으며, 계산기가 성인용이므로 18세 미만인 경우 결과가 표시되지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "BMI는 정상으로 보이는데 체지방은 높게 보이는 이유는 무엇인가요?",
+        a: "BMI는 키와 몸무게만 사용하므로 근육과 지방을 구분할 수 없습니다. 둘레 측정법 역시 추정치이며, 두 추정치가 서로 다르게 나오는 경우는 흔합니다.",
+      },
+      {
+        q: "어떤 BMR 공식을 사용하나요?",
+        a: "Mifflin-St Jeor 방정식(1990년)을 사용합니다. 남성: 10 × 몸무게(kg) + 6.25 × 키(cm) − 5 × 나이 + 5, 여성: 같은 식에서 161을 뺀 값입니다. 여기에 활동 계수를 곱하면 TDEE 추정치가 됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入您的性别、年龄（18 岁或以上）、身高和体重。",
+      "使用选项卡切换计算器：BMI；BMR 与估计每日能量需求；根据围度估计的体脂；以及 BMI 为 18.5–24.9 所对应的体重范围。",
+      "请将每个结果仅视为一般信息，切勿将其作为健康评估。",
+    ],
+    notes: [
+      "仅使用已发布的标准公式：采用 WHO 分类的 BMI、用于 BMR 的 Mifflin-St Jeor 方程，以及用于体脂的美国海军围度法。它们都是人群层面的估计值，对个人可能偏差很大。本页面不提供诊断、健康评估，也不提供增重或减重的建议。您输入的任何内容都不会被存储或发送到任何地方，并且由于计算器仅供成人使用，未满 18 岁时不会显示结果。",
+    ],
+    faq: [
+      {
+        q: "为什么 BMI 看起来正常，而体脂却看起来很高？",
+        a: "BMI 仅使用身高和体重，无法区分肌肉和脂肪。围度法也只是一种估计，两个估计结果不一致很常见。",
+      },
+      {
+        q: "使用的是哪个 BMR 公式？",
+        a: "使用 Mifflin-St Jeor 方程（1990 年）：男性为 10 × 体重 (kg) + 6.25 × 身高 (cm) − 5 × 年龄 + 5；女性为同一公式减去 161。乘以活动系数即得到 TDEE 估计值。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入您的性別、年齡（18 歲或以上）、身高和體重。",
+      "使用分頁切換計算器：BMI；BMR 與估計每日能量需求；根據圍度估計的體脂；以及 BMI 為 18.5–24.9 所對應的體重範圍。",
+      "請將每個結果僅視為一般資訊，切勿將其作為健康評估。",
+    ],
+    notes: [
+      "僅使用已發布的標準公式：採用 WHO 分類的 BMI、用於 BMR 的 Mifflin-St Jeor 方程式，以及用於體脂的美國海軍圍度法。它們都是群體層面的估計值，對個人可能偏差很大。本頁面不提供診斷、健康評估，也不提供增重或減重的建議。您輸入的任何內容都不會被儲存或傳送到任何地方，並且由於計算器僅供成人使用，未滿 18 歲時不會顯示結果。",
+    ],
+    faq: [
+      {
+        q: "為什麼 BMI 看起來正常，而體脂卻看起來很高？",
+        a: "BMI 僅使用身高和體重，無法區分肌肉和脂肪。圍度法也只是一種估計，兩個估計結果不一致很常見。",
+      },
+      {
+        q: "使用的是哪個 BMR 公式？",
+        a: "使用 Mifflin-St Jeor 方程式（1990 年）：男性為 10 × 體重 (kg) + 6.25 × 身高 (cm) − 5 × 年齡 + 5；女性為同一公式減去 161。乘以活動係數即得到 TDEE 估計值。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "अपना लिंग, आयु (18 या उससे अधिक), ऊँचाई और वजन दर्ज करें।",
+      "टैब से कैलकुलेटर बदलें: BMI; BMR और अनुमानित दैनिक ऊर्जा आवश्यकता; परिधियों से अनुमानित शरीर वसा; और BMI 18.5–24.9 के अनुरूप वजन सीमा।",
+      "हर परिणाम को केवल सामान्य जानकारी के रूप में लें, कभी भी स्वास्थ्य मूल्यांकन के रूप में नहीं।",
+    ],
+    notes: [
+      "केवल प्रकाशित मानक सूत्रों का उपयोग किया जाता है: WHO श्रेणियों के साथ BMI, BMR के लिए Mifflin-St Jeor समीकरण, और शरीर की वसा के लिए अमेरिकी नौसेना की परिधि विधि। ये सभी जनसंख्या-स्तर के अनुमान हैं जो किसी व्यक्ति के लिए काफी अलग हो सकते हैं। यह पृष्ठ कोई निदान, कोई स्वास्थ्य मूल्यांकन और वजन बढ़ाने या घटाने की कोई सिफारिश नहीं देता है। आप जो कुछ भी दर्ज करते हैं वह कहीं संग्रहीत या भेजा नहीं जाता, और चूँकि कैलकुलेटर वयस्कों के लिए हैं, इसलिए 18 वर्ष से कम आयु के लिए परिणाम नहीं दिखाए जाते।",
+    ],
+    faq: [
+      {
+        q: "BMI सामान्य क्यों दिख सकता है जबकि शरीर की वसा अधिक दिखती है?",
+        a: "BMI केवल ऊँचाई और वजन का उपयोग करता है और मांसपेशी और वसा में अंतर नहीं कर सकता। परिधि विधि भी एक अनुमान है, और दो अनुमानों का एक-दूसरे से अलग होना आम बात है।",
+      },
+      {
+        q: "कौन सा BMR सूत्र उपयोग किया जाता है?",
+        a: "Mifflin-St Jeor समीकरण (1990): पुरुषों के लिए, 10 × वजन (kg) + 6.25 × ऊँचाई (cm) − 5 × आयु + 5; महिलाओं के लिए, वही माइनस 161। गतिविधि गुणक से गुणा करने पर TDEE अनुमान मिलता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل جنسك وعمرك (18 عامًا فأكثر) وطولك ووزنك.",
+      "بدّل بين الحاسبات باستخدام علامات التبويب: BMI؛ BMR والاحتياجات اليومية المقدرة من الطاقة؛ دهون الجسم المقدرة من المحيطات؛ ونطاق الوزن المقابل لـ BMI من 18.5–24.9.",
+      "تعامل مع كل نتيجة على أنها معلومات عامة فقط، وليس تقييمًا صحيًا أبدًا.",
+    ],
+    notes: [
+      "تُستخدم فقط صيغ قياسية منشورة: BMI مع فئات منظمة الصحة العالمية، ومعادلة Mifflin-St Jeor لـ BMR، وطريقة المحيطات للبحرية الأمريكية لدهون الجسم. وجميعها تقديرات على مستوى السكان قد تكون بعيدة جدًا عن الفرد. لا تقدم هذه الصفحة أي تشخيص ولا تقييم صحي ولا توصية بزيادة الوزن أو إنقاصه. لا يُحفظ أي شيء تدخله ولا يُرسل إلى أي مكان، ولأن الحاسبات مخصصة للبالغين، لا تُعرض النتائج لمن هم دون 18 عامًا.",
+    ],
+    faq: [
+      {
+        q: "لماذا قد يبدو BMI طبيعيًا بينما تبدو دهون الجسم مرتفعة؟",
+        a: "يستخدم BMI الطول والوزن فقط ولا يمكنه التمييز بين العضلات والدهون. وطريقة المحيطات هي أيضًا تقدير، ومن الشائع أن يختلف تقديران عن بعضهما.",
+      },
+      {
+        q: "ما صيغة BMR المستخدمة؟",
+        a: "معادلة Mifflin-St Jeor (1990): للرجال، 10 × الوزن (kg) + 6.25 × الطول (cm) − 5 × العمر + 5؛ وللنساء، نفس المعادلة ناقص 161. والضرب في عامل النشاط يعطي تقدير TDEE.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan jenis kelamin, usia (18 tahun ke atas), tinggi badan, dan berat badan Anda.",
+      "Beralih antar kalkulator dengan tab: BMI; BMR dan perkiraan kebutuhan energi harian; lemak tubuh yang diperkirakan dari lingkar; dan rentang berat badan yang sesuai dengan BMI 18.5–24.9.",
+      "Perlakukan setiap hasil hanya sebagai informasi umum, jangan pernah sebagai penilaian kesehatan.",
+    ],
+    notes: [
+      "Hanya rumus standar yang telah diterbitkan yang digunakan: BMI dengan kategori WHO, persamaan Mifflin-St Jeor untuk BMR, dan metode lingkar Angkatan Laut AS untuk lemak tubuh. Semuanya adalah perkiraan tingkat populasi yang bisa jauh berbeda untuk seseorang. Halaman ini tidak menawarkan diagnosis, penilaian kesehatan, maupun rekomendasi untuk menambah atau mengurangi berat badan. Tidak ada yang Anda masukkan yang disimpan atau dikirim ke mana pun, dan karena kalkulator ini untuk orang dewasa, hasil tidak ditampilkan untuk usia di bawah 18 tahun.",
+    ],
+    faq: [
+      {
+        q: "Mengapa BMI bisa terlihat normal sementara lemak tubuh terlihat tinggi?",
+        a: "BMI hanya menggunakan tinggi dan berat badan dan tidak dapat membedakan otot dari lemak. Metode lingkar juga merupakan perkiraan, dan dua perkiraan yang berbeda hasilnya adalah hal yang umum.",
+      },
+      {
+        q: "Rumus BMR mana yang digunakan?",
+        a: "Persamaan Mifflin-St Jeor (1990): untuk pria, 10 × berat (kg) + 6.25 × tinggi (cm) − 5 × usia + 5; untuk perempuan, rumus yang sama dikurangi 161. Mengalikan dengan faktor aktivitas menghasilkan perkiraan TDEE.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <HealthCalculatorsTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>
