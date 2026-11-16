@@ -1,0 +1,66 @@
+---
+import type { ToolDef } from "@yunedia/tool-registry";
+
+interface Props {
+  tool: ToolDef;
+}
+
+/**
+ * AdSense slot with privacy gating. Real ads can appear only when ALL hold:
+ * - the tool allows ads (registry `ads` flag; sensitive tools never do),
+ * - PUBLIC_ADS_ENABLED is "true" for this build,
+ * - a real, approved PUBLIC_ADSENSE_PUBLISHER_ID is configured,
+ * - the visitor is NOT in the EEA / UK / Switzerland: the loader asks the
+ *   region endpoint first and loads no ad code at all in those regions
+ *   (this site shows no consent banner by design). Any failure to determine
+ *   the region also means no ads (fail-closed).
+ * Until AdSense approval exists this renders nothing: no fake ad units,
+ * no placeholder creatives.
+ */
+const { tool } = Astro.props;
+const publisherId = import.meta.env.PUBLIC_ADSENSE_PUBLISHER_ID;
+const enabled =
+  tool.ads &&
+  import.meta.env.PUBLIC_ADS_ENABLED === "true" &&
+  typeof publisherId === "string" &&
+  publisherId.startsWith("ca-pub-");
+---
+
+{
+  enabled && (
+    <div class="yt-ad">
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={publisherId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline define:vars={{ publisherId }}>
+        (async () => {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 2500);
+            const res = await fetch("https://live.yunedia.com/api/region", {
+              signal: controller.signal,
+            });
+            clearTimeout(timer);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || data.adsAllowed !== true) return;
+            const s = document.createElement("script");
+            s.async = true;
+            s.src =
+              "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+              publisherId;
+            s.crossOrigin = "anonymous";
+            document.head.appendChild(s);
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          } catch {
+            /* Region unknown -> no ads. */
+          }
+        })();
+      </script>
+    </div>
+  )
+}

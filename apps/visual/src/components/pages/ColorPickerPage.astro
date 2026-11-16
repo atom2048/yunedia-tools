@@ -1,0 +1,105 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ColorPickerTool from "../ColorPicker";
+import { PAGE_EXTRA, type PageContent } from "../../lib/i18n-extra";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("color-picker")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Pick a color with the swatch, the HEX field, or by typing any CSS color into the free-text field.",
+      "The RGB, HSL and HSV fields are synchronized: change any of them and the others update instantly.",
+      "Use the copy buttons to copy the value in exactly the format you need.",
+      "Save the current color to the recent-colors list and click a saved swatch to re-apply it later.",
+    ],
+    notes:
+      "Every conversion runs in your browser; the colors you pick are never sent to a server. Recent colors are stored only in this device's localStorage and can be cleared at any time. The free-text field accepts #hex, rgb(), hsl() and a small set of named colors such as teal.",
+    faq: [
+      {
+        q: "What is the difference between HSL and HSV?",
+        a: "In HSL, L is lightness: the most vivid color sits halfway between black (0%) and white (100%). In HSV, V is value: 100% is the brightest pure color. Use whichever model your workflow is based on.",
+      },
+      {
+        q: "Is transparency (alpha) supported?",
+        a: "This picker works with opaque colors. If you paste a value with alpha such as #rrggbbaa or rgba(), only the RGB part is used.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "カラースウォッチ、HEX入力、または自由入力欄に CSS カラーを入力して色を選ぶ。",
+      "RGB・HSL・HSV の各フィールドは連動しており、どれを変更しても他が即座に更新される。",
+      "「HEXをコピー」などのボタンで、必要な形式の値をクリップボードへコピーできる。",
+      "「現在の色を保存」すると最近使った色に残り、クリックでいつでも再適用できる。",
+    ],
+    notes:
+      "変換はすべてブラウザ内で行われ、選んだ色がサーバーへ送信されることはない。最近使った色はこの端末の localStorage にのみ保存され、クリアボタンでいつでも削除できる。自由入力では #hex、rgb()、hsl() と一部の色名（teal など）に対応する。",
+    faq: [
+      {
+        q: "HSL と HSV は何が違うの？",
+        a: "HSL の L は明度で、黒（0%）から白（100%）の中央が最も鮮やかな色になる。HSV の V は明るさで、100% が最も明るい純色になる。印刷や画面の慣習に応じて使い分ける。",
+      },
+      {
+        q: "透明度（アルファ）には対応している？",
+        a: "このピッカーは不透明な色を対象としており、#rrggbbaa や rgba() の透明度は RGB 値のみを取り出して扱う。",
+      },
+    ],
+  },
+  ...(PAGE_EXTRA["color-picker"] ?? {}),
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ColorPickerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p set:html={c.notes} />
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

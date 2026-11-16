@@ -1,0 +1,67 @@
+---
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { getTool, lt, toolUrl, type ToolDef } from "@yunedia/tool-registry";
+import AdSlot from "./AdSlot.astro";
+
+interface Props {
+  tool: ToolDef;
+  locale: Locale;
+}
+
+const { tool, locale } = Astro.props;
+const t = createTranslator(locale);
+const name = lt(tool.name, locale);
+const desc = lt(tool.description, locale);
+const related = tool.related.map((id) => getTool(id)).filter((x): x is ToolDef => Boolean(x));
+const hasHowTo = Astro.slots.has("howto");
+const hasNotes = Astro.slots.has("notes");
+const hasFaq = Astro.slots.has("faq");
+---
+
+<h1>{name}</h1>
+<p class="yt-muted">{desc}</p>
+
+<div class="yt-tool-panel">
+  <slot />
+</div>
+
+<AdSlot tool={tool} />
+
+{
+  hasHowTo && (
+    <section class="yt-section" aria-labelledby="howto-h">
+      <h2 id="howto-h">{t("tool.howTo")}</h2>
+      <slot name="howto" />
+    </section>
+  )
+}
+{
+  hasNotes && (
+    <section class="yt-section" aria-labelledby="notes-h">
+      <h2 id="notes-h">{t("tool.notes")}</h2>
+      <slot name="notes" />
+    </section>
+  )
+}
+{
+  hasFaq && (
+    <section class="yt-section" aria-labelledby="faq-h">
+      <h2 id="faq-h">{t("tool.faq")}</h2>
+      <slot name="faq" />
+    </section>
+  )
+}
+{
+  related.length > 0 && (
+    <section class="yt-section" aria-labelledby="related-h">
+      <h2 id="related-h">{t("tool.related")}</h2>
+      <div class="yt-row">
+        {related.map((r) => (
+          <a class="yt-btn" href={toolUrl(r, locale)}>
+            {lt(r.name, locale)}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}

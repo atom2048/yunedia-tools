@@ -1,0 +1,105 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import PaintTool from "../Paint";
+import { PAGE_EXTRA, type PageContent } from "../../lib/i18n-extra";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("paint")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Pick a tool (pen, eraser, line, rectangle or ellipse), then set the color and brush size.",
+      "Drag on the canvas to draw. Shape tools show a live preview while dragging and commit when you release. Both mouse and touch work.",
+      "Undo and redo step back and forward through up to 30 actions.",
+      "Open image loads a picture from your device as a base, and Save as PNG downloads your drawing.",
+    ],
+    notes:
+      "Your drawing never leaves this device. Neither the canvas image nor any picture you open is uploaded to a server. Saving produces a PNG of the 960 × 600 pixel canvas (shown scaled to your screen width). Your work in progress is kept on this device (in this browser only) so it is still here when you come back; use Clear to erase it, and save a PNG if you want a permanent copy. The eraser paints white, and the background always stays white.",
+    faq: [
+      {
+        q: "Is my drawing saved automatically?",
+        a: "Yes — on this device only. The drawing and its undo history are stored in this browser so you can leave and continue later; nothing is uploaded. Use Clear in the tool to erase the saved copy, or Save as PNG to download a file.",
+      },
+      {
+        q: "Can I draw on a phone?",
+        a: "Yes. Touch input is supported and the canvas scales down to fit the screen width. Coordinates are converted through the display scale, so strokes land where you intend even when scaled.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "ツール（ペン、消しゴム、直線、四角形、楕円）を選び、色と太さを決める。",
+      "キャンバス上でドラッグして描く。図形ツールはドラッグ中にプレビューが表示され、離した時点で確定する。マウスとタッチの両方に対応する。",
+      "「元に戻す」「やり直す」で最大30手前まで行き来できる。",
+      "「画像を開く」で手元の画像を下地にでき、「PNGで保存」で作品をダウンロードできる。",
+    ],
+    notes:
+      "描いた内容は端末の外に出ない。キャンバスの画像も、開いた画像ファイルも、サーバーへアップロードされることは一切ない。保存は PNG 形式で、キャンバスは 960 × 600 ピクセル（画面幅に合わせて縮小表示される）。作業中の内容はこの端末のこのブラウザ内にだけ保持され、戻ってきたときも続きから描ける。消したいときはツール内のクリアを使い、恒久的に残したい場合は PNG で保存してほしい。消しゴムは白色で上書きする方式で、背景は常に白になる。",
+    faq: [
+      {
+        q: "描いた絵は自動保存される？",
+        a: "される。ただし保存先はこの端末のこのブラウザ内だけで、サーバーへ送られることはない。描画と取り消し履歴が保持されるため、ページを離れても続きから描ける。保存された内容を消すときはツール内のクリアを使い、ファイルとして残すときは「PNGで保存」を使ってほしい。",
+      },
+      {
+        q: "スマホでも描ける？",
+        a: "描ける。タッチ操作に対応しており、キャンバスは画面幅に合わせて縮小表示される。座標は表示倍率を換算して記録するため、縮小表示でも狙った位置に描ける。",
+      },
+    ],
+  },
+  ...(PAGE_EXTRA["paint"] ?? {}),
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <PaintTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p set:html={c.notes} />
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,105 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import PaletteGeneratorTool from "../PaletteGenerator";
+import { PAGE_EXTRA, type PageContent } from "../../lib/i18n-extra";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("palette-generator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Choose a base color with the swatch or by typing its HEX value.",
+      "Pick a scheme such as complementary, analogous or triadic. Shades, tints and analogous also let you choose how many colors to generate.",
+      "Click any swatch to copy that color's HEX value.",
+      "Copy the whole palette as CSS variables (--color-1, ...) or as a plain HEX list.",
+    ],
+    notes:
+      "Palettes are computed from hue-wheel angles and HSL lightness. Complementary rotates the hue by 180 degrees, triadic by 120-degree steps, and analogous shifts within a ±40-degree window. Shades step lightness down and tints step it toward white. Everything is generated locally in your browser.",
+    faq: [
+      {
+        q: "Why do some schemes ignore the color count?",
+        a: "Complementary (2), triadic (3), split-complementary (3) and tetradic (4) palettes have their size fixed by hue geometry. Only analogous, shades and tints can vary the count freely.",
+      },
+      {
+        q: "Is my palette saved anywhere?",
+        a: "No. The palette disappears when you leave the page, so copy it as CSS variables and paste it into your own project if you want to keep it.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "ベースカラーをスウォッチか HEX 入力で選ぶ。",
+      "配色方式（補色、類似色、三色配色など）を選ぶ。シェードとティント、類似色では色数も調整できる。",
+      "スウォッチをクリックすると、その色の HEX 値をコピーできる。",
+      "パレット全体は CSS 変数（--color-1 など）または HEX 一覧としてまとめてコピーできる。",
+    ],
+    notes:
+      "パレットは色相環上の角度と HSL の明度から計算する。補色は色相を180度回転させ、三色配色は120度ずつ、類似色は±40度の範囲で段階的にずらす。シェードは明度を下げ、ティントは白へ近づける。生成はすべてブラウザ内で完結する。",
+    faq: [
+      {
+        q: "配色方式によって色数が固定されるのはなぜ？",
+        a: "補色（2色）、三色配色（3色）、分裂補色（3色）、四色配色（4色）は色相の幾何学で色数が決まるためだ。色数を自由に変えられるのは類似色、シェード、ティントのみになる。",
+      },
+      {
+        q: "生成したパレットは保存される？",
+        a: "保存されない。ページを離れると消えるため、必要な場合は CSS 変数としてコピーして自分のプロジェクトに貼り付けてほしい。",
+      },
+    ],
+  },
+  ...(PAGE_EXTRA["palette-generator"] ?? {}),
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <PaletteGeneratorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p set:html={c.notes} />
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

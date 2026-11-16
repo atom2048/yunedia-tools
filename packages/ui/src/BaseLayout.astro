@@ -1,0 +1,337 @@
+---
+import { createTranslator, localeNames, localePath, localeTag, releasedLocales, type Locale } from "@yunedia/i18n";
+import { RECENTS_MAP } from "./recents-map.js";
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Path without locale prefix, e.g. "/" or "/pomodoro". */
+  path: string;
+  /** Origin of this app, e.g. "https://timer.yunedia.com". */
+  site: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Optional robots meta content, e.g. "noindex" for capability-URL pages. */
+  robots?: string;
+  /**
+   * Opt-in offline support (Phase C). Only apps that ship a /sw.js and a
+   * /manifest.webmanifest in their public dir may set this; the layout
+   * then links the manifest and registers the service worker. Apps that
+   * do not opt in emit neither the link nor the registration code.
+   */
+  offline?: boolean;
+}
+
+const { title, description, locale, path, site, jsonLd, robots, offline } = Astro.props;
+const t = createTranslator(locale);
+const portal = "https://tools.yunedia.com";
+const isPortal = site === portal;
+const canonical = `${site}${localePath(locale, path)}`;
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={localeTag(locale)} dir={locale === "ar" ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {robots ? <meta name="robots" content={robots} /> : null}
+    <link rel="canonical" href={canonical} />
+    {
+      releasedLocales.map((l) => (
+        <link rel="alternate" hreflang={localeTag(l)} href={`${site}${localePath(l, path)}`} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={`${site}${localePath("en", path)}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Yunedia Tools" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {offline ? <link rel="manifest" href="/manifest.webmanifest" /> : null}
+    {ld.map((entry) => <script type="application/ld+json" set:html={JSON.stringify(entry)} />)}
+    <script is:inline>
+      // Yunedia Tools shared preferences (language + theme), applied before
+      // first paint to avoid any theme flash. The source of truth is the
+      // "yunedia-tools-prefs" cookie on Domain=.yunedia.com so the choice is
+      // shared by every tool subdomain; localStorage "yt-theme" is only a
+      // legacy fallback for the theme. The cookie stores nothing but the
+      // settings the user explicitly picked (lang, theme mode).
+      try {
+        var prefs = {};
+        var m = document.cookie.match(/(?:^|; )yunedia-tools-prefs=([^;]*)/);
+        if (m) {
+          try {
+            prefs = JSON.parse(decodeURIComponent(m[1])) || {};
+          } catch (e) {}
+        }
+        if (prefs.theme !== "light" && prefs.theme !== "dark" && prefs.theme !== "system") {
+          var legacy = null;
+          try {
+            legacy = localStorage.getItem("yt-theme");
+          } catch (e) {}
+          prefs.theme = legacy === "dark" || legacy === "light" ? legacy : "system";
+        }
+        var dark =
+          prefs.theme === "dark" ||
+          (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themeMode = prefs.theme;
+        window.__ytPrefs = prefs;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="yt-skip-link" href="#main">Skip to content</a>
+    <header class="yt-header">
+      <div class="yt-container yt-header-inner">
+        <a class="yt-brand" href={`${portal}${localePath(locale, "/")}`}>Yunedia Tools</a>
+        <nav class="yt-nav" aria-label="Main">
+          <a href={`${portal}${localePath(locale, "/")}`}>{t("nav.allTools")}</a>
+          <a href={`${portal}${localePath(locale, "/workspace")}`}>{t("nav.workspace")}</a>
+          {
+            isPortal ? (
+              <button type="button" class="yt-nav-search" data-yt-palette-open aria-label={t("nav.search")}>
+                <span aria-hidden="true">🔍</span>
+                <span class="yt-nav-search-label">{t("nav.search")}</span>
+              </button>
+            ) : (
+              <a class="yt-nav-search" href={`${portal}${localePath(locale, "/")}`} aria-label={t("nav.search")}>
+                <span aria-hidden="true">🔍</span>
+                <span class="yt-nav-search-label">{t("nav.search")}</span>
+              </a>
+            )
+          }
+          <details class="yt-lang">
+            <summary aria-label={t("nav.language")}>{localeNames[locale]}</summary>
+            <div class="yt-lang-menu">
+              {releasedLocales.map((l) => (
+                <a href={`${site}${localePath(l, path)}`} hreflang={localeTag(l)} data-yt-lang={l} aria-current={l === locale ? "true" : undefined}>
+                  {localeNames[l]}
+                </a>
+              ))}
+            </div>
+          </details>
+          <details class="yt-lang yt-theme">
+            <summary aria-label={t("nav.theme")}><span id="yt-theme-icon" aria-hidden="true">◐</span></summary>
+            <div class="yt-lang-menu">
+              <button type="button" data-yt-theme-mode="light">☀ {t("theme.light")}</button>
+              <button type="button" data-yt-theme-mode="dark">☾ {t("theme.dark")}</button>
+              <button type="button" data-yt-theme-mode="system">◐ {t("theme.system")}</button>
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="yt-container">
+      <slot />
+    </main>
+    <footer class="yt-footer">
+      <div class="yt-container">
+        <nav aria-label="Footer">
+          <a href={`${portal}${localePath(locale, "/about")}`}>{t("footer.about")}</a>
+          <a href={`${portal}${localePath(locale, "/privacy")}`}>{t("footer.privacy")}</a>
+          <a href={`${portal}${localePath(locale, "/privacy-data")}`}>{t("footer.privacyData")}</a>
+          <a href={`${portal}${localePath(locale, "/status")}`}>{t("footer.status")}</a>
+          <a href={`${portal}${localePath(locale, "/terms")}`}>{t("footer.terms")}</a>
+          <a href={`${portal}${localePath(locale, "/contact")}`}>{t("footer.contact")}</a>
+        </nav>
+        <p>{t("footer.note")}</p>
+      </div>
+    </footer>
+    <script is:inline define:vars={{ pageLocale: locale, recentsMap: RECENTS_MAP }}>
+      (function () {
+        var COOKIE = "yunedia-tools-prefs";
+        var LOCALES = ["en", "ja", "es", "fr", "de", "pt-BR", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id"];
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        var prefs = window.__ytPrefs || {};
+
+        function save() {
+          try {
+            var v = encodeURIComponent(JSON.stringify({ v: 1, lang: prefs.lang, theme: prefs.theme }));
+            var attrs = "; Path=/; Max-Age=31536000; SameSite=Lax";
+            if (/(^|\.)yunedia\.com$/.test(location.hostname)) attrs += "; Domain=.yunedia.com";
+            if (location.protocol === "https:") attrs += "; Secure";
+            document.cookie = COOKIE + "=" + v + attrs;
+          } catch (e) {}
+          try {
+            if (prefs.theme) localStorage.setItem("yt-theme", prefs.theme);
+          } catch (e) {}
+        }
+
+        function applyTheme(mode) {
+          var dark = mode === "dark" || (mode === "system" && mq.matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.dataset.themeMode = mode;
+          var icon = document.getElementById("yt-theme-icon");
+          if (icon) icon.textContent = dark ? "☾" : "☀";
+          document.querySelectorAll("[data-yt-theme-mode]").forEach(function (b) {
+            if (b.getAttribute("data-yt-theme-mode") === mode) b.setAttribute("aria-current", "true");
+            else b.removeAttribute("aria-current");
+          });
+        }
+
+        // Theme menu: apply immediately, persist to the shared cookie.
+        document.querySelectorAll("[data-yt-theme-mode]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            prefs.theme = b.getAttribute("data-yt-theme-mode");
+            applyTheme(prefs.theme);
+            save();
+            var d = b.closest("details");
+            if (d) d.open = false;
+          });
+        });
+        applyTheme(prefs.theme || "system");
+        // System mode follows live OS theme changes.
+        mq.addEventListener("change", function () {
+          if ((prefs.theme || "system") === "system") applyTheme("system");
+        });
+
+        // Language menu: remember the explicit choice, then follow the link
+        // (which already points at this page's translation).
+        document.querySelectorAll("[data-yt-lang]").forEach(function (a) {
+          a.addEventListener("click", function () {
+            prefs.lang = a.getAttribute("data-yt-lang");
+            save();
+          });
+        });
+
+        // Keep the saved language across navigation: when the reader has an
+        // explicit saved language that differs from this page's locale,
+        // point Yunedia Tools links at that language's version. The current
+        // page itself is never redirected (an explicit URL always wins).
+        var savedLang = prefs.lang;
+        if (savedLang && LOCALES.indexOf(savedLang) >= 0 && savedLang !== pageLocale) {
+          document.querySelectorAll('a[href]').forEach(function (a) {
+            if (a.hasAttribute("hreflang") || a.hasAttribute("data-yt-lang")) return;
+            var href = a.getAttribute("href");
+            if (!href) return;
+            var u;
+            try {
+              u = new URL(href, location.href);
+            } catch (e) {
+              return;
+            }
+            if (!/(^|\.)yunedia\.com$/.test(u.hostname)) return;
+            if (u.pathname === "/sitemap.xml" || u.pathname === "/robots.txt") return;
+            var seg = u.pathname.split("/");
+            var first = seg[1] || "";
+            if (LOCALES.indexOf(first) >= 0) {
+              if (savedLang === "en") seg.splice(1, 1);
+              else seg[1] = savedLang;
+            } else {
+              if (savedLang === "en") return;
+              if (first === "view" || first === "e") return; // capability URLs stay exact
+              seg.splice(1, 0, savedLang);
+            }
+            u.pathname = seg.join("/") || "/";
+            a.setAttribute("href", u.toString());
+          });
+        }
+
+        // Header search button (portal pages): ask the command palette to
+        // open. The palette itself lives in the portal app and listens for
+        // this event; on pages without a palette nothing happens.
+        document.querySelectorAll("[data-yt-palette-open]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            window.dispatchEvent(new CustomEvent("yt:open-palette"));
+          });
+        });
+
+        // Recently used tools: when a link to a tool page anywhere on
+        // *.yunedia.com is clicked, remember the tool id in the shared
+        // "yunedia-tools-recents" cookie (ids only, max 8, newest first,
+        // 30 days). The portal home and the command palette read it to
+        // show a "Recently used" list. No input or personal data is ever
+        // stored in this cookie.
+        var RECENTS_COOKIE = "yunedia-tools-recents";
+        var RECENT_MAX = 8;
+        function recordRecent(id) {
+          try {
+            var ids = [];
+            var m = document.cookie.match(/(?:^|; )yunedia-tools-recents=([^;]*)/);
+            if (m) {
+              try {
+                var parsed = JSON.parse(decodeURIComponent(m[1]));
+                if (Array.isArray(parsed)) {
+                  ids = parsed.filter(function (x) {
+                    return typeof x === "string";
+                  });
+                }
+              } catch (e) {}
+            }
+            ids = [id]
+              .concat(
+                ids.filter(function (x) {
+                  return x !== id;
+                }),
+              )
+              .slice(0, RECENT_MAX);
+            var attrs = "; Path=/; Max-Age=2592000; SameSite=Lax";
+            if (/(^|\.)yunedia\.com$/.test(location.hostname)) attrs += "; Domain=.yunedia.com";
+            if (location.protocol === "https:") attrs += "; Secure";
+            document.cookie = RECENTS_COOKIE + "=" + encodeURIComponent(JSON.stringify(ids)) + attrs;
+          } catch (e) {}
+        }
+        document.addEventListener("click", function (event) {
+          var target = event.target;
+          var a = target && target.closest ? target.closest("a[href]") : null;
+          if (!a) return;
+          var u;
+          try {
+            u = new URL(a.getAttribute("href"), location.href);
+          } catch (e) {
+            return;
+          }
+          if (!/(^|\.)yunedia\.com$/.test(u.hostname)) return;
+          var sub = u.hostname.split(".")[0];
+          var seg = u.pathname.split("/").filter(function (s) {
+            return s.length > 0;
+          });
+          if (seg.length > 0 && LOCALES.indexOf(seg[0]) >= 0) seg.shift();
+          var id = recentsMap[sub + ":" + ("/" + seg.join("/"))];
+          if (id) recordRecent(id);
+        });
+
+        window.YunediaPrefs = {
+          get: function () {
+            return { lang: prefs.lang, theme: prefs.theme || "system" };
+          },
+          setLang: function (l) {
+            if (LOCALES.indexOf(l) >= 0) {
+              prefs.lang = l;
+              save();
+            }
+          },
+          setTheme: function (mode) {
+            if (mode === "light" || mode === "dark" || mode === "system") {
+              prefs.theme = mode;
+              applyTheme(mode);
+              save();
+            }
+          },
+        };
+      })();
+    </script>
+    {
+      offline ? (
+        <script is:inline>
+          // Offline support (opt-in per app, Phase C): register the
+          // service worker shipped at /sw.js in this app's public dir.
+          // The worker caches only this app's static pages and build
+          // assets (GET, same origin); it never intercepts API calls,
+          // other origins, or any user input.
+          if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+              navigator.serviceWorker.register("/sw.js").catch(function () {});
+            });
+          }
+        </script>
+      ) : null
+    }
+  </body>
+</html>

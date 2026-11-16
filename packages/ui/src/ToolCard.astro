@@ -1,0 +1,21 @@
+---
+import { lt, toolUrl, type ToolDef } from "@yunedia/tool-registry";
+import type { Locale } from "@yunedia/i18n";
+
+interface Props {
+  tool: ToolDef;
+  locale: Locale;
+  /** Override the link target (used by the portal before a subdomain launches). */
+  href?: string;
+}
+
+const { tool, locale, href } = Astro.props;
+const name = lt(tool.name, locale);
+const desc = lt(tool.description, locale);
+---
+
+<a class="yt-card" href={href ?? toolUrl(tool, locale)}>
+  <span class="yt-badge">{tool.subdomain}.yunedia.com</span>
+  <h3>{name}</h3>
+  <p>{desc}</p>
+</a>

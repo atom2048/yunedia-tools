@@ -1,0 +1,105 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ContrastCheckerTool from "../ContrastChecker";
+import { PAGE_EXTRA, type PageContent } from "../../lib/i18n-extra";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("contrast-checker")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Choose a text (foreground) color and a background color. The swap button exchanges them.",
+      "The contrast ratio and the WCAG AA / AAA results for normal and large text update immediately.",
+      "Check the live preview to see how the pair actually looks.",
+      "If the pair fails AA, use Adjust text color to pass AA: it keeps the hue and saturation and moves only the lightness to the nearest passing color.",
+    ],
+    notes:
+      "The ratio follows the WCAG 2.x relative-luminance definition: (lighter luminance + 0.05) / (darker luminance + 0.05). AA requires 4.5:1 for normal text and 3:1 for large text (at least 18pt, or 14pt bold); AAA requires 7:1 and 4.5:1 respectively. All calculations run locally in your browser.",
+    faq: [
+      {
+        q: "Why can the automatic adjustment change the color a lot?",
+        a: "The adjustment only moves lightness, so a pair with a small luminance gap may need a big lightening (or darkening) step to pass. Treat it as a starting point when you want to keep the same hue.",
+      },
+      {
+        q: "What counts as large text?",
+        a: "WCAG counts text as large at 18pt (about 24px) or larger, or 14pt (about 18.66px) or larger when bold.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "文字色（前景）と背景色を選ぶ。入れ替えボタンで前景と背景を交換できる。",
+      "コントラスト比と、WCAG の AA / AAA（通常テキスト・大きなテキスト）の合否が即座に表示される。",
+      "プレビューで実際の見え方を確認する。",
+      "AA に届かない場合は「文字色を調整してAAに合格させる」を押すと、色相と彩度を保ったまま明度だけを動かして合格する最も近い色を探す。",
+    ],
+    notes:
+      "コントラスト比は WCAG 2.x の相対輝度の定義に従い、(明るい方の輝度 + 0.05) / (暗い方の輝度 + 0.05) で計算する。AA は通常テキストで 4.5:1、大きなテキスト（18pt 以上、または 14pt 以上の太字）で 3:1 が必要で、AAA はそれぞれ 7:1 と 4.5:1 を要求する。計算はすべてブラウザ内で完結する。",
+    faq: [
+      {
+        q: "自動調整で色が大きく変わることがあるのはなぜ？",
+        a: "調整は明度だけを動かすため、背景との輝度差が小さい組み合わせでは、合格に必要なだけ大きく明るく（または暗く）しなければならない場合がある。色相そのものを変えたくない場合の近似解として使ってほしい。",
+      },
+      {
+        q: "大きなテキストの定義は？",
+        a: "WCAG では 18pt（約24px）以上のテキスト、または 14pt（約18.66px）以上の太字テキストが大きなテキストとされる。",
+      },
+    ],
+  },
+  ...(PAGE_EXTRA["contrast-checker"] ?? {}),
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ContrastCheckerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p set:html={c.notes} />
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

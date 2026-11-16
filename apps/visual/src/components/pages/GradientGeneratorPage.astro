@@ -1,0 +1,97 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import GradientGeneratorTool from "../GradientGenerator";
+import { PAGE_EXTRA, type PageContent } from "../../lib/i18n-extra";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("gradient-generator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Set each color stop. Use Add stop to grow the gradient to up to four colors.",
+      "Switch between linear and radial, and set the direction with the angle slider for linear gradients.",
+      "The CSS under the preview is ready to use; Copy CSS copies it with the background property included.",
+      "Random gradient builds a fresh gradient from cryptographically secure random values.",
+    ],
+    notes:
+      "Stops are placed at even intervals automatically (0% and 100% for two stops; 0%, 50% and 100% for three). The blend strip below the preview interpolates the first and last colors in RGB space across ten steps, so you can judge how smooth the transition is. All processing happens in your browser.",
+    faq: [
+      {
+        q: "Which direction is 0 degrees?",
+        a: "In CSS linear-gradient, 0deg points upward (bottom to top), 90deg points right and 180deg points down. The angle here follows the CSS specification exactly.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "各色（ストップ）の色を選ぶ。「色を追加」で最大4色まで増やせる。",
+      "種類で線形（linear）と放射状（radial）を切り替え、線形では角度スライダーで方向を決める。",
+      "プレビュー下の CSS がそのまま使える。「CSSをコピー」で background プロパティごとコピーできる。",
+      "「ランダム生成」を押すと、暗号論的に安全な乱数から新しいグラデーションを作る。",
+    ],
+    notes:
+      "ストップの位置は等間隔（2色なら0%と100%、3色なら0%・50%・100%）に自動配置する。プレビュー下の「ブレンド段階」は最初と最後の色を RGB 空間で10段階に補間したもので、色の移り変わりの滑らかさを確認できる。処理はすべてブラウザ内で行われる。",
+    faq: [
+      {
+        q: "角度の0度はどの向き？",
+        a: "CSS の linear-gradient では0度は上向き（下から上へ）、90度は右向き、180度は下向きを指す。このツールの角度も CSS の仕様にそのまま従う。",
+      },
+    ],
+  },
+  ...(PAGE_EXTRA["gradient-generator"] ?? {}),
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <GradientGeneratorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p set:html={c.notes} />
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

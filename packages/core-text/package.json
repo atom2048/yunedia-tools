@@ -1,0 +1,1 @@
+{"devDependencies":{"typescript":"^5.8.0","vitest":"^3.0.0"},"exports":{".":"./src/index.ts"},"main":"src/index.ts","name":"@yunedia/core-text","private":true,"scripts":{"test":"vitest run","typecheck":"tsc --noEmit -p tsconfig.json"},"type":"module","types":"src/index.ts","version":"0.1.0"}

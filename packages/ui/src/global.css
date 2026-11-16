@@ -1,0 +1,783 @@
+/* Yunedia Tools design system.
+   Plain CSS custom properties + component classes so every app shares one
+   visual language without depending on utility-class scanning across
+   workspace packages. Apps may add Tailwind utilities on top. */
+
+:root {
+  --yt-bg: #ffffff;
+  --yt-bg-soft: #f4f5fa;
+  --yt-surface: #ffffff;
+  --yt-border: #e3e6ee;
+  --yt-text: #14161c;
+  --yt-text-soft: #5b6472;
+  --yt-accent: #4f46e5;
+  --yt-accent-strong: #4338ca;
+  --yt-accent-soft: #eef0fe;
+  --yt-accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #d946ef 130%);
+  --yt-danger: #dc2626;
+  --yt-success: #15803d;
+  --yt-radius: 14px;
+  --yt-shadow-sm: 0 1px 2px rgba(16, 18, 27, 0.05), 0 1px 3px rgba(16, 18, 27, 0.06);
+  --yt-shadow-md: 0 4px 12px rgba(16, 18, 27, 0.07), 0 12px 32px -8px rgba(79, 70, 229, 0.16);
+  --yt-ring: 0 0 0 3px var(--yt-accent-soft), 0 0 0 4px var(--yt-accent);
+  --yt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --yt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic", sans-serif;
+  --yt-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --yt-bg: #0e0f14;
+  --yt-bg-soft: #15171f;
+  --yt-surface: #191c25;
+  --yt-border: #2a2e3c;
+  --yt-text: #eceef2;
+  --yt-text-soft: #9aa3b2;
+  --yt-accent: #a5a0ff;
+  --yt-accent-strong: #c2beff;
+  --yt-accent-soft: #262450;
+  --yt-danger: #f87171;
+  --yt-success: #22c55e;
+  --yt-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --yt-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 12px 32px -8px rgba(99, 102, 241, 0.28);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--yt-bg);
+  color: var(--yt-text);
+  font-family: var(--yt-font);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--yt-accent);
+  color: #fff;
+}
+
+h1 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+
+/* Subtle entrance for the main column (disabled under reduced motion). */
+@keyframes yt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+main.yt-container {
+  animation: yt-rise 0.35s var(--yt-ease) both;
+}
+
+a {
+  color: var(--yt-accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--yt-accent);
+  outline-offset: 2px;
+}
+
+.yt-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.yt-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--yt-accent);
+  color: #fff;
+  padding: 8px 16px;
+  z-index: 100;
+}
+.yt-skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+
+/* Header / footer */
+.yt-header {
+  border-bottom: 1px solid var(--yt-border);
+  background: color-mix(in srgb, var(--yt-bg) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.yt-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+}
+.yt-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--yt-text);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  letter-spacing: -0.01em;
+}
+.yt-brand::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--yt-accent-grad);
+  box-shadow: var(--yt-shadow-sm);
+  transition: transform 0.25s var(--yt-ease);
+}
+.yt-brand:hover {
+  text-decoration: none;
+}
+.yt-brand:hover::before {
+  transform: rotate(-8deg) scale(1.08);
+}
+.yt-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+  font-size: 0.92rem;
+}
+.yt-nav a {
+  color: var(--yt-text-soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.yt-nav a:hover {
+  color: var(--yt-text);
+  background: var(--yt-bg-soft);
+  text-decoration: none;
+}
+/* Header search control: an <a> to the portal home on tool sites, a
+   <button> that opens the command palette on the portal itself. */
+.yt-nav-search {
+  color: var(--yt-text-soft);
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.yt-nav-search:hover {
+  color: var(--yt-text);
+  background: var(--yt-bg-soft);
+  text-decoration: none;
+}
+.yt-icon-btn {
+  border: 1px solid var(--yt-border);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  transition:
+    border-color 0.15s ease,
+    transform 0.12s var(--yt-ease),
+    box-shadow 0.15s ease;
+}
+.yt-icon-btn:hover {
+  border-color: var(--yt-accent);
+  box-shadow: var(--yt-shadow-sm);
+}
+.yt-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.yt-footer {
+  border-top: 1px solid var(--yt-border);
+  margin-top: 48px;
+  padding: 24px 0 40px;
+  color: var(--yt-text-soft);
+  font-size: 0.9rem;
+}
+.yt-footer nav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+/* Shared tool-surface utilities (used by tool-specific UIs such as the
+   paint canvas, map panel, media previews and code editors so they share
+   the same visual language as the common components). */
+.yt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.yt-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--yt-border);
+  border-radius: 999px;
+  background: var(--yt-bg-soft);
+}
+.yt-segmented button {
+  border: none;
+  background: transparent;
+  color: var(--yt-text-soft);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 550;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.yt-segmented button:hover {
+  color: var(--yt-text);
+}
+.yt-segmented button[aria-pressed="true"],
+.yt-segmented button[aria-selected="true"] {
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  box-shadow: var(--yt-shadow-sm);
+}
+.yt-surface-frame {
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius);
+  background: var(--yt-surface);
+  box-shadow: var(--yt-shadow-sm);
+  overflow: hidden;
+}
+.yt-code {
+  font-family: var(--yt-font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.yt-dropzone {
+  border: 1.5px dashed color-mix(in srgb, var(--yt-accent) 40%, var(--yt-border));
+  border-radius: var(--yt-radius);
+  background: var(--yt-accent-soft);
+  padding: 22px;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.yt-dropzone:hover,
+.yt-dropzone:focus-within {
+  border-color: var(--yt-accent);
+}
+
+/* Cards and grids */
+.yt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.yt-card {
+  display: block;
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius);
+  padding: 16px;
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  height: 100%;
+  box-shadow: var(--yt-shadow-sm);
+  transition:
+    transform 0.18s var(--yt-ease),
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.25s ease;
+}
+.yt-card:hover {
+  border-color: var(--yt-accent);
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: var(--yt-shadow-md);
+}
+.yt-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+.yt-card h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.yt-card p {
+  margin: 0;
+  color: var(--yt-text-soft);
+  font-size: 0.9rem;
+}
+.yt-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  border: 1px solid var(--yt-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  color: var(--yt-text-soft);
+  margin-bottom: 8px;
+}
+
+/* Tool panels and controls */
+.yt-tool-panel {
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius);
+  background: var(--yt-surface);
+  padding: 22px;
+  margin: 20px 0;
+  box-shadow: var(--yt-shadow-sm);
+}
+.yt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--yt-border);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  border-radius: 10px;
+  padding: 8px 16px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--yt-ease),
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.25s ease;
+}
+.yt-btn:hover {
+  border-color: var(--yt-accent);
+  box-shadow: var(--yt-shadow-sm);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.yt-btn:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+.yt-btn-primary {
+  background: var(--yt-accent-grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 2px 10px -2px rgba(99, 102, 241, 0.55);
+}
+.yt-btn-primary:hover {
+  background: var(--yt-accent-grad);
+  filter: brightness(1.07);
+  border-color: transparent;
+  box-shadow: 0 4px 16px -2px rgba(99, 102, 241, 0.6);
+}
+.yt-btn-danger {
+  color: var(--yt-danger);
+}
+.yt-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.yt-input,
+.yt-select,
+.yt-textarea {
+  width: 100%;
+  border: 1px solid var(--yt-border);
+  border-radius: 10px;
+  background: var(--yt-bg);
+  color: var(--yt-text);
+  padding: 10px 12px;
+  font: inherit;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.yt-input:hover,
+.yt-select:hover,
+.yt-textarea:hover {
+  border-color: color-mix(in srgb, var(--yt-accent) 45%, var(--yt-border));
+}
+.yt-input:focus,
+.yt-select:focus,
+.yt-textarea:focus {
+  border-color: var(--yt-accent);
+  box-shadow: 0 0 0 3px var(--yt-accent-soft);
+  outline: none;
+}
+.yt-textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+/* Placeholder text is the only guidance in several tools, so it must meet
+   AA on the input backgrounds: --yt-text-soft is 5.98:1 on the light
+   --yt-bg (#ffffff) and 7.53:1 on the dark --yt-bg (#0e0f14). opacity: 1
+   overrides Firefox's default 0.54 placeholder opacity. */
+::placeholder {
+  color: var(--yt-text-soft);
+  opacity: 1;
+}
+.yt-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+.yt-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.yt-big-display {
+  font-family: var(--yt-font-mono);
+  font-size: clamp(2.4rem, 9vw, 4.5rem);
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+}
+.yt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.yt-table th,
+.yt-table td {
+  border-bottom: 1px solid var(--yt-border);
+  padding: 8px 10px;
+  text-align: left;
+}
+.yt-table tbody tr {
+  transition: background 0.12s ease;
+}
+.yt-table tbody tr:hover {
+  background: var(--yt-bg-soft);
+}
+.yt-muted {
+  color: var(--yt-text-soft);
+}
+.yt-error {
+  color: var(--yt-danger);
+}
+.yt-search-input {
+  width: 100%;
+  max-width: 560px;
+  border: 1px solid var(--yt-border);
+  border-radius: 999px;
+  background: var(--yt-bg);
+  color: var(--yt-text);
+  padding: 12px 20px;
+  font: inherit;
+  font-size: 1rem;
+  box-shadow: var(--yt-shadow-sm);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s var(--yt-ease);
+}
+.yt-search-input:focus {
+  border-color: var(--yt-accent);
+  box-shadow:
+    0 0 0 4px var(--yt-accent-soft),
+    var(--yt-shadow-md);
+  outline: none;
+}
+.yt-section {
+  margin: 32px 0;
+}
+.yt-section h2 {
+  font-size: 1.25rem;
+  margin: 0 0 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition: none !important;
+  }
+}
+
+.yt-lang {
+  position: relative;
+  display: inline-block;
+}
+.yt-lang summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: background 0.15s ease;
+}
+.yt-lang summary:hover {
+  background: var(--yt-bg-soft);
+}
+.yt-lang summary::-webkit-details-marker {
+  display: none;
+}
+@keyframes yt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.yt-lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  padding: 0.5rem;
+  background: var(--yt-surface, #fff);
+  border: 1px solid var(--yt-border, #ddd);
+  border-radius: 12px;
+  box-shadow: var(--yt-shadow-md);
+  animation: yt-pop 0.16s var(--yt-ease) both;
+  transform-origin: top right;
+}
+.yt-lang-menu a {
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  transition: background 0.12s ease;
+}
+.yt-lang-menu a:hover {
+  background: var(--yt-bg-soft);
+  text-decoration: none;
+}
+.yt-lang-menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+  background: none;
+  border: none;
+  color: var(--yt-text);
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.yt-lang-menu button:hover {
+  background: var(--yt-bg-soft);
+}
+.yt-lang-menu button[aria-current="true"] {
+  font-weight: 700;
+}
+
+/* Smooth the light/dark change itself (the pre-paint script sets the
+   initial theme before this can animate, so there is no load flash).
+   Elements with their own micro-interaction transitions (buttons, cards,
+   inputs) include background-color in their own transition lists. */
+body,
+.yt-header,
+.yt-tool-panel {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.yt-lang-menu a[aria-current="true"] {
+  font-weight: 700;
+}
+
+/* Command palette (portal) */
+.yt-palette-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(10, 11, 18, 0.48);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 16px 16px;
+}
+.yt-palette {
+  width: 100%;
+  max-width: 620px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  border: 1px solid var(--yt-border);
+  border-radius: 16px;
+  box-shadow: var(--yt-shadow-md);
+  overflow: hidden;
+  animation: yt-pop 0.16s var(--yt-ease) both;
+}
+.yt-palette-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--yt-border);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  padding: 16px 20px;
+  font: inherit;
+  font-size: 1.05rem;
+}
+.yt-palette-input:focus {
+  /* Same 2px accent ring as the global :focus-visible style; the negative
+     offset keeps it inside the palette's overflow-hidden frame. */
+  outline: 2px solid var(--yt-accent);
+  outline-offset: -2px;
+}
+.yt-palette-count {
+  margin: 0;
+  padding: 8px 20px 0;
+  color: var(--yt-text-soft);
+  font-size: 0.85rem;
+}
+.yt-palette-empty {
+  margin: 0;
+  padding: 20px;
+  color: var(--yt-text-soft);
+}
+.yt-palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+.yt-palette-list li {
+  margin: 0;
+}
+.yt-palette-heading {
+  margin: 6px 12px 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--yt-text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.yt-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--yt-text);
+  min-height: 44px;
+}
+.yt-palette-item:hover {
+  text-decoration: none;
+}
+.yt-palette-item-active {
+  background: var(--yt-accent-soft);
+}
+.yt-palette-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  margin-inline-end: auto;
+}
+.yt-palette-item-name {
+  font-weight: 600;
+}
+.yt-palette-item-desc {
+  color: var(--yt-text-soft);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Small screens: let the header wrap instead of overflowing, keep the
+   language menu inside the viewport, and give the palette full width. */
+@media (max-width: 640px) {
+  .yt-header-inner {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .yt-brand {
+    font-size: 1rem;
+  }
+  .yt-nav {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 0.88rem;
+  }
+  .yt-nav-search-label {
+    display: none;
+  }
+  .yt-lang-menu {
+    max-width: calc(100vw - 32px);
+  }
+  .yt-palette-overlay {
+    padding: 8px;
+    align-items: stretch;
+  }
+  .yt-palette {
+    max-height: none;
+  }
+  .yt-palette-item-desc {
+    white-space: normal;
+  }
+}
