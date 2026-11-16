@@ -357,12 +357,15 @@ function extensionFor(mimeType: string): string {
 
 export default function AudioRecorder({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
-  const [supported] = useState<boolean>(
-    () =>
-      typeof window !== "undefined" &&
-      typeof MediaRecorder !== "undefined" &&
-      !!navigator.mediaDevices?.getUserMedia,
-  );
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported(typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia);
+  }, []);
   const [status, setStatus] = useState<Status>("idle");
   const [elapsedMs, setElapsedMs] = useState(0);
   const [mimeType, setMimeType] = useState<string>("");
@@ -521,6 +524,7 @@ export default function AudioRecorder({ locale }: Props) {
     setConfirmId(null);
   };
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

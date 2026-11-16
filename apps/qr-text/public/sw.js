@@ -18,21 +18,65 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await Promise.allSettled(PRECACHE_PAGES.map((u) => cache.add(u)));
-      // Precache the shared build assets referenced by the root page so
-      // the shell renders correctly offline (hashed names are discovered
-      // from the HTML instead of being hard-coded here).
+      // Precache the build assets referenced by the app's pages so
+      // the tools work correctly offline (hashed names are discovered
+      // instead of being hard-coded here). Discovery walks every level
+      // of indirection the build emits:
+      //   1. every precached page's HTML - island chunks are
+      //      referenced via component-url / renderer-url attributes
+      //      and stylesheets via href (root-only scanning was not
+      //      enough: some origins have no root page at all, and each
+      //      tool page references its own island chunk);
+      //   2. the discovered scripts - chunks import shared chunks
+      //      (the React runtime, feature modules) that appear only as
+      //      "./name.hash.js" strings inside the JS;
+      //   3. the discovered stylesheets - fonts and images are
+      //      referenced via url(/_astro/...) in CSS.
+      // Without (2) the pages render offline but can never hydrate:
+      // the shell shows and the tool stays dead.
       try {
-        const res = await fetch("/");
-        if (res.ok) {
-          const html = await res.text();
-          const assets = new Set(["/favicon.svg", "/manifest.webmanifest"]);
-          for (const m of html.matchAll(/(?:href|src)="(\/_astro\/[^"]+)"/g)) {
+        const assets = new Set(["/favicon.svg", "/manifest.webmanifest"]);
+        const pages = await Promise.allSettled(
+          ["/", ...PRECACHE_PAGES].map(async (u) => {
+            const res = await fetch(u);
+            return res.ok ? res.text() : "";
+          }),
+        );
+        for (const p of pages) {
+          if (p.status !== "fulfilled") continue;
+          for (const m of p.value.matchAll(/(?:href|src|component-url|renderer-url)="(\/_astro\/[^"]+)"/g)) {
             assets.add(m[1]);
           }
-          await Promise.allSettled([...assets].map((u) => cache.add(u)));
         }
+        const scanned = new Set();
+        for (let round = 0; round < 6; round++) {
+          const todo = [...assets].filter(
+            (u) => /\.(?:js|css)$/.test(u) && !scanned.has(u),
+          );
+          if (todo.length === 0) break;
+          const texts = await Promise.allSettled(
+            todo.map(async (u) => {
+              scanned.add(u);
+              const res = await fetch(u);
+              return res.ok ? res.text() : "";
+            }),
+          );
+          for (const t of texts) {
+            if (t.status !== "fulfilled") continue;
+            for (const m of t.value.matchAll(/["']\.\/([^"'/]+\.(?:js|css))["']/g)) {
+              assets.add(`/_astro/${m[1]}`);
+            }
+            for (const m of t.value.matchAll(/["'](\/_astro\/[^"']+)["']/g)) {
+              assets.add(m[1]);
+            }
+            for (const m of t.value.matchAll(/url\(\s*["']?(\/_astro\/[^)"']+)["']?\s*\)/g)) {
+              assets.add(m[1]);
+            }
+          }
+        }
+        await Promise.allSettled([...assets].map((u) => cache.add(u)));
       } catch (e) {
-        // Root page unreachable: install still succeeds with whatever
+        // Pages unreachable: install still succeeds with whatever
         // pages could be precached above.
       }
       await self.skipWaiting();

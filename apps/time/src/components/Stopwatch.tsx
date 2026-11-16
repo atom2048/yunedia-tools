@@ -274,23 +274,35 @@ function loadStopwatch(): StopwatchSaved | null {
 
 export default function Stopwatch({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
-  // Restore the saved session once, on first render (see loadStopwatch).
-  const [restored] = useState(loadStopwatch);
-  const [running, setRunning] = useState(restored?.phase === "running");
-  const [elapsed, setElapsed] = useState(() =>
-    restored
-      ? restored.accumulatedMs +
-        (restored.startedAt ? Date.now() - restored.startedAt : 0)
-      : 0,
-  );
-  const [laps, setLaps] = useState<Lap[]>(restored?.laps ?? []);
+  // The saved session is restored in an effect below, NOT during
+  // render: reading storage in a state initializer makes the first
+  // client render differ from the server render (which always starts
+  // fresh) and hydration fails with React error #418 whenever a
+  // returning user has a saved session.
+  const [running, setRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [laps, setLaps] = useState<Lap[]>([]);
   const [copied, setCopied] = useState(false);
   // Wall-clock (Date.now) stamps, not performance.now: the start stamp
   // must survive a reload so a running stopwatch can be restored.
-  const startStampRef = useRef(restored?.startedAt ?? 0);
-  const accumulatedRef = useRef(restored?.accumulatedMs ?? 0);
+  const startStampRef = useRef(0);
+  const accumulatedRef = useRef(0);
   const lapsRef = useRef(laps);
   lapsRef.current = laps;
+
+  // Restore the saved session once, right after mount.
+  useEffect(() => {
+    const saved = loadStopwatch();
+    if (!saved) return;
+    startStampRef.current = saved.startedAt ?? 0;
+    accumulatedRef.current = saved.accumulatedMs;
+    setLaps(saved.laps);
+    setElapsed(
+      saved.accumulatedMs +
+        (saved.startedAt ? Date.now() - saved.startedAt : 0),
+    );
+    setRunning(saved.phase === "running");
+  }, []);
 
   const currentElapsed = (): number =>
     accumulatedRef.current +

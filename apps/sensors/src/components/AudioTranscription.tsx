@@ -318,7 +318,15 @@ function getRecognitionCtor(): RecognitionCtor | null {
 
 export default function AudioTranscription({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
-  const [supported] = useState<boolean>(() => getRecognitionCtor() !== null);
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported(getRecognitionCtor() !== null);
+  }, []);
   const [listening, setListening] = useState(false);
   const [lang, setLang] = useState<string>(localeTag(locale));
   const [continuous, setContinuous] = useState(true);
@@ -411,6 +419,7 @@ export default function AudioTranscription({ locale }: Props) {
     }
   };
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

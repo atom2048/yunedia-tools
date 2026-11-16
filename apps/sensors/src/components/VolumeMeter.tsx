@@ -204,9 +204,15 @@ const FLOOR_DB = -80;
 
 export default function VolumeMeter({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
-  const [supported] = useState<boolean>(
-    () => typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia,
-  );
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported(!!navigator.mediaDevices?.getUserMedia);
+  }, []);
   const [running, setRunning] = useState(false);
   const [db, setDb] = useState<number | null>(null);
   const [peak, setPeak] = useState<number | null>(null);
@@ -273,6 +279,7 @@ export default function VolumeMeter({ locale }: Props) {
 
   const percent = db === null ? 0 : Math.min(100, Math.max(0, ((db - FLOOR_DB) / -FLOOR_DB) * 100));
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

@@ -172,7 +172,12 @@ export default function ClockTool({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   const tag = localeTag(locale);
   const [mode, setMode] = useState<Mode>("digital");
-  const [now, setNow] = useState(() => new Date());
+  // `now` starts null: rendering the current time during SSR makes the
+  // first client render differ from the server render (the two clocks
+  // never agree to the second) and hydration fails with React error
+  // #418. The mount effect below sets the real time immediately after
+  // hydration; until then a placeholder is shown.
+  const [now, setNow] = useState<Date | null>(null);
   const [zones, setZones] = useState<string[]>(loadZones);
   const [addSelection, setAddSelection] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -195,6 +200,7 @@ export default function ClockTool({ locale }: { locale: Locale }) {
   useScreenWakeLock(keepScreenOn);
 
   useEffect(() => {
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 250);
     return () => clearInterval(id);
   }, []);
@@ -215,9 +221,11 @@ export default function ClockTool({ locale }: { locale: Locale }) {
   });
   const dateFmt = new Intl.DateTimeFormat(tag, { dateStyle: "full" });
 
-  const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
-  const minutes = now.getMinutes() + seconds / 60;
-  const hours = (now.getHours() % 12) + minutes / 60;
+  // Placeholder base for the analog hands until the first tick lands.
+  const base = now ?? new Date(0);
+  const seconds = base.getSeconds() + base.getMilliseconds() / 1000;
+  const minutes = base.getMinutes() + seconds / 60;
+  const hours = (base.getHours() % 12) + minutes / 60;
   const secDeg = seconds * 6;
   const minDeg = minutes * 6;
   const hourDeg = hours * 30;
@@ -265,11 +273,12 @@ export default function ClockTool({ locale }: { locale: Locale }) {
         {mode === "digital" && (
           <div>
             <div className="yt-big-display" aria-live="off">
-              {timeFmt.format(now)}
+              {now ? timeFmt.format(now) : "--:--:--"}
             </div>
-            <p className="yt-muted">{dateFmt.format(now)}</p>
+            <p className="yt-muted">{now ? dateFmt.format(now) : ""}</p>
             <p className="yt-muted">
-              {s.yourTime}: {Intl.DateTimeFormat().resolvedOptions().timeZone}
+              {s.yourTime}:{" "}
+              {now ? Intl.DateTimeFormat().resolvedOptions().timeZone : ""}
             </p>
           </div>
         )}
@@ -281,7 +290,7 @@ export default function ClockTool({ locale }: { locale: Locale }) {
               width="240"
               height="240"
               role="img"
-              aria-label={timeFmt.format(now)}
+              aria-label={timeFmt.format(base)}
               style={{ maxWidth: "80vw", height: "auto" }}
             >
               <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -327,7 +336,7 @@ export default function ClockTool({ locale }: { locale: Locale }) {
               />
               <circle cx="100" cy="100" r="4" fill="currentColor" />
             </svg>
-            <p className="yt-muted">{dateFmt.format(now)}</p>
+            <p className="yt-muted">{dateFmt.format(base)}</p>
           </div>
         )}
 
@@ -345,7 +354,7 @@ export default function ClockTool({ locale }: { locale: Locale }) {
                         minute: "2-digit",
                         second: "2-digit",
                         hour12: false,
-                      }).format(now)}
+                      }).format(base)}
                     </td>
                     <td>
                       {new Intl.DateTimeFormat(tag, {
@@ -353,7 +362,7 @@ export default function ClockTool({ locale }: { locale: Locale }) {
                         month: "short",
                         day: "numeric",
                         weekday: "short",
-                      }).format(now)}
+                      }).format(base)}
                     </td>
                     <td>
                       <button

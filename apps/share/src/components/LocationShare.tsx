@@ -640,12 +640,15 @@ type Phase = "entry" | "hosting" | "viewing";
 export default function LocationShare({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
   const t = createTranslator(locale);
-  const [supported] = useState<boolean>(
-    () =>
-      typeof window !== "undefined" &&
-      typeof RTCPeerConnection !== "undefined" &&
-      !!navigator.geolocation,
-  );
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported(typeof RTCPeerConnection !== "undefined" && !!navigator.geolocation);
+  }, []);
   const [phase, setPhase] = useState<Phase>("entry");
   const [busy, setBusy] = useState(false);
   const [ttl, setTtl] = useState(30);
@@ -987,6 +990,7 @@ export default function LocationShare({ locale }: Props) {
     ? Math.max(0, Math.round((nowTs - position.ts) / 1000))
     : null;
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

@@ -245,16 +245,33 @@ function csvEscape(value: string): string {
 export default function CounterApp({ locale }: { locale: Locale }) {
   const t = dict[locale] ?? dict.en;
   const tag = localeTag(locale);
-  const [state, setState] = useState<CounterState>(() => loadState(locale));
+  // Saved counters are loaded in an effect after mount, NOT during
+  // render: loadState reads localStorage and invents ids/timestamps,
+  // so a render-time load makes the first client render differ from
+  // the server render (which always starts empty) and hydration fails
+  // (React error #418) — for every visitor on a fresh profile too,
+  // because the default state itself contains a random id and the
+  // current time. Until the load lands the list renders empty,
+  // exactly like the server render.
+  const [state, setState] = useState<CounterState>({ counters: [] });
+  const [loaded, setLoaded] = useState(false);
   const [storageOk, setStorageOk] = useState(true);
 
   useEffect(() => {
+    setState(loadState(locale));
+    setLoaded(true);
+  }, [locale]);
+
+  useEffect(() => {
+    // Do not persist before the saved state has been loaded, or the
+    // empty initial state would overwrite it.
+    if (!loaded) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       setStorageOk(false);
     }
-  }, [state]);
+  }, [state, loaded]);
 
   const total = useMemo(
     () => state.counters.reduce((sum, c) => sum + c.value, 0),

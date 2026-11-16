@@ -71,9 +71,15 @@ const STR = {
 
 export default function SoundEffects({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
-  const [supported] = useState<boolean>(
-    () => typeof window !== "undefined" && typeof AudioContext !== "undefined",
-  );
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported(typeof AudioContext !== "undefined");
+  }, []);
   const [volume, setVolume] = useState(0.8);
   const [lastPlayed, setLastPlayed] = useState<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -105,6 +111,7 @@ export default function SoundEffects({ locale }: Props) {
     };
   }, []);
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

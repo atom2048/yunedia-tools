@@ -260,9 +260,15 @@ function loadToday(): number {
 
 export default function StepCounter({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
-  const [supported] = useState<boolean>(
-    () => typeof window !== "undefined" && "DeviceMotionEvent" in window,
-  );
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported("DeviceMotionEvent" in window);
+  }, []);
   const [running, setRunning] = useState(false);
   const [sessionSteps, setSessionSteps] = useState(0);
   const [todaySteps, setTodaySteps] = useState<number>(() =>
@@ -376,6 +382,7 @@ export default function StepCounter({ locale }: Props) {
     setSessionSteps(0);
   };
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

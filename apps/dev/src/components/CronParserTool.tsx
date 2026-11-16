@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { nextRuns, parseCron, type CronSchedule } from "@yunedia/core-dev";
 import { localeTag, type Locale } from "@yunedia/i18n";
@@ -357,18 +357,30 @@ export default function CronParserTool({ locale }: { locale: Locale }) {
   const s = dict[locale] ?? dict.en;
   const [expression, setExpression] = usePersistentState("cron-parser", "input", "0 9 * * 1-5", { backend: "session" });
 
+  // The "next runs" list depends on the current time, which the server
+  // (build machine) and the client never agree on: computing it during
+  // render makes the first client render differ from the server render
+  // and hydration fails (React error #418) whenever the build-to-visit
+  // gap crosses a run boundary. Anchor the computation to a `now` that
+  // is only set in an effect after mount; until then the section
+  // renders nothing, exactly like the server render.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+  }, [expression]);
+
   const parsed = useMemo<
     | { schedule: CronSchedule; runs: Date[] }
     | { error: string }
   >(() => {
     try {
       const schedule = parseCron(expression);
-      const runs = nextRuns(expression, new Date(), 10);
+      const runs = now ? nextRuns(expression, now, 10) : [];
       return { schedule, runs };
     } catch (e) {
       return { error: e instanceof Error ? localizePkgError(e.message, locale) : String(e) };
     }
-  }, [expression, locale]);
+  }, [expression, locale, now]);
 
   const presets: { label: string; expr: string }[] = [
     { label: s.everyMinute, expr: "* * * * *" },
@@ -444,15 +456,19 @@ export default function CronParserTool({ locale }: { locale: Locale }) {
               ))}
             </tbody>
           </table>
-          <h3>{s.nextRuns}</h3>
-          {parsed.runs.length === 0 ? (
-            <p className="yt-muted">{s.none}</p>
-          ) : (
-            <ol>
-              {parsed.runs.map((run, i) => (
-                <li key={i}>{formatter.format(run)}</li>
-              ))}
-            </ol>
+          {now !== null && (
+            <>
+              <h3>{s.nextRuns}</h3>
+              {parsed.runs.length === 0 ? (
+                <p className="yt-muted">{s.none}</p>
+              ) : (
+                <ol>
+                  {parsed.runs.map((run, i) => (
+                    <li key={i}>{formatter.format(run)}</li>
+                  ))}
+                </ol>
+              )}
+            </>
           )}
         </div>
       )}

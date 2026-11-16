@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { gotoTool } from "./hydration";
 
 /**
  * Working-state persistence against the PRODUCTION URLs.
@@ -9,29 +10,40 @@ import { test, expect } from "@playwright/test";
 
 test.describe("working-state persistence", () => {
   test("stopwatch keeps counting across a reload and a language switch", async ({ page }) => {
-    await page.goto("https://stopwatch.yunedia.com/");
+    await gotoTool(page, "https://stopwatch.yunedia.com/");
     await page.getByRole("button", { name: /start/i }).first().click();
     await page.waitForTimeout(1500);
     const before = await page.locator(".yt-big-display").first().textContent();
 
     await page.reload();
-    await page.waitForTimeout(300);
+    // The saved session is restored right after hydration (restoring
+    // during render broke hydration for returning users), so poll for
+    // the restored, still-counting display instead of reading once
+    // after a fixed delay.
+    await expect
+      .poll(
+        async () => page.locator(".yt-big-display").first().textContent(),
+        { timeout: 10_000 },
+      )
+      .not.toMatch(/^00:00/);
     const afterReload = await page.locator(".yt-big-display").first().textContent();
     expect(afterReload).not.toBe(before); // still counting, not reset
-    expect(afterReload).not.toMatch(/^00:00/);
 
     // Language switch remounts the same tool at its /ja/ URL: the run
     // must be restored there too.
     await page.locator(".yt-lang summary").first().click();
     await page.locator('[data-yt-lang="ja"]').click();
     await expect(page).toHaveURL(/stopwatch\.yunedia\.com\/ja\//);
-    await page.waitForTimeout(300);
-    const afterSwitch = await page.locator(".yt-big-display").first().textContent();
-    expect(afterSwitch).not.toMatch(/^00:00/);
+    await expect
+      .poll(
+        async () => page.locator(".yt-big-display").first().textContent(),
+        { timeout: 10_000 },
+      )
+      .not.toMatch(/^00:00/);
   });
 
   test("JSON formatter input survives a reload (session state)", async ({ page }) => {
-    await page.goto("https://dev.yunedia.com/json");
+    await gotoTool(page, "https://dev.yunedia.com/json");
     const marker = `{"persistence":${Date.now()}}`;
     await page.locator("#json-input").fill(marker);
     await page.waitForTimeout(600); // debounce + flush window
@@ -40,7 +52,7 @@ test.describe("working-state persistence", () => {
   });
 
   test("paint restores the canvas after a reload", async ({ page }) => {
-    await page.goto("https://paint.yunedia.com/");
+    await gotoTool(page, "https://paint.yunedia.com/");
     const canvas = page.locator("canvas").first();
     const box = await canvas.boundingBox();
     expect(box).toBeTruthy();
@@ -72,9 +84,12 @@ test.describe("working-state persistence", () => {
   });
 
   test("memo content persists across a reload (existing IndexedDB notes)", async ({ page }) => {
-    await page.goto("https://memo.yunedia.com/");
+    await gotoTool(page, "https://memo.yunedia.com/");
     const marker = `e2e-${Date.now()}`;
-    const editor = page.locator("textarea").first();
+    // The memo app opens on the note list; the editor exists only
+    // after a note is created or opened.
+    await page.getByRole("button", { name: "New note", exact: true }).click();
+    const editor = page.locator("#memo-body");
     await editor.click();
     await editor.pressSequentially(marker, { delay: 10 });
     await page.waitForTimeout(900);

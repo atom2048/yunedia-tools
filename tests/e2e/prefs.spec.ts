@@ -98,12 +98,18 @@ test.describe("theme persistence", () => {
     await page.goto(PORTAL + "/");
     await page.locator(".yt-theme summary").click();
     await page.locator('[data-yt-theme-mode="system"]').click();
-    let state = await themeOf(page);
+    const state = await themeOf(page);
     expect(state.mode).toBe("system");
     expect(state.theme).toBe("dark");
     await page.emulateMedia({ colorScheme: "light" });
-    state = await themeOf(page);
-    expect(state.theme).toBe("light");
+    // The scheme change reaches the page asynchronously (the theme
+    // script reacts to a matchMedia "change" event, and emulation
+    // itself is applied asynchronously in some engines), so poll for
+    // the flip instead of reading once - a single immediate read raced
+    // under CI load and intermittently saw the stale scheme.
+    await expect
+      .poll(async () => (await themeOf(page)).theme)
+      .toBe("light");
   });
 
   test("the settings cookie is scoped, secure and minimal", async ({ page, context }) => {
@@ -118,8 +124,23 @@ test.describe("theme persistence", () => {
     expect(pref!.sameSite).toBe("Lax");
     expect(pref!.expires).toBeGreaterThan(Date.now() / 1000 + 60 * 60 * 24 * 300);
     const parsed = JSON.parse(decodeURIComponent(pref!.value));
-    expect(Object.keys(parsed).sort()).toEqual(["lang", "theme", "v"]);
+    // The cookie stores ONLY the settings the user explicitly picked
+    // (that is the design stated in the writer, BaseLayout.astro):
+    // this flow picked a theme and no language, so "lang" is absent.
+    expect(Object.keys(parsed).sort()).toEqual(["theme", "v"]);
     expect(parsed.theme).toBe("dark");
+
+    // Picking a language afterwards adds "lang" - and must not drop
+    // the theme picked before.
+    await page.locator(".yt-lang summary").first().click();
+    await page.locator('[data-yt-lang="ja"]').click();
+    await expect(page).toHaveURL(/\/ja\//);
+    const cookies2 = await context.cookies();
+    const pref2 = cookies2.find((c) => c.name === "yunedia-tools-prefs");
+    const parsed2 = JSON.parse(decodeURIComponent(pref2!.value));
+    expect(Object.keys(parsed2).sort()).toEqual(["lang", "theme", "v"]);
+    expect(parsed2.lang).toBe("ja");
+    expect(parsed2.theme).toBe("dark");
   });
 });
 

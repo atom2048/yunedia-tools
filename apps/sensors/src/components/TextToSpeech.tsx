@@ -226,9 +226,15 @@ const STR = {
 
 export default function TextToSpeech({ locale }: Props) {
   const s = STR[locale] ?? STR.en;
-  const [supported] = useState<boolean>(
-    () => typeof window !== "undefined" && "speechSynthesis" in window,
-  );
+  // Capability probe: the server cannot know which APIs the browser
+  // has, so probing during render makes the first client render differ
+  // from the server render and hydration fails (React error #418).
+  // Probe in an effect instead; null means "not probed yet" and the
+  // component renders nothing until the probe lands.
+  const [supported, setSupported] = useState<boolean | null>(null);
+  useEffect(() => {
+    setSupported("speechSynthesis" in window);
+  }, []);
   const [text, setText] = useState("");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceUri, setVoiceUri] = useState("");
@@ -248,6 +254,7 @@ export default function TextToSpeech({ locale }: Props) {
     };
   }, [supported]);
 
+  if (supported === null) return null;
   if (!supported) {
     return (
       <div className="yt-tool-panel">

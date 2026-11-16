@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 /**
  * Offline behavior of the six service-worker apps (Phase C, extended
@@ -69,9 +70,19 @@ test.describe("offline (service worker apps)", () => {
 
   test("memo renders offline", async ({ page }) => {
     await page.goto("https://memo.yunedia.com/");
+    // The memo app opens on the note list; its editor (the tool's
+    // primary control) exists only once a note is open. Create a note
+    // while online so the offline reload must restore the open editor
+    // - with its content - from the cache and IndexedDB.
+    await waitForHydration(page);
+    const marker = `offline-e2e-${Date.now()}`;
+    await page.getByRole("button", { name: "New note", exact: true }).click();
+    await page.locator("#memo-body").fill(marker);
+    await page.waitForTimeout(900); // debounced IndexedDB save
     await goOfflineAndReload(page);
     await expect(page.locator("h1").first()).toBeVisible();
-    await expect(page.locator("textarea").first()).toBeVisible();
+    await expect(page.locator("#memo-body")).toBeVisible();
+    await expect(page.locator("#memo-body")).toHaveValue(marker);
     await page.context().setOffline(false);
   });
 

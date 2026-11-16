@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { convertTimeZone, listTimeZones } from "@yunedia/core-time";
 import { nowLocalInput } from "../lib/local-date";
@@ -164,13 +164,19 @@ export default function TimeZoneConverter({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   const tag = localeTag(locale);
   const zones = useMemo(() => listTimeZones(), []);
-  const localZone = useMemo(
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-    [],
-  );
-  const [input, setInput] = useState(nowLocalInput);
-  const [fromZone, setFromZone] = useState(localZone);
+  // The initial input and from-zone must be identical on the server
+  // and the client: the server's clock and time zone belong to the
+  // build machine, not the visitor, so adopting them during render
+  // makes the first client render differ from the server render and
+  // hydration fails (React error #418). Start from fixed values and
+  // adopt the visitor's local time and zone in an effect after mount.
+  const [input, setInput] = useState("");
+  const [fromZone, setFromZone] = useState("UTC");
   const [toZone, setToZone] = useState("UTC");
+  useEffect(() => {
+    setInput(nowLocalInput());
+    setFromZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  }, []);
 
   const result = useMemo(() => {
     try {
