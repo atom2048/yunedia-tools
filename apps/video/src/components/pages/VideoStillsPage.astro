@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoStills from "../VideoStills";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-stills")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Choose a video file. The preview loads in your browser.",
+      "Pick a capture mode: the current position, every N seconds, or N evenly spaced frames. Choose PNG or JPEG.",
+      "Press the capture button, then download frames individually or all at once as a ZIP.",
+    ],
+    notes: "Frames are captured by seeking the browser's own video player and drawing to a canvas, at the video's native resolution. No engine download is needed and nothing is uploaded. A video whose codec the browser cannot decode (some HEVC files, for example) cannot be captured here.",
+    faq: [
+      { q: "What resolution are the frames?", a: "The video's native resolution — the same width and height as the source frames, not the size of the on-screen preview." },
+      { q: "How many frames can I capture at once?", a: "Up to 200 per run. Each frame is held in memory until you download or clear it, so very high-resolution videos may use a lot of memory at the top end." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "動画ファイルを選ぶ。プレビューがブラウザに読み込まれる。",
+      "キャプチャ方式を選ぶ：現在の位置、N秒ごと、N枚を等間隔。PNGかJPEGも選ぶ。",
+      "キャプチャボタンを押し、フレームを個別に、またはZIPでまとめてダウンロードする。",
+    ],
+    notes: "フレームはブラウザ自体の動画プレーヤーをシークしてCanvasに描画し、動画本来の解像度でキャプチャする。エンジンのダウンロードは不要で、アップロードも行われない。ブラウザがデコードできないコーデックの動画（一部のHEVCなど）はここではキャプチャできない。",
+    faq: [
+      { q: "フレームの解像度は？", a: "動画本来の解像度。画面上のプレビューサイズではなく、元のフレームと同じ幅と高さになる。" },
+      { q: "一度に何枚までキャプチャできる？", a: "1回で最大200枚。各フレームはダウンロードするかクリアするまでメモリに保持されるため、非常に高解像度の動画では上限付近でメモリを多く使う場合がある。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige un archivo de video. La vista previa se carga en tu navegador.",
+      "Elige un modo de captura: la posición actual, cada N segundos o N fotogramas equidistantes. Elige PNG o JPEG.",
+      "Pulsa el botón de captura y luego descarga los fotogramas uno a uno o todos a la vez como ZIP.",
+    ],
+    notes: "Los fotogramas se capturan buscando en el propio reproductor de video del navegador y dibujando en un lienzo, con la resolución nativa del video. No hace falta descargar ningún motor y nada se sube. Un video cuyo códec el navegador no pueda decodificar (algunos archivos HEVC, por ejemplo) no se puede capturar aquí.",
+    faq: [
+      { q: "¿Qué resolución tienen los fotogramas?", a: "La resolución nativa del video: el mismo ancho y alto que los fotogramas de origen, no el tamaño de la vista previa en pantalla." },
+      { q: "¿Cuántos fotogramas puedo capturar a la vez?", a: "Hasta 200 por ejecución. Cada fotograma se mantiene en memoria hasta que lo descargas o lo borras, por lo que los videos de muy alta resolución pueden usar mucha memoria cerca del límite." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez un fichier vidéo. L'aperçu se charge dans votre navigateur.",
+      "Choisissez un mode de capture : la position actuelle, toutes les N secondes ou N images régulièrement espacées. Choisissez PNG ou JPEG.",
+      "Appuyez sur le bouton de capture, puis téléchargez les images une à une ou toutes à la fois au format ZIP.",
+    ],
+    notes: "Les images sont capturées en déplaçant le lecteur vidéo du navigateur et en dessinant sur un canevas, à la résolution native de la vidéo. Aucun téléchargement de moteur n'est nécessaire et rien n'est envoyé. Une vidéo dont le codec ne peut pas être décodé par le navigateur (certains fichiers HEVC, par exemple) ne peut pas être capturée ici.",
+    faq: [
+      { q: "Quelle est la résolution des images ?", a: "La résolution native de la vidéo : la même largeur et la même hauteur que les images source, et non la taille de l'aperçu à l'écran." },
+      { q: "Combien d'images puis-je capturer à la fois ?", a: "Jusqu'à 200 par exécution. Chaque image est conservée en mémoire jusqu'à ce que vous la téléchargiez ou l'effaciez, donc les vidéos en très haute résolution peuvent utiliser beaucoup de mémoire près de la limite." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie eine Videodatei aus. Die Vorschau wird in Ihrem Browser geladen.",
+      "Wählen Sie einen Aufnahmemodus: die aktuelle Position, alle N Sekunden oder N gleichmäßig verteilte Bilder. Wählen Sie PNG oder JPEG.",
+      "Drücken Sie die Aufnahmeschaltfläche und laden Sie die Bilder dann einzeln oder alle auf einmal als ZIP herunter.",
+    ],
+    notes: "Die Bilder werden aufgenommen, indem der eigene Videoplayer des Browsers positioniert und auf eine Leinwand gezeichnet wird, in der nativen Auflösung des Videos. Kein Engine-Download ist nötig und es wird nichts hochgeladen. Ein Video, dessen Codec der Browser nicht dekodieren kann (zum Beispiel manche HEVC-Dateien), kann hier nicht aufgenommen werden.",
+    faq: [
+      { q: "Welche Auflösung haben die Bilder?", a: "Die native Auflösung des Videos — dieselbe Breite und Höhe wie die Quellbilder, nicht die Größe der Bildschirmvorschau." },
+      { q: "Wie viele Bilder kann ich auf einmal aufnehmen?", a: "Bis zu 200 pro Lauf. Jedes Bild bleibt im Speicher, bis Sie es herunterladen oder löschen, daher können Videos mit sehr hoher Auflösung nahe dem Limit viel Speicher verbrauchen." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um arquivo de vídeo. A prévia é carregada no seu navegador.",
+      "Escolha um modo de captura: a posição atual, a cada N segundos ou N quadros igualmente espaçados. Escolha PNG ou JPEG.",
+      "Pressione o botão de captura e baixe os quadros individualmente ou todos de uma vez como ZIP.",
+    ],
+    notes: "Os quadros são capturados ao buscar no próprio reprodutor de vídeo do navegador e desenhar em uma tela, na resolução nativa do vídeo. Não é necessário baixar nenhum mecanismo e nada é enviado. Um vídeo cujo codec o navegador não consegue decodificar (alguns arquivos HEVC, por exemplo) não pode ser capturado aqui.",
+    faq: [
+      { q: "Qual é a resolução dos quadros?", a: "A resolução nativa do vídeo — a mesma largura e altura dos quadros de origem, não o tamanho da prévia na tela." },
+      { q: "Quantos quadros posso capturar de uma vez?", a: "Até 200 por execução. Cada quadro fica na memória até você baixá-lo ou limpá-lo, então vídeos de resolução muito alta podem usar muita memória perto do limite." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "동영상 파일을 선택하세요. 미리보기가 브라우저에 로드됩니다.",
+      "캡처 모드를 선택하세요: 현재 위치, N초마다, 또는 균등 간격 N개 프레임. PNG 또는 JPEG를 선택하세요.",
+      "캡처 버튼을 누른 뒤 프레임을 개별적으로, 또는 ZIP으로 한 번에 다운로드하세요.",
+    ],
+    notes: "프레임은 브라우저 자체 동영상 플레이어를 탐색하고 캔버스에 그려 동영상의 원본 해상도로 캡처합니다. 엔진 다운로드가 필요 없고 아무것도 업로드되지 않습니다. 브라우저가 디코딩할 수 없는 코덱의 동영상(예: 일부 HEVC 파일)은 여기서 캡처할 수 없습니다.",
+    faq: [
+      { q: "프레임의 해상도는 얼마인가요?", a: "동영상의 원본 해상도입니다. 화면 미리보기 크기가 아니라 원본 프레임과 같은 너비와 높이입니다." },
+      { q: "한 번에 몇 개의 프레임을 캡처할 수 있나요?", a: "실행당 최대 200개입니다. 각 프레임은 다운로드하거나 지울 때까지 메모리에 유지되므로, 매우 고해상도인 동영상은 상한 근처에서 메모리를 많이 사용할 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择视频文件。预览会在您的浏览器中加载。",
+      "选择捕获模式：当前位置、每 N 秒或 N 个均匀间隔的帧。选择 PNG 或 JPEG。",
+      "按捕获按钮，然后逐个下载帧，或一次性以 ZIP 形式全部下载。",
+    ],
+    notes: "帧是通过定位浏览器自己的视频播放器并绘制到画布上来捕获的，采用视频的原始分辨率。无需下载引擎，也不会上传任何内容。浏览器无法解码其编解码器的视频（例如某些 HEVC 文件）无法在此捕获。",
+    faq: [
+      { q: "帧的分辨率是多少？", a: "视频的原始分辨率——与源帧相同的宽度和高度，而不是屏幕预览的大小。" },
+      { q: "一次可以捕获多少帧？", a: "每次运行最多 200 帧。每帧都会保存在内存中，直到您下载或清除它，因此分辨率非常高的视频在接近上限时可能会占用大量内存。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇影片檔案。預覽會在您的瀏覽器中載入。",
+      "選擇擷取模式：目前位置、每 N 秒或 N 個均勻間隔的影格。選擇 PNG 或 JPEG。",
+      "按擷取按鈕，然後逐個下載影格，或一次性以 ZIP 形式全部下載。",
+    ],
+    notes: "影格是透過定位瀏覽器自己的影片播放器並繪製到畫布上來擷取的，採用影片的原始解析度。無需下載引擎，也不會上傳任何內容。瀏覽器無法解碼其編解碼器的影片（例如某些 HEVC 檔案）無法在此擷取。",
+    faq: [
+      { q: "影格的解析度是多少？", a: "影片的原始解析度——與來源影格相同的寬度和高度，而不是螢幕預覽的大小。" },
+      { q: "一次可以擷取多少個影格？", a: "每次執行最多 200 個。每個影格都會保存在記憶體中，直到您下載或清除它，因此解析度非常高的影片在接近上限時可能會占用大量記憶體。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "वीडियो फ़ाइल चुनें। पूर्वावलोकन आपके ब्राउज़र में लोड होता है।",
+      "कैप्चर मोड चुनें: वर्तमान स्थिति, हर N सेकंड, या N समान अंतर वाले फ़्रेम। PNG या JPEG चुनें।",
+      "कैप्चर बटन दबाएँ, फिर फ़्रेम अलग-अलग डाउनलोड करें या सभी को एक साथ ZIP के रूप में डाउनलोड करें।",
+    ],
+    notes: "फ़्रेम ब्राउज़र के अपने वीडियो प्लेयर में सीक करके और कैनवस पर बनाकर, वीडियो के मूल रिज़ॉल्यूशन पर कैप्चर किए जाते हैं। किसी इंजन डाउनलोड की आवश्यकता नहीं है और कुछ भी अपलोड नहीं होता। जिस वीडियो का कोडेक ब्राउज़र डिकोड नहीं कर सकता (उदाहरण के लिए कुछ HEVC फ़ाइलें) उसे यहाँ कैप्चर नहीं किया जा सकता।",
+    faq: [
+      { q: "फ़्रेम का रिज़ॉल्यूशन क्या होता है?", a: "वीडियो का मूल रिज़ॉल्यूशन — स्रोत फ़्रेम के समान चौड़ाई और ऊँचाई, न कि ऑन-स्क्रीन पूर्वावलोकन का आकार।" },
+      { q: "एक बार में कितने फ़्रेम कैप्चर कर सकता हूँ?", a: "प्रति रन अधिकतम 200। हर फ़्रेम तब तक मेमोरी में रहता है जब तक आप उसे डाउनलोड या साफ़ नहीं करते, इसलिए बहुत उच्च-रिज़ॉल्यूशन वाले वीडियो सीमा के पास बहुत मेमोरी उपयोग कर सकते हैं।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر ملف فيديو. تُحمّل المعاينة في متصفحك.",
+      "اختر وضع الالتقاط: الموضع الحالي، أو كل N ثانية، أو N إطارًا متباعدة بالتساوي. اختر PNG أو JPEG.",
+      "اضغط زر الالتقاط، ثم نزّل الإطارات فرادى أو كلها دفعة واحدة كملف ZIP.",
+    ],
+    notes: "تُلتقط الإطارات بالتنقل داخل مشغّل الفيديو الخاص بالمتصفح والرسم على لوحة، بدقة الفيديو الأصلية. لا حاجة إلى تنزيل محرك ولا يُرفع أي شيء. لا يمكن هنا التقاط فيديو لا يستطيع المتصفح فك ترميز برنامج ترميزه (بعض ملفات HEVC مثلًا).",
+    faq: [
+      { q: "ما دقة الإطارات؟", a: "الدقة الأصلية للفيديو — العرض والارتفاع نفسيهما كإطارات المصدر، وليست حجم المعاينة على الشاشة." },
+      { q: "كم إطارًا يمكنني التقاطه دفعة واحدة؟", a: "حتى 200 إطار لكل تشغيل. يبقى كل إطار في الذاكرة حتى تنزّله أو تمسحه، لذا قد تستخدم مقاطع الفيديو عالية الدقة جدًا ذاكرة كبيرة قرب الحد الأقصى." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih file video. Pratinjau dimuat di browser Anda.",
+      "Pilih mode tangkap: posisi saat ini, setiap N detik, atau N frame berjarak sama. Pilih PNG atau JPEG.",
+      "Tekan tombol tangkap, lalu unduh frame satu per satu atau semuanya sekaligus sebagai ZIP.",
+    ],
+    notes: "Frame ditangkap dengan mencari di pemutar video browser sendiri dan menggambar ke kanvas, pada resolusi asli video. Tidak perlu mengunduh mesin dan tidak ada yang diunggah. Video yang codec-nya tidak dapat didekode browser (beberapa file HEVC, misalnya) tidak dapat ditangkap di sini.",
+    faq: [
+      { q: "Berapa resolusi frame-nya?", a: "Resolusi asli video — lebar dan tinggi yang sama dengan frame sumber, bukan ukuran pratinjau di layar." },
+      { q: "Berapa banyak frame yang dapat saya tangkap sekaligus?", a: "Hingga 200 per proses. Setiap frame disimpan di memori sampai Anda mengunduh atau menghapusnya, jadi video beresolusi sangat tinggi dapat menggunakan banyak memori di dekat batas." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoStills client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

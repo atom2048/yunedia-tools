@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ContactSheet from "../ContactSheet";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-contact-sheet")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Choose a video file.",
+      "Set how many frames to show, the number of columns, and the width of each cell.",
+      "Press \"Create contact sheet\" and download the composed PNG.",
+    ],
+    notes: "Frames are sampled evenly across the video (at the midpoint of each segment) and drawn into a single grid image in your browser. Nothing is uploaded. Long videos with many large cells produce a very large image; keep the cell width moderate.",
+    faq: [
+      { q: "Which moments are shown?", a: "Evenly spaced frames across the whole video — the middle frame of each equal segment, so the first and last instants (often black or a fade) are not used." },
+      { q: "Can I get the frames as separate files instead?", a: "Yes — the Video Frame Extractor captures the same kind of frames as individual PNG or JPEG files, with a ZIP download for batches." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "動画ファイルを選ぶ。",
+      "表示するフレーム数、列数、各セルの幅を設定する。",
+      "「コンタクトシートを作成」を押し、合成されたPNGをダウンロードする。",
+    ],
+    notes: "フレームは動画全体から等間隔に（各区間の中央で）サンプリングされ、ブラウザ内で1枚のグリッド画像に描画される。アップロードは行われない。長い動画で大きなセルを多く使うと非常に大きな画像になるため、セル幅は控えめにすること。",
+    faq: [
+      { q: "どの瞬間が表示される？", a: "動画全体に等間隔のフレーム。各区間の中央のフレームを使うため、最初と最後の瞬間（黒画面やフェードが多い）は使われない。" },
+      { q: "フレームを個別のファイルで得るには？", a: "動画フレーム抽出を使えば、同じ種類のフレームを個別のPNGまたはJPEGファイルとして取得でき、一括ダウンロード用のZIPもある。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige un archivo de video.",
+      "Ajusta cuántos fotogramas mostrar, el número de columnas y el ancho de cada celda.",
+      "Pulsa «Crear hoja de contacto» y descarga el PNG compuesto.",
+    ],
+    notes: "Los fotogramas se muestrean uniformemente a lo largo del video (en el punto medio de cada segmento) y se dibujan en una sola imagen de cuadrícula en tu navegador. Nada se sube. Los videos largos con muchas celdas grandes producen una imagen muy grande; mantén un ancho de celda moderado.",
+    faq: [
+      { q: "¿Qué momentos se muestran?", a: "Fotogramas equidistantes de todo el video: el fotograma central de cada segmento igual, por lo que no se usan el primer ni el último instante (a menudo negros o un fundido)." },
+      { q: "¿Puedo obtener los fotogramas como archivos separados?", a: "Sí: el Extractor de fotogramas de video captura el mismo tipo de fotogramas como archivos PNG o JPEG individuales, con descarga ZIP para lotes." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez un fichier vidéo.",
+      "Réglez le nombre d'images à afficher, le nombre de colonnes et la largeur de chaque cellule.",
+      "Appuyez sur « Créer la planche-contact » et téléchargez le PNG composé.",
+    ],
+    notes: "Les images sont échantillonnées régulièrement sur toute la vidéo (au milieu de chaque segment) et dessinées dans une seule image en grille dans votre navigateur. Rien n'est envoyé. Les vidéos longues avec de nombreuses grandes cellules produisent une très grande image ; gardez une largeur de cellule modérée.",
+    faq: [
+      { q: "Quels moments sont affichés ?", a: "Des images régulièrement espacées sur toute la vidéo — l'image centrale de chaque segment égal, donc le premier et le dernier instant (souvent noirs ou un fondu) ne sont pas utilisés." },
+      { q: "Puis-je obtenir les images en fichiers séparés ?", a: "Oui : l'Extracteur d'images vidéo capture le même type d'images en fichiers PNG ou JPEG individuels, avec un téléchargement ZIP pour les lots." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie eine Videodatei aus.",
+      "Stellen Sie ein, wie viele Bilder angezeigt werden, die Anzahl der Spalten und die Breite jeder Zelle.",
+      "Drücken Sie „Kontaktbogen erstellen“ und laden Sie das zusammengesetzte PNG herunter.",
+    ],
+    notes: "Die Bilder werden gleichmäßig über das Video verteilt (in der Mitte jedes Segments) abgetastet und in Ihrem Browser zu einem einzigen Rasterbild gezeichnet. Es wird nichts hochgeladen. Lange Videos mit vielen großen Zellen ergeben ein sehr großes Bild; halten Sie die Zellenbreite moderat.",
+    faq: [
+      { q: "Welche Momente werden gezeigt?", a: "Gleichmäßig verteilte Bilder über das ganze Video — das mittlere Bild jedes gleichen Segments, sodass der erste und der letzte Moment (oft schwarz oder eine Blende) nicht verwendet werden." },
+      { q: "Kann ich die Bilder stattdessen als separate Dateien bekommen?", a: "Ja — der Video-Bildextraktor nimmt dieselbe Art von Bildern als einzelne PNG- oder JPEG-Dateien auf, mit ZIP-Download für Stapel." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um arquivo de vídeo.",
+      "Defina quantos quadros mostrar, o número de colunas e a largura de cada célula.",
+      "Pressione \"Criar folha de contato\" e baixe o PNG composto.",
+    ],
+    notes: "Os quadros são amostrados uniformemente ao longo do vídeo (no ponto médio de cada segmento) e desenhados em uma única imagem em grade no seu navegador. Nada é enviado. Vídeos longos com muitas células grandes produzem uma imagem muito grande; mantenha a largura da célula moderada.",
+    faq: [
+      { q: "Quais momentos são mostrados?", a: "Quadros igualmente espaçados por todo o vídeo — o quadro central de cada segmento igual, de modo que o primeiro e o último instante (geralmente pretos ou um fade) não são usados." },
+      { q: "Posso obter os quadros como arquivos separados?", a: "Sim — o Extrator de quadros de vídeo captura o mesmo tipo de quadros como arquivos PNG ou JPEG individuais, com download em ZIP para lotes." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "동영상 파일을 선택하세요.",
+      "표시할 프레임 수, 열 수, 각 셀의 너비를 설정하세요.",
+      "\"콘택트 시트 만들기\"를 누르고 합성된 PNG를 다운로드하세요.",
+    ],
+    notes: "프레임은 동영상 전체에서 균등하게(각 구간의 중간 지점) 샘플링되어 브라우저에서 하나의 격자 이미지로 그려집니다. 아무것도 업로드되지 않습니다. 큰 셀이 많은 긴 동영상은 매우 큰 이미지를 만들므로 셀 너비를 적당히 유지하세요.",
+    faq: [
+      { q: "어떤 순간이 표시되나요?", a: "동영상 전체에 균등 간격으로 배치된 프레임입니다. 각 동일 구간의 가운데 프레임을 사용하므로 처음과 마지막 순간(흔히 검은 화면이나 페이드)은 사용되지 않습니다." },
+      { q: "프레임을 개별 파일로 얻을 수 있나요?", a: "네 — 동영상 프레임 추출기는 같은 종류의 프레임을 개별 PNG 또는 JPEG 파일로 캡처하며, 일괄 작업용 ZIP 다운로드도 제공합니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择视频文件。",
+      "设置要显示的帧数、列数以及每个单元格的宽度。",
+      "按“创建缩略图条”并下载合成的 PNG。",
+    ],
+    notes: "帧在整个视频中均匀采样（在每个片段的中点），并在浏览器中绘制成一张网格图。不会上传任何内容。单元格又多又大的长视频会生成非常大的图像；请保持单元格宽度适中。",
+    faq: [
+      { q: "显示的是哪些时刻？", a: "整个视频中均匀间隔的帧——每个等长片段的中间帧，因此不会使用最初和最后的瞬间（通常是黑屏或淡入淡出）。" },
+      { q: "可以将帧作为单独的文件获取吗？", a: "可以——视频帧提取器可将同类帧捕获为单独的 PNG 或 JPEG 文件，并提供批量 ZIP 下载。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇影片檔案。",
+      "設定要顯示的影格數、列數以及每個儲存格的寬度。",
+      "按「建立縮圖條」並下載合成的 PNG。",
+    ],
+    notes: "影格在整個影片中均勻取樣（在每個片段的中點），並在瀏覽器中繪製成一張格線圖。不會上傳任何內容。儲存格又多又大的長影片會產生非常大的圖像；請保持儲存格寬度適中。",
+    faq: [
+      { q: "顯示的是哪些時刻？", a: "整個影片中均勻間隔的影格——每個等長片段的中間影格，因此不會使用最初和最後的瞬間（通常是黑畫面或淡入淡出）。" },
+      { q: "可以將影格作為單獨的檔案取得嗎？", a: "可以——影片影格提取器可將同類影格擷取為單獨的 PNG 或 JPEG 檔案，並提供批次 ZIP 下載。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "वीडियो फ़ाइल चुनें।",
+      "सेट करें कि कितने फ़्रेम दिखाने हैं, स्तंभों की संख्या और प्रत्येक सेल की चौड़ाई।",
+      "\"कॉन्टैक्ट शीट बनाएँ\" दबाएँ और बना हुआ PNG डाउनलोड करें।",
+    ],
+    notes: "फ़्रेम पूरे वीडियो में समान रूप से (प्रत्येक खंड के मध्य बिंदु पर) सैंपल किए जाते हैं और आपके ब्राउज़र में एक ही ग्रिड छवि में बनाए जाते हैं। कुछ भी अपलोड नहीं होता। कई बड़े सेल वाले लंबे वीडियो बहुत बड़ी छवि बनाते हैं; सेल की चौड़ाई मध्यम रखें।",
+    faq: [
+      { q: "कौन से क्षण दिखाए जाते हैं?", a: "पूरे वीडियो में समान अंतर वाले फ़्रेम — प्रत्येक बराबर खंड का मध्य फ़्रेम, इसलिए पहला और आखिरी क्षण (अक्सर काला या फ़ेड) उपयोग नहीं होता।" },
+      { q: "क्या मैं फ़्रेम अलग-अलग फ़ाइलों के रूप में पा सकता हूँ?", a: "हाँ — वीडियो फ़्रेम एक्सट्रैक्टर उसी तरह के फ़्रेम को अलग-अलग PNG या JPEG फ़ाइलों के रूप में कैप्चर करता है, बैच के लिए ZIP डाउनलोड के साथ।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر ملف فيديو.",
+      "حدد عدد الإطارات المراد عرضها وعدد الأعمدة وعرض كل خلية.",
+      "اضغط «إنشاء ورقة الاتصال» ونزّل ملف PNG المركّب.",
+    ],
+    notes: "تُؤخذ الإطارات بعينات متساوية عبر الفيديو (عند نقطة المنتصف من كل مقطع) وتُرسم في صورة شبكية واحدة داخل متصفحك. لا يُرفع أي شيء. تنتج مقاطع الفيديو الطويلة ذات الخلايا الكبيرة الكثيرة صورة كبيرة جدًا؛ حافظ على عرض خلية معتدل.",
+    faq: [
+      { q: "ما اللحظات المعروضة؟", a: "إطارات متباعدة بالتساوي عبر الفيديو بأكمله — الإطار الأوسط من كل مقطع متساوٍ، لذا لا تُستخدم اللحظة الأولى والأخيرة (غالبًا سوداء أو تلاشٍ)." },
+      { q: "هل يمكنني الحصول على الإطارات كملفات منفصلة بدلًا من ذلك؟", a: "نعم — يلتقط مستخرج إطارات الفيديو النوع نفسه من الإطارات كملفات PNG أو JPEG فردية، مع تنزيل ZIP للدُفعات." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih file video.",
+      "Atur berapa banyak frame yang ditampilkan, jumlah kolom, dan lebar setiap sel.",
+      "Tekan \"Buat lembar kontak\" dan unduh PNG yang tersusun.",
+    ],
+    notes: "Frame diambil sampelnya secara merata di seluruh video (di titik tengah setiap segmen) dan digambar menjadi satu gambar kisi di browser Anda. Tidak ada yang diunggah. Video panjang dengan banyak sel besar menghasilkan gambar yang sangat besar; jaga lebar sel tetap moderat.",
+    faq: [
+      { q: "Momen mana yang ditampilkan?", a: "Frame berjarak sama di seluruh video — frame tengah dari setiap segmen yang sama, sehingga momen pertama dan terakhir (sering kali hitam atau fade) tidak digunakan." },
+      { q: "Bisakah saya mendapatkan frame sebagai file terpisah?", a: "Ya — Penangkap Frame Video menangkap jenis frame yang sama sebagai file PNG atau JPEG individual, dengan unduhan ZIP untuk batch." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ContactSheet client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

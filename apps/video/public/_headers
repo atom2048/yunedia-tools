@@ -1,0 +1,21 @@
+# Security headers for every Yunedia Tools app (red-team finding C1).
+# NOTE: with this repo's Direct Upload deploy flow, an uploaded _headers
+# file is served as a plain file and its rules are NOT applied (verified
+# live 2026-11-16). Production headers are enforced by the host-routing
+# worker generated in infra/deploy.py (run_worker_first), which since
+# the Phase Q3 audit builds a PER-APP CSP: hash-based script-src (no
+# 'unsafe-inline'), per-app connect-src, explicit frame-src. That
+# policy is authoritative; see docs/security-audit-q3.md.
+#
+# This file is only a fallback for direct asset serving outside the
+# worker flow. A static file cannot carry per-build script hashes, so
+# its script-src keeps 'unsafe-inline' and its connect-src stays broad
+# (one file serves every app). Do not copy this looser policy into
+# the worker; tighten deploy.py's profiles instead.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self' blob: data:; manifest-src 'self'; frame-src 'self' https://www.openstreetmap.org

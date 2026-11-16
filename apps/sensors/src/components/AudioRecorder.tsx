@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { localeTag, type Locale } from "@yunedia/i18n";
+import { localePath, localeTag, type Locale } from "@yunedia/i18n";
 import {
   getAllRecordings,
   putRecording,
@@ -31,6 +31,7 @@ const STR = {
     delete: "Delete",
     confirmDelete: "Delete this recording?",
     cancel: "Cancel",
+    edit: "Edit in Audio Editor",
     unsupported:
       "This browser does not support microphone recording (MediaRecorder / getUserMedia is unavailable). Try a current version of Chrome, Edge, Firefox or Safari.",
     denied:
@@ -57,6 +58,7 @@ const STR = {
     delete: "削除",
     confirmDelete: "この録音を削除しますか？",
     cancel: "キャンセル",
+    edit: "音声編集で開く",
     unsupported:
       "このブラウザはマイク録音（MediaRecorder / getUserMedia）に対応していません。Chrome、Edge、Firefox、Safari の最新版でお試しください。",
     denied:
@@ -83,6 +85,7 @@ const STR = {
     delete: "Eliminar",
     confirmDelete: "¿Eliminar esta grabación?",
     cancel: "Cancelar",
+    edit: "Editar en el Editor de audio",
     unsupported:
       "Este navegador no admite la grabación con micrófono (MediaRecorder / getUserMedia no está disponible). Prueba con una versión actual de Chrome, Edge, Firefox o Safari.",
     denied:
@@ -109,6 +112,7 @@ const STR = {
     delete: "Supprimer",
     confirmDelete: "Supprimer cet enregistrement ?",
     cancel: "Annuler",
+    edit: "Modifier dans l'Éditeur audio",
     unsupported:
       "Ce navigateur ne prend pas en charge l'enregistrement au microphone (MediaRecorder / getUserMedia indisponible). Essayez une version récente de Chrome, Edge, Firefox ou Safari.",
     denied:
@@ -135,6 +139,7 @@ const STR = {
     delete: "Löschen",
     confirmDelete: "Diese Aufnahme löschen?",
     cancel: "Abbrechen",
+    edit: "Im Audio-Editor bearbeiten",
     unsupported:
       "Dieser Browser unterstützt keine Mikrofonaufnahme (MediaRecorder / getUserMedia ist nicht verfügbar). Versuche es mit einer aktuellen Version von Chrome, Edge, Firefox oder Safari.",
     denied:
@@ -161,6 +166,7 @@ const STR = {
     delete: "Excluir",
     confirmDelete: "Excluir esta gravação?",
     cancel: "Cancelar",
+    edit: "Editar no Editor de áudio",
     unsupported:
       "Este navegador não oferece suporte à gravação com microfone (MediaRecorder / getUserMedia indisponível). Tente uma versão atual do Chrome, Edge, Firefox ou Safari.",
     denied:
@@ -187,6 +193,7 @@ const STR = {
     delete: "삭제",
     confirmDelete: "이 녹음을 삭제할까요?",
     cancel: "취소",
+    edit: "오디오 편집기에서 편집",
     unsupported:
       "이 브라우저는 마이크 녹음(MediaRecorder / getUserMedia)을 지원하지 않습니다. Chrome, Edge, Firefox 또는 Safari의 최신 버전으로 시도해 보세요.",
     denied:
@@ -213,6 +220,7 @@ const STR = {
     delete: "删除",
     confirmDelete: "要删除此录音吗？",
     cancel: "取消",
+    edit: "在音频编辑器中编辑",
     unsupported:
       "此浏览器不支持麦克风录音（MediaRecorder / getUserMedia 不可用）。请尝试最新版本的 Chrome、Edge、Firefox 或 Safari。",
     denied:
@@ -239,6 +247,7 @@ const STR = {
     delete: "刪除",
     confirmDelete: "要刪除此錄音嗎？",
     cancel: "取消",
+    edit: "在音訊編輯器中編輯",
     unsupported:
       "此瀏覽器不支援麥克風錄音（MediaRecorder / getUserMedia 無法使用）。請嘗試最新版本的 Chrome、Edge、Firefox 或 Safari。",
     denied:
@@ -265,6 +274,7 @@ const STR = {
     delete: "हटाएँ",
     confirmDelete: "क्या यह रिकॉर्डिंग हटाएँ?",
     cancel: "रद्द करें",
+    edit: "ऑडियो एडिटर में संपादित करें",
     unsupported:
       "यह ब्राउज़र microphone रिकॉर्डिंग (MediaRecorder / getUserMedia उपलब्ध नहीं है) का समर्थन नहीं करता। Chrome, Edge, Firefox या Safari के वर्तमान संस्करण को आज़माएँ।",
     denied:
@@ -291,6 +301,7 @@ const STR = {
     delete: "حذف",
     confirmDelete: "حذف هذا التسجيل؟",
     cancel: "إلغاء",
+    edit: "التحرير في محرر الصوت",
     unsupported:
       "هذا المتصفح لا يدعم التسجيل عبر microphone (MediaRecorder / getUserMedia غير متاح). جرّب إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.",
     denied:
@@ -317,6 +328,7 @@ const STR = {
     delete: "Hapus",
     confirmDelete: "Hapus rekaman ini?",
     cancel: "Batal",
+    edit: "Edit di Editor Audio",
     unsupported:
       "Browser ini tidak mendukung perekaman mikrofon (MediaRecorder / getUserMedia tidak tersedia). Coba versi terkini Chrome, Edge, Firefox, atau Safari.",
     denied:
@@ -581,6 +593,9 @@ export default function AudioRecorder({ locale }: Props) {
               >
                 {s.download}
               </button>
+              <a className="yt-btn" href={localePath(locale, "/editor")}>
+                {s.edit}
+              </a>
               {confirmId === r.id ? (
                 <>
                   <span className="yt-muted">{s.confirmDelete}</span>

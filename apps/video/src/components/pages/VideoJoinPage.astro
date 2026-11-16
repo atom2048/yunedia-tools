@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-join")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose two or more video files. They are joined in the order listed — remove and re-add a file to change its position.",
+      "Press \"Process\" and download the joined file.",
+    ],
+    notes: "Joining copies the streams without re-encoding, so it is fast and loses no quality — but it only works when every file uses the same container and the same codecs with matching settings (resolution, frame rate, audio layout). Clips recorded back-to-back by the same phone or app normally qualify. The output keeps the first file's container format.",
+    faq: [
+      { q: "Joining failed or the output plays wrong. What happened?", a: "The files almost certainly differ in codec or settings — for example, clips from different apps, or one clip with audio and one without. Convert the clips to MP4 with the Video Converter first (same settings for all), then join the converted files." },
+      { q: "Can I join files in a different order?", a: "Yes. The join order is the list order. Remove a file and add it again to move it to the end, or clear the list and add the files in the order you want." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画ファイルを2つ以上選ぶ。表示順に結合される。位置を変えるには削除して追加し直す。",
+      "「処理する」を押して、結合されたファイルをダウンロードする。",
+    ],
+    notes: "結合は再エンコードせずストリームをコピーするため、高速で画質も落ちない。ただし、すべてのファイルのコンテナとコーデックが一致し、設定（解像度、フレームレート、音声構成）も揃っている場合にのみ機能する。同じスマホやアプリで続けて録画したクリップは通常これに当てはまる。出力は最初のファイルのコンテナ形式を保つ。",
+    faq: [
+      { q: "結合が失敗した、または出力の再生がおかしい場合は？", a: "ファイル間でコーデックや設定が異なる可能性がほぼ確実。例えば、異なるアプリのクリップや、音声のあるクリップとないクリップの混在など。先に動画形式変換ですべてのクリップを同じ設定でMP4に変換し、変換後のファイルを結合すること。" },
+      { q: "順序を変えて結合できる？", a: "できる。結合順はリストの順序。ファイルを削除して追加し直すと末尾に移動する。リストを空にして希望の順序で追加し直してもよい。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige dos o más archivos de video. Se unen en el orden mostrado: quita y vuelve a añadir un archivo para cambiar su posición.",
+      "Pulsa «Procesar» y descarga el archivo unido.",
+    ],
+    notes: "Unir copia los flujos sin recodificar, así que es rápido y no pierde calidad, pero solo funciona cuando todos los archivos usan el mismo contenedor y los mismos códecs con ajustes coincidentes (resolución, velocidad de fotogramas, disposición de audio). Los clips grabados seguidos por el mismo teléfono o aplicación normalmente cumplen. La salida conserva el formato contenedor del primer archivo.",
+    faq: [
+      { q: "La unión falló o la salida se reproduce mal. ¿Qué pasó?", a: "Casi seguro que los archivos difieren en códec o ajustes: por ejemplo, clips de aplicaciones distintas, o un clip con audio y otro sin él. Convierte primero los clips a MP4 con el Conversor de video (los mismos ajustes para todos) y luego une los archivos convertidos." },
+      { q: "¿Puedo unir los archivos en otro orden?", a: "Sí. El orden de unión es el orden de la lista. Quita un archivo y añádelo de nuevo para moverlo al final, o vacía la lista y añade los archivos en el orden que quieras." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez deux fichiers vidéo ou plus. Ils sont joints dans l'ordre affiché — retirez et rajoutez un fichier pour changer sa position.",
+      "Appuyez sur « Traiter » et téléchargez le fichier joint.",
+    ],
+    notes: "La jonction copie les flux sans réencodage, donc elle est rapide et sans perte de qualité — mais elle ne fonctionne que si tous les fichiers utilisent le même conteneur et les mêmes codecs avec des réglages concordants (résolution, fréquence d'images, disposition audio). Les clips enregistrés à la suite par le même téléphone ou la même application conviennent normalement. La sortie conserve le format conteneur du premier fichier.",
+    faq: [
+      { q: "La jonction a échoué ou la sortie se lit mal. Que s'est-il passé ?", a: "Les fichiers diffèrent presque certainement en codec ou en réglages — par exemple, des clips d'applications différentes, ou un clip avec audio et un sans. Convertissez d'abord les clips en MP4 avec le Convertisseur vidéo (les mêmes réglages pour tous), puis joignez les fichiers convertis." },
+      { q: "Puis-je joindre les fichiers dans un autre ordre ?", a: "Oui. L'ordre de jonction est l'ordre de la liste. Retirez un fichier et rajoutez-le pour le déplacer à la fin, ou videz la liste et ajoutez les fichiers dans l'ordre souhaité." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie zwei oder mehr Videodateien. Sie werden in der angezeigten Reihenfolge verbunden — entfernen Sie eine Datei und fügen Sie sie erneut hinzu, um ihre Position zu ändern.",
+      "Drücken Sie „Verarbeiten“ und laden Sie die verbundene Datei herunter.",
+    ],
+    notes: "Verbinden kopiert die Streams ohne Neukodierung, ist also schnell und verlustfrei — aber es funktioniert nur, wenn alle Dateien denselben Container und dieselben Codecs mit übereinstimmenden Einstellungen verwenden (Auflösung, Bildrate, Audiolayout). Clips, die mit demselben Handy oder derselben App hintereinander aufgenommen wurden, erfüllen dies normalerweise. Die Ausgabe behält das Containerformat der ersten Datei.",
+    faq: [
+      { q: "Das Verbinden ist fehlgeschlagen oder die Ausgabe spielt falsch ab. Was ist passiert?", a: "Die Dateien unterscheiden sich fast sicher in Codec oder Einstellungen — zum Beispiel Clips aus verschiedenen Apps oder ein Clip mit Ton und einer ohne. Konvertieren Sie die Clips zuerst mit dem Video-Konverter nach MP4 (gleiche Einstellungen für alle) und verbinden Sie dann die konvertierten Dateien." },
+      { q: "Kann ich Dateien in anderer Reihenfolge verbinden?", a: "Ja. Die Verbindungsreihenfolge ist die Listenreihenfolge. Entfernen Sie eine Datei und fügen Sie sie erneut hinzu, um sie ans Ende zu verschieben, oder leeren Sie die Liste und fügen Sie die Dateien in der gewünschten Reihenfolge hinzu." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha dois ou mais arquivos de vídeo. Eles são juntados na ordem mostrada — remova e adicione novamente um arquivo para mudar sua posição.",
+      "Pressione \"Processar\" e baixe o arquivo juntado.",
+    ],
+    notes: "Juntar copia os fluxos sem recodificar, então é rápido e não perde qualidade — mas só funciona quando todos os arquivos usam o mesmo contêiner e os mesmos codecs com configurações correspondentes (resolução, taxa de quadros, layout de áudio). Clipes gravados em sequência pelo mesmo celular ou aplicativo normalmente se qualificam. A saída mantém o formato de contêiner do primeiro arquivo.",
+    faq: [
+      { q: "A junção falhou ou a saída é reproduzida incorretamente. O que aconteceu?", a: "Os arquivos quase certamente diferem em codec ou configurações — por exemplo, clipes de aplicativos diferentes, ou um clipe com áudio e outro sem. Converta os clipes para MP4 com o Conversor de vídeo primeiro (as mesmas configurações para todos) e depois junte os arquivos convertidos." },
+      { q: "Posso juntar os arquivos em outra ordem?", a: "Sim. A ordem de junção é a ordem da lista. Remova um arquivo e adicione-o novamente para movê-lo ao final, ou esvazie a lista e adicione os arquivos na ordem desejada." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상 파일을 두 개 이상 선택하세요. 표시된 순서대로 합쳐집니다. 위치를 바꾸려면 파일을 제거했다가 다시 추가하세요.",
+      "\"처리\"를 누르고 합쳐진 파일을 다운로드하세요.",
+    ],
+    notes: "합치기는 재인코딩 없이 스트림을 복사하므로 빠르고 품질 손실이 없습니다. 하지만 모든 파일이 같은 컨테이너와 같은 코덱, 일치하는 설정(해상도, 프레임 속도, 오디오 구성)을 사용할 때만 작동합니다. 같은 휴대폰이나 앱으로 연속해서 녹화한 클립은 보통 이에 해당합니다. 출력은 첫 번째 파일의 컨테이너 형식을 유지합니다.",
+    faq: [
+      { q: "합치기가 실패했거나 출력이 잘못 재생됩니다. 무슨 일인가요?", a: "파일 간 코덱이나 설정이 다를 가능성이 거의 확실합니다. 예를 들어 서로 다른 앱의 클립이나, 오디오가 있는 클립과 없는 클립의 혼합 등입니다. 먼저 동영상 변환기로 모든 클립을 같은 설정으로 MP4로 변환한 뒤, 변환된 파일을 합치세요." },
+      { q: "다른 순서로 파일을 합칠 수 있나요?", a: "네. 합치기 순서는 목록 순서입니다. 파일을 제거했다가 다시 추가하면 끝으로 이동합니다. 또는 목록을 비우고 원하는 순서로 파일을 추가하세요." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择两个或更多视频文件。它们将按所列顺序合并——移除并重新添加文件可更改其位置。",
+      "按“处理”并下载合并后的文件。",
+    ],
+    notes: "合并会复制流而不重新编码，因此速度快且无质量损失——但前提是所有文件使用相同的容器和相同的编解码器，且设置（分辨率、帧率、音频布局）一致。同一部手机或应用连续录制的片段通常符合条件。输出保留第一个文件的容器格式。",
+    faq: [
+      { q: "合并失败或输出播放异常。发生了什么？", a: "这些文件几乎肯定在编解码器或设置上不同——例如来自不同应用的片段，或一个片段有音频而另一个没有。请先用视频转换器将所有片段以相同设置转换为 MP4，然后再合并转换后的文件。" },
+      { q: "可以按不同顺序合并文件吗？", a: "可以。合并顺序就是列表顺序。移除文件并重新添加可将其移到末尾，或者清空列表并按您想要的顺序添加文件。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇兩個或更多影片檔案。它們將按所列順序合併——移除並重新新增檔案可更改其位置。",
+      "按「處理」並下載合併後的檔案。",
+    ],
+    notes: "合併會複製流而不重新編碼，因此速度快且無品質損失——但前提是所有檔案使用相同的容器和相同的編解碼器，且設定（解析度、影格率、音訊配置）一致。同一部手機或應用連續錄製的片段通常符合條件。輸出保留第一個檔案的容器格式。",
+    faq: [
+      { q: "合併失敗或輸出播放異常。發生了什麼？", a: "這些檔案幾乎肯定在編解碼器或設定上不同——例如來自不同應用的片段，或一個片段有音訊而另一個沒有。請先用影片轉換器將所有片段以相同設定轉換為 MP4，然後再合併轉換後的檔案。" },
+      { q: "可以按不同順序合併檔案嗎？", a: "可以。合併順序就是清單順序。移除檔案並重新新增可將其移到末尾，或者清空清單並按您想要的順序新增檔案。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "दो या अधिक वीडियो फ़ाइलें चुनें। वे दिखाए गए क्रम में जुड़ती हैं — किसी फ़ाइल की स्थिति बदलने के लिए उसे हटाकर फिर से जोड़ें।",
+      "\"प्रोसेस करें\" दबाएँ और जुड़ी हुई फ़ाइल डाउनलोड करें।",
+    ],
+    notes: "जोड़ना बिना फिर से एन्कोड किए स्ट्रीम कॉपी करता है, इसलिए यह तेज़ है और गुणवत्ता नहीं खोती — लेकिन यह केवल तब काम करता है जब हर फ़ाइल एक ही कंटेनर और एक ही कोडेक का उपयोग करती है और सेटिंग्स (रिज़ॉल्यूशन, फ़्रेम दर, ऑडियो लेआउट) मेल खाती हैं। एक ही फ़ोन या ऐप द्वारा लगातार रिकॉर्ड किए गए क्लिप आमतौर पर योग्य होते हैं। आउटपुट पहली फ़ाइल का कंटेनर फ़ॉर्मैट रखता है।",
+    faq: [
+      { q: "जोड़ना विफल हुआ या आउटपुट गलत चलता है। क्या हुआ?", a: "फ़ाइलें लगभग निश्चित रूप से कोडेक या सेटिंग्स में भिन्न हैं — उदाहरण के लिए, अलग-अलग ऐप के क्लिप, या एक क्लिप ऑडियो के साथ और दूसरा बिना। पहले वीडियो कन्वर्टर से क्लिप को MP4 में बदलें (सभी के लिए समान सेटिंग्स), फिर परिवर्तित फ़ाइलों को जोड़ें।" },
+      { q: "क्या मैं फ़ाइलों को अलग क्रम में जोड़ सकता हूँ?", a: "हाँ। जोड़ने का क्रम सूची का क्रम है। किसी फ़ाइल को हटाकर फिर से जोड़ने से वह अंत में चली जाती है, या सूची साफ़ करके फ़ाइलों को अपने मनचाहे क्रम में जोड़ें।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر ملفي فيديو أو أكثر. تُدمج بالترتيب المعروض — أزل ملفًا وأعد إضافته لتغيير موضعه.",
+      "اضغط «معالجة» ونزّل الملف المدموج.",
+    ],
+    notes: "ينسخ الدمج التدفقات دون إعادة ترميز، لذا فهو سريع ولا يفقد الجودة — لكنه يعمل فقط عندما تستخدم كل الملفات الحاوية نفسها وبرامج الترميز نفسها بإعدادات متطابقة (الدقة، معدل الإطارات، تخطيط الصوت). المقاطع المسجلة تباعًا بالهاتف أو التطبيق نفسه تتأهل عادةً. يحتفظ الإخراج بصيغة حاوية الملف الأول.",
+    faq: [
+      { q: "فشل الدمج أو يُشغّل الإخراج بشكل خاطئ. ماذا حدث؟", a: "تختلف الملفات بشكل شبه مؤكد في برنامج الترميز أو الإعدادات — على سبيل المثال، مقاطع من تطبيقات مختلفة، أو مقطع بصوت وآخر بدونه. حوّل المقاطع إلى MP4 بمحوّل الفيديو أولًا (الإعدادات نفسها للجميع)، ثم ادمج الملفات المحوّلة." },
+      { q: "هل يمكنني دمج الملفات بترتيب مختلف؟", a: "نعم. ترتيب الدمج هو ترتيب القائمة. أزل ملفًا وأعد إضافته لنقله إلى النهاية، أو أفرغ القائمة وأضف الملفات بالترتيب الذي تريده." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih dua file video atau lebih. File digabungkan dalam urutan yang ditampilkan — hapus dan tambahkan kembali file untuk mengubah posisinya.",
+      "Tekan \"Proses\" dan unduh file yang digabungkan.",
+    ],
+    notes: "Penggabungan menyalin aliran tanpa mengenkode ulang, jadi cepat dan tidak kehilangan kualitas — tetapi hanya berfungsi ketika setiap file menggunakan kontainer dan codec yang sama dengan pengaturan yang cocok (resolusi, frame rate, tata letak audio). Klip yang direkam berturut-turut oleh ponsel atau aplikasi yang sama biasanya memenuhi syarat. Keluaran mempertahankan format kontainer file pertama.",
+    faq: [
+      { q: "Penggabungan gagal atau keluaran diputar dengan salah. Apa yang terjadi?", a: "File hampir pasti berbeda dalam codec atau pengaturan — misalnya, klip dari aplikasi yang berbeda, atau satu klip dengan audio dan satu tanpa. Konversi klip ke MP4 dengan Konverter Video terlebih dahulu (pengaturan yang sama untuk semua), lalu gabungkan file yang dikonversi." },
+      { q: "Bisakah saya menggabungkan file dalam urutan berbeda?", a: "Ya. Urutan penggabungan adalah urutan daftar. Hapus file dan tambahkan kembali untuk memindahkannya ke akhir, atau kosongkan daftar dan tambahkan file dalam urutan yang Anda inginkan." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="join" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-resize")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose a video and pick a preset height (1080p / 720p / 480p / 360p) or enter a custom width and height.",
+      "Press \"Process\" and download the resized MP4.",
+    ],
+    notes: "Resizing always re-encodes with H.264/AAC into MP4. With a preset, only the height is fixed and the width follows the source aspect ratio. With a custom size and \"keep aspect ratio\" on, the video is scaled to fit inside the box and padded to the exact dimensions; with it off, the video is stretched to the exact size. Odd dimensions are rounded down to even numbers, which H.264 requires.",
+    faq: [
+      { q: "Does resizing reduce the file size?", a: "Usually yes, because fewer pixels need less bitrate at the same quality — but it is a re-encode, so some quality is lost. If you only want a smaller file at the same resolution, use the Video Compressor instead." },
+      { q: "Can I upscale a video?", a: "You can enter larger dimensions, but upscaling cannot add detail that is not in the source; the result will just be a bigger, softer file." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画を選び、プリセットの高さ（1080p / 720p / 480p / 360p）を選ぶか、カスタムの幅と高さを入力する。",
+      "「処理する」を押して、リサイズされたMP4をダウンロードする。",
+    ],
+    notes: "リサイズは常にH.264/AACでMP4に再エンコードする。プリセットでは高さだけが固定され、幅は元のアスペクト比に従う。カスタムサイズで「アスペクト比を維持」をオンにすると、動画は枠内に収まるよう縮小され、正確な寸法まで余白が追加される。オフの場合は正確なサイズに引き伸ばされる。H.264の要件により、奇数の寸法は偶数に切り下げられる。",
+    faq: [
+      { q: "リサイズするとファイルサイズは小さくなる？", a: "通常は小さくなる。ピクセル数が減れば同じ画質でも必要なビットレートが下がるため。ただし再エンコードなので画質は多少落ちる。解像度を変えずにファイルだけ小さくしたい場合は、動画圧縮を使うこと。" },
+      { q: "拡大（アップスケール）はできる？", a: "大きな寸法を入力することはできるが、アップスケールでは元にない精細さを追加できない。結果は大きくて柔らかいファイルになるだけだ。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige un video y selecciona una altura predefinida (1080p / 720p / 480p / 360p) o introduce un ancho y un alto personalizados.",
+      "Pulsa «Procesar» y descarga el MP4 redimensionado.",
+    ],
+    notes: "Redimensionar siempre recodifica con H.264/AAC a MP4. Con un preajuste, solo se fija la altura y el ancho sigue la relación de aspecto de origen. Con un tamaño personalizado y «mantener la relación de aspecto» activado, el video se escala para caber dentro del cuadro y se rellena hasta las dimensiones exactas; desactivado, el video se estira al tamaño exacto. Las dimensiones impares se redondean hacia abajo a números pares, como exige H.264.",
+    faq: [
+      { q: "¿Redimensionar reduce el tamaño del archivo?", a: "Normalmente sí, porque menos píxeles necesitan menos tasa de bits con la misma calidad, pero es una recodificación, así que se pierde algo de calidad. Si solo quieres un archivo más pequeño con la misma resolución, usa el Compresor de video." },
+      { q: "¿Puedo ampliar un video?", a: "Puedes introducir dimensiones mayores, pero ampliar no puede añadir detalle que no está en el origen; el resultado será solo un archivo más grande y más suave." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez une vidéo et sélectionnez une hauteur prédéfinie (1080p / 720p / 480p / 360p) ou saisissez une largeur et une hauteur personnalisées.",
+      "Appuyez sur « Traiter » et téléchargez le MP4 redimensionné.",
+    ],
+    notes: "Le redimensionnement réencode toujours en MP4 avec H.264/AAC. Avec un préréglage, seule la hauteur est fixée et la largeur suit le rapport d'aspect source. Avec une taille personnalisée et « conserver les proportions » activé, la vidéo est mise à l'échelle pour tenir dans la boîte et complétée jusqu'aux dimensions exactes ; désactivé, elle est étirée à la taille exacte. Les dimensions impaires sont arrondies au nombre pair inférieur, comme l'exige H.264.",
+    faq: [
+      { q: "Le redimensionnement réduit-il la taille du fichier ?", a: "Généralement oui, car moins de pixels demandent moins de débit à qualité égale — mais c'est un réencodage, donc une partie de la qualité est perdue. Si vous voulez seulement un fichier plus petit à la même résolution, utilisez plutôt le Compresseur vidéo." },
+      { q: "Puis-je agrandir une vidéo ?", a: "Vous pouvez saisir des dimensions plus grandes, mais l'agrandissement ne peut pas ajouter de détails absents de la source ; le résultat sera simplement un fichier plus gros et plus flou." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie ein Video und eine voreingestellte Höhe (1080p / 720p / 480p / 360p), oder geben Sie eine benutzerdefinierte Breite und Höhe ein.",
+      "Drücken Sie „Verarbeiten“ und laden Sie das skalierte MP4 herunter.",
+    ],
+    notes: "Skalieren kodiert immer mit H.264/AAC nach MP4 neu. Bei einer Voreinstellung ist nur die Höhe fest und die Breite folgt dem Seitenverhältnis der Quelle. Bei benutzerdefinierter Größe und aktiviertem „Seitenverhältnis behalten“ wird das Video in die Box eingepasst und auf die exakten Maße aufgefüllt; deaktiviert wird es auf die exakte Größe gestreckt. Ungerade Maße werden auf gerade Zahlen abgerundet, wie H.264 es verlangt.",
+    faq: [
+      { q: "Verkleinert das Skalieren die Datei?", a: "Meist ja, weil weniger Pixel bei gleicher Qualität weniger Bitrate brauchen — aber es ist eine Neukodierung, sodass etwas Qualität verloren geht. Wenn Sie nur eine kleinere Datei bei gleicher Auflösung wollen, verwenden Sie stattdessen den Video-Kompressor." },
+      { q: "Kann ich ein Video hochskalieren?", a: "Sie können größere Maße eingeben, aber Hochskalieren kann keine Details hinzufügen, die nicht in der Quelle sind; das Ergebnis ist nur eine größere, weichere Datei." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha um vídeo e selecione uma altura predefinida (1080p / 720p / 480p / 360p) ou insira largura e altura personalizadas.",
+      "Pressione \"Processar\" e baixe o MP4 redimensionado.",
+    ],
+    notes: "Redimensionar sempre recodifica com H.264/AAC para MP4. Com uma predefinição, apenas a altura é fixa e a largura segue a proporção da fonte. Com um tamanho personalizado e \"manter a proporção\" ativado, o vídeo é dimensionado para caber na caixa e preenchido até as dimensões exatas; desativado, o vídeo é esticado até o tamanho exato. Dimensões ímpares são arredondadas para baixo para números pares, como o H.264 exige.",
+    faq: [
+      { q: "Redimensionar reduz o tamanho do arquivo?", a: "Normalmente sim, porque menos pixels precisam de menos taxa de bits com a mesma qualidade — mas é uma recodificação, então alguma qualidade é perdida. Se você quer apenas um arquivo menor com a mesma resolução, use o Compressor de vídeo." },
+      { q: "Posso ampliar um vídeo?", a: "Você pode inserir dimensões maiores, mas ampliar não pode adicionar detalhes que não estão na fonte; o resultado será apenas um arquivo maior e mais suave." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상을 선택하고 사전 설정 높이(1080p / 720p / 480p / 360p)를 고르거나 사용자 지정 너비와 높이를 입력하세요.",
+      "\"처리\"를 누르고 크기가 조정된 MP4를 다운로드하세요.",
+    ],
+    notes: "크기 조정은 항상 H.264/AAC로 MP4에 재인코딩합니다. 사전 설정에서는 높이만 고정되고 너비는 원본 종횡비를 따릅니다. 사용자 지정 크기에서 \"종횡비 유지\"를 켜면 동영상이 상자 안에 맞게 축소되고 정확한 치수까지 여백이 채워집니다. 끄면 정확한 크기로 늘어납니다. H.264 요구 사항에 따라 홀수 치수는 짝수로 내림됩니다.",
+    faq: [
+      { q: "크기를 조정하면 파일 크기가 줄어드나요?", a: "보통 그렇습니다. 픽셀이 적으면 같은 품질에서도 필요한 비트레이트가 낮아지기 때문입니다. 다만 재인코딩이므로 품질이 일부 손실됩니다. 같은 해상도로 파일만 작게 만들고 싶다면 동영상 압축기를 사용하세요." },
+      { q: "동영상을 확대할 수 있나요?", a: "더 큰 치수를 입력할 수는 있지만, 확대는 원본에 없는 디테일을 추가할 수 없습니다. 결과는 더 크고 부드러운 파일이 될 뿐입니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择视频并挑选预设高度（1080p / 720p / 480p / 360p），或输入自定义宽度和高度。",
+      "按“处理”并下载调整大小后的 MP4。",
+    ],
+    notes: "调整大小始终会使用 H.264/AAC 重新编码为 MP4。使用预设时，仅固定高度，宽度遵循源宽高比。使用自定义大小并开启“保持宽高比”时，视频会缩放以适应框内并填充到确切尺寸；关闭时，视频会被拉伸到确切大小。奇数尺寸会向下舍入为偶数，这是 H.264 的要求。",
+    faq: [
+      { q: "调整大小会减小文件吗？", a: "通常会，因为像素越少，相同质量所需的码率越低——但这是重新编码，因此会损失一些质量。如果您只想在相同分辨率下获得更小的文件，请改用视频压缩器。" },
+      { q: "可以放大视频吗？", a: "您可以输入更大的尺寸，但放大无法添加源中不存在的细节；结果只会是一个更大、更柔和的文件。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇影片並挑選預設高度（1080p / 720p / 480p / 360p），或輸入自訂寬度和高度。",
+      "按「處理」並下載調整大小後的 MP4。",
+    ],
+    notes: "調整大小始終會使用 H.264/AAC 重新編碼為 MP4。使用預設時，僅固定高度，寬度遵循來源寬高比。使用自訂大小並開啟「保持寬高比」時，影片會縮放以適應框內並填充到確切尺寸；關閉時，影片會被拉伸到確切大小。奇數尺寸會向下捨入為偶數，這是 H.264 的要求。",
+    faq: [
+      { q: "調整大小會減小檔案嗎？", a: "通常會，因為像素越少，相同品質所需的碼率越低——但這是重新編碼，因此會損失一些品質。如果您只想在相同解析度下獲得更小的檔案，請改用影片壓縮器。" },
+      { q: "可以放大影片嗎？", a: "您可以輸入更大的尺寸，但放大無法添加來源中不存在的細節；結果只會是一個更大、更柔和的檔案。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "वीडियो चुनें और प्रीसेट ऊँचाई (1080p / 720p / 480p / 360p) चुनें या कस्टम चौड़ाई और ऊँचाई दर्ज करें।",
+      "\"प्रोसेस करें\" दबाएँ और आकार बदला हुआ MP4 डाउनलोड करें।",
+    ],
+    notes: "आकार बदलने पर हमेशा H.264/AAC के साथ MP4 में फिर से एन्कोड होता है। प्रीसेट के साथ, केवल ऊँचाई निश्चित होती है और चौड़ाई स्रोत आस्पेक्ट रेशियो का पालन करती है। कस्टम आकार और \"आस्पेक्ट रेशियो बनाए रखें\" चालू होने पर, वीडियो बॉक्स के अंदर फिट होने के लिए स्केल होता है और सटीक आयामों तक पैड किया जाता है; बंद होने पर, वीडियो सटीक आकार तक खींचा जाता है। विषम आयामों को सम संख्याओं तक नीचे गोल किया जाता है, जैसा H.264 के लिए आवश्यक है।",
+    faq: [
+      { q: "क्या आकार बदलने से फ़ाइल का आकार घटता है?", a: "आमतौर पर हाँ, क्योंकि कम पिक्सेल को समान गुणवत्ता पर कम बिटरेट चाहिए — लेकिन यह फिर से एन्कोड है, इसलिए कुछ गुणवत्ता खोती है। यदि आप केवल समान रिज़ॉल्यूशन पर छोटी फ़ाइल चाहते हैं, तो इसके बजाय वीडियो कंप्रेसर का उपयोग करें।" },
+      { q: "क्या मैं वीडियो को बड़ा कर सकता हूँ?", a: "आप बड़े आयाम दर्ज कर सकते हैं, लेकिन बड़ा करना स्रोत में मौजूद न होने वाला विवरण नहीं जोड़ सकता; परिणाम केवल एक बड़ी, नरम फ़ाइल होगी।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر فيديو وحدد ارتفاعًا مُعدًّا مسبقًا (1080p / 720p / 480p / 360p) أو أدخل عرضًا وارتفاعًا مخصصين.",
+      "اضغط «معالجة» ونزّل ملف MP4 الذي غُيّر حجمه.",
+    ],
+    notes: "يعيد تغيير الحجم دائمًا الترميز بـ H.264/AAC إلى MP4. مع الإعداد المسبق، يُثبّت الارتفاع فقط ويتبع العرض نسبة عرض المصدر إلى ارتفاعه. مع الحجم المخصص وتفعيل «الحفاظ على نسبة العرض إلى الارتفاع»، يُصغّر الفيديو ليناسب الصندوق ويُحشى حتى الأبعاد الدقيقة؛ وعند إيقافه، يُمدّد الفيديو إلى الحجم الدقيق. تُقرّب الأبعاد الفردية إلى أعداد زوجية، كما يتطلب H.264.",
+    faq: [
+      { q: "هل يقلل تغيير الحجم من حجم الملف؟", a: "عادةً نعم، لأن البكسلات الأقل تحتاج إلى معدل بت أقل عند الجودة نفسها — لكنها إعادة ترميز، لذا تُفقد بعض الجودة. إذا أردت فقط ملفًا أصغر بالدقة نفسها، فاستخدم ضاغط الفيديو بدلًا من ذلك." },
+      { q: "هل يمكنني تكبير فيديو؟", a: "يمكنك إدخال أبعاد أكبر، لكن التكبير لا يمكنه إضافة تفاصيل غير موجودة في المصدر؛ ستكون النتيجة مجرد ملف أكبر وأكثر نعومة." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih video dan pilih tinggi preset (1080p / 720p / 480p / 360p) atau masukkan lebar dan tinggi kustom.",
+      "Tekan \"Proses\" dan unduh MP4 yang ukurannya diubah.",
+    ],
+    notes: "Mengubah ukuran selalu mengenkode ulang dengan H.264/AAC ke MP4. Dengan preset, hanya tinggi yang tetap dan lebar mengikuti rasio aspek sumber. Dengan ukuran kustom dan \"pertahankan rasio aspek\" aktif, video diskalakan agar muat di dalam kotak dan diisi hingga dimensi yang tepat; jika nonaktif, video diregangkan ke ukuran yang tepat. Dimensi ganjil dibulatkan ke bawah ke bilangan genap, seperti yang disyaratkan H.264.",
+    faq: [
+      { q: "Apakah mengubah ukuran mengurangi ukuran file?", a: "Biasanya ya, karena lebih sedikit piksel membutuhkan bitrate lebih rendah pada kualitas yang sama — tetapi ini adalah enkode ulang, jadi sebagian kualitas hilang. Jika Anda hanya ingin file yang lebih kecil pada resolusi yang sama, gunakan Kompresor Video sebagai gantinya." },
+      { q: "Bisakah saya memperbesar video?", a: "Anda dapat memasukkan dimensi yang lebih besar, tetapi memperbesar tidak dapat menambahkan detail yang tidak ada di sumber; hasilnya hanya akan menjadi file yang lebih besar dan lebih lembut." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="resize" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

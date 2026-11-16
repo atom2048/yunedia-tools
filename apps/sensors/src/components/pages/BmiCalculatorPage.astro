@@ -1,0 +1,270 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { getTool, lt } from "@yunedia/tool-registry";
+import BmiCalculator from "../BmiCalculator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("bmi-calculator")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+// Dedicated BMI page: the bundle's BMI tab extracted into a single-purpose
+// page that adds what the bundle does not have — imperial units and the
+// full WHO category table as static content in every locale. The adults
+// framing and category wording match the bundle verbatim.
+const content: Record<
+  Locale,
+  {
+    tableTitle: string;
+    categories: string[];
+    howto: string[];
+    notes: string[];
+    faq: { q: string; a: string }[];
+  }
+> = {
+  en: {
+    tableTitle: "WHO categories for adults",
+    categories: ["Underweight", "Normal", "Overweight", "Obese"],
+    howto: [
+      "Enter your age (18 or over), height and weight — switch between metric (cm/kg) and imperial (ft/in/lb) if you prefer.",
+      "Your BMI, its WHO category for adults, and the weight range that matches a BMI of 18.5–24.9 at your height appear as soon as the values are plausible.",
+      "Use the copy button to take the result with you. Treat it as general information only, never as a health assessment.",
+    ],
+    notes: [
+      "BMI is weight (kg) divided by height (m) squared, classified with the WHO adult bands below. It uses only height and weight, so it cannot distinguish muscle from fat and can be far off for an individual — athletes, pregnant people and older adults in particular. This page offers no diagnosis, no health assessment and no recommendation to gain or lose weight. Nothing you enter is stored or sent anywhere, and results are not shown for ages under 18.",
+    ],
+    faq: [
+      { q: "Why is there an imperial (ft/in/lb) mode here when the health bundle is metric-only?", a: "BMI is looked up on its own very often by people who think in feet and pounds. The dedicated page converts with the exact definitions (1 lb = 0.45359237 kg, 1 in = 2.54 cm) and computes the same metric BMI." },
+      { q: "My BMI is in the normal band but I still feel unfit — is the result wrong?", a: "Not necessarily wrong, just limited: BMI says nothing about fitness, muscle or fat distribution. It is a population screening number, not a health assessment; a professional can measure what BMI cannot." },
+    ],
+  },
+  ja: {
+    tableTitle: "成人のWHO区分",
+    categories: ["低体重", "普通体重", "過体重", "肥満"],
+    howto: [
+      "年齢（18歳以上）、身長、体重を入力する。メートル法（cm/kg）とヤード・ポンド法（ft/in/lb）は切り替えられる。",
+      "値が妥当な範囲に入ると、BMIと成人のWHO区分、あなたの身長でBMI 18.5〜24.9に対応する体重の範囲が表示される。",
+      "結果はコピーボタンで持ち出せる。一般情報としてのみ扱い、健康状態の評価には使わないこと。",
+    ],
+    notes: [
+      "BMIは体重（kg）を身長（m）の2乗で割ったもので、下表の成人のWHO区分で分類する。身長と体重しか使わないため筋肉と脂肪を区別できず、個人については大きく外れることがある。特にアスリート、妊婦、高齢者では注意が要る。このページは診断、健康評価、体重を増やす・減らす勧めのいずれも提供しない。入力した内容が保存されたり送信されたりすることはなく、18歳未満では結果を表示しない。",
+    ],
+    faq: [
+      { q: "健康計算バンドルはメートル法だけなのに、このページにヤード・ポンド法があるのはなぜ？", a: "BMIはフィートとポンドで考える人にも単独で検索されることが多いため。専用ページでは正確な定義（1 lb = 0.45359237 kg、1 in = 2.54 cm）で換算し、同じメートル法のBMIを計算する。" },
+      { q: "BMIは普通区分なのに体力に自信がない。結果が間違っている？", a: "間違いとは限らない。BMIは体力や筋肉、脂肪の分布について何も語らない。集団のスクリーニング用の数値であり、健康評価ではない。BMIで測れないものは専門家が測れる。" },
+    ],
+  },
+  es: {
+    tableTitle: "Categorías de la OMS para adultos",
+    categories: ["Peso insuficiente", "Normal", "Sobrepeso", "Obesidad"],
+    howto: [
+      "Introduce tu edad (18 años o más), estatura y peso; cambia entre métrico (cm/kg) e imperial (ft/in/lb) si lo prefieres.",
+      "Tu IMC, su categoría de la OMS para adultos y el rango de peso que corresponde a un IMC de 18,5–24,9 para tu estatura aparecen en cuanto los valores son plausibles.",
+      "Usa el botón de copiar para llevarte el resultado. Trátalo solo como información general, nunca como una evaluación de salud.",
+    ],
+    notes: [
+      "El IMC es el peso (kg) dividido por la estatura (m) al cuadrado, clasificado con las bandas de la OMS para adultos de la tabla siguiente. Solo usa estatura y peso, así que no distingue músculo de grasa y puede desviarse mucho en una persona concreta — en especial deportistas, embarazadas y personas mayores. Esta página no ofrece diagnóstico, ni evaluación de salud, ni recomendación de ganar o perder peso. Nada de lo que introduces se guarda ni se envía, y no se muestran resultados para menores de 18 años.",
+    ],
+    faq: [
+      { q: "¿Por qué hay un modo imperial (ft/in/lb) si el paquete de salud es solo métrico?", a: "El IMC se busca por separado muy a menudo por personas que piensan en pies y libras. La página dedicada convierte con las definiciones exactas (1 lb = 0,45359237 kg, 1 in = 2,54 cm) y calcula el mismo IMC métrico." },
+      { q: "Mi IMC está en la banda normal pero no me siento en forma: ¿está mal el resultado?", a: "No necesariamente mal, solo limitado: el IMC no dice nada sobre la forma física, el músculo o la distribución de la grasa. Es una cifra de cribado poblacional, no una evaluación de salud; un profesional puede medir lo que el IMC no puede." },
+    ],
+  },
+  fr: {
+    tableTitle: "Catégories OMS pour adultes",
+    categories: ["Insuffisance pondérale", "Normal", "Surpoids", "Obésité"],
+    howto: [
+      "Saisissez votre âge (18 ans ou plus), votre taille et votre poids — basculez entre métrique (cm/kg) et impérial (pi/po/lb) si vous préférez.",
+      "Votre IMC, sa catégorie OMS pour adultes et la plage de poids correspondant à un IMC de 18,5–24,9 pour votre taille apparaissent dès que les valeurs sont plausibles.",
+      "Utilisez le bouton copier pour emporter le résultat. Traitez-le comme une information générale uniquement, jamais comme une évaluation de santé.",
+    ],
+    notes: [
+      "L'IMC est le poids (kg) divisé par la taille (m) au carré, classé selon les bandes OMS pour adultes du tableau ci-dessous. Il n'utilise que la taille et le poids, ne distingue donc pas le muscle de la graisse et peut être très éloigné de la réalité pour une personne donnée — notamment les sportifs, les femmes enceintes et les personnes âgées. Cette page ne propose ni diagnostic, ni évaluation de santé, ni recommandation de prendre ou de perdre du poids. Rien de ce que vous saisissez n'est enregistré ni envoyé, et aucun résultat ne s'affiche pour les moins de 18 ans.",
+    ],
+    faq: [
+      { q: "Pourquoi un mode impérial (pi/po/lb) alors que le pack santé est uniquement métrique ?", a: "L'IMC est très souvent recherché seul par des personnes qui pensent en pieds et en livres. La page dédiée convertit avec les définitions exactes (1 lb = 0,45359237 kg, 1 po = 2,54 cm) et calcule le même IMC métrique." },
+      { q: "Mon IMC est dans la bande normale mais je ne me sens pas en forme — le résultat est-il faux ?", a: "Pas forcément faux, juste limité : l'IMC ne dit rien de la condition physique, du muscle ou de la répartition des graisses. C'est un chiffre de dépistage populationnel, pas une évaluation de santé ; un professionnel peut mesurer ce que l'IMC ne peut pas." },
+    ],
+  },
+  de: {
+    tableTitle: "WHO-Kategorien für Erwachsene",
+    categories: ["Untergewicht", "Normalgewicht", "Übergewicht", "Adipositas"],
+    howto: [
+      "Geben Sie Ihr Alter (18 oder älter), Ihre Größe und Ihr Gewicht ein – auf Wunsch zwischen metrisch (cm/kg) und imperial (ft/in/lb) umschaltbar.",
+      "Ihr BMI, seine WHO-Kategorie für Erwachsene und der Gewichtsbereich, der bei Ihrer Größe einem BMI von 18,5–24,9 entspricht, erscheinen, sobald die Werte plausibel sind.",
+      "Mit der Kopier-Schaltfläche nehmen Sie das Ergebnis mit. Behandeln Sie es nur als allgemeine Information, nie als Gesundheitsbewertung.",
+    ],
+    notes: [
+      "Der BMI ist das Gewicht (kg) geteilt durch die Körpergröße (m) zum Quadrat, eingestuft nach den WHO-Bändern für Erwachsene in der Tabelle unten. Er nutzt nur Größe und Gewicht, unterscheidet also nicht zwischen Muskeln und Fett und kann für eine einzelne Person deutlich danebenliegen — besonders bei Sportlern, Schwangeren und älteren Menschen. Diese Seite bietet keine Diagnose, keine Gesundheitsbewertung und keine Empfehlung, zu- oder abzunehmen. Nichts von dem, was Sie eingeben, wird gespeichert oder gesendet, und für unter 18-Jährige werden keine Ergebnisse angezeigt.",
+    ],
+    faq: [
+      { q: "Warum gibt es hier einen imperialen Modus (ft/in/lb), wenn das Gesundheits-Bündel nur metrisch ist?", a: "Der BMI wird sehr oft für sich allein von Menschen gesucht, die in Fuß und Pfund denken. Die eigene Seite rechnet mit den exakten Definitionen um (1 lb = 0,45359237 kg, 1 in = 2,54 cm) und berechnet denselben metrischen BMI." },
+      { q: "Mein BMI liegt im Normalbereich, aber ich fühle mich nicht fit – ist das Ergebnis falsch?", a: "Nicht unbedingt falsch, nur begrenzt: Der BMI sagt nichts über Fitness, Muskeln oder Fettverteilung. Er ist eine Screening-Zahl für Bevölkerungen, keine Gesundheitsbewertung; was der BMI nicht messen kann, kann eine Fachperson messen." },
+    ],
+  },
+  "pt-BR": {
+    tableTitle: "Categorias da OMS para adultos",
+    categories: ["Abaixo do peso", "Normal", "Sobrepeso", "Obesidade"],
+    howto: [
+      "Digite sua idade (18 anos ou mais), altura e peso — alterne entre métrico (cm/kg) e imperial (ft/in/lb) se preferir.",
+      "Seu IMC, a categoria da OMS para adultos e a faixa de peso que corresponde a um IMC de 18,5–24,9 para a sua altura aparecem assim que os valores são plausíveis.",
+      "Use o botão de copiar para levar o resultado. Trate-o apenas como informação geral, nunca como uma avaliação de saúde.",
+    ],
+    notes: [
+      "O IMC é o peso (kg) dividido pela altura (m) ao quadrado, classificado pelas faixas da OMS para adultos na tabela abaixo. Ele usa apenas altura e peso, portanto não distingue músculo de gordura e pode ficar bem longe da realidade de uma pessoa — em especial atletas, gestantes e idosos. Esta página não oferece diagnóstico, avaliação de saúde nem recomendação de ganhar ou perder peso. Nada do que você digita é salvo ou enviado, e resultados não são exibidos para menores de 18 anos.",
+    ],
+    faq: [
+      { q: "Por que há um modo imperial (ft/in/lb) se o pacote de saúde é só métrico?", a: "O IMC é buscado sozinho com muita frequência por pessoas que pensam em pés e libras. A página dedicada converte com as definições exatas (1 lb = 0,45359237 kg, 1 in = 2,54 cm) e calcula o mesmo IMC métrico." },
+      { q: "Meu IMC está na faixa normal, mas não me sinto em forma — o resultado está errado?", a: "Não necessariamente errado, apenas limitado: o IMC não diz nada sobre condicionamento, músculo ou distribuição de gordura. É um número de triagem populacional, não uma avaliação de saúde; um profissional pode medir o que o IMC não mede." },
+    ],
+  },
+  ko: {
+    tableTitle: "성인 WHO 분류",
+    categories: ["저체중", "정상", "과체중", "비만"],
+    howto: [
+      "나이(18세 이상), 키, 몸무게를 입력하세요. 미터법(cm/kg)과 야드파운드법(ft/in/lb)을 전환할 수 있습니다.",
+      "값이 타당한 범위에 들어오면 BMI와 성인을 위한 WHO 분류, 당신의 키에서 BMI 18.5~24.9에 해당하는 몸무게 범위가 표시됩니다.",
+      "복사 버튼으로 결과를 가져갈 수 있습니다. 일반적인 정보로만 취급하고 건강 상태 평가로는 사용하지 마세요.",
+    ],
+    notes: [
+      "BMI는 몸무게(kg)를 키(m)의 제곱으로 나눈 값으로, 아래 표의 성인 WHO 구간으로 분류합니다. 키와 몸무게만 사용하므로 근육과 지방을 구분하지 못하며, 개인에게는 크게 벗어날 수 있습니다. 특히 운동선수, 임산부, 고령자는 주의가 필요합니다. 이 페이지는 진단, 건강 평가, 체중을 늘리거나 줄이라는 권유 중 어느 것도 제공하지 않습니다. 입력한 내용은 저장되거나 전송되지 않으며, 18세 미만에서는 결과가 표시되지 않습니다.",
+    ],
+    faq: [
+      { q: "건강 계산 묶음은 미터법뿐인데, 이 페이지에는 왜 야드파운드법이 있나요?", a: "BMI는 피트와 파운드로 생각하는 사람들에게도 단독으로 자주 검색되기 때문입니다. 전용 페이지는 정확한 정의(1 lb = 0.45359237 kg, 1 in = 2.54 cm)로 환산해 같은 미터법 BMI를 계산합니다." },
+      { q: "BMI는 정상 구간인데 체력이 부족하게 느껴집니다. 결과가 틀린 건가요?", a: "틀렸다기보다는 제한적입니다. BMI는 체력, 근육, 지방 분포에 대해 아무것도 말하지 않습니다. 집단 선별용 수치이지 건강 평가가 아닙니다. BMI로 잴 수 없는 것은 전문가가 잴 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    tableTitle: "成人 WHO 分类",
+    categories: ["体重过轻", "正常", "超重", "肥胖"],
+    howto: [
+      "输入你的年龄（18岁或以上）、身高和体重——可以按需在公制（cm/kg）和英制（ft/in/lb）之间切换。",
+      "只要数值在合理范围内，就会显示你的 BMI、成人的 WHO 分类，以及与你身高对应的 BMI 18.5–24.9 体重范围。",
+      "用复制按钮带走结果。请仅将其作为一般信息，不要用作健康评估。",
+    ],
+    notes: [
+      "BMI 是体重（kg）除以身高（m）的平方，按下表的成人 WHO 区间分类。它只使用身高和体重，因此无法区分肌肉和脂肪，对某个人可能偏差很大——运动员、孕妇和老年人尤其如此。本页面不提供诊断、健康评估，也不提供增重或减重的建议。你输入的内容不会被保存或发送，18岁以下不会显示结果。",
+    ],
+    faq: [
+      { q: "健康计算合集只有公制，为什么这个页面有英制（ft/in/lb）？", a: "很多习惯用英尺和磅的人会单独搜索 BMI。专用页面用精确定义换算（1 lb = 0.45359237 kg，1 in = 2.54 cm），算出的仍是同一个公制 BMI。" },
+      { q: "我的 BMI 在正常区间，但感觉体能不好——结果错了吗？", a: "不一定是错，只是有限：BMI 不反映体能、肌肉或脂肪分布。它是人群筛查数字，不是健康评估；BMI 测不了的，专业人士可以测。" },
+    ],
+  },
+  "zh-Hant": {
+    tableTitle: "成人 WHO 分類",
+    categories: ["體重過輕", "正常", "過重", "肥胖"],
+    howto: [
+      "輸入你的年齡（18歲或以上）、身高和體重——可以按需在公制（cm/kg）和英制（ft/in/lb）之間切換。",
+      "只要數值在合理範圍內，就會顯示你的 BMI、成人的 WHO 分類，以及與你身高對應的 BMI 18.5–24.9 體重範圍。",
+      "用複製按鈕帶走結果。請僅將其作為一般資訊，不要用作健康評估。",
+    ],
+    notes: [
+      "BMI 是體重（kg）除以身高（m）的平方，按下表的成人 WHO 區間分類。它只使用身高和體重，因此無法區分肌肉和脂肪，對某個人可能偏差很大——運動員、孕婦和老年人尤其如此。本頁面不提供診斷、健康評估，也不提供增重或減重的建議。你輸入的內容不會被保存或傳送，18歲以下不會顯示結果。",
+    ],
+    faq: [
+      { q: "健康計算合集只有公制，為什麼這個頁面有英制（ft/in/lb）？", a: "很多習慣用英尺和磅的人會單獨搜尋 BMI。專用頁面用精確定義換算（1 lb = 0.45359237 kg，1 in = 2.54 cm），算出的仍是同一個公制 BMI。" },
+      { q: "我的 BMI 在正常區間，但感覺體能不好——結果錯了嗎？", a: "不一定是錯，只是有限：BMI 不反映體能、肌肉或脂肪分布。它是人群篩檢數字，不是健康評估；BMI 測不了的，專業人士可以測。" },
+    ],
+  },
+  hi: {
+    tableTitle: "वयस्कों के लिए WHO श्रेणियाँ",
+    categories: ["कम वज़न", "सामान्य", "अधिक वज़न", "मोटापा"],
+    howto: [
+      "अपनी आयु (18 या अधिक), लंबाई और वज़न डालें — चाहें तो मीट्रिक (cm/kg) और इंपीरियल (ft/in/lb) के बीच बदलें।",
+      "जैसे ही मान विश्वसनीय सीमा में आते हैं, आपका BMI, वयस्कों के लिए उसकी WHO श्रेणी, और आपकी लंबाई पर BMI 18.5–24.9 के अनुरूप वज़न सीमा दिखाई देती है।",
+      "परिणाम ले जाने के लिए कॉपी बटन का उपयोग करें। इसे केवल सामान्य जानकारी मानें, स्वास्थ्य मूल्यांकन कभी नहीं।",
+    ],
+    notes: [
+      "BMI वज़न (kg) को लंबाई (m) के वर्ग से भाग देकर निकाला जाता है और नीचे दी गई तालिका के वयस्क WHO बैंड से वर्गीकृत किया जाता है। यह केवल लंबाई और वज़न का उपयोग करता है, इसलिए मांसपेशी और चर्बी में अंतर नहीं कर सकता और किसी व्यक्ति के लिए काफी अलग हो सकता है — विशेष रूप से खिलाड़ियों, गर्भवती महिलाओं और बुज़ुर्गों के लिए। यह पृष्ठ न निदान देता है, न स्वास्थ्य मूल्यांकन, और न वज़न बढ़ाने या घटाने की सलाह। आप जो कुछ डालते हैं वह न सहेजा जाता है, न कहीं भेजा जाता है, और 18 वर्ष से कम आयु पर परिणाम नहीं दिखाए जाते।",
+    ],
+    faq: [
+      { q: "स्वास्थ्य पैकेज केवल मीट्रिक है, फिर इस पृष्ठ पर इंपीरियल (ft/in/lb) मोड क्यों है?", a: "BMI को अक्सर वे लोग अलग से खोजते हैं जो फ़ुट और पाउंड में सोचते हैं। समर्पित पृष्ठ सटीक परिभाषाओं (1 lb = 0.45359237 kg, 1 in = 2.54 cm) से रूपांतरित करके वही मीट्रिक BMI निकालता है।" },
+      { q: "मेरा BMI सामान्य बैंड में है, फिर भी मैं खुद को फ़िट नहीं महसूस करता/करती — क्या परिणाम गलत है?", a: "ज़रूरी नहीं कि गलत हो, बस सीमित है: BMI फ़िटनेस, मांसपेशी या चर्बी के वितरण के बारे में कुछ नहीं कहता। यह जनसंख्या जाँच का आँकड़ा है, स्वास्थ्य मूल्यांकन नहीं; जो BMI नहीं माप सकता, वह कोई पेशेवर माप सकता है।" },
+    ],
+  },
+  ar: {
+    tableTitle: "فئات منظمة الصحة العالمية للبالغين",
+    categories: ["نقص الوزن", "طبيعي", "زيادة الوزن", "سمنة"],
+    howto: [
+      "أدخل عمرك (18 عامًا أو أكثر) وطولك ووزنك — وبدّل بين المتري (سم/كغ) والإمبراطوري (قدم/بوصة/رطل) إن شئت.",
+      "يظهر مؤشر كتلة جسمك وفئته حسب منظمة الصحة العالمية للبالغين ونطاق الوزن المقابل لمؤشر 18.5–24.9 لطولك بمجرد أن تكون القيم معقولة.",
+      "استخدم زر النسخ لأخذ النتيجة معك. عاملها كمعلومات عامة فقط، وليس كتقييم صحي أبدًا.",
+    ],
+    notes: [
+      "مؤشر كتلة الجسم هو الوزن (كغ) مقسومًا على الطول (م) مربعًا، ويُصنّف وفق نطاقات منظمة الصحة العالمية للبالغين في الجدول أدناه. يستخدم الطول والوزن فقط، فلا يميّز العضلات من الدهون وقد يبتعد كثيرًا عن الواقع لدى فرد بعينه — وخاصة الرياضيين والحوامل وكبار السن. لا تقدّم هذه الصفحة تشخيصًا ولا تقييمًا صحيًا ولا توصية بزيادة الوزن أو إنقاصه. لا يُحفظ أو يُرسل أي مما تدخله، ولا تظهر النتائج لمن هم دون 18 عامًا.",
+    ],
+    faq: [
+      { q: "لماذا يوجد وضع إمبراطوري (قدم/بوصة/رطل) هنا بينما حزمة الصحة مترية فقط؟", a: "يُبحث عن مؤشر كتلة الجسم بمفرده كثيرًا من أشخاص يفكّرون بالقدم والرطل. تحوّل الصفحة المخصصة بالتعريفات الدقيقة (1 رطل = 0.45359237 كغ، 1 بوصة = 2.54 سم) وتحسب المؤشر المتري نفسه." },
+      { q: "مؤشري في النطاق الطبيعي لكنني لا أشعر باللياقة — هل النتيجة خاطئة؟", a: "ليست خاطئة بالضرورة، بل محدودة: لا يقول المؤشر شيئًا عن اللياقة أو العضلات أو توزيع الدهون. إنه رقم فرز سكاني، لا تقييم صحي؛ وما لا يقيسه المؤشر يمكن أن يقيسه مختص." },
+    ],
+  },
+  id: {
+    tableTitle: "Kategori WHO untuk orang dewasa",
+    categories: ["Berat badan kurang", "Normal", "Berat badan berlebih", "Obesitas"],
+    howto: [
+      "Masukkan usia Anda (18 tahun atau lebih), tinggi, dan berat badan — beralihlah antara metrik (cm/kg) dan imperial (ft/in/lb) bila Anda mau.",
+      "BMI Anda, kategorinya menurut WHO untuk orang dewasa, dan rentang berat yang sesuai dengan BMI 18,5–24,9 untuk tinggi Anda muncul begitu nilainya masuk akal.",
+      "Gunakan tombol salin untuk membawa hasilnya. Perlakukan hanya sebagai informasi umum, jangan pernah sebagai penilaian kesehatan.",
+    ],
+    notes: [
+      "BMI adalah berat (kg) dibagi tinggi (m) kuadrat, diklasifikasikan dengan rentang WHO untuk orang dewasa pada tabel di bawah. BMI hanya memakai tinggi dan berat, jadi tidak dapat membedakan otot dari lemak dan bisa jauh meleset untuk seseorang — terutama atlet, ibu hamil, dan lansia. Halaman ini tidak menawarkan diagnosis, penilaian kesehatan, maupun anjuran untuk menaikkan atau menurunkan berat badan. Tidak ada yang Anda masukkan disimpan atau dikirim, dan hasil tidak ditampilkan untuk usia di bawah 18 tahun.",
+    ],
+    faq: [
+      { q: "Mengapa ada mode imperial (ft/in/lb) di sini padahal paket kesehatan hanya metrik?", a: "BMI sangat sering dicari tersendiri oleh orang yang berpikir dalam kaki dan pon. Halaman khusus ini mengonversi dengan definisi yang tepat (1 lb = 0,45359237 kg, 1 in = 2,54 cm) dan menghitung BMI metrik yang sama." },
+      { q: "BMI saya di rentang normal tetapi saya merasa tidak bugar — apakah hasilnya salah?", a: "Belum tentu salah, hanya terbatas: BMI tidak mengatakan apa pun tentang kebugaran, otot, atau distribusi lemak. Ini angka skrining populasi, bukan penilaian kesehatan; apa yang tidak dapat diukur BMI dapat diukur oleh tenaga profesional." },
+    ],
+  }
+};
+const c = content[locale] ?? content.en;
+const ranges = ["< 18.5", "18.5 – 24.9", "25.0 – 29.9", "≥ 30"];
+---
+
+<BaseLayout title={`${name} – Yunedia Tools`} description={description} locale={locale} path={tool.path} site={site} jsonLd={jsonLd}>
+  <ToolShell tool={tool} locale={locale}>
+    <BmiCalculator client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <h3>{c.tableTitle}</h3>
+      <table class="yt-table">
+        <tbody>
+          {
+            c.categories.map((catName, i) => (
+              <tr>
+                <td>{catName}</td>
+                <td>{ranges[i]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      {c.notes.map((note) => <p>{note}</p>)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt>{f.q}</dt><dd>{f.a}</dd></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

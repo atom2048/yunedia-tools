@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-gif")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose a video, set the start time and length (a few seconds is best), the frame rate, and the width.",
+      "Press \"Process\" and download the animated GIF.",
+    ],
+    notes: "The GIF is built in two passes: the first generates an optimized color palette from your segment, the second encodes with that palette, which looks noticeably better than a generic palette. GIF has no real compression for photos and video, so size explodes quickly — 3 seconds at 480px wide and 12 fps is a sensible starting point; doubling the width roughly quadruples the file size.",
+    faq: [
+      { q: "Why is my GIF so large?", a: "Every frame is stored as a full picture with at most 256 colors. Shorten the segment, lower the frame rate, or reduce the width — each helps a lot. If you do not specifically need a GIF, a short MP4 is typically ten times smaller at better quality." },
+      { q: "Can the GIF loop forever?", a: "Yes, the output is encoded with an infinite loop count, which is the standard behavior players and chat apps expect." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画を選び、開始時刻と長さ（数秒が最適）、フレームレート、幅を設定する。",
+      "「処理する」を押して、アニメーションGIFをダウンロードする。",
+    ],
+    notes: "GIFは2パスで作成される。最初のパスで区間から最適化されたカラーパレットを生成し、2番目のパスでそのパレットを使ってエンコードするため、汎用パレットより明らかに見栄えがよい。GIFは写真や動画に対する実質的な圧縮がないため、サイズはすぐに膨らむ。幅480px・12fps・3秒が無難な出発点。幅を2倍にするとファイルサイズはおよそ4倍になる。",
+    faq: [
+      { q: "GIFがこんなに大きいのはなぜ？", a: "各フレームが最大256色の完全な画像として保存されるため。区間を短くする、フレームレートを下げる、幅を小さくする——どれも大きく効く。GIFでなければならない理由がなければ、短いMP4のほうが通常10分の1のサイズで高画質。" },
+      { q: "GIFは無限ループする？", a: "する。出力は無限ループ回数でエンコードされており、プレーヤーやチャットアプリが期待する標準の動作。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige un video, ajusta el tiempo de inicio y la duración (unos pocos segundos es lo mejor), la velocidad de fotogramas y el ancho.",
+      "Pulsa «Procesar» y descarga el GIF animado.",
+    ],
+    notes: "El GIF se construye en dos pasadas: la primera genera una paleta de colores optimizada a partir de tu segmento, la segunda codifica con esa paleta, lo que se ve notablemente mejor que una paleta genérica. GIF no tiene compresión real para fotos y video, así que el tamaño explota rápido: 3 segundos a 480 px de ancho y 12 fps es un buen punto de partida; duplicar el ancho multiplica el tamaño del archivo por cuatro aproximadamente.",
+    faq: [
+      { q: "¿Por qué mi GIF es tan grande?", a: "Cada fotograma se guarda como una imagen completa con un máximo de 256 colores. Acorta el segmento, baja la velocidad de fotogramas o reduce el ancho: cada cosa ayuda mucho. Si no necesitas específicamente un GIF, un MP4 corto suele ser diez veces más pequeño y con mejor calidad." },
+      { q: "¿El GIF se repite para siempre?", a: "Sí, la salida se codifica con un número de repeticiones infinito, que es el comportamiento estándar que esperan los reproductores y las aplicaciones de chat." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez une vidéo, réglez le temps de début et la durée (quelques secondes, c'est l'idéal), la fréquence d'images et la largeur.",
+      "Appuyez sur « Traiter » et téléchargez le GIF animé.",
+    ],
+    notes: "Le GIF est construit en deux passes : la première génère une palette de couleurs optimisée à partir de votre segment, la seconde encode avec cette palette, ce qui rend nettement mieux qu'une palette générique. Le GIF n'a pas de vraie compression pour les photos et la vidéo, donc la taille explose vite — 3 secondes à 480 px de large et 12 img/s est un bon point de départ ; doubler la largeur multiplie la taille du fichier par quatre environ.",
+    faq: [
+      { q: "Pourquoi mon GIF est-il si gros ?", a: "Chaque image est stockée comme une image complète avec au plus 256 couleurs. Raccourcissez le segment, baissez la fréquence d'images ou réduisez la largeur — chacun aide beaucoup. Si vous n'avez pas spécifiquement besoin d'un GIF, un court MP4 est généralement dix fois plus petit avec une meilleure qualité." },
+      { q: "Le GIF boucle-t-il à l'infini ?", a: "Oui, la sortie est encodée avec un nombre de boucles infini, ce qui est le comportement standard attendu par les lecteurs et les applications de discussion." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie ein Video, stellen Sie Startzeit und Länge (ein paar Sekunden sind ideal), Bildrate und Breite ein.",
+      "Drücken Sie „Verarbeiten“ und laden Sie das animierte GIF herunter.",
+    ],
+    notes: "Das GIF wird in zwei Durchläufen erstellt: Der erste erzeugt eine optimierte Farbpalette aus Ihrem Segment, der zweite kodiert mit dieser Palette, was deutlich besser aussieht als eine generische Palette. GIF hat keine echte Kompression für Fotos und Video, daher explodiert die Größe schnell — 3 Sekunden bei 480 px Breite und 12 fps sind ein sinnvoller Ausgangspunkt; die doppelte Breite vervierfacht die Dateigröße ungefähr.",
+    faq: [
+      { q: "Warum ist mein GIF so groß?", a: "Jedes Bild wird als vollständiges Bild mit höchstens 256 Farben gespeichert. Kürzen Sie das Segment, senken Sie die Bildrate oder verringern Sie die Breite — alles hilft viel. Wenn Sie nicht ausdrücklich ein GIF brauchen, ist ein kurzes MP4 typischerweise zehnmal kleiner bei besserer Qualität." },
+      { q: "Kann das GIF endlos schleifen?", a: "Ja, die Ausgabe wird mit unendlicher Schleifenanzahl kodiert, was das Standardverhalten ist, das Player und Chat-Apps erwarten." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha um vídeo, defina o tempo de início e a duração (alguns segundos é o ideal), a taxa de quadros e a largura.",
+      "Pressione \"Processar\" e baixe o GIF animado.",
+    ],
+    notes: "O GIF é construído em duas passagens: a primeira gera uma paleta de cores otimizada a partir do seu trecho, a segunda codifica com essa paleta, o que fica visivelmente melhor do que uma paleta genérica. GIF não tem compressão real para fotos e vídeo, então o tamanho explode rápido — 3 segundos a 480 px de largura e 12 fps é um bom ponto de partida; dobrar a largura multiplica o tamanho do arquivo por cerca de quatro.",
+    faq: [
+      { q: "Por que meu GIF é tão grande?", a: "Cada quadro é armazenado como uma imagem completa com no máximo 256 cores. Encurte o trecho, reduza a taxa de quadros ou diminua a largura — cada um ajuda muito. Se você não precisa especificamente de um GIF, um MP4 curto costuma ser dez vezes menor e com melhor qualidade." },
+      { q: "O GIF repete para sempre?", a: "Sim, a saída é codificada com contagem de repetições infinita, que é o comportamento padrão esperado por reprodutores e aplicativos de chat." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상을 선택하고 시작 시간과 길이(몇 초가 가장 좋습니다), 프레임 속도, 너비를 설정하세요.",
+      "\"처리\"를 누르고 애니메이션 GIF를 다운로드하세요.",
+    ],
+    notes: "GIF는 두 번의 패스로 만들어집니다. 첫 번째 패스는 구간에서 최적화된 색상 팔레트를 생성하고, 두 번째 패스는 그 팔레트로 인코딩하므로 일반 팔레트보다 눈에 띄게 좋습니다. GIF는 사진과 동영상에 대한 실질적인 압축이 없어 크기가 빠르게 폭발합니다. 너비 480px, 12fps, 3초가 합리적인 출발점입니다. 너비를 두 배로 하면 파일 크기가 대략 네 배가 됩니다.",
+    faq: [
+      { q: "GIF가 왜 이렇게 큰가요?", a: "모든 프레임이 최대 256색의 완전한 그림으로 저장되기 때문입니다. 구간을 줄이거나, 프레임 속도를 낮추거나, 너비를 줄이세요. 각각 큰 도움이 됩니다. 특별히 GIF가 필요한 것이 아니라면 짧은 MP4가 보통 10분의 1 크기에 더 좋은 품질입니다." },
+      { q: "GIF가 무한 반복되나요?", a: "네, 출력은 무한 반복 횟수로 인코딩되며, 이는 플레이어와 채팅 앱이 기대하는 표준 동작입니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择视频，设置开始时间和长度（几秒最佳）、帧率和宽度。",
+      "按“处理”并下载动画 GIF。",
+    ],
+    notes: "GIF 分两遍构建：第一遍从您的片段生成优化的调色板，第二遍使用该调色板编码，效果明显优于通用调色板。GIF 对照片和视频没有真正的压缩，因此大小会迅速膨胀——480px 宽、12 fps、3 秒是一个合理的起点；宽度加倍会使文件大小大致变为四倍。",
+    faq: [
+      { q: "为什么我的 GIF 这么大？", a: "每一帧都以最多 256 种颜色的完整图片存储。缩短片段、降低帧率或减小宽度——每项都有很大帮助。如果您并非特别需要 GIF，短 MP4 通常小十倍且质量更好。" },
+      { q: "GIF 可以无限循环吗？", a: "可以，输出以无限循环次数编码，这是播放器和聊天应用所期望的标准行为。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇影片，設定開始時間和長度（幾秒最佳）、影格率和寬度。",
+      "按「處理」並下載動畫 GIF。",
+    ],
+    notes: "GIF 分兩遍建立：第一遍從您的片段產生最佳化的調色盤，第二遍使用該調色盤編碼，效果明顯優於通用調色盤。GIF 對照片和影片沒有真正的壓縮，因此大小會迅速膨脹——480px 寬、12 fps、3 秒是一個合理的起點；寬度加倍會使檔案大小大致變為四倍。",
+    faq: [
+      { q: "為什麼我的 GIF 這麼大？", a: "每個影格都以最多 256 種顏色的完整圖片儲存。縮短片段、降低影格率或減小寬度——每項都有很大幫助。如果您並非特別需要 GIF，短 MP4 通常小十倍且品質更好。" },
+      { q: "GIF 可以無限循環嗎？", a: "可以，輸出以無限循環次數編碼，這是播放器和聊天應用所期望的標準行為。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "वीडियो चुनें, शुरुआत समय और लंबाई (कुछ सेकंड सबसे अच्छा है), फ़्रेम दर और चौड़ाई सेट करें।",
+      "\"प्रोसेस करें\" दबाएँ और एनिमेटेड GIF डाउनलोड करें।",
+    ],
+    notes: "GIF दो चरणों में बनता है: पहला आपके खंड से एक अनुकूलित रंग पैलेट बनाता है, दूसरा उस पैलेट के साथ एन्कोड करता है, जो सामान्य पैलेट की तुलना में स्पष्ट रूप से बेहतर दिखता है। GIF में फ़ोटो और वीडियो के लिए वास्तविक संपीड़न नहीं है, इसलिए आकार तेज़ी से बढ़ता है — 480px चौड़ा और 12 fps पर 3 सेकंड एक उचित शुरुआती बिंदु है; चौड़ाई दोगुनी करने से फ़ाइल का आकार लगभग चार गुना हो जाता है।",
+    faq: [
+      { q: "मेरा GIF इतना बड़ा क्यों है?", a: "हर फ़्रेम अधिकतम 256 रंगों के साथ एक पूर्ण तस्वीर के रूप में संग्रहीत होता है। खंड छोटा करें, फ़्रेम दर घटाएँ, या चौड़ाई कम करें — हर चीज़ बहुत मदद करती है। यदि आपको विशेष रूप से GIF की आवश्यकता नहीं है, तो एक छोटा MP4 आमतौर पर बेहतर गुणवत्ता पर दस गुना छोटा होता है।" },
+      { q: "क्या GIF हमेशा लूप हो सकता है?", a: "हाँ, आउटपुट अनंत लूप गिनती के साथ एन्कोड किया जाता है, जो प्लेयर और चैट ऐप की अपेक्षित मानक व्यवहार है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر فيديو، وحدد وقت البدء والطول (بضع ثوانٍ هو الأفضل)، ومعدل الإطارات، والعرض.",
+      "اضغط «معالجة» ونزّل ملف GIF المتحرك.",
+    ],
+    notes: "يُبنى GIF في مرحلتين: الأولى تولّد لوحة ألوان محسّنة من مقطعك، والثانية ترمّز بتلك اللوحة، ما يبدو أفضل بشكل ملحوظ من لوحة عامة. ليس لدى GIF ضغط حقيقي للصور والفيديو، لذا ينفجر الحجم بسرعة — 3 ثوانٍ بعرض 480px و12 إطارًا في الثانية نقطة بداية معقولة؛ ومضاعفة العرض تضاعف حجم الملف أربع مرات تقريبًا.",
+    faq: [
+      { q: "لماذا GIF الخاص بي كبير جدًا؟", a: "يُخزّن كل إطار كصورة كاملة بـ 256 لونًا كحد أقصى. قصّر المقطع أو اخفض معدل الإطارات أو قلّل العرض — كل منها يساعد كثيرًا. إذا لم تكن بحاجة إلى GIF تحديدًا، فإن MP4 قصيرًا يكون عادةً أصغر بعشر مرات وبجودة أفضل." },
+      { q: "هل يمكن أن يتكرر GIF إلى الأبد؟", a: "نعم، يُرمّز الإخراج بعدد تكرار لا نهائي، وهو السلوك القياسي الذي تتوقعه المشغّلات وتطبيقات الدردشة." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih video, atur waktu mulai dan durasi (beberapa detik adalah yang terbaik), frame rate, dan lebar.",
+      "Tekan \"Proses\" dan unduh GIF animasi.",
+    ],
+    notes: "GIF dibangun dalam dua tahap: tahap pertama menghasilkan palet warna yang dioptimalkan dari segmen Anda, tahap kedua mengenkode dengan palet tersebut, yang terlihat jauh lebih baik daripada palet generik. GIF tidak memiliki kompresi nyata untuk foto dan video, sehingga ukurannya meledak dengan cepat — 3 detik pada lebar 480px dan 12 fps adalah titik awal yang masuk akal; menggandakan lebar kira-kira melipatgandakan ukuran file menjadi empat kali.",
+    faq: [
+      { q: "Mengapa GIF saya sangat besar?", a: "Setiap frame disimpan sebagai gambar lengkap dengan maksimal 256 warna. Persingkat segmen, turunkan frame rate, atau kurangi lebar — masing-masing sangat membantu. Jika Anda tidak secara khusus membutuhkan GIF, MP4 pendek biasanya sepuluh kali lebih kecil dengan kualitas lebih baik." },
+      { q: "Bisakah GIF berputar selamanya?", a: "Ya, keluaran dienkode dengan jumlah perulangan tak terbatas, yang merupakan perilaku standar yang diharapkan pemutar dan aplikasi obrolan." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="gif" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,249 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import AudioEditorTool from "../AudioEditor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("audio-editor")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = { howto: string[]; notes: string[]; faq: { q: string; a: string }[] };
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Open one audio file, several files to join them end to end, or a recording saved by the Audio Recorder on this device.",
+      "Drag on the waveform to select a range and trim to it, or use the panels to apply fades, peak normalization and silence detection.",
+      "Download the result as a WAV file — until then, the edited audio exists only in this page.",
+    ],
+    notes: [
+      "Peak normalization scales the whole file so the loudest sample reaches the target peak (in dBFS). It is not loudness (LUFS) normalization: the balance within the file is unchanged, and no loudness measurement is made.",
+      "Export is WAV (16-bit PCM) only, because this tool ships no MP3/AAC encoder. Recordings opened from the recorder are loaded as in-memory copies — editing never changes the saved recording. Everything is decoded and processed on this device; nothing is uploaded.",
+    ],
+    faq: [
+      { q: "Why is there no MP3 export?", a: "MP3 encoding needs an encoder library that this project does not include. Rather than fake it, the editor exports lossless WAV, which any player or converter can turn into MP3 afterwards." },
+      { q: "How is peak normalization different from loudness normalization?", a: "Peak normalization looks only at the single loudest sample and scales everything by one gain. Loudness normalization (LUFS/LKFS, ITU-R BS.1770) measures perceived loudness over time. This tool does the former and labels it as such." },
+      { q: "Can I edit a recording I just made?", a: "Yes. Recordings saved by the Audio Recorder on this device are listed on this page and open directly — both tools run on this subdomain and share the same on-device storage. Editing works on a copy; the saved recording is not modified." },
+    ],
+  },
+  ja: {
+    howto: [
+      "音声ファイルを1つ開くか、複数開いて末尾同士で結合するか、この端末に「録音」で保存した録音を開く。",
+      "波形をドラッグして範囲を選び切り取るか、下のパネルからフェード、ピークノーマライズ、無音検出を適用する。",
+      "結果を WAV ファイルとしてダウンロードする。それまでは、編集後の音声はこのページ内にしか存在しない。",
+    ],
+    notes: [
+      "ピークノーマライズは、最も大きなサンプルが目標ピーク（dBFS）に届くようファイル全体を一律に拡大・縮小する。ラウドネス（LUFS）ノーマライズではない。ファイル内のバランスは変わらず、ラウドネスの測定も行わない。",
+      "書き出しは WAV（16ビット PCM）のみで、このツールには MP3/AAC エンコーダーが含まれていないためである。録音から開いた音声はメモリ上のコピーであり、編集しても保存済みの録音は変更されない。デコードも処理もすべてこの端末で行われ、アップロードされることはない。",
+    ],
+    faq: [
+      { q: "なぜ MP3 で書き出せないの？", a: "MP3 のエンコードには、このプロジェクトに含まれていないエンコーダーライブラリが必要になる。見せかけで用意するのではなく、可逆な WAV で書き出し、MP3 への変換は任意のプレーヤーや変換ツールに任せる設計にしている。" },
+      { q: "ピークノーマライズとラウドネスノーマライズの違いは？", a: "ピークノーマライズは最も大きな1サンプルだけを見て、全体を1つのゲインで拡大・縮小する。ラウドネスノーマライズ（LUFS/LKFS、ITU-R BS.1770）は時間を通じた知覚ラウドネスを測る。このツールが行うのは前者であり、そのように表示している。" },
+      { q: "録音したばかりの音声を編集できる？", a: "できる。この端末に「録音」で保存した録音はこのページに一覧表示され、そのまま開ける。両ツールは同じサブドメインで動き、同じ端末内ストレージを共有しているためである。編集はコピーに対して行われ、保存済みの録音は変更されない。" },
+    ],
+  },
+  es: {
+    howto: [
+      "Abre un archivo de audio, varios archivos para unirlos uno tras otro, o una grabación guardada por la Grabadora de audio en este dispositivo.",
+      "Arrastra sobre la forma de onda para seleccionar un rango y recortarlo, o usa los paneles para aplicar fundidos, normalización de pico y detección de silencio.",
+      "Descarga el resultado como archivo WAV: hasta entonces, el audio editado solo existe en esta página.",
+    ],
+    notes: [
+      "La normalización de pico escala todo el archivo para que la muestra más alta alcance el pico objetivo (en dBFS). No es una normalización de sonoridad (LUFS): el equilibrio dentro del archivo no cambia y no se realiza ninguna medición de sonoridad.",
+      "La exportación es solo WAV (PCM de 16 bits), porque esta herramienta no incluye ningún codificador MP3/AAC. Las grabaciones abiertas desde la grabadora se cargan como copias en memoria: editar nunca cambia la grabación guardada. Todo se decodifica y procesa en este dispositivo; no se sube nada.",
+    ],
+    faq: [
+      { q: "¿Por qué no hay exportación a MP3?", a: "La codificación MP3 necesita una biblioteca codificadora que este proyecto no incluye. En lugar de fingirlo, el editor exporta WAV sin pérdida, que cualquier reproductor o conversor puede convertir a MP3 después." },
+      { q: "¿En qué se diferencia la normalización de pico de la de sonoridad?", a: "La normalización de pico solo mira la muestra individual más alta y escala todo con una sola ganancia. La normalización de sonoridad (LUFS/LKFS, ITU-R BS.1770) mide la sonoridad percibida a lo largo del tiempo. Esta herramienta hace lo primero y lo etiqueta como tal." },
+      { q: "¿Puedo editar una grabación que acabo de hacer?", a: "Sí. Las grabaciones guardadas por la Grabadora de audio en este dispositivo aparecen en esta página y se abren directamente: ambas herramientas funcionan en este subdominio y comparten el mismo almacenamiento en el dispositivo. La edición trabaja sobre una copia; la grabación guardada no se modifica." },
+    ],
+  },
+  fr: {
+    howto: [
+      "Ouvrez un fichier audio, plusieurs fichiers pour les joindre bout à bout, ou un enregistrement sauvegardé par l'Enregistreur audio sur cet appareil.",
+      "Faites glisser sur la forme d'onde pour sélectionner une plage et la rogner, ou utilisez les panneaux pour appliquer des fondus, une normalisation de crête et une détection de silence.",
+      "Téléchargez le résultat sous forme de fichier WAV — jusque-là, l'audio modifié n'existe que dans cette page.",
+    ],
+    notes: [
+      "La normalisation de crête met tout le fichier à l'échelle pour que l'échantillon le plus fort atteigne la crête cible (en dBFS). Ce n'est pas une normalisation de loudness (LUFS) : l'équilibre interne du fichier est inchangé et aucune mesure de loudness n'est effectuée.",
+      "L'export est uniquement en WAV (PCM 16 bits), car cet outil n'inclut aucun encodeur MP3/AAC. Les enregistrements ouverts depuis l'enregistreur sont chargés comme des copies en mémoire : la modification ne change jamais l'enregistrement sauvegardé. Tout est décodé et traité sur cet appareil ; rien n'est téléversé.",
+    ],
+    faq: [
+      { q: "Pourquoi n'y a-t-il pas d'export MP3 ?", a: "L'encodage MP3 nécessite une bibliothèque d'encodage que ce projet n'inclut pas. Plutôt que de le simuler, l'éditeur exporte du WAV sans perte, que n'importe quel lecteur ou convertisseur peut transformer en MP3 ensuite." },
+      { q: "En quoi la normalisation de crête diffère-t-elle de la normalisation de loudness ?", a: "La normalisation de crête ne regarde que l'échantillon unique le plus fort et met tout à l'échelle avec un seul gain. La normalisation de loudness (LUFS/LKFS, ITU-R BS.1770) mesure la loudness perçue dans le temps. Cet outil fait la première et l'étiquette comme telle." },
+      { q: "Puis-je modifier un enregistrement que je viens de faire ?", a: "Oui. Les enregistrements sauvegardés par l'Enregistreur audio sur cet appareil sont listés sur cette page et s'ouvrent directement — les deux outils fonctionnent sur ce sous-domaine et partagent le même stockage sur l'appareil. La modification travaille sur une copie ; l'enregistrement sauvegardé n'est pas modifié." },
+    ],
+  },
+  de: {
+    howto: [
+      "Öffne eine Audiodatei, mehrere Dateien zum Aneinanderfügen oder eine Aufnahme, die der Audio-Rekorder auf diesem Gerät gespeichert hat.",
+      "Ziehe über die Wellenform, um einen Bereich auszuwählen und zuzuschneiden, oder nutze die Panels für Fades, Peak-Normalisierung und Stille-Erkennung.",
+      "Lade das Ergebnis als WAV-Datei herunter — bis dahin existiert das bearbeitete Audio nur auf dieser Seite.",
+    ],
+    notes: [
+      "Die Peak-Normalisierung skaliert die gesamte Datei so, dass das lauteste Sample den Zielpegel (in dBFS) erreicht. Sie ist keine Lautheits-Normalisierung (LUFS): Die Balance innerhalb der Datei bleibt unverändert, und es findet keine Lautheitsmessung statt.",
+      "Der Export erfolgt nur als WAV (16-Bit-PCM), weil dieses Tool keinen MP3/AAC-Encoder enthält. Aufnahmen aus dem Rekorder werden als Kopien im Arbeitsspeicher geladen — das Bearbeiten verändert die gespeicherte Aufnahme nie. Alles wird auf diesem Gerät dekodiert und verarbeitet; nichts wird hochgeladen.",
+    ],
+    faq: [
+      { q: "Warum gibt es keinen MP3-Export?", a: "MP3-Kodierung braucht eine Encoder-Bibliothek, die dieses Projekt nicht enthält. Statt sie vorzutäuschen, exportiert der Editor verlustfreies WAV, das jeder Player oder Konverter anschließend in MP3 umwandeln kann." },
+      { q: "Wie unterscheidet sich Peak-Normalisierung von Lautheits-Normalisierung?", a: "Die Peak-Normalisierung betrachtet nur das einzelne lauteste Sample und skaliert alles mit einem einzigen Gain. Die Lautheits-Normalisierung (LUFS/LKFS, ITU-R BS.1770) misst die wahrgenommene Lautheit über die Zeit. Dieses Tool macht Ersteres und kennzeichnet es auch so." },
+      { q: "Kann ich eine Aufnahme bearbeiten, die ich gerade gemacht habe?", a: "Ja. Aufnahmen, die der Audio-Rekorder auf diesem Gerät gespeichert hat, werden auf dieser Seite aufgelistet und lassen sich direkt öffnen — beide Tools laufen auf dieser Subdomain und teilen sich denselben Gerätespeicher. Die Bearbeitung arbeitet auf einer Kopie; die gespeicherte Aufnahme wird nicht verändert." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Abra um arquivo de áudio, vários arquivos para uni-los em sequência, ou uma gravação salva pelo Gravador de Áudio neste dispositivo.",
+      "Arraste sobre a forma de onda para selecionar um intervalo e cortá-lo, ou use os painéis para aplicar fades, normalização de pico e detecção de silêncio.",
+      "Baixe o resultado como um arquivo WAV — até lá, o áudio editado existe apenas nesta página.",
+    ],
+    notes: [
+      "A normalização de pico escala o arquivo inteiro para que a amostra mais alta atinja o pico alvo (em dBFS). Não é normalização de loudness (LUFS): o equilíbrio dentro do arquivo permanece inalterado e nenhuma medição de loudness é feita.",
+      "A exportação é somente WAV (PCM de 16 bits), porque esta ferramenta não inclui nenhum codificador MP3/AAC. As gravações abertas do gravador são carregadas como cópias na memória — editar nunca altera a gravação salva. Tudo é decodificado e processado neste dispositivo; nada é enviado.",
+    ],
+    faq: [
+      { q: "Por que não há exportação para MP3?", a: "A codificação MP3 precisa de uma biblioteca codificadora que este projeto não inclui. Em vez de fingir, o editor exporta WAV sem perdas, que qualquer player ou conversor pode transformar em MP3 depois." },
+      { q: "Qual é a diferença entre normalização de pico e normalização de loudness?", a: "A normalização de pico olha apenas para a única amostra mais alta e escala tudo com um único ganho. A normalização de loudness (LUFS/LKFS, ITU-R BS.1770) mede a loudness percebida ao longo do tempo. Esta ferramenta faz a primeira e a rotula como tal." },
+      { q: "Posso editar uma gravação que acabei de fazer?", a: "Sim. As gravações salvas pelo Gravador de Áudio neste dispositivo são listadas nesta página e abrem diretamente — ambas as ferramentas rodam neste subdomínio e compartilham o mesmo armazenamento no dispositivo. A edição trabalha sobre uma cópia; a gravação salva não é modificada." },
+    ],
+  },
+  ko: {
+    howto: [
+      "오디오 파일 하나를 열거나, 여러 파일을 열어 끝과 끝을 이어 붙이거나, 이 기기에 오디오 레코더로 저장한 녹음을 여세요.",
+      "파형을 드래그해 구간을 선택해 자르거나, 아래 패널에서 페이드, 피크 노멀라이제이션, 무음 감지를 적용하세요.",
+      "결과를 WAV 파일로 다운로드하세요. 그 전까지 편집된 오디오는 이 페이지 안에만 존재합니다.",
+    ],
+    notes: [
+      "피크 노멀라이제이션은 가장 큰 샘플이 목표 피크(dBFS)에 도달하도록 파일 전체를 균일하게 확대·축소합니다. 라우드니스(LUFS) 노멀라이제이션이 아닙니다. 파일 내부의 균형은 바뀌지 않으며 라우드니스 측정은 수행하지 않습니다.",
+      "이 도구에는 MP3/AAC 인코더가 포함되어 있지 않으므로 내보내기는 WAV(16비트 PCM)만 가능합니다. 레코더에서 연 녹음은 메모리의 복사본으로 불러오며, 편집해도 저장된 녹음은 변경되지 않습니다. 모든 디코딩과 처리는 이 기기에서 이루어지고 업로드되지 않습니다.",
+    ],
+    faq: [
+      { q: "왜 MP3로 내보낼 수 없나요?", a: "MP3 인코딩에는 이 프로젝트에 포함되지 않은 인코더 라이브러리가 필요합니다. 있는 척하는 대신 무손실 WAV로 내보내며, MP3 변환은 어떤 플레이어나 변환기로도 나중에 할 수 있습니다." },
+      { q: "피크 노멀라이제이션과 라우드니스 노멀라이제이션은 어떻게 다른가요?", a: "피크 노멀라이제이션은 가장 큰 샘플 하나만 보고 전체를 하나의 게인으로 조정합니다. 라우드니스 노멀라이제이션(LUFS/LKFS, ITU-R BS.1770)은 시간에 따른 지각 라우드니스를 측정합니다. 이 도구는 전자를 수행하고 그렇게 표기합니다." },
+      { q: "방금 녹음한 것을 편집할 수 있나요?", a: "네. 이 기기에 오디오 레코더로 저장한 녹음은 이 페이지에 목록으로 표시되어 바로 열 수 있습니다. 두 도구 모두 이 서브도메인에서 동작하며 같은 기기 내 저장소를 공유하기 때문입니다. 편집은 복사본에 대해 이루어지며 저장된 녹음은 수정되지 않습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "打开一个音频文件、多个文件将它们首尾拼接，或打开录音机保存在此设备上的录音。",
+      "在波形上拖动选择一个范围并裁剪，或使用下方面板应用淡化、峰值标准化和静音检测。",
+      "将结果下载为 WAV 文件——在此之前，编辑后的音频仅存在于此页面中。",
+    ],
+    notes: [
+      "峰值标准化会整体缩放文件，使最响的采样达到目标峰值（以 dBFS 为单位）。它不是响度（LUFS）标准化：文件内部的平衡保持不变，也不进行任何响度测量。",
+      "仅支持导出 WAV（16 位 PCM），因为此工具不包含 MP3/AAC 编码器。从录音机打开的录音以内存副本形式加载——编辑永远不会更改已保存的录音。所有解码和处理都在此设备上完成；不上传任何内容。",
+    ],
+    faq: [
+      { q: "为什么不能导出 MP3？", a: "MP3 编码需要本项目未包含的编码器库。编辑器不会假装支持，而是导出无损 WAV，之后任何播放器或转换器都可以将其转换为 MP3。" },
+      { q: "峰值标准化与响度标准化有何区别？", a: "峰值标准化只看单个最响的采样，并以一个增益缩放全部内容。响度标准化（LUFS/LKFS，ITU-R BS.1770）测量的是随时间变化的感知响度。此工具执行的是前者，并如实标注。" },
+      { q: "可以编辑刚录制的录音吗？", a: "可以。录音机保存在此设备上的录音会列在此页面上并可直接打开——两个工具都运行在此子域名上并共享同一设备存储。编辑作用于副本；已保存的录音不会被修改。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "開啟一個音訊檔案、多個檔案將它們首尾拼接，或開啟錄音機儲存在此裝置上的錄音。",
+      "在波形上拖曳選擇一個範圍並裁剪，或使用下方面板套用淡化、峰值標準化和靜音偵測。",
+      "將結果下載為 WAV 檔案——在此之前，編輯後的音訊僅存在於此頁面中。",
+    ],
+    notes: [
+      "峰值標準化會整體縮放檔案，使最響的取樣達到目標峰值（以 dBFS 為單位）。它不是響度（LUFS）標準化：檔案內部的平衡保持不變，也不進行任何響度測量。",
+      "僅支援匯出 WAV（16 位元 PCM），因為此工具不包含 MP3/AAC 編碼器。從錄音機開啟的錄音以記憶體副本形式載入——編輯永遠不會更改已儲存的錄音。所有解碼和處理都在此裝置上完成；不上傳任何內容。",
+    ],
+    faq: [
+      { q: "為什麼不能匯出 MP3？", a: "MP3 編碼需要本專案未包含的編碼器庫。編輯器不會假裝支援，而是匯出無損 WAV，之後任何播放器或轉換器都可以將其轉換為 MP3。" },
+      { q: "峰值標準化與響度標準化有何區別？", a: "峰值標準化只看單個最響的取樣，並以一個增益縮放全部內容。響度標準化（LUFS/LKFS，ITU-R BS.1770）測量的是隨時間變化的感知響度。此工具執行的是前者，並如實標註。" },
+      { q: "可以編輯剛錄製的錄音嗎？", a: "可以。錄音機儲存在此裝置上的錄音會列在此頁面上並可直接開啟——兩個工具都運行在此子網域上並共用同一裝置儲存空間。編輯作用於副本；已儲存的錄音不會被修改。" },
+    ],
+  },
+  hi: {
+    howto: [
+      "एक ऑडियो फ़ाइल खोलें, कई फ़ाइलें खोलकर उन्हें सिरे से सिरा जोड़ें, या इस डिवाइस पर ऑडियो रिकॉर्डर द्वारा सहेजी गई रिकॉर्डिंग खोलें।",
+      "रेंज चुनने के लिए वेवफ़ॉर्म पर ड्रैग करके उसे ट्रिम करें, या नीचे के पैनल से फ़ेड, peak normalization और मौन पहचान लागू करें।",
+      "परिणाम को WAV फ़ाइल के रूप में डाउनलोड करें — तब तक संपादित ऑडियो केवल इसी पेज में मौजूद रहता है।",
+    ],
+    notes: [
+      "Peak normalization पूरी फ़ाइल को इस तरह स्केल करता है कि सबसे तेज़ सैंपल लक्षित पीक (dBFS में) तक पहुँचे। यह लाउडनेस (LUFS) normalization नहीं है: फ़ाइल के अंदर का संतुलन अपरिवर्तित रहता है, और कोई लाउडनेस माप नहीं किया जाता।",
+      "एक्सपोर्ट केवल WAV (16-बिट PCM) है, क्योंकि इस टूल में कोई MP3/AAC एनकोडर शामिल नहीं है। रिकॉर्डर से खोली गई रिकॉर्डिंग मेमोरी की प्रतियों के रूप में लोड होती हैं — संपादन से सहेजी गई रिकॉर्डिंग कभी नहीं बदलती। सब कुछ इस डिवाइस पर डिकोड और प्रोसेस होता है; कुछ भी अपलोड नहीं होता।",
+    ],
+    faq: [
+      { q: "MP3 एक्सपोर्ट क्यों नहीं है?", a: "MP3 एनकोडिंग के लिए एक एनकोडर लाइब्रेरी चाहिए जो इस प्रोजेक्ट में शामिल नहीं है। दिखावा करने के बजाय, एडिटर लॉसलेस WAV एक्सपोर्ट करता है, जिसे बाद में कोई भी प्लेयर या कन्वर्टर MP3 में बदल सकता है।" },
+      { q: "Peak normalization लाउडनेस normalization से कैसे अलग है?", a: "Peak normalization केवल एकल सबसे तेज़ सैंपल को देखता है और सब कुछ एक गेन से स्केल करता है। लाउडनेस normalization (LUFS/LKFS, ITU-R BS.1770) समय के साथ महसूस की गई लाउडनेस को मापता है। यह टूल पहला वाला करता है और उसे वैसा ही लेबल करता है।" },
+      { q: "क्या मैं अभी-अभी बनाई गई रिकॉर्डिंग संपादित कर सकता हूँ?", a: "हाँ। इस डिवाइस पर ऑडियो रिकॉर्डर द्वारा सहेजी गई रिकॉर्डिंग इस पेज पर सूचीबद्ध होती हैं और सीधे खुलती हैं — दोनों टूल इस सबडोमेन पर चलते हैं और एक ही डिवाइस स्टोरेज साझा करते हैं। संपादन एक प्रति पर काम करता है; सहेजी गई रिकॉर्डिंग संशोधित नहीं होती।" },
+    ],
+  },
+  ar: {
+    howto: [
+      "افتح ملفًا صوتيًا واحدًا، أو عدة ملفات لضمّها متتابعة، أو تسجيلًا حفظه مسجّل الصوت على هذا الجهاز.",
+      "اسحب على شكل الموجة لتحديد نطاق وقصّه، أو استخدم اللوحات أدناه لتطبيق التلاشي وتطبيع الذروة وكشف الصمت.",
+      "نزّل النتيجة كملف WAV — وحتى ذلك الحين، يوجد الصوت المحرَّر في هذه الصفحة فقط.",
+    ],
+    notes: [
+      "يُقاس تطبيع الذروة (Peak normalization) الملف بأكمله بحيث تصل أعلى عيّنة إلى الذروة المستهدفة (بوحدة dBFS). وهو ليس تطبيعًا لجهارة الصوت (LUFS): يبقى التوازن داخل الملف دون تغيير، ولا يُجرى أي قياس للجهارة.",
+      "التصدير بصيغة WAV فقط (PCM بعمق 16 بت)، لأن هذه الأداة لا تتضمن مشفّر MP3/AAC. تُحمَّل التسجيلات المفتوحة من المسجّل كنسخ في الذاكرة — التحرير لا يغيّر التسجيل المحفوظ أبدًا. كل شيء يُفكّ ترميزه ويُعالج على هذا الجهاز؛ لا يُرفع أي شيء.",
+    ],
+    faq: [
+      { q: "لماذا لا يوجد تصدير MP3؟", a: "يحتاج ترميز MP3 إلى مكتبة تشفير لا يتضمنها هذا المشروع. وبدلًا من ادّعاء ذلك، يصدّر المحرّر WAV دون فقدان، ويمكن لأي مشغّل أو محوّل تحويله إلى MP3 لاحقًا." },
+      { q: "كيف يختلف تطبيع الذروة عن تطبيع الجهارة؟", a: "ينظر تطبيع الذروة إلى أعلى عيّنة مفردة فقط ويُقاس كل شيء بكسب واحد. أما تطبيع الجهارة (LUFS/LKFS، وفق ITU-R BS.1770) فيقيس الجهارة المدركة عبر الزمن. هذه الأداة تنفّذ الأول وتسمّيه باسمه." },
+      { q: "هل يمكنني تحرير تسجيل صنعته للتو؟", a: "نعم. تُدرج التسجيلات التي حفظها مسجّل الصوت على هذا الجهاز في هذه الصفحة وتُفتح مباشرة — فكلتا الأداتين تعملان على هذا النطاق الفرعي وتتشاركان مساحة التخزين نفسها على الجهاز. يعمل التحرير على نسخة؛ ولا يُعدَّل التسجيل المحفوظ." },
+    ],
+  },
+  id: {
+    howto: [
+      "Buka satu file audio, beberapa file untuk menggabungkannya ujung ke ujung, atau rekaman yang disimpan oleh Perekam Audio di perangkat ini.",
+      "Seret pada waveform untuk memilih rentang dan memangkasnya, atau gunakan panel di bawah untuk menerapkan fade, normalisasi peak, dan deteksi senyap.",
+      "Unduh hasilnya sebagai file WAV — sampai saat itu, audio yang diedit hanya ada di halaman ini.",
+    ],
+    notes: [
+      "Normalisasi peak menskalakan seluruh file agar sampel terkeras mencapai peak target (dalam dBFS). Ini bukan normalisasi loudness (LUFS): keseimbangan di dalam file tidak berubah, dan tidak ada pengukuran loudness yang dilakukan.",
+      "Ekspor hanya WAV (PCM 16-bit), karena alat ini tidak menyertakan encoder MP3/AAC. Rekaman yang dibuka dari perekam dimuat sebagai salinan di memori — mengedit tidak pernah mengubah rekaman yang disimpan. Semua didekode dan diproses di perangkat ini; tidak ada yang diunggah.",
+    ],
+    faq: [
+      { q: "Mengapa tidak ada ekspor MP3?", a: "Encoding MP3 membutuhkan pustaka encoder yang tidak disertakan proyek ini. Daripada memalsukannya, editor mengekspor WAV lossless, yang dapat diubah menjadi MP3 oleh pemutar atau konverter mana pun setelahnya." },
+      { q: "Apa bedanya normalisasi peak dengan normalisasi loudness?", a: "Normalisasi peak hanya melihat satu sampel terkeras dan menskalakan semuanya dengan satu gain. Normalisasi loudness (LUFS/LKFS, ITU-R BS.1770) mengukur loudness yang dirasakan dari waktu ke waktu. Alat ini melakukan yang pertama dan melabelinya demikian." },
+      { q: "Bisakah saya mengedit rekaman yang baru saya buat?", a: "Bisa. Rekaman yang disimpan oleh Perekam Audio di perangkat ini terdaftar di halaman ini dan dapat dibuka langsung — kedua alat berjalan di subdomain ini dan berbagi penyimpanan perangkat yang sama. Pengeditan bekerja pada salinan; rekaman yang disimpan tidak diubah." },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <AudioEditorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((t) => <li set:html={t} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((t) => <p set:html={t} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {c.faq.map((f) => (<><dt set:html={f.q} /><dd set:html={f.a} /></>))}
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

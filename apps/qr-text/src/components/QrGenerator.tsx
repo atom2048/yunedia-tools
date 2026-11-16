@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import QRCode from "qrcode";
 import type { Locale } from "@yunedia/i18n";
+import CopyButton from "./CopyButton";
 
 type QrType = "url" | "text" | "wifi" | "contact";
 type EcLevel = "L" | "M" | "Q" | "H";
@@ -36,6 +37,10 @@ const dict = {
     downloadSvg: "Download SVG",
     payload: "QR code content (payload)",
     payloadHint: "This is exactly what a scanner will read. Check it before sharing.",
+    copyPayload: "Copy payload",
+    copyImage: "Copy image",
+    imageCopied: "Image copied",
+    copyImageFailed: "Copy failed — use Download PNG instead",
     empty: "Enter content to generate a QR code.",
     previewAlt: "QR code preview",
     generateError: "Could not generate a QR code",
@@ -68,6 +73,10 @@ const dict = {
     downloadSvg: "SVGをダウンロード",
     payload: "QRコードの内容（ペイロード）",
     payloadHint: "読み取り時に取得される文字列そのものです。共有前に確認してください。",
+    copyPayload: "内容をコピー",
+    copyImage: "画像をコピー",
+    imageCopied: "画像をコピーしました",
+    copyImageFailed: "コピーに失敗しました。PNGダウンロードを使ってください",
     empty: "内容を入力するとQRコードが生成されます。",
     previewAlt: "QRコードのプレビュー",
     generateError: "QRコードを生成できませんでした",
@@ -100,6 +109,10 @@ const dict = {
     downloadSvg: "Descargar SVG",
     payload: "Contenido del código QR (carga útil)",
     payloadHint: "Esto es exactamente lo que leerá un escáner. Revísalo antes de compartirlo.",
+    copyPayload: "Copiar contenido",
+    copyImage: "Copiar imagen",
+    imageCopied: "Imagen copiada",
+    copyImageFailed: "La copia falló: usa Descargar PNG",
     empty: "Introduce contenido para generar un código QR.",
     previewAlt: "Vista previa del código QR",
     generateError: "No se pudo generar un código QR",
@@ -132,6 +145,10 @@ const dict = {
     downloadSvg: "Télécharger SVG",
     payload: "Contenu du code QR (charge utile)",
     payloadHint: "C'est exactement ce qu'un scanner lira. Vérifiez-le avant de le partager.",
+    copyPayload: "Copier le contenu",
+    copyImage: "Copier l'image",
+    imageCopied: "Image copiée",
+    copyImageFailed: "Échec de la copie — utilisez Télécharger PNG",
     empty: "Saisissez du contenu pour générer un code QR.",
     previewAlt: "Aperçu du code QR",
     generateError: "Impossible de générer un code QR",
@@ -164,6 +181,10 @@ const dict = {
     downloadSvg: "SVG herunterladen",
     payload: "Inhalt des QR-Codes (Payload)",
     payloadHint: "Das ist genau das, was ein Scanner liest. Prüfe es vor dem Teilen.",
+    copyPayload: "Inhalt kopieren",
+    copyImage: "Bild kopieren",
+    imageCopied: "Bild kopiert",
+    copyImageFailed: "Kopieren fehlgeschlagen — bitte PNG herunterladen",
     empty: "Gib Inhalt ein, um einen QR-Code zu generieren.",
     previewAlt: "Vorschau des QR-Codes",
     generateError: "QR-Code konnte nicht generiert werden",
@@ -196,6 +217,10 @@ const dict = {
     downloadSvg: "Baixar SVG",
     payload: "Conteúdo do código QR (payload)",
     payloadHint: "Isso é exatamente o que um scanner lerá. Verifique antes de compartilhar.",
+    copyPayload: "Copiar conteúdo",
+    copyImage: "Copiar imagem",
+    imageCopied: "Imagem copiada",
+    copyImageFailed: "A cópia falhou — use Baixar PNG",
     empty: "Digite conteúdo para gerar um código QR.",
     previewAlt: "Pré-visualização do código QR",
     generateError: "Não foi possível gerar um código QR",
@@ -228,6 +253,10 @@ const dict = {
     downloadSvg: "SVG 다운로드",
     payload: "QR 코드 내용 (페이로드)",
     payloadHint: "스캐너가 읽는 내용이 정확히 이것입니다. 공유하기 전에 확인하세요.",
+    copyPayload: "내용 복사",
+    copyImage: "이미지 복사",
+    imageCopied: "이미지가 복사됨",
+    copyImageFailed: "복사에 실패했습니다. PNG 다운로드를 사용하세요",
     empty: "콘텐츠를 입력하면 QR 코드가 생성됩니다.",
     previewAlt: "QR 코드 미리보기",
     generateError: "QR 코드를 생성할 수 없습니다",
@@ -260,6 +289,10 @@ const dict = {
     downloadSvg: "下载 SVG",
     payload: "QR 码内容（载荷）",
     payloadHint: "这正是扫描器将读取的内容。分享前请检查。",
+    copyPayload: "复制内容",
+    copyImage: "复制图片",
+    imageCopied: "图片已复制",
+    copyImageFailed: "复制失败——请使用下载 PNG",
     empty: "输入内容以生成 QR 码。",
     previewAlt: "QR 码预览",
     generateError: "无法生成 QR 码",
@@ -292,6 +325,10 @@ const dict = {
     downloadSvg: "下載 SVG",
     payload: "QR 碼內容（承載資料）",
     payloadHint: "這正是掃描器將讀取的內容。分享前請檢查。",
+    copyPayload: "複製內容",
+    copyImage: "複製圖片",
+    imageCopied: "圖片已複製",
+    copyImageFailed: "複製失敗——請使用下載 PNG",
     empty: "輸入內容以產生 QR 碼。",
     previewAlt: "QR 碼預覽",
     generateError: "無法產生 QR 碼",
@@ -324,6 +361,10 @@ const dict = {
     downloadSvg: "SVG डाउनलोड करें",
     payload: "QR कोड सामग्री (पेलोड)",
     payloadHint: "स्कैनर ठीक यही पढ़ेगा। साझा करने से पहले इसे जांचें।",
+    copyPayload: "सामग्री कॉपी करें",
+    copyImage: "छवि कॉपी करें",
+    imageCopied: "छवि कॉपी हो गई",
+    copyImageFailed: "कॉपी विफल — PNG डाउनलोड करें",
     empty: "QR कोड बनाने के लिए सामग्री दर्ज करें।",
     previewAlt: "QR कोड पूर्वावलोकन",
     generateError: "QR कोड नहीं बनाया जा सका",
@@ -356,6 +397,10 @@ const dict = {
     downloadSvg: "تنزيل SVG",
     payload: "محتوى رمز QR (الحمولة)",
     payloadHint: "هذا بالضبط ما سيقرأه الماسح. تحقق منه قبل المشاركة.",
+    copyPayload: "نسخ المحتوى",
+    copyImage: "نسخ الصورة",
+    imageCopied: "تم نسخ الصورة",
+    copyImageFailed: "فشل النسخ — استخدم تنزيل PNG بدلًا من ذلك",
     empty: "أدخل محتوى لإنشاء رمز QR.",
     previewAlt: "معاينة رمز QR",
     generateError: "تعذر إنشاء رمز QR",
@@ -388,6 +433,10 @@ const dict = {
     downloadSvg: "Unduh SVG",
     payload: "Konten kode QR (payload)",
     payloadHint: "Inilah tepatnya yang akan dibaca pemindai. Periksa sebelum membagikan.",
+    copyPayload: "Salin konten",
+    copyImage: "Salin gambar",
+    imageCopied: "Gambar disalin",
+    copyImageFailed: "Penyalinan gagal — gunakan Unduh PNG",
     empty: "Masukkan konten untuk membuat kode QR.",
     previewAlt: "Pratinjau kode QR",
     generateError: "Tidak dapat membuat kode QR",
@@ -420,9 +469,26 @@ function toSvgString(text: string, level: EcLevel): Promise<string> {
   });
 }
 
-export default function QrGenerator({ locale }: { locale: Locale }) {
+export default function QrGenerator({
+  locale,
+  initialTab,
+}: {
+  locale: Locale;
+  /** Intent pages (e.g. the Wi-Fi QR page) preselect a content type on mount. */
+  initialTab?: QrType;
+}) {
   const s = dict[locale] ?? dict.en;
   const [tab, setTab] = usePersistentState<QrType>("qr-generator", "tab", "url", { backend: "session" });
+  // Preselect the intent tab once on mount. The shared session state keeps
+  // its normal meaning afterwards (the main generator page still restores
+  // the last-used tab); only the first paint of an intent page differs.
+  const tabPreselected = useRef(false);
+  useEffect(() => {
+    if (initialTab && !tabPreselected.current) {
+      tabPreselected.current = true;
+      setTab(initialTab);
+    }
+  }, [initialTab, setTab]);
   const [url, setUrl] = usePersistentState("qr-generator", "url", "", { backend: "session" });
   const [text, setText] = usePersistentState("qr-generator", "text", "", { backend: "session" });
   const [ssid, setSsid] = usePersistentState("qr-generator", "ssid", "", { backend: "session" });
@@ -502,6 +568,33 @@ export default function QrGenerator({ locale }: { locale: Locale }) {
     a.download = "qr-code.svg";
     a.click();
     URL.revokeObjectURL(objUrl);
+  };
+
+  // Copy-image is a progressive enhancement: the button only renders when
+  // the browser exposes the async clipboard image API, so it can never be
+  // a dead button. Download PNG remains the universal fallback.
+  const canCopyImage =
+    typeof navigator !== "undefined" &&
+    typeof navigator.clipboard?.write === "function" &&
+    typeof ClipboardItem !== "undefined";
+  const [imageCopyState, setImageCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const imageCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (imageCopyTimer.current) clearTimeout(imageCopyTimer.current);
+    };
+  }, []);
+  const copyImage = async () => {
+    if (!dataUrl) return;
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+      setImageCopyState("copied");
+    } catch {
+      setImageCopyState("failed");
+    }
+    if (imageCopyTimer.current) clearTimeout(imageCopyTimer.current);
+    imageCopyTimer.current = setTimeout(() => setImageCopyState("idle"), 2400);
   };
 
   const tabs: { id: QrType; label: string }[] = [
@@ -648,6 +741,15 @@ export default function QrGenerator({ locale }: { locale: Locale }) {
           <button type="button" className="yt-btn" onClick={downloadSvg}>
             {s.downloadSvg}
           </button>
+          {canCopyImage && (
+            <button type="button" className="yt-btn" onClick={copyImage}>
+              {imageCopyState === "copied"
+                ? s.imageCopied
+                : imageCopyState === "failed"
+                  ? s.copyImageFailed
+                  : s.copyImage}
+            </button>
+          )}
         </div>
       )}
 
@@ -655,6 +757,9 @@ export default function QrGenerator({ locale }: { locale: Locale }) {
         <div className="mt-6">
           <label className="yt-label" htmlFor="qr-payload">{s.payload}</label>
           <textarea id="qr-payload" className="yt-textarea" rows={3} readOnly value={payload} />
+          <div className="yt-row mt-4">
+            <CopyButton locale={locale} text={payload} label={s.copyPayload} />
+          </div>
           <p className="yt-muted">{s.payloadHint}</p>
         </div>
       )}

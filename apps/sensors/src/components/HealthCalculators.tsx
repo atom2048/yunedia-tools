@@ -642,7 +642,7 @@ export default function HealthCalculators({ locale }: Props) {
 
   return (
     <div className="yt-tool-panel">
-      <div className="yt-card" style={{ padding: "12px 14px", borderLeft: "4px solid #dc2626" }}>
+      <div className="yt-card" style={{ borderLeft: "4px solid var(--yt-danger)" }}>
         <strong>{s.framingTitle}</strong>
         <p style={{ margin: "6px 0 0" }}>{s.framing}</p>
       </div>

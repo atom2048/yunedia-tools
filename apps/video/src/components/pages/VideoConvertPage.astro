@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-convert")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose a video and pick the target: MP4 (H.264 + AAC) or WebM (VP8 + Opus).",
+      "Press \"Process\" and download the converted file.",
+    ],
+    notes: "Conversion always re-encodes — it does not just rename the file or swap the container — so it takes time proportional to the video length and loses a little quality. MP4 output uses CRF 20 and WebM uses VP8 at a comparable quality setting; VP8 was chosen over VP9 because it encodes several times faster in WebAssembly while still playing in every modern browser.",
+    faq: [
+      { q: "MP4 or WebM — which should I choose?", a: "MP4 plays virtually everywhere, including older devices and most apps. WebM is designed for the web and is a good choice for embedding in pages, but some desktop players and editors do not open it." },
+      { q: "Can I convert to MOV, MKV or AVI?", a: "Not here. This tool covers the two formats that browsers and the on-device engine handle reliably. A desktop converter such as HandBrake covers more formats and will also be much faster." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画を選び、変換先を選ぶ：MP4（H.264 + AAC）またはWebM（VP8 + Opus）。",
+      "「処理する」を押して、変換されたファイルをダウンロードする。",
+    ],
+    notes: "変換は常時再エンコードであり、ファイル名の変更やコンテナの差し替えではない。そのため動画の長さに比例した時間がかかり、画質も少し落ちる。MP4出力はCRF 20、WebMは同等の品質設定でVP8を使う。VP8はVP9よりWebAssemblyでのエンコードが数倍速く、モダンブラウザすべてで再生できるため選ばれた。",
+    faq: [
+      { q: "MP4とWebM、どちらを選ぶべき？", a: "MP4は古い端末やほとんどのアプリを含め、ほぼどこでも再生できる。WebMはWeb向けに設計され、ページへの埋め込みに適しているが、一部のデスクトッププレーヤーや編集ソフトでは開けない。" },
+      { q: "MOV、MKV、AVIに変換できる？", a: "ここではできない。このツールはブラウザと端末上のエンジンが確実に扱える2形式に絞っている。HandBrakeのようなデスクトップ変換ソフトなら多くの形式に対応し、はるかに速い。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige un video y selecciona el destino: MP4 (H.264 + AAC) o WebM (VP8 + Opus).",
+      "Pulsa «Procesar» y descarga el archivo convertido.",
+    ],
+    notes: "La conversión siempre recodifica — no solo renombra el archivo ni cambia el contenedor —, así que tarda un tiempo proporcional a la duración del video y pierde un poco de calidad. La salida MP4 usa CRF 20 y WebM usa VP8 con un ajuste de calidad comparable; se eligió VP8 en lugar de VP9 porque codifica varias veces más rápido en WebAssembly y aun así se reproduce en todos los navegadores modernos.",
+    faq: [
+      { q: "MP4 o WebM, ¿cuál debería elegir?", a: "MP4 se reproduce prácticamente en todas partes, incluidos dispositivos antiguos y la mayoría de aplicaciones. WebM está diseñado para la web y es una buena opción para incrustar en páginas, pero algunos reproductores y editores de escritorio no lo abren." },
+      { q: "¿Puedo convertir a MOV, MKV o AVI?", a: "No aquí. Esta herramienta cubre los dos formatos que los navegadores y el motor local manejan con fiabilidad. Un conversor de escritorio como HandBrake cubre más formatos y además será mucho más rápido." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez une vidéo et sélectionnez la cible : MP4 (H.264 + AAC) ou WebM (VP8 + Opus).",
+      "Appuyez sur « Traiter » et téléchargez le fichier converti.",
+    ],
+    notes: "La conversion réencode toujours — elle ne fait pas que renommer le fichier ou changer le conteneur — donc elle prend un temps proportionnel à la durée de la vidéo et perd un peu de qualité. La sortie MP4 utilise CRF 20 et WebM utilise VP8 avec un réglage de qualité comparable ; VP8 a été choisi plutôt que VP9 parce qu'il encode plusieurs fois plus vite en WebAssembly tout en se lisant dans tous les navigateurs modernes.",
+    faq: [
+      { q: "MP4 ou WebM — que dois-je choisir ?", a: "MP4 se lit pratiquement partout, y compris sur les anciens appareils et la plupart des applications. WebM est conçu pour le web et convient bien à l'intégration dans des pages, mais certains lecteurs et éditeurs de bureau ne l'ouvrent pas." },
+      { q: "Puis-je convertir en MOV, MKV ou AVI ?", a: "Pas ici. Cet outil couvre les deux formats que les navigateurs et le moteur local gèrent de façon fiable. Un convertisseur de bureau comme HandBrake couvre plus de formats et sera aussi beaucoup plus rapide." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie ein Video und das Ziel: MP4 (H.264 + AAC) oder WebM (VP8 + Opus).",
+      "Drücken Sie „Verarbeiten“ und laden Sie die konvertierte Datei herunter.",
+    ],
+    notes: "Konvertieren kodiert immer neu — es benennt die Datei nicht nur um und wechselt nicht nur den Container —, daher dauert es proportional zur Videolänge und verliert etwas Qualität. MP4-Ausgabe nutzt CRF 20 und WebM nutzt VP8 mit vergleichbarer Qualitätseinstellung; VP8 wurde statt VP9 gewählt, weil es in WebAssembly um ein Vielfaches schneller kodiert und trotzdem in jedem modernen Browser abgespielt wird.",
+    faq: [
+      { q: "MP4 oder WebM — was sollte ich wählen?", a: "MP4 spielt praktisch überall, einschließlich älterer Geräte und der meisten Apps. WebM ist für das Web entworfen und eine gute Wahl zum Einbetten in Seiten, aber manche Desktop-Player und Editoren öffnen es nicht." },
+      { q: "Kann ich nach MOV, MKV oder AVI konvertieren?", a: "Hier nicht. Dieses Tool deckt die zwei Formate ab, die Browser und die lokale Engine zuverlässig handhaben. Ein Desktop-Konverter wie HandBrake deckt mehr Formate ab und ist auch viel schneller." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha um vídeo e selecione o destino: MP4 (H.264 + AAC) ou WebM (VP8 + Opus).",
+      "Pressione \"Processar\" e baixe o arquivo convertido.",
+    ],
+    notes: "A conversão sempre recodifica — não apenas renomeia o arquivo nem troca o contêiner —, então leva um tempo proporcional à duração do vídeo e perde um pouco de qualidade. A saída MP4 usa CRF 20 e a WebM usa VP8 com configuração de qualidade comparável; o VP8 foi escolhido em vez do VP9 porque codifica várias vezes mais rápido em WebAssembly e ainda é reproduzido em todos os navegadores modernos.",
+    faq: [
+      { q: "MP4 ou WebM — qual devo escolher?", a: "MP4 é reproduzido praticamente em qualquer lugar, incluindo dispositivos antigos e a maioria dos aplicativos. WebM foi projetado para a web e é uma boa escolha para incorporar em páginas, mas alguns reprodutores e editores de desktop não o abrem." },
+      { q: "Posso converter para MOV, MKV ou AVI?", a: "Não aqui. Esta ferramenta cobre os dois formatos que os navegadores e o mecanismo local tratam de forma confiável. Um conversor de desktop como o HandBrake cobre mais formatos e também será muito mais rápido." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상을 선택하고 대상을 고르세요: MP4(H.264 + AAC) 또는 WebM(VP8 + Opus).",
+      "\"처리\"를 누르고 변환된 파일을 다운로드하세요.",
+    ],
+    notes: "변환은 항상 재인코딩합니다. 파일 이름만 바꾸거나 컨테이너만 교체하는 것이 아니므로, 동영상 길이에 비례하는 시간이 걸리고 품질이 약간 손실됩니다. MP4 출력은 CRF 20을, WebM은 비슷한 품질 설정의 VP8을 사용합니다. VP8은 WebAssembly에서 인코딩이 몇 배 빠르고 모든 최신 브라우저에서 재생되므로 VP9보다 선택되었습니다.",
+    faq: [
+      { q: "MP4와 WebM 중 무엇을 선택해야 하나요?", a: "MP4는 구형 기기를 포함해 거의 모든 곳에서 재생됩니다. WebM은 웹용으로 설계되어 페이지에 삽입하기 좋지만, 일부 데스크톱 플레이어와 편집기는 열지 못합니다." },
+      { q: "MOV, MKV, AVI로 변환할 수 있나요?", a: "여기서는 안 됩니다. 이 도구는 브라우저와 단말기 엔진이 안정적으로 처리하는 두 형식만 다룹니다. HandBrake 같은 데스크톱 변환기는 더 많은 형식을 지원하고 훨씬 빠릅니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择视频并挑选目标：MP4（H.264 + AAC）或 WebM（VP8 + Opus）。",
+      "按“处理”并下载转换后的文件。",
+    ],
+    notes: "转换始终会重新编码——不仅仅是重命名文件或更换容器——因此耗时与视频长度成正比，并会损失少量质量。MP4 输出使用 CRF 20，WebM 使用质量设置相当的 VP8；选择 VP8 而非 VP9，是因为它在 WebAssembly 中编码速度快数倍，同时仍能在所有现代浏览器中播放。",
+    faq: [
+      { q: "MP4 还是 WebM——我应该选哪个？", a: "MP4 几乎可以在任何地方播放，包括旧设备和大多数应用。WebM 专为网络设计，适合嵌入页面，但一些桌面播放器和编辑器打不开它。" },
+      { q: "可以转换为 MOV、MKV 或 AVI 吗？", a: "此处不行。本工具只涵盖浏览器和本地引擎能够可靠处理的两种格式。HandBrake 等桌面转换器支持更多格式，而且速度也快得多。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇影片並挑選目標：MP4（H.264 + AAC）或 WebM（VP8 + Opus）。",
+      "按「處理」並下載轉換後的檔案。",
+    ],
+    notes: "轉換始終會重新編碼——不僅僅是重新命名檔案或更換容器——因此耗時與影片長度成正比，並會損失少量品質。MP4 輸出使用 CRF 20，WebM 使用品質設定相當的 VP8；選擇 VP8 而非 VP9，是因為它在 WebAssembly 中編碼速度快數倍，同時仍能在所有現代瀏覽器中播放。",
+    faq: [
+      { q: "MP4 還是 WebM——我應該選哪個？", a: "MP4 幾乎可以在任何地方播放，包括舊裝置和大多數應用。WebM 專為網路設計，適合嵌入頁面，但一些桌面播放器和編輯器打不開它。" },
+      { q: "可以轉換為 MOV、MKV 或 AVI 嗎？", a: "此處不行。本工具只涵蓋瀏覽器和本機引擎能夠可靠處理的兩種格式。HandBrake 等桌面轉換器支援更多格式，而且速度也快得多。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "वीडियो चुनें और लक्ष्य चुनें: MP4 (H.264 + AAC) या WebM (VP8 + Opus)।",
+      "\"प्रोसेस करें\" दबाएँ और परिवर्तित फ़ाइल डाउनलोड करें।",
+    ],
+    notes: "रूपांतरण हमेशा फिर से एन्कोड करता है — यह केवल फ़ाइल का नाम नहीं बदलता या कंटेनर नहीं बदलता — इसलिए इसमें वीडियो की लंबाई के अनुपात में समय लगता है और थोड़ी गुणवत्ता खोती है। MP4 आउटपुट CRF 20 का उपयोग करता है और WebM तुलनीय गुणवत्ता सेटिंग पर VP8 का उपयोग करता है; VP8 को VP9 के बजाय इसलिए चुना गया क्योंकि यह WebAssembly में कई गुना तेज़ एन्कोड करता है और फिर भी हर आधुनिक ब्राउज़र में चलता है।",
+    faq: [
+      { q: "MP4 या WebM — मुझे कौन सा चुनना चाहिए?", a: "MP4 लगभग हर जगह चलता है, जिसमें पुराने डिवाइस और अधिकांश ऐप शामिल हैं। WebM वेब के लिए डिज़ाइन किया गया है और पेजों में एम्बेड करने के लिए अच्छा विकल्प है, लेकिन कुछ डेस्कटॉप प्लेयर और एडिटर इसे नहीं खोलते।" },
+      { q: "क्या मैं MOV, MKV या AVI में बदल सकता हूँ?", a: "यहाँ नहीं। यह टूल उन दो फ़ॉर्मैट को कवर करता है जिन्हें ब्राउज़र और स्थानीय इंजन विश्वसनीय रूप से संभालते हैं। HandBrake जैसा डेस्कटॉप कन्वर्टर अधिक फ़ॉर्मैट कवर करता है और बहुत तेज़ भी होगा।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر فيديو وحدد الهدف: MP4 ‏(H.264 + AAC) أو WebM ‏(VP8 + Opus).",
+      "اضغط «معالجة» ونزّل الملف المحوّل.",
+    ],
+    notes: "يُعيد التحويل الترميز دائمًا — فهو لا يعيد تسمية الملف أو يبدّل الحاوية فحسب — لذا يستغرق وقتًا يتناسب مع طول الفيديو ويفقد قليلًا من الجودة. يستخدم إخراج MP4 ‏CRF 20 ويستخدم WebM ‏VP8 بإعداد جودة مماثل؛ واختير VP8 بدلًا من VP9 لأنه يشفّر أسرع بعدة مرات في WebAssembly مع بقائه قابلًا للتشغيل في كل متصفح حديث.",
+    faq: [
+      { q: "MP4 أم WebM — أيهما أختار؟", a: "يُشغّل MP4 في كل مكان تقريبًا، بما في ذلك الأجهزة القديمة ومعظم التطبيقات. صُمم WebM للويب وهو اختيار جيد للتضمين في الصفحات، لكن بعض مشغّلات ومحررات سطح المكتب لا تفتحه." },
+      { q: "هل يمكنني التحويل إلى MOV أو MKV أو AVI؟", a: "ليس هنا. تغطي هذه الأداة الصيغتين اللتين تتعامل معهما المتصفحات والمحرك المحلي بموثوقية. محوّل سطح مكتب مثل HandBrake يغطي صيغًا أكثر وسيكون أسرع بكثير أيضًا." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih video dan pilih target: MP4 (H.264 + AAC) atau WebM (VP8 + Opus).",
+      "Tekan \"Proses\" dan unduh file yang dikonversi.",
+    ],
+    notes: "Konversi selalu mengenkode ulang — bukan sekadar mengganti nama file atau menukar kontainer — sehingga memakan waktu sebanding dengan panjang video dan kehilangan sedikit kualitas. Keluaran MP4 menggunakan CRF 20 dan WebM menggunakan VP8 pada pengaturan kualitas yang sebanding; VP8 dipilih daripada VP9 karena mengenkode beberapa kali lebih cepat di WebAssembly sambil tetap dapat diputar di setiap browser modern.",
+    faq: [
+      { q: "MP4 atau WebM — mana yang harus saya pilih?", a: "MP4 dapat diputar hampir di mana saja, termasuk perangkat lama dan sebagian besar aplikasi. WebM dirancang untuk web dan merupakan pilihan yang baik untuk disematkan di halaman, tetapi beberapa pemutar dan editor desktop tidak membukanya." },
+      { q: "Bisakah saya mengonversi ke MOV, MKV, atau AVI?", a: "Tidak di sini. Alat ini mencakup dua format yang ditangani browser dan mesin lokal dengan andal. Konverter desktop seperti HandBrake mencakup lebih banyak format dan juga akan jauh lebih cepat." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="convert" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

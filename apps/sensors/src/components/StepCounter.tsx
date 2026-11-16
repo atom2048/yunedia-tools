@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { staleStepKeys, stepDayKey } from "../lib/step-keys";
 
 interface Props {
   locale: Locale;
@@ -225,11 +226,27 @@ interface MotionEventWithPermission {
 }
 
 function todayKey(): string {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `yt-steps-${y}-${m}-${day}`;
+  return stepDayKey(new Date());
+}
+
+/**
+ * Delete dated step keys older than the retention window
+ * (lib/step-keys.ts). Runs once on mount; best-effort — a storage
+ * failure must never break the counter.
+ */
+function pruneOldStepKeys(): void {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key !== null) keys.push(key);
+    }
+    for (const key of staleStepKeys(keys, new Date())) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage unavailable: nothing to prune.
+  }
 }
 
 function loadToday(): number {
@@ -309,6 +326,7 @@ export default function StepCounter({ locale }: Props) {
   };
 
   useEffect(() => {
+    pruneOldStepKeys();
     return () => {
       window.removeEventListener("devicemotion", handlerRef.current);
       if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);

@@ -19,6 +19,7 @@
  */
 
 import {
+  WorkflowBatchRunner,
   WorkflowRunner,
   artifactByteSize,
   compatibleNext,
@@ -30,11 +31,14 @@ import {
   textArtifact,
   type Artifact,
   type ArtifactKind,
+  type BatchEvent,
+  type BatchItemResult,
   type StepDef,
   type WorkflowStepRef,
 } from "@yunedia/engine";
 
 export {
+  WorkflowBatchRunner,
   WorkflowRunner,
   artifactByteSize,
   compatibleNext,
@@ -43,6 +47,8 @@ export {
   stepAcceptsInput,
   type Artifact,
   type ArtifactKind,
+  type BatchEvent,
+  type BatchItemResult,
   type StepDef,
   type WorkflowStepRef,
 };
@@ -138,7 +144,7 @@ let engineReadyPromise: Promise<void> | undefined;
 export function ensureEngine(): Promise<void> {
   if (engineReadyPromise === undefined) {
     engineReadyPromise = (async () => {
-      const [text, data, memo, image, pdf, ocr, audio] = await Promise.all([
+      const [text, data, memo, image, pdf, ocr, audio, scan, language] = await Promise.all([
         import("@yunedia/engine/text"),
         import("@yunedia/engine/data"),
         import("@yunedia/engine/memo"),
@@ -146,6 +152,8 @@ export function ensureEngine(): Promise<void> {
         import("@yunedia/engine/pdf"),
         import("@yunedia/engine/ocr"),
         import("@yunedia/engine/audio"),
+        import("@yunedia/engine/scan"),
+        import("@yunedia/engine/language"),
       ]);
       text.registerTextSteps();
       data.registerDataSteps();
@@ -154,6 +162,8 @@ export function ensureEngine(): Promise<void> {
       pdf.registerPdfSteps();
       ocr.registerOcrSteps();
       audio.registerAudioSteps();
+      scan.registerScanSteps();
+      language.registerLanguageSteps();
       registerSteps([imagesFirstStep, dataToTextStep, textToDataStep]);
     })();
     // A failed load must not poison later attempts.
@@ -203,13 +213,31 @@ export interface PlanRef extends WorkflowStepRef {
   coercion: boolean;
 }
 
+/** Why a row cannot consume the artifact that would arrive at it. */
+export interface RowIssue {
+  /** Kinds the step accepts ("any" when it accepts every kind). */
+  accepts: ArtifactKind[] | "any";
+  /** Kind that would actually arrive at this row. */
+  actual: ArtifactKind;
+  /**
+   * A registered step that bridges `actual` to a kind this step
+   * accepts (e.g. "images.first" turns an image set into the single
+   * image an OCR step needs), or null when no one-step bridge exists.
+   */
+  suggestionStepId: string | null;
+}
+
 export interface ChainPlan {
   refs: PlanRef[];
   /** Per row: a text<->data coercion ref is inserted immediately before it. */
   rowConverted: boolean[];
-  /** Per row: the step cannot consume the incoming kind (walk stops at the first one). */
+  /** Per row: the step cannot consume the incoming kind. */
   rowIncompatible: boolean[];
-  /** Kind after the last runnable row; null when the walk stopped early. */
+  /** Per row: the incompatibility detail, or null when the row is fine (or unknowable). */
+  rowIssue: (RowIssue | null)[];
+  /** Per row: the kind arriving at the row; null once an unknown step makes the flow unknowable. */
+  rowIncomingKind: (ArtifactKind | null)[];
+  /** Kind after the last row; null when the walk stopped at an unknown step. */
   endKind: ArtifactKind | null;
   /** Number of refs that implement rows 0..rowIndex inclusive (for "run to here"). */
   refCountThrough(rowIndex: number): number;
@@ -217,6 +245,16 @@ export interface ChainPlan {
 
 function outputKindOf(step: StepDef, inputKind: ArtifactKind): ArtifactKind {
   return step.output === "same" ? inputKind : step.output;
+}
+
+/**
+ * A one-step bridge from `from` to a kind `step` accepts, other than
+ * the text<->data coercions (those are inserted automatically). The
+ * only such adapter today is images.first (image set -> first image).
+ */
+function bridgeSuggestion(step: StepDef, from: ArtifactKind): string | null {
+  if (from === "images" && stepAcceptsInput(step, "image")) return "images.first";
+  return null;
 }
 
 /** True when a lossless text<->data coercion can bridge `from` to a kind the step accepts. */
@@ -228,21 +266,30 @@ function coercionFor(step: StepDef, from: ArtifactKind): "dataToText" | "textToD
 
 /**
  * Walk the chain from the initial kind, inserting coercion refs where
- * a text<->data bridge exists and flagging the first row that cannot
- * run. Mirrors exactly what the runner will accept, so the UI never
- * promises a run the engine would reject.
+ * a text<->data bridge exists and flagging every row that cannot run.
+ * The walk continues past an incompatible row — assuming the step's
+ * declared output kind — so later rows are validated too and the UI
+ * can show every problem at once instead of revealing them one run at
+ * a time. Mirrors exactly what the runner will accept, so the UI
+ * never promises a run the engine would reject.
  */
 export function buildPlan(initialKind: ArtifactKind, rows: readonly ChainRow[]): ChainPlan {
   const refs: PlanRef[] = [];
   const rowConverted = rows.map(() => false);
   const rowIncompatible = rows.map(() => false);
-  let current: ArtifactKind = initialKind;
+  const rowIssue: (RowIssue | null)[] = rows.map(() => null);
+  const rowIncomingKind: (ArtifactKind | null)[] = rows.map(() => null);
+  let current: ArtifactKind | null = initialKind;
   let endKind: ArtifactKind | null = initialKind;
 
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i] as ChainRow;
+    rowIncomingKind[i] = current;
     const step = getStep(row.stepId);
-    if (step === undefined) {
+    if (step === undefined || current === null) {
+      // Unknown step (or an unknowable flow after one): the output
+      // kind cannot be derived, so validation stops here. The row is
+      // flagged so the run stays blocked.
       rowIncompatible[i] = true;
       endKind = null;
       break;
@@ -251,8 +298,16 @@ export function buildPlan(initialKind: ArtifactKind, rows: readonly ChainRow[]):
       const coercion = coercionFor(step, current);
       if (coercion === null) {
         rowIncompatible[i] = true;
-        endKind = null;
-        break;
+        rowIssue[i] = {
+          accepts:
+            step.input === "any" ? "any" : Array.isArray(step.input) ? [...step.input] : [step.input],
+          actual: current,
+          suggestionStepId: bridgeSuggestion(step, current),
+        };
+        refs.push({ stepId: row.stepId, config: row.config, rowIndex: i, coercion: false });
+        current = outputKindOf(step, current);
+        endKind = current;
+        continue;
       }
       refs.push({
         stepId: coercion === "dataToText" ? "studio.dataToText" : "studio.textToData",
@@ -271,6 +326,8 @@ export function buildPlan(initialKind: ArtifactKind, rows: readonly ChainRow[]):
     refs,
     rowConverted,
     rowIncompatible,
+    rowIssue,
+    rowIncomingKind,
     endKind,
     refCountThrough(rowIndex: number): number {
       let count = 0;
@@ -306,7 +363,17 @@ export interface StudioPreset {
     | "presetSummarizeMemo"
     | "presetCountCompare"
     | "presetAudioMemo"
-    | "presetJson";
+    | "presetJson"
+    | "presetLectureMaterials"
+    | "presetImageBatchOptimize"
+    | "presetPdfFinishing"
+    | "presetDataCleaning"
+    | "presetAudioOrganize"
+    | "presetDocumentDigitize"
+    | "presetDevDocs"
+    | "presetMultilingualDoc"
+    | "presetStudyCards"
+    | "presetImagePrivacy";
   inputMode: "text" | "file";
   /** Text-mode kind selector to apply ("data" for the JSON pipeline). */
   textKind?: "text" | "data";
@@ -328,7 +395,9 @@ export const STUDIO_PRESETS: readonly StudioPreset[] = [
     nameKey: "presetPdfText",
     inputMode: "file",
     hintKind: "pdf",
-    stepIds: ["pdf.toImages", "images.first", "ocr.recognize"],
+    // All pages are OCR'd (ocr.recognizeAll over the rendered page
+    // set); the images.first adapter would read only page 1.
+    stepIds: ["pdf.toImages", "ocr.recognizeAll"],
   },
   {
     id: "summarize-memo",
@@ -361,7 +430,133 @@ export const STUDIO_PRESETS: readonly StudioPreset[] = [
     hintKind: "data",
     stepIds: ["data.jsonValidate", "data.jsonFormat", "data.schemaGenerate"],
   },
+  {
+    // Lecture materials: a set of page images becomes ONE combined,
+    // numbered, compressed PDF (pdf.fromImages is the combine step —
+    // pdf.merge cannot be used here because the studio has no way to
+    // supply its runner extras; see MENU_EXCLUDED_STEP_IDS). With a
+    // PDF input instead, WorkflowStudio drops the fromImages row and
+    // the remaining steps run on the PDF directly (per file, in batch
+    // mode, for several PDFs).
+    id: "lecture-materials",
+    nameKey: "presetLectureMaterials",
+    inputMode: "file",
+    hintKind: "images",
+    stepIds: ["pdf.fromImages", "pdf.pageNumbers", "pdf.compress"],
+  },
+  {
+    // Batch image optimization: with several images selected, the
+    // batch runner executes this chain per file and the results
+    // download as one ZIP. image.compress is also the format
+    // conversion (its format config picks JPEG/WebP/PNG), so no
+    // separate convert step exists.
+    id: "image-batch-optimize",
+    nameKey: "presetImageBatchOptimize",
+    inputMode: "file",
+    hintKind: "image",
+    stepIds: ["image.resize", "image.compress"],
+  },
+  {
+    // PDF finishing: the extract step's page spec both keeps pages
+    // and reorders them (the spec is applied in the order written),
+    // then rotation, page numbers and the watermark are stamped.
+    id: "pdf-finishing",
+    nameKey: "presetPdfFinishing",
+    inputMode: "file",
+    hintKind: "pdf",
+    stepIds: ["pdf.extractPages", "pdf.rotate", "pdf.pageNumbers", "pdf.watermark"],
+  },
+  {
+    // Data cleaning: inspect/clean the CSV, convert to JSON data,
+    // then generate the schema of the cleaned rows.
+    id: "data-cleaning",
+    nameKey: "presetDataCleaning",
+    inputMode: "text",
+    textKind: "text",
+    hintKind: "text",
+    stepIds: ["data.csvClean", "data.csvToJson", "data.schemaGenerate"],
+  },
+  {
+    // Audio organizing: transcribe, summarize, and take the summary
+    // as the downloadable final text (the audio-memo preset is the
+    // variant that ends by saving into the memo instead).
+    id: "audio-organize",
+    nameKey: "presetAudioOrganize",
+    inputMode: "file",
+    hintKind: "audio",
+    stepIds: ["audio.transcribe", "text.summarize"],
+  },
+  {
+    // Document digitizing: straighten the photographed page (manual
+    // corners, the detector's estimate, or — disclosed in the step's
+    // meta — the full frame), enhance it, build the scanned PDF,
+    // then OCR every page of that PDF. The chain is linear, so the
+    // PDF is produced BEFORE the OCR consumes the pages; it stays
+    // available as the pdf.fromImages step's own output (download in
+    // its preview), and the final artifact is the recognized text.
+    id: "document-digitize",
+    nameKey: "presetDocumentDigitize",
+    inputMode: "file",
+    hintKind: "image",
+    stepIds: [
+      "image.correctPerspective",
+      "image.enhanceDocument",
+      "pdf.fromImages",
+      "pdf.toImages",
+      "ocr.recognizeAll",
+    ],
+  },
+  {
+    // Developer docs: Markdown to sanitized HTML. Mermaid code
+    // blocks are preserved as code — the engine's markdown path
+    // (marked + DOMPurify) renders no diagrams; the dev app's
+    // Mermaid editor is the tool for that.
+    id: "dev-docs",
+    nameKey: "presetDevDocs",
+    inputMode: "text",
+    textKind: "text",
+    hintKind: "text",
+    stepIds: ["text.markdown"],
+  },
+  {
+    // Multilingual document: detect the language (heuristic, see the
+    // step's meta), translate on-device via the verified OPUS-MT
+    // pairs (default: auto-detect -> English), save to the memo.
+    // Pairs with no model fail the run with the supported list.
+    id: "multilingual-doc",
+    nameKey: "presetMultilingualDoc",
+    inputMode: "text",
+    textKind: "text",
+    hintKind: "text",
+    stepIds: ["text.detectLanguage", "text.translate", "memo.save"],
+  },
+  {
+    // Study cards: summarize, then — after the user rewrites the
+    // summary into "term => definition" lines (see the preset note
+    // in the studio UI) — build the flashcard CSV in the study app's
+    // import format. Lines without a separator are skipped and
+    // counted; definitions are never invented.
+    id: "study-cards",
+    nameKey: "presetStudyCards",
+    inputMode: "text",
+    textKind: "text",
+    hintKind: "text",
+    stepIds: ["text.summarize", "study.flashcardsCsv"],
+  },
+  {
+    // Image privacy: inspect the metadata first (so the strip step
+    // can state what was present), strip it by canvas re-encode,
+    // then convert/compress into the final file.
+    id: "image-privacy",
+    nameKey: "presetImagePrivacy",
+    inputMode: "file",
+    hintKind: "image",
+    stepIds: ["image.exifInspect", "image.stripMetadata", "image.compress"],
+  },
 ];
+
+/** Steps that render PDF pages with pdfjs-dist and therefore need the studio to configure its worker first. */
+export const PDFJS_STEP_IDS: ReadonlySet<string> = new Set(["pdf.toImages", "pdf.compress"]);
 
 /* ----------------------------- saved workflows ---------------------------- */
 
@@ -493,4 +688,67 @@ export function downloadFor(artifact: Artifact): { blob: Blob; fileName: string 
     case "images":
       return null;
   }
+}
+
+/* ------------------------------ batch outputs ----------------------------- */
+
+export interface BatchOutputEntry {
+  /** File name inside the ZIP (and shown in the batch list). */
+  name: string;
+  blob: Blob;
+}
+
+/**
+ * Downloadable entries for the successful outputs of a batch run.
+ * Each entry is named after its INPUT file plus a suffix taken from
+ * the chain's last step ("report.pdf" through a chain ending in
+ * ocr.recognizeAll becomes "report-ocr-recognizeAll.txt"), with the
+ * extension of the output kind. Name collisions (same input name,
+ * same chain) get a " (2)", " (3)"… disambiguator. Outputs with no
+ * single-file download (an `images` set) are skipped — the caller
+ * zips exactly what this returns.
+ */
+/**
+ * File extension for a batch output, derived from the output KIND —
+ * never from the artifact's carried name, which is the input's name
+ * (a PDF produced from "photo.jpg" is still a .pdf).
+ */
+function batchExtension(output: Artifact, downloadFileName: string): string {
+  switch (output.kind) {
+    case "text":
+      return ".txt";
+    case "data":
+      return ".json";
+    case "html":
+      return ".html";
+    case "pdf":
+      return ".pdf";
+    case "image":
+      return `.${output.mime.split("/")[1] ?? "png"}`;
+    case "audio":
+      return /\.[^.]+$/.exec(downloadFileName)?.[0] ?? "";
+    case "images":
+      return "";
+  }
+}
+
+export function batchOutputEntries(
+  items: readonly { inputName: string; output: Artifact }[],
+  lastStepId: string,
+): BatchOutputEntry[] {
+  const suffix = lastStepId.replace(/\./g, "-");
+  const used = new Map<string, number>();
+  const entries: BatchOutputEntry[] = [];
+  for (const { inputName, output } of items) {
+    const download = downloadFor(output);
+    if (download === null) continue;
+    const base = inputName.replace(/\.[^.]+$/, "") || "output";
+    const extension = batchExtension(output, download.fileName);
+    let name = `${base}-${suffix}${extension}`;
+    const seen = (used.get(name) ?? 0) + 1;
+    used.set(name, seen);
+    if (seen > 1) name = `${base}-${suffix} (${seen})${extension}`;
+    entries.push({ name, blob: download.blob });
+  }
+  return entries;
 }

@@ -387,7 +387,7 @@ export default function Compass({ locale }: Props) {
         <p className="yt-error" role="alert" style={{ marginTop: "10px" }}>{error}</p>
       )}
       {noSensor && (
-        <div className="yt-card" style={{ padding: "12px 14px", marginTop: "12px" }}>
+        <div className="yt-card" style={{ marginTop: "12px" }}>
           <strong>{s.noSensorTitle}</strong>
           <p style={{ margin: "6px 0 0" }}>{s.noSensor}</p>
         </div>

@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SubtitleEditor from "../SubtitleEditor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("subtitle-editor")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Paste subtitle text, or load a .srt / .vtt file.",
+      "Press \"Parse subtitles\". Edit cue times and text in the table, shift all cues if the timing is off, and check the validation list.",
+      "Download the result as SRT, WebVTT, or a plain-text transcript.",
+    ],
+    notes: "Parsing tolerates cue identifiers, VTT NOTE/STYLE blocks and settings after timestamps; blocks that cannot be understood are reported as parse notes instead of being silently dropped or guessed at. Overlapping cues and cues ending before they start are flagged, never auto-fixed. The text you type is kept only as a draft in this tab's session storage.",
+    faq: [
+      { q: "What is the difference between SRT and VTT?", a: "SRT is the simpler, widely compatible format (timestamps use a comma: 00:00:01,500). WebVTT is the web standard (a dot: 00:00:01.500) and supports extra features like styling. This tool converts between the two; VTT-only settings are not carried into SRT." },
+      { q: "My subtitles are a few seconds early. What do I do?", a: "Parse them, enter a positive shift in seconds (for example 2.5) and apply it — every cue moves later by that amount. A negative shift moves cues earlier; cues that would start before 0 are dropped and cues crossing 0 are clamped, and the validation list shows the result." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "字幕テキストを貼り付けるか、.srt / .vtt ファイルを読み込む。",
+      "「字幕を解析」を押す。表でキューの時刻とテキストを編集し、タイミングがずれていれば全キューをシフトして、検証リストを確認する。",
+      "結果をSRT、WebVTT、またはプレーンテキストのトランスクリプトとしてダウンロードする。",
+    ],
+    notes: "解析はキュー識別子、VTTのNOTE/STYLEブロック、タイムスタンプ後の設定を許容する。理解できないブロックは、黙って捨てたり推測したりせず、解析メモとして報告される。重なっているキューや、開始より前に終わるキューはフラグが立つだけで、自動修正はされない。入力したテキストは、このタブのセッションストレージに下書きとしてのみ保持される。",
+    faq: [
+      { q: "SRTとVTTの違いは？", a: "SRTはより単純で互換性の広い形式（タイムスタンプはカンマ区切り：00:00:01,500）。WebVTTはWeb標準（ドット区切り：00:00:01.500）で、スタイルなどの追加機能をサポートする。このツールは両者を変換するが、VTT専用の設定はSRTには引き継がれない。" },
+      { q: "字幕が数秒早い場合は？", a: "解析してから、正のシフトを秒で入力し（例：2.5）適用すると、全キューがその分だけ後ろに移動する。負のシフトでは前に移動し、0より前に始まるキューは削除され、0をまたぐキューは切り詰められる。結果は検証リストで確認できる。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Pega el texto de los subtítulos o carga un archivo .srt / .vtt.",
+      "Pulsa «Analizar subtítulos». Edita los tiempos y el texto de los fragmentos en la tabla, desplaza todos los fragmentos si la sincronización falla y revisa la lista de validación.",
+      "Descarga el resultado como SRT, WebVTT o una transcripción en texto plano.",
+    ],
+    notes: "El análisis tolera identificadores de fragmento, bloques NOTE/STYLE de VTT y ajustes tras las marcas de tiempo; los bloques que no se pueden entender se informan como notas del análisis en lugar de descartarse en silencio o adivinarse. Los fragmentos solapados y los que terminan antes de empezar se marcan, nunca se corrigen automáticamente. El texto que escribes se guarda solo como borrador en el almacenamiento de sesión de esta pestaña.",
+    faq: [
+      { q: "¿Cuál es la diferencia entre SRT y VTT?", a: "SRT es el formato más simple y ampliamente compatible (las marcas de tiempo usan coma: 00:00:01,500). WebVTT es el estándar web (un punto: 00:00:01.500) y admite funciones extra como estilos. Esta herramienta convierte entre ambos; los ajustes exclusivos de VTT no se trasladan a SRT." },
+      { q: "Mis subtítulos van unos segundos antes. ¿Qué hago?", a: "Analízalos, introduce un desplazamiento positivo en segundos (por ejemplo 2.5) y aplícalo: cada fragmento se mueve más tarde esa cantidad. Un desplazamiento negativo adelanta los fragmentos; los que empezarían antes de 0 se eliminan y los que cruzan 0 se recortan, y la lista de validación muestra el resultado." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Collez le texte des sous-titres, ou chargez un fichier .srt / .vtt.",
+      "Appuyez sur « Analyser les sous-titres ». Modifiez les temps et le texte des répliques dans le tableau, décalez toutes les répliques si la synchronisation est fausse, et consultez la liste de validation.",
+      "Téléchargez le résultat au format SRT, WebVTT ou en transcription texte brut.",
+    ],
+    notes: "L'analyse tolère les identifiants de réplique, les blocs NOTE/STYLE de VTT et les paramètres après les horodatages ; les blocs incompréhensibles sont signalés comme notes d'analyse au lieu d'être silencieusement supprimés ou devinés. Les répliques qui se chevauchent et celles qui se terminent avant de commencer sont signalées, jamais corrigées automatiquement. Le texte saisi n'est conservé que comme brouillon dans le stockage de session de cet onglet.",
+    faq: [
+      { q: "Quelle est la différence entre SRT et VTT ?", a: "SRT est le format le plus simple et le plus compatible (les horodatages utilisent une virgule : 00:00:01,500). WebVTT est le standard web (un point : 00:00:01.500) et prend en charge des fonctions supplémentaires comme le style. Cet outil convertit entre les deux ; les paramètres propres à VTT ne sont pas transférés vers SRT." },
+      { q: "Mes sous-titres ont quelques secondes d'avance. Que faire ?", a: "Analysez-les, saisissez un décalage positif en secondes (par exemple 2.5) et appliquez-le : chaque réplique recule de cette durée. Un décalage négatif avance les répliques ; celles qui commenceraient avant 0 sont supprimées et celles qui franchissent 0 sont tronquées, et la liste de validation affiche le résultat." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Fügen Sie Untertiteltext ein oder laden Sie eine .srt- / .vtt-Datei.",
+      "Drücken Sie „Untertitel analysieren“. Bearbeiten Sie Zeiten und Text der Einträge in der Tabelle, verschieben Sie alle Einträge, wenn die Synchronisation nicht stimmt, und prüfen Sie die Validierungsliste.",
+      "Laden Sie das Ergebnis als SRT, WebVTT oder als reines Texttranskript herunter.",
+    ],
+    notes: "Die Analyse toleriert Eintragskennungen, VTT-Blöcke wie NOTE/STYLE und Einstellungen nach Zeitstempeln; Blöcke, die nicht verstanden werden, werden als Analysehinweise gemeldet, statt stillschweigend verworfen oder erraten zu werden. Überlappende Einträge und Einträge, die enden, bevor sie beginnen, werden markiert, niemals automatisch korrigiert. Der eingegebene Text wird nur als Entwurf im Sitzungsspeicher dieses Tabs aufbewahrt.",
+    faq: [
+      { q: "Was ist der Unterschied zwischen SRT und VTT?", a: "SRT ist das einfachere, breit kompatible Format (Zeitstempel mit Komma: 00:00:01,500). WebVTT ist der Webstandard (mit Punkt: 00:00:01.500) und unterstützt Zusatzfunktionen wie Styling. Dieses Tool konvertiert zwischen beiden; VTT-spezifische Einstellungen werden nicht nach SRT übernommen." },
+      { q: "Meine Untertitel sind ein paar Sekunden zu früh. Was tun?", a: "Analysieren Sie sie, geben Sie eine positive Verschiebung in Sekunden ein (zum Beispiel 2.5) und wenden Sie sie an — jeder Eintrag rückt um diesen Betrag später. Eine negative Verschiebung rückt Einträge vor; Einträge, die vor 0 beginnen würden, werden entfernt und Einträge, die 0 überschreiten, gekürzt, und die Validierungsliste zeigt das Ergebnis." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Cole o texto das legendas ou carregue um arquivo .srt / .vtt.",
+      "Pressione \"Analisar legendas\". Edite os tempos e o texto dos trechos na tabela, desloque todos os trechos se a sincronização estiver errada e verifique a lista de validação.",
+      "Baixe o resultado como SRT, WebVTT ou uma transcrição em texto puro.",
+    ],
+    notes: "A análise tolera identificadores de trecho, blocos NOTE/STYLE do VTT e configurações após os códigos de tempo; blocos que não podem ser entendidos são relatados como notas da análise, em vez de descartados silenciosamente ou adivinhados. Trechos sobrepostos e trechos que terminam antes de começar são sinalizados, nunca corrigidos automaticamente. O texto digitado é mantido apenas como rascunho no armazenamento de sessão desta guia.",
+    faq: [
+      { q: "Qual é a diferença entre SRT e VTT?", a: "SRT é o formato mais simples e amplamente compatível (os códigos de tempo usam vírgula: 00:00:01,500). WebVTT é o padrão web (um ponto: 00:00:01.500) e oferece recursos extras como estilo. Esta ferramenta converte entre os dois; configurações exclusivas do VTT não são levadas para o SRT." },
+      { q: "Minhas legendas estão alguns segundos adiantadas. O que faço?", a: "Analise-as, insira um deslocamento positivo em segundos (por exemplo 2.5) e aplique — cada trecho se move para mais tarde nessa quantidade. Um deslocamento negativo adianta os trechos; os que começariam antes de 0 são removidos e os que cruzam 0 são cortados, e a lista de validação mostra o resultado." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "자막 텍스트를 붙여 넣거나 .srt / .vtt 파일을 불러오세요.",
+      "\"자막 분석\"을 누르세요. 표에서 큐 시간과 텍스트를 편집하고, 타이밍이 맞지 않으면 모든 큐를 이동한 뒤 검증 목록을 확인하세요.",
+      "결과를 SRT, WebVTT 또는 일반 텍스트 대본으로 다운로드하세요.",
+    ],
+    notes: "분석은 큐 식별자, VTT NOTE/STYLE 블록, 타임스탬프 뒤의 설정을 허용합니다. 이해할 수 없는 블록은 조용히 버려지거나 추측되지 않고 분석 메모로 보고됩니다. 겹치는 큐와 시작 전에 끝나는 큐는 표시만 되며 자동 수정되지 않습니다. 입력한 텍스트는 이 탭의 세션 스토리지에 초안으로만 보관됩니다.",
+    faq: [
+      { q: "SRT와 VTT의 차이는?", a: "SRT는 더 단순하고 호환성이 넓은 형식입니다(타임스탬프에 쉼표 사용: 00:00:01,500). WebVTT는 웹 표준이며(점 사용: 00:00:01.500) 스타일 같은 추가 기능을 지원합니다. 이 도구는 둘 사이를 변환합니다. VTT 전용 설정은 SRT로 넘어가지 않습니다." },
+      { q: "자막이 몇 초 빠릅니다. 어떻게 하나요?", a: "분석한 뒤 양의 이동량을 초 단위로 입력하고(예: 2.5) 적용하면 모든 큐가 그만큼 늦어집니다. 음의 이동은 큐를 앞당기며, 0보다 먼저 시작하게 되는 큐는 삭제되고 0을 걸치는 큐는 잘립니다. 결과는 검증 목록에서 확인할 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "粘贴字幕文本，或加载 .srt / .vtt 文件。",
+      "按“解析字幕”。在表格中编辑字幕的时间和文本；如果时间对不上，可平移所有字幕，并查看验证列表。",
+      "将结果下载为 SRT、WebVTT 或纯文本转录。",
+    ],
+    notes: "解析可容忍字幕标识符、VTT 的 NOTE/STYLE 块以及时间戳后的设置；无法理解的块会作为解析说明报告，而不是被默默丢弃或猜测。重叠的字幕和在开始前结束的字幕会被标记，但绝不会自动修复。您输入的文本仅作为草稿保存在此标签页的会话存储中。",
+    faq: [
+      { q: "SRT 和 VTT 有什么区别？", a: "SRT 是更简单、兼容性更广的格式（时间戳使用逗号：00:00:01,500）。WebVTT 是 Web 标准（使用点：00:00:01.500），支持样式等额外功能。本工具可在两者之间转换；VTT 独有的设置不会带入 SRT。" },
+      { q: "我的字幕早了几秒。怎么办？", a: "先解析字幕，输入正的平移秒数（例如 2.5）并应用——每条字幕都会相应推迟。负平移会提前字幕；会在 0 之前开始的字幕会被删除，跨过 0 的字幕会被截断，验证列表会显示结果。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "貼上字幕文字，或載入 .srt / .vtt 檔案。",
+      "按「解析字幕」。在表格中編輯字幕的時間和文字；如果時間對不上，可平移所有字幕，並查看驗證清單。",
+      "將結果下載為 SRT、WebVTT 或純文字轉錄。",
+    ],
+    notes: "解析可容忍字幕識別符、VTT 的 NOTE/STYLE 區塊以及時間戳後的設定；無法理解的區塊會作為解析說明報告，而不是被默默丟棄或猜測。重疊的字幕和在開始前結束的字幕會被標記，但絕不會自動修復。您輸入的文字僅作為草稿保存在此分頁的工作階段儲存空間中。",
+    faq: [
+      { q: "SRT 和 VTT 有什麼區別？", a: "SRT 是更簡單、相容性更廣的格式（時間戳使用逗號：00:00:01,500）。WebVTT 是 Web 標準（使用點：00:00:01.500），支援樣式等額外功能。本工具可在兩者之間轉換；VTT 獨有的設定不會帶入 SRT。" },
+      { q: "我的字幕早了幾秒。怎麼辦？", a: "先解析字幕，輸入正的平移秒數（例如 2.5）並套用——每條字幕都會相應推遲。負平移會提前字幕；會在 0 之前開始的字幕會被刪除，跨過 0 的字幕會被截斷，驗證清單會顯示結果。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "उपशीर्षक पाठ चिपकाएँ, या .srt / .vtt फ़ाइल लोड करें।",
+      "\"उपशीर्षक पार्स करें\" दबाएँ। तालिका में क्यू समय और पाठ संपादित करें, यदि समय मेल नहीं खाता तो सभी क्यू शिफ़्ट करें, और सत्यापन सूची देखें।",
+      "परिणाम को SRT, WebVTT, या सादे पाठ प्रतिलेख के रूप में डाउनलोड करें।",
+    ],
+    notes: "पार्सिंग क्यू पहचानकर्ताओं, VTT NOTE/STYLE ब्लॉकों और टाइमस्टैम्प के बाद की सेटिंग्स को सहन करती है; जो ब्लॉक समझ में नहीं आते उन्हें चुपचाप हटाने या अनुमान लगाने के बजाय पार्स नोट्स के रूप में सूचित किया जाता है। अतिव्यापी क्यू और शुरू होने से पहले खत्म होने वाले क्यू चिह्नित किए जाते हैं, कभी स्वचालित रूप से ठीक नहीं किए जाते। आपका लिखा पाठ केवल इस टैब के सेशन स्टोरेज में ड्राफ़्ट के रूप में रखा जाता है।",
+    faq: [
+      { q: "SRT और VTT में क्या अंतर है?", a: "SRT सरल, व्यापक रूप से संगत फ़ॉर्मैट है (टाइमस्टैम्प में अल्पविराम: 00:00:01,500)। WebVTT वेब मानक है (बिंदु: 00:00:01.500) और स्टाइलिंग जैसी अतिरिक्त सुविधाएँ देता है। यह टूल दोनों के बीच कन्वर्ट करता है; VTT-विशिष्ट सेटिंग्स SRT में नहीं जातीं।" },
+      { q: "मेरे उपशीर्षक कुछ सेकंड पहले आते हैं। क्या करूँ?", a: "उन्हें पार्स करें, सेकंड में धनात्मक शिफ़्ट दर्ज करें (उदाहरण के लिए 2.5) और लागू करें — हर क्यू उतनी देर बाद आएगा। ऋणात्मक शिफ़्ट क्यू को पहले ले आता है; जो क्यू 0 से पहले शुरू होते वे हटा दिए जाते हैं और 0 को पार करने वाले काट दिए जाते हैं, और सत्यापन सूची परिणाम दिखाती है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "الصق نص الترجمة، أو حمّل ملف .srt / .vtt.",
+      "اضغط «تحليل الترجمة». حرّر أوقات المقاطع ونصها في الجدول، وأزح كل المقاطع إذا كان التوقيت غير متزامن، وراجع قائمة التحقق.",
+      "نزّل النتيجة بصيغة SRT أو WebVTT أو كنص مفرّغ عادي.",
+    ],
+    notes: "يتحمّل التحليل معرّفات المقاطع وكتل NOTE/STYLE في VTT والإعدادات بعد الطوابع الزمنية؛ وتُبلّغ الكتل التي لا يمكن فهمها كملاحظات تحليل بدلًا من إسقاطها بصمت أو تخمينها. تُعلّم المقاطع المتداخلة والمقاطع التي تنتهي قبل أن تبدأ، ولا تُصلح تلقائيًا أبدًا. يُحتفظ بالنص الذي تكتبه كمسودة فقط في تخزين جلسة هذا التبويب.",
+    faq: [
+      { q: "ما الفرق بين SRT وVTT؟", a: "‏SRT هي الصيغة الأبسط والأوسع توافقًا (تستخدم الطوابع الزمنية فاصلة: 00:00:01,500). وWebVTT هي معيار الويب (نقطة: 00:00:01.500) وتدعم ميزات إضافية مثل التنسيق. تحوّل هذه الأداة بين الصيغتين؛ ولا تُنقل إعدادات VTT الخاصة إلى SRT." },
+      { q: "ترجمتي متقدمة بضع ثوانٍ. ماذا أفعل؟", a: "حلّلها، وأدخل إزاحة موجبة بالثواني (مثال 2.5) وطبّقها — يتحرك كل مقطع متأخرًا بهذا القدر. الإزاحة السالبة تقدّم المقاطع؛ وتُحذف المقاطع التي ستبدأ قبل 0 وتُقتطع المقاطع التي تعبر 0، وتُظهر قائمة التحقق النتيجة." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Tempel teks subtitle, atau muat file .srt / .vtt.",
+      "Tekan \"Urai subtitle\". Edit waktu dan teks isyarat di tabel, geser semua isyarat jika waktunya tidak cocok, dan periksa daftar validasi.",
+      "Unduh hasilnya sebagai SRT, WebVTT, atau transkrip teks biasa.",
+    ],
+    notes: "Penguraian menoleransi pengenal isyarat, blok NOTE/STYLE VTT, dan pengaturan setelah stempel waktu; blok yang tidak dapat dipahami dilaporkan sebagai catatan penguraian, bukan dibuang diam-diam atau ditebak. Isyarat yang tumpang tindih dan isyarat yang berakhir sebelum dimulai ditandai, tidak pernah diperbaiki otomatis. Teks yang Anda ketik hanya disimpan sebagai draf di penyimpanan sesi tab ini.",
+    faq: [
+      { q: "Apa perbedaan SRT dan VTT?", a: "SRT adalah format yang lebih sederhana dan kompatibel luas (stempel waktu menggunakan koma: 00:00:01,500). WebVTT adalah standar web (titik: 00:00:01.500) dan mendukung fitur tambahan seperti gaya. Alat ini mengonversi keduanya; pengaturan khusus VTT tidak dibawa ke SRT." },
+      { q: "Subtitle saya beberapa detik lebih awal. Apa yang harus dilakukan?", a: "Urai subtitle, masukkan geser positif dalam detik (misalnya 2.5) dan terapkan — setiap isyarat bergerak lebih lambat sebesar itu. Geser negatif memajukan isyarat; isyarat yang akan mulai sebelum 0 dihapus dan isyarat yang melintasi 0 dipotong, dan daftar validasi menunjukkan hasilnya." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SubtitleEditor client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

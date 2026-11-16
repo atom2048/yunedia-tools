@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-extract-audio")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose a video and pick the audio format: MP3, M4A (AAC), or WAV.",
+      "Press \"Process\" and download the audio file. You can play it back on this page first.",
+    ],
+    notes: "The video track is discarded and the audio is re-encoded into the chosen format: MP3 at high variable quality, M4A as AAC at 192 kbps, or WAV as uncompressed 16-bit PCM. WAV is lossless relative to the decoded audio but much larger; MP3 and M4A are lossy. If the source has several audio tracks, the first one is used.",
+    faq: [
+      { q: "Which format should I pick?", a: "MP3 for maximum compatibility, M4A for slightly better quality at the same size, and WAV when you plan to edit the audio further and want no additional lossy step." },
+      { q: "The result is silent. Why?", a: "The source video may have no audio track, or its audio may use a codec the engine cannot decode. Check that the original plays with sound in the preview above." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画を選び、音声形式を選ぶ：MP3、M4A（AAC）、WAV。",
+      "「処理する」を押して音声ファイルをダウンロードする。このページで先に再生もできる。",
+    ],
+    notes: "映像トラックは破棄され、音声は選んだ形式に再エンコードされる。MP3は高品質の可変ビットレート、M4AはAAC 192 kbps、WAVは非圧縮の16ビットPCM。WAVはデコードされた音声に対して可逆だが、はるかに大きい。MP3とM4Aは非可逆。ソースに複数の音声トラックがある場合は最初のものが使われる。",
+    faq: [
+      { q: "どの形式を選ぶべき？", a: "互換性を最優先するならMP3、同じサイズで少し良い音質ならM4A、後で音声を編集する予定で追加の非可逆圧縮を避けたい場合はWAV。" },
+      { q: "結果が無音なのはなぜ？", a: "元の動画に音声トラックがないか、音声がエンジンでデコードできないコーデックを使っている可能性がある。上のプレビューで元の動画が音付きで再生されるか確認すること。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige un video y selecciona el formato de audio: MP3, M4A (AAC) o WAV.",
+      "Pulsa «Procesar» y descarga el archivo de audio. Puedes reproducirlo primero en esta página.",
+    ],
+    notes: "La pista de video se descarta y el audio se recodifica al formato elegido: MP3 con calidad variable alta, M4A como AAC a 192 kbps, o WAV como PCM de 16 bits sin comprimir. WAV es sin pérdidas respecto al audio decodificado, pero mucho más grande; MP3 y M4A tienen pérdidas. Si el origen tiene varias pistas de audio, se usa la primera.",
+    faq: [
+      { q: "¿Qué formato debería elegir?", a: "MP3 para máxima compatibilidad, M4A para una calidad ligeramente mejor con el mismo tamaño, y WAV cuando planeas editar el audio después y quieres evitar un paso adicional con pérdidas." },
+      { q: "El resultado está en silencio. ¿Por qué?", a: "Puede que el video de origen no tenga pista de audio, o que su audio use un códec que el motor no puede decodificar. Comprueba que el original se reproduce con sonido en la vista previa de arriba." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez une vidéo et sélectionnez le format audio : MP3, M4A (AAC) ou WAV.",
+      "Appuyez sur « Traiter » et téléchargez le fichier audio. Vous pouvez d'abord l'écouter sur cette page.",
+    ],
+    notes: "La piste vidéo est écartée et l'audio est réencodé dans le format choisi : MP3 en qualité variable élevée, M4A en AAC à 192 kbit/s, ou WAV en PCM 16 bits non compressé. WAV est sans perte par rapport à l'audio décodé mais beaucoup plus gros ; MP3 et M4A sont avec perte. Si la source a plusieurs pistes audio, la première est utilisée.",
+    faq: [
+      { q: "Quel format dois-je choisir ?", a: "MP3 pour une compatibilité maximale, M4A pour une qualité légèrement meilleure à taille égale, et WAV lorsque vous prévoyez de retravailler l'audio et voulez éviter une étape avec perte supplémentaire." },
+      { q: "Le résultat est silencieux. Pourquoi ?", a: "La vidéo source n'a peut-être aucune piste audio, ou son audio utilise un codec que le moteur ne peut pas décoder. Vérifiez que l'original se lit avec du son dans l'aperçu ci-dessus." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie ein Video und das Audioformat: MP3, M4A (AAC) oder WAV.",
+      "Drücken Sie „Verarbeiten“ und laden Sie die Audiodatei herunter. Sie können sie zuerst auf dieser Seite anhören.",
+    ],
+    notes: "Die Videospur wird verworfen und der Ton in das gewählte Format neu kodiert: MP3 in hoher variabler Qualität, M4A als AAC mit 192 kbps oder WAV als unkomprimiertes 16-Bit-PCM. WAV ist verlustfrei gegenüber dem dekodierten Ton, aber viel größer; MP3 und M4A sind verlustbehaftet. Wenn die Quelle mehrere Tonspuren hat, wird die erste verwendet.",
+    faq: [
+      { q: "Welches Format sollte ich wählen?", a: "MP3 für maximale Kompatibilität, M4A für etwas bessere Qualität bei gleicher Größe und WAV, wenn Sie den Ton weiter bearbeiten wollen und keinen zusätzlichen verlustbehafteten Schritt möchten." },
+      { q: "Das Ergebnis ist stumm. Warum?", a: "Das Quellvideo hat möglicherweise keine Tonspur, oder sein Ton verwendet einen Codec, den die Engine nicht dekodieren kann. Prüfen Sie, ob das Original in der Vorschau oben mit Ton abgespielt wird." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha um vídeo e selecione o formato de áudio: MP3, M4A (AAC) ou WAV.",
+      "Pressione \"Processar\" e baixe o arquivo de áudio. Você pode ouvi-lo primeiro nesta página.",
+    ],
+    notes: "A faixa de vídeo é descartada e o áudio é recodificado para o formato escolhido: MP3 em alta qualidade variável, M4A como AAC a 192 kbps ou WAV como PCM de 16 bits sem compressão. WAV é sem perdas em relação ao áudio decodificado, mas muito maior; MP3 e M4A têm perdas. Se a fonte tiver várias faixas de áudio, a primeira é usada.",
+    faq: [
+      { q: "Qual formato devo escolher?", a: "MP3 para máxima compatibilidade, M4A para qualidade um pouco melhor no mesmo tamanho, e WAV quando você planeja editar o áudio depois e quer evitar uma etapa adicional com perdas." },
+      { q: "O resultado está silencioso. Por quê?", a: "O vídeo de origem pode não ter faixa de áudio, ou seu áudio pode usar um codec que o mecanismo não consegue decodificar. Verifique se o original é reproduzido com som na prévia acima." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상을 선택하고 오디오 형식을 고르세요: MP3, M4A(AAC), WAV.",
+      "\"처리\"를 누르고 오디오 파일을 다운로드하세요. 이 페이지에서 먼저 재생할 수도 있습니다.",
+    ],
+    notes: "영상 트랙은 버려지고 오디오는 선택한 형식으로 재인코딩됩니다. MP3는 고품질 가변 비트레이트, M4A는 AAC 192kbps, WAV는 비압축 16비트 PCM입니다. WAV는 디코딩된 오디오에 대해 무손실이지만 훨씬 큽니다. MP3와 M4A는 손실 형식입니다. 원본에 오디오 트랙이 여러 개 있으면 첫 번째 트랙이 사용됩니다.",
+    faq: [
+      { q: "어떤 형식을 선택해야 하나요?", a: "최대 호환성은 MP3, 같은 크기에서 약간 더 나은 품질은 M4A, 나중에 오디오를 편집할 계획이고 추가 손실 단계를 피하고 싶다면 WAV를 선택하세요." },
+      { q: "결과가 무음입니다. 왜인가요?", a: "원본 동영상에 오디오 트랙이 없거나, 오디오가 엔진이 디코딩할 수 없는 코덱을 사용할 수 있습니다. 위의 미리보기에서 원본이 소리와 함께 재생되는지 확인하세요." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择视频并挑选音频格式：MP3、M4A（AAC）或 WAV。",
+      "按“处理”并下载音频文件。您可以先在本页播放它。",
+    ],
+    notes: "视频轨道会被丢弃，音频会被重新编码为所选格式：MP3 为高可变质量，M4A 为 192 kbps 的 AAC，WAV 为未压缩的 16 位 PCM。WAV 相对于解码后的音频是无损的，但体积大得多；MP3 和 M4A 是有损的。如果源文件有多个音频轨道，将使用第一个。",
+    faq: [
+      { q: "我应该选择哪种格式？", a: "MP3 兼容性最好，M4A 在相同大小下质量略好，WAV 适合计划进一步编辑音频并希望避免额外有损步骤的情况。" },
+      { q: "结果没有声音。为什么？", a: "源视频可能没有音频轨道，或者其音频使用了引擎无法解码的编解码器。请检查原始视频在上方预览中是否带声音播放。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇影片並挑選音訊格式：MP3、M4A（AAC）或 WAV。",
+      "按「處理」並下載音訊檔案。您可以先在本頁播放它。",
+    ],
+    notes: "視訊軌道會被丟棄，音訊會被重新編碼為所選格式：MP3 為高可變品質，M4A 為 192 kbps 的 AAC，WAV 為未壓縮的 16 位元 PCM。WAV 相對於解碼後的音訊是無損的，但體積大得多；MP3 和 M4A 是有損的。如果來源有多個音訊軌道，將使用第一個。",
+    faq: [
+      { q: "我應該選擇哪種格式？", a: "MP3 相容性最好，M4A 在相同大小下品質略好，WAV 適合計劃進一步編輯音訊並希望避免額外有損步驟的情況。" },
+      { q: "結果沒有聲音。為什麼？", a: "來源影片可能沒有音訊軌道，或者其音訊使用了引擎無法解碼的編解碼器。請檢查原始影片在上方預覽中是否帶聲音播放。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "वीडियो चुनें और ऑडियो फ़ॉर्मैट चुनें: MP3, M4A (AAC), या WAV।",
+      "\"प्रोसेस करें\" दबाएँ और ऑडियो फ़ाइल डाउनलोड करें। आप इसे पहले इस पेज पर चला सकते हैं।",
+    ],
+    notes: "वीडियो ट्रैक हटा दिया जाता है और ऑडियो चुने गए फ़ॉर्मैट में फिर से एन्कोड किया जाता है: MP3 उच्च परिवर्तनशील गुणवत्ता पर, M4A AAC 192 kbps के रूप में, या WAV असंपीड़ित 16-बिट PCM के रूप में। WAV डिकोड किए गए ऑडियो के सापेक्ष दोषरहित है लेकिन बहुत बड़ा है; MP3 और M4A दोषपूर्ण हैं। यदि स्रोत में कई ऑडियो ट्रैक हैं, तो पहला उपयोग किया जाता है।",
+    faq: [
+      { q: "मुझे कौन सा फ़ॉर्मैट चुनना चाहिए?", a: "अधिकतम संगतता के लिए MP3, समान आकार पर थोड़ी बेहतर गुणवत्ता के लिए M4A, और WAV तब जब आप ऑडियो को आगे संपादित करने की योजना बनाते हैं और कोई अतिरिक्त दोषपूर्ण चरण नहीं चाहते।" },
+      { q: "परिणाम खामोश है। क्यों?", a: "स्रोत वीडियो में ऑडियो ट्रैक नहीं हो सकता, या उसका ऑडियो ऐसे कोडेक का उपयोग कर सकता है जिसे इंजन डिकोड नहीं कर सकता। जाँचें कि मूल ऊपर के पूर्वावलोकन में ध्वनि के साथ चलता है या नहीं।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر فيديو وحدد صيغة الصوت: MP3 أو M4A (AAC) أو WAV.",
+      "اضغط «معالجة» ونزّل ملف الصوت. يمكنك تشغيله أولًا في هذه الصفحة.",
+    ],
+    notes: "يُستبعد مسار الفيديو ويُعاد ترميز الصوت إلى الصيغة المختارة: MP3 بجودة متغيرة عالية، أو M4A بصيغة AAC بمعدل 192 kbps، أو WAV بصيغة PCM ‏16 بت غير مضغوطة. صيغة WAV غير مضغوطة الفقدان بالنسبة إلى الصوت المفكوك لكنها أكبر بكثير؛ وMP3 وM4A مضغوطة بفقدان. إذا كان للمصدر عدة مسارات صوتية، يُستخدم الأول.",
+    faq: [
+      { q: "أي صيغة يجب أن أختار؟", a: "‏MP3 لأقصى توافق، وM4A لجودة أفضل قليلًا بالحجم نفسه، وWAV عندما تخطط لتحرير الصوت لاحقًا وتريد تجنب خطوة فقدان إضافية." },
+      { q: "النتيجة صامتة. لماذا؟", a: "قد لا يحتوي الفيديو المصدر على مسار صوتي، أو قد يستخدم صوته برنامج ترميز لا يستطيع المحرك فك ترميزه. تحقق من أن الأصل يُشغّل بصوت في المعاينة أعلاه." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih video dan pilih format audio: MP3, M4A (AAC), atau WAV.",
+      "Tekan \"Proses\" dan unduh file audio. Anda dapat memutarnya terlebih dahulu di halaman ini.",
+    ],
+    notes: "Trek video dibuang dan audio dienkode ulang ke format yang dipilih: MP3 pada kualitas variabel tinggi, M4A sebagai AAC 192 kbps, atau WAV sebagai PCM 16-bit tanpa kompresi. WAV bersifat lossless relatif terhadap audio yang didekode tetapi jauh lebih besar; MP3 dan M4A bersifat lossy. Jika sumber memiliki beberapa trek audio, trek pertama yang digunakan.",
+    faq: [
+      { q: "Format mana yang harus saya pilih?", a: "MP3 untuk kompatibilitas maksimum, M4A untuk kualitas sedikit lebih baik pada ukuran yang sama, dan WAV ketika Anda berencana mengedit audio lebih lanjut dan ingin menghindari langkah lossy tambahan." },
+      { q: "Hasilnya sunyi. Mengapa?", a: "Video sumber mungkin tidak memiliki trek audio, atau audionya mungkin menggunakan codec yang tidak dapat didekode mesin. Periksa apakah video asli diputar dengan suara di pratinjau di atas." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="extract-audio" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

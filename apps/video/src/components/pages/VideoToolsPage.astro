@@ -1,0 +1,203 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt, toolsByCategory } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-tools")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const others = toolsByCategory("video").filter((t) => t.id !== "video-tools");
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Pick the tool that matches your task from the list below.",
+      "The frame and subtitle tools work immediately; the processing tools ask you to load the on-device engine once, with its download size shown up front.",
+      "Download the result when processing finishes. Nothing is uploaded at any point.",
+    ],
+    notes: "Every video tool on this site runs entirely in your browser: frame capture uses the browser's own media stack, and heavier processing uses ffmpeg.wasm (a WebAssembly build of FFmpeg) downloaded from this site. Your video files are never uploaded to a server.",
+    faq: [
+      { q: "Why do some tools ask to load an engine?", a: "Trimming, converting and similar work needs a real video encoder/decoder, which browsers do not expose directly. The tools use ffmpeg.wasm for that. It loads only when you press the load button, and the exact download size is shown before you decide." },
+      { q: "Are my videos uploaded anywhere?", a: "No. All processing happens on your device and the tools store nothing: when you close the page, your files and results are gone." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "下の一覧から、目的に合うツールを選ぶ。",
+      "フレーム抽出と字幕のツールはそのまま使える。処理系のツールは、端末上のエンジンを一度読み込む必要があり、ダウンロードサイズが事前に表示される。",
+      "処理が終わったら結果をダウンロードする。どの段階でもアップロードは行われない。",
+    ],
+    notes: "このサイトの動画ツールはすべてブラウザ内で動作する。フレームキャプチャはブラウザ自体のメディア機能を使い、本格的な処理にはこのサイトからダウンロードする ffmpeg.wasm（FFmpegのWebAssembly版）を使う。動画ファイルがサーバーにアップロードされることはない。",
+    faq: [
+      { q: "エンジンの読み込みを求められるツールがあるのはなぜ？", a: "トリミングや変換には本格的な動画エンコーダー／デコーダーが必要だが、ブラウザはそれを直接公開していない。そのためツールは ffmpeg.wasm を使う。読み込みはボタンを押したときだけ行われ、正確なダウンロードサイズが事前に表示される。" },
+      { q: "動画はどこかにアップロードされる？", a: "されない。処理はすべて端末上で行われ、ツールは何も保存しない。ページを閉じればファイルも結果も消える。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige en la lista la herramienta que coincide con tu tarea.",
+      "Las herramientas de fotogramas y subtítulos funcionan al instante; las de procesamiento te piden cargar una vez el motor local, mostrando antes su tamaño de descarga.",
+      "Descarga el resultado cuando termine el procesamiento. Nada se sube en ningún momento.",
+    ],
+    notes: "Todas las herramientas de video de este sitio se ejecutan por completo en tu navegador: la captura de fotogramas usa el propio sistema multimedia del navegador, y el procesamiento más pesado usa ffmpeg.wasm (una versión WebAssembly de FFmpeg) descargado desde este sitio. Tus archivos de video nunca se suben a un servidor.",
+    faq: [
+      { q: "¿Por qué algunas herramientas piden cargar un motor?", a: "Recortar, convertir y trabajos similares necesitan un codificador/decodificador de video real, que los navegadores no exponen directamente. Las herramientas usan ffmpeg.wasm para eso. Solo se carga cuando pulsas el botón de carga, y el tamaño exacto de descarga se muestra antes de que decidas." },
+      { q: "¿Mis videos se suben a algún sitio?", a: "No. Todo el procesamiento ocurre en tu dispositivo y las herramientas no almacenan nada: cuando cierras la página, tus archivos y resultados desaparecen." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez dans la liste l'outil correspondant à votre tâche.",
+      "Les outils d'images et de sous-titres fonctionnent immédiatement ; les outils de traitement vous demandent de charger une fois le moteur local, avec sa taille de téléchargement affichée à l'avance.",
+      "Téléchargez le résultat une fois le traitement terminé. Rien n'est envoyé à aucun moment.",
+    ],
+    notes: "Tous les outils vidéo de ce site s'exécutent entièrement dans votre navigateur : la capture d'images utilise le système multimédia du navigateur, et le traitement plus lourd utilise ffmpeg.wasm (une version WebAssembly de FFmpeg) téléchargé depuis ce site. Vos fichiers vidéo ne sont jamais envoyés vers un serveur.",
+    faq: [
+      { q: "Pourquoi certains outils demandent-ils de charger un moteur ?", a: "Le découpage, la conversion et les travaux similaires nécessitent un véritable encodeur/décodeur vidéo, que les navigateurs n'exposent pas directement. Les outils utilisent ffmpeg.wasm pour cela. Il ne se charge que lorsque vous appuyez sur le bouton de chargement, et la taille exacte du téléchargement est affichée avant votre décision." },
+      { q: "Mes vidéos sont-elles envoyées quelque part ?", a: "Non. Tout le traitement se fait sur votre appareil et les outils ne stockent rien : lorsque vous fermez la page, vos fichiers et résultats disparaissent." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie aus der Liste unten das Tool, das zu Ihrer Aufgabe passt.",
+      "Die Bild- und Untertitel-Tools funktionieren sofort; die Verarbeitungs-Tools bitten Sie, die lokale Engine einmal zu laden, wobei die Downloadgröße vorab angezeigt wird.",
+      "Laden Sie das Ergebnis herunter, wenn die Verarbeitung fertig ist. Es wird zu keinem Zeitpunkt etwas hochgeladen.",
+    ],
+    notes: "Jedes Video-Tool auf dieser Site läuft vollständig in Ihrem Browser: Die Bildaufnahme nutzt das eigene Mediensystem des Browsers, und die schwerere Verarbeitung nutzt ffmpeg.wasm (eine WebAssembly-Version von FFmpeg), die von dieser Site heruntergeladen wird. Ihre Videodateien werden niemals auf einen Server hochgeladen.",
+    faq: [
+      { q: "Warum bitten manche Tools, eine Engine zu laden?", a: "Zuschneiden, Konvertieren und ähnliche Arbeiten brauchen einen echten Video-Encoder/Decoder, den Browser nicht direkt bereitstellen. Die Tools nutzen dafür ffmpeg.wasm. Es wird nur geladen, wenn Sie die Lade-Schaltfläche drücken, und die genaue Downloadgröße wird angezeigt, bevor Sie entscheiden." },
+      { q: "Werden meine Videos irgendwohin hochgeladen?", a: "Nein. Die gesamte Verarbeitung findet auf Ihrem Gerät statt und die Tools speichern nichts: Wenn Sie die Seite schließen, sind Ihre Dateien und Ergebnisse weg." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha na lista abaixo a ferramenta que corresponde à sua tarefa.",
+      "As ferramentas de quadros e legendas funcionam imediatamente; as de processamento pedem para carregar o mecanismo local uma vez, com o tamanho do download mostrado antes.",
+      "Baixe o resultado quando o processamento terminar. Nada é enviado em momento algum.",
+    ],
+    notes: "Todas as ferramentas de vídeo deste site são executadas inteiramente no seu navegador: a captura de quadros usa o próprio sistema de mídia do navegador, e o processamento mais pesado usa ffmpeg.wasm (uma versão WebAssembly do FFmpeg) baixado deste site. Seus arquivos de vídeo nunca são enviados a um servidor.",
+    faq: [
+      { q: "Por que algumas ferramentas pedem para carregar um mecanismo?", a: "Cortar, converter e trabalhos semelhantes precisam de um codificador/decodificador de vídeo real, que os navegadores não expõem diretamente. As ferramentas usam ffmpeg.wasm para isso. Ele só é carregado quando você pressiona o botão de carregar, e o tamanho exato do download é mostrado antes de você decidir." },
+      { q: "Meus vídeos são enviados para algum lugar?", a: "Não. Todo o processamento acontece no seu dispositivo e as ferramentas não armazenam nada: ao fechar a página, seus arquivos e resultados somem." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "아래 목록에서 작업에 맞는 도구를 선택하세요.",
+      "프레임 및 자막 도구는 바로 작동합니다. 처리 도구는 단말기 엔진을 한 번 로드하라고 요청하며, 다운로드 크기가 미리 표시됩니다.",
+      "처리가 끝나면 결과를 다운로드하세요. 어떤 단계에서도 업로드되지 않습니다.",
+    ],
+    notes: "이 사이트의 모든 동영상 도구는 브라우저에서 전적으로 실행됩니다. 프레임 캡처는 브라우저 자체 미디어 스택을 사용하고, 무거운 처리는 이 사이트에서 다운로드하는 ffmpeg.wasm(FFmpeg의 WebAssembly 빌드)을 사용합니다. 동영상 파일은 서버에 절대 업로드되지 않습니다.",
+    faq: [
+      { q: "일부 도구가 엔진을 로드하라고 하는 이유는?", a: "자르기, 변환 같은 작업에는 실제 동영상 인코더/디코더가 필요하지만 브라우저는 이를 직접 제공하지 않습니다. 그래서 도구는 ffmpeg.wasm을 사용합니다. 로드 버튼을 눌렀을 때만 로드되며, 정확한 다운로드 크기가 결정 전에 표시됩니다." },
+      { q: "동영상이 어딘가로 업로드되나요?", a: "아니요. 모든 처리는 사용자의 기기에서 이루어지며 도구는 아무것도 저장하지 않습니다. 페이지를 닫으면 파일과 결과가 사라집니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "从下面的列表中选择与您的任务匹配的工具。",
+      "帧和字幕工具可立即使用；处理工具会要求您加载一次本地引擎，并预先显示其下载大小。",
+      "处理完成后下载结果。整个过程中不会上传任何内容。",
+    ],
+    notes: "本站的所有视频工具都完全在您的浏览器中运行：帧捕获使用浏览器自己的媒体栈，较重的处理使用从本站下载的 ffmpeg.wasm（FFmpeg 的 WebAssembly 版本）。您的视频文件绝不会上传到服务器。",
+    faq: [
+      { q: "为什么有些工具要求加载引擎？", a: "修剪、转换等工作需要真正的视频编码器/解码器，而浏览器并不直接提供。工具为此使用 ffmpeg.wasm。它仅在您按下加载按钮时加载，并且在您决定之前会显示确切的下载大小。" },
+      { q: "我的视频会被上传到任何地方吗？", a: "不会。所有处理都在您的设备上进行，工具不存储任何内容：关闭页面后，您的文件和结果就会消失。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "從下面的列表中選擇與您的任務相符的工具。",
+      "影格和字幕工具可立即使用；處理工具會要求您載入一次本機引擎，並預先顯示其下載大小。",
+      "處理完成後下載結果。整個過程中不會上傳任何內容。",
+    ],
+    notes: "本站的所有影片工具都完全在您的瀏覽器中運行：影格擷取使用瀏覽器自己的媒體堆疊，較重的處理使用從本站下載的 ffmpeg.wasm（FFmpeg 的 WebAssembly 版本）。您的影片檔案絕不會上傳到伺服器。",
+    faq: [
+      { q: "為什麼有些工具要求載入引擎？", a: "修剪、轉換等工作需要真正的影片編碼器/解碼器，而瀏覽器並不直接提供。工具為此使用 ffmpeg.wasm。它僅在您按下載入按鈕時載入，並且在您決定之前會顯示確切的下載大小。" },
+      { q: "我的影片會被上傳到任何地方嗎？", a: "不會。所有處理都在您的裝置上進行，工具不儲存任何內容：關閉頁面後，您的檔案和結果就會消失。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "नीचे दी गई सूची से अपने काम से मेल खाने वाला टूल चुनें।",
+      "फ़्रेम और उपशीर्षक टूल तुरंत काम करते हैं; प्रोसेसिंग टूल आपको स्थानीय इंजन को एक बार लोड करने के लिए कहते हैं, जिसका डाउनलोड आकार पहले दिखाया जाता है।",
+      "प्रोसेसिंग खत्म होने पर परिणाम डाउनलोड करें। किसी भी समय कुछ भी अपलोड नहीं होता।",
+    ],
+    notes: "इस साइट का हर वीडियो टूल पूरी तरह आपके ब्राउज़र में चलता है: फ़्रेम कैप्चर ब्राउज़र के अपने मीडिया स्टैक का उपयोग करता है, और भारी प्रोसेसिंग इस साइट से डाउनलोड किए गए ffmpeg.wasm (FFmpeg का WebAssembly बिल्ड) का उपयोग करती है। आपकी वीडियो फ़ाइलें कभी किसी सर्वर पर अपलोड नहीं होतीं।",
+    faq: [
+      { q: "कुछ टूल इंजन लोड करने के लिए क्यों कहते हैं?", a: "ट्रिमिंग, कन्वर्टिंग और इसी तरह के काम के लिए असली वीडियो एन्कोडर/डिकोडर चाहिए, जिसे ब्राउज़र सीधे उपलब्ध नहीं कराते। टूल इसके लिए ffmpeg.wasm का उपयोग करते हैं। यह केवल तब लोड होता है जब आप लोड बटन दबाते हैं, और निर्णय लेने से पहले सटीक डाउनलोड आकार दिखाया जाता है।" },
+      { q: "क्या मेरे वीडियो कहीं अपलोड होते हैं?", a: "नहीं। सारी प्रोसेसिंग आपके डिवाइस पर होती है और टूल कुछ भी संग्रहीत नहीं करते: पेज बंद करते ही आपकी फ़ाइलें और परिणाम गायब हो जाते हैं।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر من القائمة أدناه الأداة التي تناسب مهمتك.",
+      "تعمل أدوات الإطارات والترجمة فورًا؛ أما أدوات المعالجة فتطلب منك تحميل المحرك المحلي مرة واحدة، مع عرض حجم التنزيل مسبقًا.",
+      "نزّل النتيجة عند انتهاء المعالجة. لا يُرفع أي شيء في أي مرحلة.",
+    ],
+    notes: "تعمل كل أدوات الفيديو في هذا الموقع بالكامل داخل متصفحك: يستخدم التقاط الإطارات نظام الوسائط الخاص بالمتصفح، وتستخدم المعالجة الأثقل ffmpeg.wasm (بناء WebAssembly من FFmpeg) يُنزّل من هذا الموقع. لا تُرفع ملفات الفيديو الخاصة بك أبدًا إلى خادم.",
+    faq: [
+      { q: "لماذا تطلب بعض الأدوات تحميل محرك؟", a: "يحتاج القص والتحويل والأعمال المشابهة إلى مشفّر/مفكك فيديو حقيقي، وهو ما لا توفره المتصفحات مباشرة. تستخدم الأدوات ffmpeg.wasm لذلك. يُحمّل فقط عندما تضغط زر التحميل، ويُعرض حجم التنزيل الدقيق قبل أن تقرر." },
+      { q: "هل تُرفع مقاطع الفيديو الخاصة بي إلى أي مكان؟", a: "لا. تتم كل المعالجة على جهازك ولا تخزّن الأدوات أي شيء: عند إغلاق الصفحة، تختفي ملفاتك ونتائجك." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih alat dari daftar di bawah yang sesuai dengan tugas Anda.",
+      "Alat frame dan subtitle langsung berfungsi; alat pemrosesan meminta Anda memuat mesin lokal satu kali, dengan ukuran unduhannya ditampilkan di awal.",
+      "Unduh hasilnya saat pemrosesan selesai. Tidak ada yang diunggah kapan pun.",
+    ],
+    notes: "Setiap alat video di situs ini berjalan sepenuhnya di browser Anda: penangkapan frame menggunakan tumpukan media browser sendiri, dan pemrosesan yang lebih berat menggunakan ffmpeg.wasm (build WebAssembly dari FFmpeg) yang diunduh dari situs ini. File video Anda tidak pernah diunggah ke server.",
+    faq: [
+      { q: "Mengapa beberapa alat meminta memuat mesin?", a: "Memangkas, mengonversi, dan pekerjaan serupa membutuhkan encoder/decoder video sungguhan, yang tidak disediakan browser secara langsung. Alat menggunakan ffmpeg.wasm untuk itu. Mesin hanya dimuat saat Anda menekan tombol muat, dan ukuran unduhan yang tepat ditampilkan sebelum Anda memutuskan." },
+      { q: "Apakah video saya diunggah ke suatu tempat?", a: "Tidak. Semua pemrosesan terjadi di perangkat Anda dan alat tidak menyimpan apa pun: saat Anda menutup halaman, file dan hasil Anda hilang." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ul>
+      {others.map((t) => (
+        <li>
+          <a href={localePath(locale, t.path)}>{lt(t.name, locale)}</a>
+          {" — "}
+          {lt(t.description, locale)}
+        </li>
+      ))}
+    </ul>
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

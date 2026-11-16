@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-rotate")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose a video and pick the operation: rotate 90° clockwise or counter-clockwise, rotate 180°, or flip horizontally or vertically.",
+      "Press \"Process\" and download the result as MP4.",
+    ],
+    notes: "The operation is baked into the pixels by re-encoding with H.264/AAC, so the result plays correctly in every player — unlike rotation metadata flags, which some players ignore. The preview above the options shows the source; check the result preview after processing to confirm the orientation.",
+    faq: [
+      { q: "My phone video already looks upright. Why rotate it?", a: "Phones often store the picture sideways plus a metadata flag telling players to rotate it. Some editors and websites ignore that flag. Rotating here rewrites the actual pixels, so the video is upright everywhere." },
+      { q: "What is the difference between rotate 180° and flipping?", a: "Rotating 180° turns the picture upside down and also mirrors left-right positions — equivalent to a horizontal plus a vertical flip combined. A single flip only mirrors one axis." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画を選び、操作を選ぶ：時計回り／反時計回りに90度回転、180度回転、左右反転、上下反転。",
+      "「処理する」を押して、結果をMP4としてダウンロードする。",
+    ],
+    notes: "操作はH.264/AACで再エンコードしてピクセル自体に焼き込むため、結果はすべてのプレーヤーで正しく再生される。一部のプレーヤーが無視する回転メタデータフラグとは異なる。設定の上にあるプレビューは元の動画。処理後の結果プレビューで向きを確認すること。",
+    faq: [
+      { q: "スマホの動画は既に正しく見える。なぜ回転が必要？", a: "スマホは映像を横向きに保存し、プレーヤーに回転を指示するメタデータフラグを付けることが多い。一部の編集ソフトやWebサイトはそのフラグを無視する。ここで回転するとピクセル自体が書き換わるため、どこでも正しい向きになる。" },
+      { q: "180度回転と反転の違いは？", a: "180度回転は映像を上下逆さにし、左右の位置も入れ替える。左右反転と上下反転を組み合わせたのと等しい。単一の反転は1つの軸だけを鏡像にする。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige un video y selecciona la operación: girar 90° en sentido horario o antihorario, girar 180°, o voltear horizontal o verticalmente.",
+      "Pulsa «Procesar» y descarga el resultado como MP4.",
+    ],
+    notes: "La operación se integra en los píxeles recodificando con H.264/AAC, por lo que el resultado se reproduce correctamente en cualquier reproductor, a diferencia de los indicadores de rotación en los metadatos, que algunos reproductores ignoran. La vista previa sobre las opciones muestra el origen; comprueba la vista previa del resultado tras el procesamiento para confirmar la orientación.",
+    faq: [
+      { q: "El video de mi teléfono ya se ve derecho. ¿Por qué girarlo?", a: "Los teléfonos suelen guardar la imagen de lado más un indicador de metadatos que dice a los reproductores que la giren. Algunos editores y sitios web ignoran ese indicador. Girar aquí reescribe los píxeles reales, así que el video queda derecho en todas partes." },
+      { q: "¿Cuál es la diferencia entre girar 180° y voltear?", a: "Girar 180° pone la imagen boca abajo y también intercambia las posiciones izquierda-derecha: equivale a un volteo horizontal más uno vertical combinados. Un solo volteo solo refleja un eje." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez une vidéo et sélectionnez l'opération : pivoter de 90° dans le sens horaire ou antihoraire, pivoter de 180°, ou retourner horizontalement ou verticalement.",
+      "Appuyez sur « Traiter » et téléchargez le résultat au format MP4.",
+    ],
+    notes: "L'opération est inscrite dans les pixels par réencodage en H.264/AAC, donc le résultat se lit correctement dans tous les lecteurs — contrairement aux indicateurs de rotation des métadonnées, que certains lecteurs ignorent. L'aperçu au-dessus des options montre la source ; vérifiez l'aperçu du résultat après le traitement pour confirmer l'orientation.",
+    faq: [
+      { q: "La vidéo de mon téléphone semble déjà droite. Pourquoi la pivoter ?", a: "Les téléphones stockent souvent l'image de côté avec un indicateur de métadonnées demandant aux lecteurs de la pivoter. Certains éditeurs et sites web ignorent cet indicateur. Pivoter ici réécrit les pixels réels, donc la vidéo est droite partout." },
+      { q: "Quelle est la différence entre pivoter de 180° et retourner ?", a: "Pivoter de 180° met l'image à l'envers et échange aussi les positions gauche-droite — l'équivalent d'un retournement horizontal plus un retournement vertical combinés. Un seul retournement ne reflète qu'un axe." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie ein Video und die Operation: 90° im oder gegen den Uhrzeigersinn drehen, 180° drehen oder horizontal oder vertikal spiegeln.",
+      "Drücken Sie „Verarbeiten“ und laden Sie das Ergebnis als MP4 herunter.",
+    ],
+    notes: "Die Operation wird durch Neukodierung mit H.264/AAC in die Pixel eingebrannt, sodass das Ergebnis in jedem Player korrekt abgespielt wird — anders als Rotations-Metadaten-Flags, die manche Player ignorieren. Die Vorschau über den Optionen zeigt die Quelle; prüfen Sie die Ergebnisvorschau nach der Verarbeitung, um die Ausrichtung zu bestätigen.",
+    faq: [
+      { q: "Mein Handyvideo sieht schon aufrecht aus. Warum drehen?", a: "Handys speichern das Bild oft seitlich plus ein Metadaten-Flag, das Playern sagt, es zu drehen. Manche Editoren und Websites ignorieren dieses Flag. Das Drehen hier schreibt die tatsächlichen Pixel um, sodass das Video überall aufrecht ist." },
+      { q: "Was ist der Unterschied zwischen 180° Drehen und Spiegeln?", a: "180° Drehen stellt das Bild auf den Kopf und vertauscht auch die Links-Rechts-Positionen — gleichwertig mit einer horizontalen plus einer vertikalen Spiegelung kombiniert. Eine einzelne Spiegelung spiegelt nur eine Achse." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha um vídeo e selecione a operação: girar 90° no sentido horário ou anti-horário, girar 180° ou espelhar horizontal ou verticalmente.",
+      "Pressione \"Processar\" e baixe o resultado como MP4.",
+    ],
+    notes: "A operação é incorporada aos pixels por recodificação com H.264/AAC, então o resultado é reproduzido corretamente em qualquer reprodutor — ao contrário dos sinalizadores de rotação nos metadados, que alguns reprodutores ignoram. A prévia acima das opções mostra a fonte; verifique a prévia do resultado após o processamento para confirmar a orientação.",
+    faq: [
+      { q: "O vídeo do meu celular já parece na vertical. Por que girar?", a: "Celulares geralmente armazenam a imagem de lado mais um sinalizador de metadados dizendo aos reprodutores para girá-la. Alguns editores e sites ignoram esse sinalizador. Girar aqui reescreve os pixels reais, então o vídeo fica na vertical em qualquer lugar." },
+      { q: "Qual é a diferença entre girar 180° e espelhar?", a: "Girar 180° vira a imagem de cabeça para baixo e também troca as posições esquerda-direita — equivalente a um espelhamento horizontal mais um vertical combinados. Um único espelhamento reflete apenas um eixo." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상을 선택하고 작업을 고르세요: 시계 방향/반시계 방향 90도 회전, 180도 회전, 좌우 뒤집기, 상하 뒤집기.",
+      "\"처리\"를 누르고 결과를 MP4로 다운로드하세요.",
+    ],
+    notes: "작업은 H.264/AAC로 재인코딩하여 픽셀 자체에 반영되므로, 일부 플레이어가 무시하는 회전 메타데이터 플래그와 달리 모든 플레이어에서 올바르게 재생됩니다. 옵션 위의 미리보기는 원본을 보여줍니다. 처리 후 결과 미리보기에서 방향을 확인하세요.",
+    faq: [
+      { q: "휴대폰 동영상은 이미 똑바로 보입니다. 왜 회전하나요?", a: "휴대폰은 종종 영상을 옆으로 저장하고 플레이어에게 회전을 지시하는 메타데이터 플래그를 붙입니다. 일부 편집기와 웹사이트는 그 플래그를 무시합니다. 여기서 회전하면 실제 픽셀이 다시 쓰이므로 어디서나 똑바로 보입니다." },
+      { q: "180도 회전과 뒤집기의 차이는?", a: "180도 회전은 영상을 거꾸로 뒤집고 좌우 위치도 바꿉니다. 좌우 뒤집기와 상하 뒤집기를 합친 것과 같습니다. 단일 뒤집기는 한 축만 반전합니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择视频并挑选操作：顺时针或逆时针旋转 90°、旋转 180°，或水平、垂直翻转。",
+      "按“处理”并将结果下载为 MP4。",
+    ],
+    notes: "该操作通过使用 H.264/AAC 重新编码而写入像素本身，因此结果在任何播放器中都能正确播放——这与某些播放器会忽略的旋转元数据标志不同。选项上方的预览显示的是源视频；处理后请查看结果预览以确认方向。",
+    faq: [
+      { q: "我的手机视频看起来已经是正的。为什么还要旋转？", a: "手机通常将画面横向存储，并附带一个元数据标志，告诉播放器旋转它。一些编辑器和网站会忽略该标志。在此处旋转会重写实际像素，因此视频在任何地方都是正的。" },
+      { q: "旋转 180° 和翻转有什么区别？", a: "旋转 180° 会将画面上下颠倒，并同时交换左右位置——相当于水平翻转加垂直翻转的组合。单次翻转只镜像一个轴。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇影片並挑選操作：順時針或逆時針旋轉 90°、旋轉 180°，或水平、垂直翻轉。",
+      "按「處理」並將結果下載為 MP4。",
+    ],
+    notes: "該操作透過使用 H.264/AAC 重新編碼而寫入像素本身，因此結果在任何播放器中都能正確播放——這與某些播放器會忽略的旋轉中繼資料標誌不同。選項上方的預覽顯示的是來源影片；處理後請查看結果預覽以確認方向。",
+    faq: [
+      { q: "我的手機影片看起來已經是正的。為什麼還要旋轉？", a: "手機通常將畫面橫向儲存，並附帶一個中繼資料標誌，告訴播放器旋轉它。一些編輯器和網站會忽略該標誌。在此處旋轉會重寫實際像素，因此影片在任何地方都是正的。" },
+      { q: "旋轉 180° 和翻轉有什麼區別？", a: "旋轉 180° 會將畫面上下顛倒，並同時交換左右位置——相當於水平翻轉加垂直翻轉的組合。單次翻轉只鏡像一個軸。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "वीडियो चुनें और ऑपरेशन चुनें: 90° दक्षिणावर्त या वामावर्त घुमाएँ, 180° घुमाएँ, या क्षैतिज या लंबवत पलटें।",
+      "\"प्रोसेस करें\" दबाएँ और परिणाम MP4 के रूप में डाउनलोड करें।",
+    ],
+    notes: "ऑपरेशन H.264/AAC के साथ फिर से एन्कोड करके पिक्सेल में ही समा जाता है, इसलिए परिणाम हर प्लेयर में सही चलता है — रोटेशन मेटाडेटा फ़्लैग के विपरीत, जिन्हें कुछ प्लेयर अनदेखा करते हैं। विकल्पों के ऊपर का पूर्वावलोकन स्रोत दिखाता है; प्रोसेसिंग के बाद अभिविन्यास की पुष्टि के लिए परिणाम पूर्वावलोकन देखें।",
+    faq: [
+      { q: "मेरे फ़ोन का वीडियो पहले से सीधा दिखता है। इसे क्यों घुमाएँ?", a: "फ़ोन अक्सर तस्वीर को बगल में संग्रहीत करते हैं और साथ में एक मेटाडेटा फ़्लैग होता है जो प्लेयर को इसे घुमाने को कहता है। कुछ एडिटर और वेबसाइट उस फ़्लैग को अनदेखा करते हैं। यहाँ घुमाने से वास्तविक पिक्सेल फिर से लिखे जाते हैं, इसलिए वीडियो हर जगह सीधा रहता है।" },
+      { q: "180° घुमाने और पलटने में क्या अंतर है?", a: "180° घुमाने से तस्वीर उलटी हो जाती है और बाएँ-दाएँ स्थितियाँ भी बदल जाती हैं — यह क्षैतिज और लंबवत पलटने के संयोजन के बराबर है। एकल पलटना केवल एक अक्ष को प्रतिबिंबित करता है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر فيديو وحدد العملية: تدوير 90° باتجاه عقارب الساعة أو عكسها، تدوير 180°، أو قلب أفقي أو عمودي.",
+      "اضغط «معالجة» ونزّل النتيجة بصيغة MP4.",
+    ],
+    notes: "تُدمج العملية في البكسلات بإعادة الترميز بـ H.264/AAC، لذا تُشغّل النتيجة بشكل صحيح في كل مشغّل — على عكس علامات التدوير في البيانات الوصفية، التي تتجاهلها بعض المشغّلات. تُظهر المعاينة فوق الخيارات المصدر؛ تحقق من معاينة النتيجة بعد المعالجة لتأكيد الاتجاه.",
+    faq: [
+      { q: "فيديو هاتفي يبدو مستقيمًا بالفعل. لماذا أديره؟", a: "غالبًا ما تخزّن الهواتف الصورة جانبيًا مع علامة بيانات وصفية تخبر المشغّلات بتدويرها. تتجاهل بعض المحررات والمواقع تلك العلامة. التدوير هنا يعيد كتابة البكسلات الفعلية، فيصبح الفيديو مستقيمًا في كل مكان." },
+      { q: "ما الفرق بين التدوير 180° والقلب؟", a: "التدوير 180° يقلب الصورة رأسًا على عقب ويبدّل أيضًا مواضع اليسار واليمين — وهو ما يعادل قلبًا أفقيًا وقلبًا عموديًا مجتمعين. القلب الواحد يعكس محورًا واحدًا فقط." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih video dan pilih operasi: putar 90° searah atau berlawanan arah jarum jam, putar 180°, atau balik horizontal atau vertikal.",
+      "Tekan \"Proses\" dan unduh hasilnya sebagai MP4.",
+    ],
+    notes: "Operasi dibakar ke dalam piksel dengan mengenkode ulang menggunakan H.264/AAC, sehingga hasilnya diputar dengan benar di setiap pemutar — tidak seperti flag rotasi metadata, yang diabaikan oleh beberapa pemutar. Pratinjau di atas opsi menampilkan sumber; periksa pratinjau hasil setelah pemrosesan untuk mengonfirmasi orientasi.",
+    faq: [
+      { q: "Video ponsel saya sudah terlihat tegak. Mengapa memutarnya?", a: "Ponsel sering menyimpan gambar secara menyamping ditambah flag metadata yang memberi tahu pemutar untuk memutarnya. Beberapa editor dan situs web mengabaikan flag itu. Memutar di sini menulis ulang piksel yang sebenarnya, jadi video tegak di mana saja." },
+      { q: "Apa perbedaan antara memutar 180° dan membalik?", a: "Memutar 180° membalikkan gambar dan juga menukar posisi kiri-kanan — setara dengan balik horizontal ditambah balik vertikal. Satu balik hanya mencerminkan satu sumbu." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="rotate" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -11,9 +11,22 @@
  * exactly, the remaining tools are retried with fuzzy token matching
  * (see fuzzyTokenScore) and appended after the exact hits, so a real
  * match never ranks below a guessed one.
+ *
+ * Phase P1 (measured in docs/search-quality.md): per-locale
+ * stopwords are stripped from multi-token queries so natural task
+ * phrases are judged on content words; a deterministic intent table
+ * (search-synonyms.ts) rescues task phrases whose wording the
+ * registry does not use; matching is script-folded (Latin accents,
+ * Arabic diacritics and letter variants) so "cronometro" finds
+ * "Cronómetro" and "مؤقت" finds "مؤقّت"; spaceless-script tokens
+ * (CJK, Hangul, Arabic) also match when they CONTAIN a name or
+ * keyword term, because those queries arrive as one unsegmented
+ * string; and squashed names match ("qrcode" finds
+ * "QR Code Generator").
  */
 import { lt, type LocalizedText } from "@yunedia/tool-registry";
 import type { Locale } from "@yunedia/i18n";
+import { STOPWORDS, SYNONYMS, SYNONYM_SCORE } from "./search-synonyms.js";
 
 export interface SearchableTool {
   id: string;
@@ -30,6 +43,70 @@ export function tokenize(query: string): string[] {
     .split(/[\s　]+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 0);
+}
+
+const ARABIC_RE = /[\u0600-\u06FF]/;
+const NON_LATIN_SCRIPT_RE =
+  /[\u0900-\u097F\u0400-\u04FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3]/;
+const FOLD_INTERESTING_RE =
+  /[\u0300-\u036F\u00C0-\u024F\u1E00-\u1EFF\u0622\u0623\u0625\u0629\u0649\u064B-\u0652\u0670\u0640]/;
+const SPACELESS_SCRIPT_RE =
+  /[\u0600-\u06FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3]/;
+
+/**
+ * Fold a string for comparison: strip Latin combining accents
+ * (NFD) so unaccented typing matches accented names, and normalize
+ * Arabic (tashkeel and tatweel removed, آ/أ/إ → ا, ة → ه, ى → ي)
+ * so the unvocalized spelling users type matches vocalized names.
+ * Scripts where combining marks are load-bearing (Devanagari) or
+ * irrelevant (CJK, Hangul) pass through unchanged, as does anything
+ * with nothing to fold (the common fast path).
+ */
+export function foldForMatch(text: string): string {
+  if (!FOLD_INTERESTING_RE.test(text)) return text;
+  let out = text;
+  if (ARABIC_RE.test(out)) {
+    out = out
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[\u0622\u0623\u0625]/g, "\u0627")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/\u0649/g, "\u064A");
+  }
+  if (
+    /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/.test(out) &&
+    !NON_LATIN_SCRIPT_RE.test(out)
+  ) {
+    out = out.normalize("NFD").replace(/[\u0300-\u036F]/g, "");
+  }
+  return out;
+}
+
+/**
+ * Drop per-locale function words from a multi-token query. Never
+ * empties the token list: if every token is a stopword, the
+ * original tokens are kept (the user typed nothing else).
+ */
+function stripStopwords(tokens: string[], locale: Locale): string[] {
+  if (tokens.length <= 1) return tokens;
+  const stop = new Set<string>();
+  for (const word of STOPWORDS.en) stop.add(foldForMatch(word));
+  const extra = STOPWORDS[locale];
+  if (extra) for (const word of extra) stop.add(foldForMatch(word));
+  const kept = tokens.filter((token) => !stop.has(foldForMatch(token)));
+  return kept.length > 0 ? kept : tokens;
+}
+
+/** Tool ids whose intent phrases appear in the (folded) raw query. */
+function synonymHitsFor(query: string): Map<string, number> {
+  const folded = foldForMatch(query.toLowerCase());
+  const hits = new Map<string, number>();
+  for (const entry of SYNONYMS) {
+    const matched = entry.match.some((set) =>
+      set.every((part) => folded.includes(foldForMatch(part.toLowerCase()))),
+    );
+    if (matched) hits.set(entry.tool, SYNONYM_SCORE);
+  }
+  return hits;
 }
 
 function localizedValues(text: LocalizedText | undefined): string[] {
@@ -52,27 +129,91 @@ const SCORE = {
 
 /** Best field score for one token, or -1 when the token does not match. */
 function tokenScore(tool: SearchableTool, token: string): number {
+  const t = foldForMatch(token);
+  const fields = foldedTool(tool);
   let best = -1;
-  for (const name of localizedValues(tool.name)) {
-    const n = name.toLowerCase();
-    if (n === token) return SCORE.nameExact;
-    if (n.startsWith(token)) best = Math.max(best, SCORE.namePrefix);
-    else if (n.includes(token)) best = Math.max(best, SCORE.namePart);
+  for (const n of fields.names) {
+    if (n === t) return SCORE.nameExact;
+    if (n.startsWith(t)) best = Math.max(best, SCORE.namePrefix);
+    else if (n.includes(t)) best = Math.max(best, SCORE.namePart);
   }
   const id = tool.id.toLowerCase();
-  if (id === token) best = Math.max(best, SCORE.idExact);
-  else if (id.includes(token)) best = Math.max(best, SCORE.idPart);
-  if (best < SCORE.keywords) {
-    for (const kw of localizedValues(tool.keywords)) {
-      if (kw.toLowerCase().includes(token)) {
-        best = Math.max(best, SCORE.keywords);
+  if (id === t) best = Math.max(best, SCORE.idExact);
+  else if (id.includes(t)) best = Math.max(best, SCORE.idPart);
+  // Squashed-name match: "qrcode" should find "QR Code Generator".
+  // An exact squashed equality (90) sits below a true name match
+  // (100) and above a name prefix (60); a squashed containment is a
+  // name-part match.
+  if (best < SCORE.namePart && t.length >= 4) {
+    for (const squashed of fields.squashedNames) {
+      if (squashed === t) {
+        best = Math.max(best, 90);
+        break;
+      }
+      if (squashed.includes(t)) {
+        best = Math.max(best, SCORE.namePart);
         break;
       }
     }
   }
+  // Contained-term match: spaceless-script queries arrive as one
+  // unsegmented token ("PDFを結合したい"), so the direction of the
+  // substring test flips — a name or keyword term contained IN the
+  // token counts. Restricted to CJK / Hangul / Arabic tokens of 3+
+  // characters, where containment is the natural reading; Latin
+  // tokens keep the strict direction so filler words cannot match
+  // by accident.
+  if (
+    best < SCORE.namePart &&
+    SPACELESS_SCRIPT_RE.test(t) &&
+    Array.from(t).length >= 3
+  ) {
+    // Whole-name containment first: the token IS this tool's name
+    // plus extra characters (a repeated character, a particle, a
+    // verb ending). Worth 55 — more than a name-term containment
+    // (50), which sibling tools sharing the term ("VRAM 计算器"
+    // vs "计算器") also earn.
+    let wholeNameHit = false;
+    for (const n of fields.names) {
+      if (n.length >= 2 && t.includes(n)) {
+        wholeNameHit = true;
+        break;
+      }
+    }
+    if (wholeNameHit) {
+      best = Math.max(best, 55);
+    } else {
+      for (const term of fields.nameTokens) {
+        if (term.length >= 2 && t.includes(term)) {
+          best = Math.max(best, SCORE.namePart);
+          break;
+        }
+      }
+    }
+  }
+  if (best < SCORE.keywords) {
+    for (const kw of fields.keywords) {
+      if (kw.includes(t)) {
+        best = Math.max(best, SCORE.keywords);
+        break;
+      }
+    }
+    if (
+      best < SCORE.keywords &&
+      SPACELESS_SCRIPT_RE.test(t) &&
+      Array.from(t).length >= 3
+    ) {
+      for (const term of fields.keywordTokens) {
+        if (term.length >= 2 && t.includes(term)) {
+          best = Math.max(best, SCORE.keywords);
+          break;
+        }
+      }
+    }
+  }
   if (best < SCORE.description) {
-    for (const desc of localizedValues(tool.description)) {
-      if (desc.toLowerCase().includes(token)) {
+    for (const desc of fields.descriptions) {
+      if (desc.includes(t)) {
         best = Math.max(best, SCORE.description);
         break;
       }
@@ -99,12 +240,73 @@ export function scoreTool(
   }
   // Bonus when the whole phrase appears in the current locale's name.
   if (tokens.length > 1) {
-    const phrase = tokens.join(" ");
-    if (lt(tool.name, locale).toLowerCase().includes(phrase)) {
+    const phrase = tokens.map((token) => foldForMatch(token)).join(" ");
+    if (foldForMatch(lt(tool.name, locale).toLowerCase()).includes(phrase)) {
       total += SCORE.phraseBonus;
     }
   }
   return total;
+}
+
+/* ------------------------------------------------------------------ */
+/* Folded field cache                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Per-tool folded field values, computed once and cached by object
+ * identity. Folding every localized name, keyword string and
+ * description on every token of every query was the main cost of
+ * the Phase P1 matching (see docs/search-quality.md); the search
+ * index entries are stable objects for the life of a page, so a
+ * WeakMap keyed on them pays the fold once per tool and never
+ * retains entries past the page.
+ */
+interface FoldedTool {
+  names: string[];
+  keywords: string[];
+  descriptions: string[];
+  squashedNames: string[];
+  wholeNames: string[];
+  nameTokens: string[];
+  keywordTokens: string[];
+  descriptionTokens: string[];
+}
+
+const foldedCache = new WeakMap<SearchableTool, FoldedTool>();
+
+function splitTerms(value: string): string[] {
+  return value
+    .split(FIELD_TOKEN_SPLIT)
+    .map((term) => term.trim())
+    .filter((term) => term.length > 0);
+}
+
+function foldedTool(tool: SearchableTool): FoldedTool {
+  const cached = foldedCache.get(tool);
+  if (cached) return cached;
+  const names = localizedValues(tool.name).map((value) =>
+    foldForMatch(value.toLowerCase()),
+  );
+  const keywords = localizedValues(tool.keywords).map((value) =>
+    foldForMatch(value.toLowerCase()),
+  );
+  const descriptions = localizedValues(tool.description).map((value) =>
+    foldForMatch(value.toLowerCase()),
+  );
+  const folded: FoldedTool = {
+    names,
+    keywords,
+    descriptions,
+    squashedNames: names.map((name) => name.replace(/[\s-]+/g, "")),
+    wholeNames: localizedValues(tool.name).map((value) =>
+      foldForMatch(value.toLowerCase().trim()),
+    ),
+    nameTokens: names.flatMap(splitTerms),
+    keywordTokens: keywords.flatMap(splitTerms),
+    descriptionTokens: descriptions.flatMap(splitTerms),
+  };
+  foldedCache.set(tool, folded);
+  return folded;
 }
 
 /* ------------------------------------------------------------------ */
@@ -175,17 +377,10 @@ const FIELD_TOKEN_SPLIT = /[\s\-_/,.、，・:：;；()（）[\]【】"'“”�
 
 /** Split a field value into lowercase word tokens for fuzzy matching. */
 function fieldTokens(text: string): string[] {
-  return text
-    .toLowerCase()
+  return foldForMatch(text.toLowerCase())
     .split(FIELD_TOKEN_SPLIT)
     .map((token) => token.trim())
     .filter((token) => token.length > 0);
-}
-
-function allFieldTokens(values: string[]): string[] {
-  const tokens: string[] = [];
-  for (const value of values) tokens.push(...fieldTokens(value));
-  return tokens;
 }
 
 function charLength(text: string): number {
@@ -234,16 +429,17 @@ function fuzzyFieldScore(
  * compared (the exact pass already covers substring matches).
  * Returns -1 when no field token is within the distance threshold.
  */
-function fuzzyTokenScore(tool: SearchableTool, token: string): number {
+function fuzzyTokenScore(tool: SearchableTool, rawToken: string): number {
+  const token = foldForMatch(rawToken);
   const maxDistance = fuzzyThreshold(charLength(token));
   if (maxDistance === 0) return -1;
   const tokenLength = charLength(token);
+  const fields = foldedTool(tool);
   let best = -1;
   // Whole localized names first (with the small bonus above), so a
   // tool actually called "Calculator" beats the many tools that
   // merely contain the word, e.g. "Age Calculator".
-  for (const name of localizedValues(tool.name)) {
-    const whole = name.toLowerCase().trim();
+  for (const whole of fields.wholeNames) {
     if (Math.abs(charLength(whole) - tokenLength) > maxDistance) continue;
     const distance = damerauLevenshtein(token, whole, maxDistance);
     if (distance <= maxDistance) {
@@ -255,12 +451,7 @@ function fuzzyTokenScore(tool: SearchableTool, token: string): number {
   }
   best = Math.max(
     best,
-    fuzzyFieldScore(
-      allFieldTokens(localizedValues(tool.name)),
-      token,
-      maxDistance,
-      FUZZY_SCORE.name,
-    ),
+    fuzzyFieldScore(fields.nameTokens, token, maxDistance, FUZZY_SCORE.name),
   );
   // The id is a hyphenated slug; compare the whole slug and its parts.
   best = Math.max(
@@ -276,7 +467,7 @@ function fuzzyTokenScore(tool: SearchableTool, token: string): number {
     best = Math.max(
       best,
       fuzzyFieldScore(
-        allFieldTokens(localizedValues(tool.keywords)),
+        fields.keywordTokens,
         token,
         maxDistance,
         FUZZY_SCORE.keywords,
@@ -287,7 +478,7 @@ function fuzzyTokenScore(tool: SearchableTool, token: string): number {
     best = Math.max(
       best,
       fuzzyFieldScore(
-        allFieldTokens(localizedValues(tool.description)),
+        fields.descriptionTokens,
         token,
         maxDistance,
         FUZZY_SCORE.description,
@@ -306,11 +497,17 @@ export function searchTools<T extends SearchableTool>(
   query: string,
   locale: Locale,
 ): T[] {
-  const tokens = tokenize(query);
-  if (tokens.length === 0) return tools;
+  const rawTokens = tokenize(query);
+  if (rawTokens.length === 0) return tools;
+  const tokens = stripStopwords(rawTokens, locale);
+  // Intent phrases rescue their tool even when a filler word defeats
+  // the strict token AND; a rescued score never lowers an exact one.
+  const hits = synonymHitsFor(query);
   const scored: { tool: T; score: number; index: number }[] = [];
   tools.forEach((tool, index) => {
-    const score = scoreTool(tool, tokens, locale);
+    let score = scoreTool(tool, tokens, locale);
+    const hit = hits.get(tool.id);
+    if (hit !== undefined) score = Math.max(score, hit);
     if (score >= 0) scored.push({ tool, score, index });
   });
   scored.sort((a, b) => b.score - a.score || a.index - b.index);
@@ -356,7 +553,7 @@ export function suggestTools<T extends SearchableTool>(
   tools: T[],
   limit = 3,
 ): T[] {
-  const tokens = tokenize(query);
+  const tokens = tokenize(query).map((token) => foldForMatch(token));
   if (tokens.length === 0 || limit <= 0) return [];
   const joined = tokens.join("");
   const joinedThreshold = fuzzyThreshold(charLength(joined));
@@ -367,7 +564,7 @@ export function suggestTools<T extends SearchableTool>(
     const squashedNames: string[] = [];
     for (const name of localizedValues(tool.name)) {
       for (const part of fieldTokens(name)) nameTokens.add(part);
-      squashedNames.push(name.toLowerCase().replace(/\s+/g, ""));
+      squashedNames.push(foldForMatch(name.toLowerCase()).replace(/\s+/g, ""));
     }
     let tokenBest = Number.POSITIVE_INFINITY;
     for (const token of tokens) {

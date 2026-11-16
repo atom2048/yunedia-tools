@@ -1,0 +1,195 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VideoProcessor from "../VideoProcessor";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("video-compress")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Load the processing engine (the button shows the exact download size first).",
+      "Choose a video and pick a strength: Light (CRF 24), Balanced (CRF 28), or Strong (CRF 33).",
+      "Press \"Process\" and download the compressed MP4.",
+    ],
+    notes: "Compression here means re-encoding the video with H.264 at a constant quality (CRF): the encoder spends fewer bits, so the file shrinks and some quality is permanently lost — it is not a reversible zip. The resolution and frame rate stay the same. CRF 28 is a good default for sharing; use Strong only when size matters more than detail.",
+    faq: [
+      { q: "How much smaller will my video get?", a: "It depends on the source. A high-bitrate phone recording often shrinks to a third or less at CRF 28; a video that was already compressed hard may barely change, and can occasionally grow. The result size is shown before you download." },
+      { q: "Can I undo compression later?", a: "No. Detail discarded by the encoder is gone. Keep your original file if you might need the full quality later." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "処理エンジンを読み込む（ボタンに正確なダウンロードサイズが事前に表示される）。",
+      "動画を選び、強さを選ぶ：弱（CRF 24）、中（CRF 28）、強（CRF 33）。",
+      "「処理する」を押して、圧縮されたMP4をダウンロードする。",
+    ],
+    notes: "ここでの圧縮は、H.264で一定品質（CRF）で動画を再エンコードすることを意味する。エンコーダーが使うビット数が減るためファイルは小さくなるが、画質の一部は永久に失われる。可逆なZIPとは異なる。解像度とフレームレートは変わらない。共有にはCRF 28が無難な既定値で、強はサイズが精細さより重要な場合にだけ使うこと。",
+    faq: [
+      { q: "動画はどのくらい小さくなる？", a: "元の動画による。高ビットレートのスマホ録画はCRF 28で3分の1以下になることが多い。既に強く圧縮された動画はほとんど変わらないか、まれに大きくなることもある。結果のサイズはダウンロード前に表示される。" },
+      { q: "後から圧縮を元に戻せる？", a: "戻せない。エンコーダーが捨てた精細さは失われる。後でフル画質が必要になる可能性がある場合は、元のファイルを保持すること。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Carga el motor de procesamiento (el botón muestra antes el tamaño exacto de descarga).",
+      "Elige un video y selecciona una intensidad: Ligera (CRF 24), Equilibrada (CRF 28) o Fuerte (CRF 33).",
+      "Pulsa «Procesar» y descarga el MP4 comprimido.",
+    ],
+    notes: "Comprimir aquí significa recodificar el video con H.264 a una calidad constante (CRF): el codificador gasta menos bits, así que el archivo se reduce y parte de la calidad se pierde para siempre; no es un zip reversible. La resolución y la velocidad de fotogramas se mantienen. CRF 28 es un buen valor por defecto para compartir; usa Fuerte solo cuando el tamaño importa más que el detalle.",
+    faq: [
+      { q: "¿Cuánto se reducirá mi video?", a: "Depende del origen. Una grabación de teléfono con alta tasa de bits suele reducirse a un tercio o menos con CRF 28; un video ya muy comprimido puede apenas cambiar, y ocasionalmente puede crecer. El tamaño del resultado se muestra antes de descargar." },
+      { q: "¿Puedo deshacer la compresión después?", a: "No. El detalle que descarta el codificador desaparece. Conserva el archivo original si podrías necesitar la calidad completa más adelante." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Chargez le moteur de traitement (le bouton affiche d'abord la taille exacte du téléchargement).",
+      "Choisissez une vidéo et sélectionnez une intensité : Légère (CRF 24), Équilibrée (CRF 28) ou Forte (CRF 33).",
+      "Appuyez sur « Traiter » et téléchargez le MP4 compressé.",
+    ],
+    notes: "Compresser ici signifie réencoder la vidéo en H.264 à qualité constante (CRF) : l'encodeur dépense moins de bits, donc le fichier rétrécit et une partie de la qualité est définitivement perdue — ce n'est pas un zip réversible. La résolution et la fréquence d'images restent identiques. CRF 28 est un bon réglage par défaut pour le partage ; n'utilisez Forte que lorsque la taille compte plus que le détail.",
+    faq: [
+      { q: "De combien ma vidéo va-t-elle rétrécir ?", a: "Cela dépend de la source. Un enregistrement de téléphone à haut débit passe souvent à un tiers ou moins en CRF 28 ; une vidéo déjà fortement compressée peut à peine changer, et parfois même grossir. La taille du résultat est affichée avant le téléchargement." },
+      { q: "Puis-je annuler la compression plus tard ?", a: "Non. Les détails écartés par l'encodeur sont perdus. Conservez votre fichier original si vous pourriez avoir besoin de la pleine qualité plus tard." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Laden Sie die Verarbeitungs-Engine (die Schaltfläche zeigt zuerst die genaue Downloadgröße).",
+      "Wählen Sie ein Video und eine Stärke: Leicht (CRF 24), Ausgewogen (CRF 28) oder Stark (CRF 33).",
+      "Drücken Sie „Verarbeiten“ und laden Sie das komprimierte MP4 herunter.",
+    ],
+    notes: "Komprimieren bedeutet hier, das Video mit H.264 bei konstanter Qualität (CRF) neu zu kodieren: Der Encoder verbraucht weniger Bits, sodass die Datei schrumpft und ein Teil der Qualität dauerhaft verloren geht — es ist kein umkehrbares Zip. Auflösung und Bildrate bleiben gleich. CRF 28 ist ein guter Standard zum Teilen; verwenden Sie Stark nur, wenn Größe wichtiger ist als Detail.",
+    faq: [
+      { q: "Wie viel kleiner wird mein Video?", a: "Das hängt von der Quelle ab. Eine Handyaufnahme mit hoher Bitrate schrumpft bei CRF 28 oft auf ein Drittel oder weniger; ein bereits stark komprimiertes Video ändert sich kaum und kann gelegentlich sogar wachsen. Die Ergebnisgröße wird vor dem Download angezeigt." },
+      { q: "Kann ich die Komprimierung später rückgängig machen?", a: "Nein. Details, die der Encoder verwirft, sind weg. Behalten Sie Ihre Originaldatei, wenn Sie die volle Qualität später brauchen könnten." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Carregue o mecanismo de processamento (o botão mostra primeiro o tamanho exato do download).",
+      "Escolha um vídeo e selecione uma intensidade: Leve (CRF 24), Equilibrada (CRF 28) ou Forte (CRF 33).",
+      "Pressione \"Processar\" e baixe o MP4 comprimido.",
+    ],
+    notes: "Comprimir aqui significa recodificar o vídeo com H.264 em qualidade constante (CRF): o codificador gasta menos bits, então o arquivo encolhe e parte da qualidade é perdida para sempre — não é um zip reversível. A resolução e a taxa de quadros permanecem as mesmas. CRF 28 é um bom padrão para compartilhamento; use Forte apenas quando o tamanho importa mais que o detalhe.",
+    faq: [
+      { q: "Quanto meu vídeo vai encolher?", a: "Depende da fonte. Uma gravação de celular com alta taxa de bits geralmente encolhe para um terço ou menos em CRF 28; um vídeo já muito comprimido pode quase não mudar, e ocasionalmente pode crescer. O tamanho do resultado é mostrado antes de você baixar." },
+      { q: "Posso desfazer a compressão depois?", a: "Não. O detalhe descartado pelo codificador se perde. Guarde o arquivo original se você pode precisar da qualidade total depois." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "처리 엔진을 로드하세요(버튼에 정확한 다운로드 크기가 먼저 표시됩니다).",
+      "동영상을 선택하고 강도를 고르세요: 약(CRF 24), 중(CRF 28), 강(CRF 33).",
+      "\"처리\"를 누르고 압축된 MP4를 다운로드하세요.",
+    ],
+    notes: "여기서 압축은 H.264로 일정 품질(CRF)로 동영상을 재인코딩하는 것을 의미합니다. 인코더가 더 적은 비트를 사용하므로 파일이 줄어들고 품질 일부가 영구히 손실됩니다. 되돌릴 수 있는 zip이 아닙니다. 해상도와 프레임 속도는 그대로 유지됩니다. CRF 28은 공유용으로 좋은 기본값입니다. 강은 크기보다 디테일이 덜 중요할 때만 사용하세요.",
+    faq: [
+      { q: "동영상이 얼마나 작아지나요?", a: "원본에 따라 다릅니다. 고비트레이트 휴대폰 녹화는 CRF 28에서 보통 3분의 1 이하로 줄어듭니다. 이미 강하게 압축된 동영상은 거의 변하지 않거나 가끔 커질 수도 있습니다. 결과 크기는 다운로드 전에 표시됩니다." },
+      { q: "나중에 압축을 되돌릴 수 있나요?", a: "아니요. 인코더가 버린 디테일은 사라집니다. 나중에 전체 품질이 필요할 수 있으면 원본 파일을 보관하세요." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "加载处理引擎（按钮会先显示确切的下载大小）。",
+      "选择视频并挑选强度：轻度（CRF 24）、均衡（CRF 28）或强力（CRF 33）。",
+      "按“处理”并下载压缩后的 MP4。",
+    ],
+    notes: "这里的压缩是指使用 H.264 以恒定质量（CRF）重新编码视频：编码器使用更少的比特，因此文件变小，但部分质量会永久丢失——这不是可逆的 zip。分辨率和帧率保持不变。CRF 28 是分享时不错的默认选择；只有当大小比细节更重要时才使用强力。",
+    faq: [
+      { q: "我的视频会变小多少？", a: "取决于源文件。高码率的手机录像在 CRF 28 下通常会缩小到三分之一或更小；已经过强压缩的视频可能几乎不变，偶尔还会变大。结果大小会在下载前显示。" },
+      { q: "之后可以撤销压缩吗？", a: "不可以。编码器丢弃的细节已经消失。如果以后可能需要完整质量，请保留原始文件。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "載入處理引擎（按鈕會先顯示確切的下載大小）。",
+      "選擇影片並挑選強度：輕度（CRF 24）、均衡（CRF 28）或強力（CRF 33）。",
+      "按「處理」並下載壓縮後的 MP4。",
+    ],
+    notes: "這裡的壓縮是指使用 H.264 以恆定品質（CRF）重新編碼影片：編碼器使用更少的位元，因此檔案變小，但部分品質會永久遺失——這不是可逆的 zip。解析度和影格率保持不變。CRF 28 是分享時不錯的預設選擇；只有當大小比細節更重要時才使用強力。",
+    faq: [
+      { q: "我的影片會變小多少？", a: "取決於來源檔案。高碼率的手機錄影在 CRF 28 下通常會縮小到三分之一或更小；已經過強壓縮的影片可能幾乎不變，偶爾還會變大。結果大小會在下載前顯示。" },
+      { q: "之後可以復原壓縮嗎？", a: "不可以。編碼器丟棄的細節已經消失。如果以後可能需要完整品質，請保留原始檔案。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "प्रोसेसिंग इंजन लोड करें (बटन पहले सटीक डाउनलोड आकार दिखाता है)।",
+      "वीडियो चुनें और तीव्रता चुनें: हल्का (CRF 24), संतुलित (CRF 28), या मज़बूत (CRF 33)।",
+      "\"प्रोसेस करें\" दबाएँ और संपीड़ित MP4 डाउनलोड करें।",
+    ],
+    notes: "यहाँ संपीड़न का अर्थ है वीडियो को H.264 के साथ स्थिर गुणवत्ता (CRF) पर फिर से एन्कोड करना: एन्कोडर कम बिट खर्च करता है, इसलिए फ़ाइल सिकुड़ती है और कुछ गुणवत्ता स्थायी रूप से खो जाती है — यह प्रतिवर्ती zip नहीं है। रिज़ॉल्यूशन और फ़्रेम दर समान रहती है। CRF 28 साझा करने के लिए एक अच्छा डिफ़ॉल्ट है; मज़बूत का उपयोग केवल तब करें जब आकार विवरण से अधिक मायने रखता हो।",
+    faq: [
+      { q: "मेरा वीडियो कितना छोटा होगा?", a: "यह स्रोत पर निर्भर करता है। उच्च-बिटरेट फ़ोन रिकॉर्डिंग अक्सर CRF 28 पर एक तिहाई या उससे कम हो जाती है; पहले से ही कड़ी संपीड़ित वीडियो में शायद ही कोई बदलाव हो, और कभी-कभी वह बढ़ भी सकती है। परिणाम आकार डाउनलोड से पहले दिखाया जाता है।" },
+      { q: "क्या मैं बाद में संपीड़न पूर्ववत कर सकता हूँ?", a: "नहीं। एन्कोडर द्वारा हटाया गया विवरण चला जाता है। यदि बाद में आपको पूरी गुणवत्ता की आवश्यकता हो सकती है तो अपनी मूल फ़ाइल रखें।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "حمّل محرك المعالجة (يُظهر الزر حجم التنزيل الدقيق أولًا).",
+      "اختر فيديو وحدد قوة: خفيف (CRF 24)، متوازن (CRF 28)، أو قوي (CRF 33).",
+      "اضغط «معالجة» ونزّل ملف MP4 المضغوط.",
+    ],
+    notes: "يعني الضغط هنا إعادة ترميز الفيديو بـ H.264 بجودة ثابتة (CRF): ينفق المشفّر بتات أقل، فيتقلص الملف وتُفقد بعض الجودة نهائيًا — إنه ليس ملف zip قابلًا للعكس. تبقى الدقة ومعدل الإطارات كما هما. CRF 28 إعداد افتراضي جيد للمشاركة؛ استخدم القوي فقط عندما يهم الحجم أكثر من التفاصيل.",
+    faq: [
+      { q: "إلى أي حد سيصغر الفيديو الخاص بي؟", a: "يعتمد ذلك على المصدر. غالبًا ما يتقلص تسجيل هاتف عالي معدل البت إلى الثلث أو أقل عند CRF 28؛ أما الفيديو المضغوط بشدة أصلًا فقد لا يتغير تقريبًا، وقد يكبر أحيانًا. يُعرض حجم النتيجة قبل التنزيل." },
+      { q: "هل يمكنني التراجع عن الضغط لاحقًا؟", a: "لا. التفاصيل التي يتخلص منها المشفّر تختفي. احتفظ بملفك الأصلي إذا كنت قد تحتاج إلى الجودة الكاملة لاحقًا." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Muat mesin pemrosesan (tombol menampilkan ukuran unduhan yang tepat terlebih dahulu).",
+      "Pilih video dan pilih kekuatan: Ringan (CRF 24), Seimbang (CRF 28), atau Kuat (CRF 33).",
+      "Tekan \"Proses\" dan unduh MP4 yang dikompresi.",
+    ],
+    notes: "Kompresi di sini berarti mengenkode ulang video dengan H.264 pada kualitas konstan (CRF): encoder menggunakan lebih sedikit bit, sehingga file menyusut dan sebagian kualitas hilang secara permanen — ini bukan zip yang dapat dibalik. Resolusi dan frame rate tetap sama. CRF 28 adalah default yang baik untuk berbagi; gunakan Kuat hanya ketika ukuran lebih penting daripada detail.",
+    faq: [
+      { q: "Seberapa kecil video saya akan menjadi?", a: "Tergantung pada sumbernya. Rekaman ponsel berbitrate tinggi sering menyusut menjadi sepertiga atau kurang pada CRF 28; video yang sudah dikompresi keras mungkin hampir tidak berubah, dan kadang bisa membesar. Ukuran hasil ditampilkan sebelum Anda mengunduh." },
+      { q: "Bisakah saya membatalkan kompresi nanti?", a: "Tidak. Detail yang dibuang oleh encoder hilang. Simpan file asli Anda jika Anda mungkin memerlukan kualitas penuh nanti." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VideoProcessor client:load locale={locale} kind="compress" />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>
