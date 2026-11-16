@@ -1,0 +1,82 @@
+import { test, expect } from "@playwright/test";
+
+/**
+ * Working-state persistence against the PRODUCTION URLs.
+ * Covers the Phase A guarantee: reloads and language switches must not
+ * lose the user's in-progress work, because state is saved on-device
+ * (localStorage / sessionStorage / IndexedDB) per tool.
+ */
+
+test.describe("working-state persistence", () => {
+  test("stopwatch keeps counting across a reload and a language switch", async ({ page }) => {
+    await page.goto("https://stopwatch.yunedia.com/");
+    await page.getByRole("button", { name: /start/i }).first().click();
+    await page.waitForTimeout(1500);
+    const before = await page.locator(".yt-big-display").first().textContent();
+
+    await page.reload();
+    await page.waitForTimeout(300);
+    const afterReload = await page.locator(".yt-big-display").first().textContent();
+    expect(afterReload).not.toBe(before); // still counting, not reset
+    expect(afterReload).not.toMatch(/^00:00/);
+
+    // Language switch remounts the same tool at its /ja/ URL: the run
+    // must be restored there too.
+    await page.locator(".yt-lang summary").first().click();
+    await page.locator('[data-yt-lang="ja"]').click();
+    await expect(page).toHaveURL(/stopwatch\.yunedia\.com\/ja\//);
+    await page.waitForTimeout(300);
+    const afterSwitch = await page.locator(".yt-big-display").first().textContent();
+    expect(afterSwitch).not.toMatch(/^00:00/);
+  });
+
+  test("JSON formatter input survives a reload (session state)", async ({ page }) => {
+    await page.goto("https://dev.yunedia.com/json");
+    const marker = `{"persistence":${Date.now()}}`;
+    await page.locator("#json-input").fill(marker);
+    await page.waitForTimeout(600); // debounce + flush window
+    await page.reload();
+    await expect(page.locator("#json-input")).toHaveValue(marker);
+  });
+
+  test("paint restores the canvas after a reload", async ({ page }) => {
+    await page.goto("https://paint.yunedia.com/");
+    const canvas = page.locator("canvas").first();
+    const box = await canvas.boundingBox();
+    expect(box).toBeTruthy();
+    // Draw a stroke.
+    await page.mouse.move(box!.x + 60, box!.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + 220, box!.y + 160, { steps: 12 });
+    await page.mouse.up();
+    await page.waitForTimeout(900); // debounced IndexedDB save
+
+    const countNonBlank = () =>
+      page.evaluate(() => {
+        const c = document.querySelector("canvas") as HTMLCanvasElement;
+        const ctx = c.getContext("2d")!;
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 0; i < data.length; i += 4 * 97) {
+          if (!(data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245)) n++;
+        }
+        return n;
+      });
+    expect(await countNonBlank()).toBeGreaterThan(0);
+    await page.reload();
+    await page.waitForTimeout(800); // async IndexedDB restore
+    expect(await countNonBlank()).toBeGreaterThan(0);
+  });
+
+  test("memo content persists across a reload (existing IndexedDB notes)", async ({ page }) => {
+    await page.goto("https://memo.yunedia.com/");
+    const marker = `e2e-${Date.now()}`;
+    const editor = page.locator("textarea").first();
+    await editor.click();
+    await editor.pressSequentially(marker, { delay: 10 });
+    await page.waitForTimeout(900);
+    await page.reload();
+    await page.waitForTimeout(600);
+    await expect(page.locator("body")).toContainText(marker);
+  });
+});
