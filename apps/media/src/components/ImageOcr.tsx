@@ -7,6 +7,13 @@ import { useFileDrop } from "../lib/use-file-drop";
 const STR = {
   en: {
     chooseImage: "Choose an image",
+    chooseImages: "Choose images",
+    pageN: (n: number) => `Page ${n}`,
+    removePage: "Remove",
+    downloadAll: "Download all (.txt)",
+    recognizingPage: (i: number, total: number) => `Recognizing page ${i} of ${total}…`,
+    pageError: "Recognition failed for this image.",
+    notRun: "Not recognized yet",
     language: "Recognition language",
     langEng: "English",
     langJpn: "Japanese",
@@ -25,6 +32,13 @@ const STR = {
   },
   ja: {
     chooseImage: "画像を選択",
+    chooseImages: "画像を選択",
+    pageN: (n: number) => `${n}ページ目`,
+    removePage: "削除",
+    downloadAll: "すべてを .txt でダウンロード",
+    recognizingPage: (i: number, total: number) => `${total}ページ中 ${i}ページ目を認識中…`,
+    pageError: "この画像の認識に失敗しました。",
+    notRun: "未認識",
     language: "認識言語",
     langEng: "英語",
     langJpn: "日本語",
@@ -43,6 +57,13 @@ const STR = {
   },
   es: {
     chooseImage: "Elige una imagen",
+    chooseImages: "Elige imágenes",
+    pageN: (n: number) => `Página ${n}`,
+    removePage: "Eliminar",
+    downloadAll: "Descargar todo (.txt)",
+    recognizingPage: (i: number, total: number) => `Reconociendo la página ${i} de ${total}…`,
+    pageError: "Error al reconocer esta imagen.",
+    notRun: "Aún no reconocido",
     language: "Idioma de reconocimiento",
     langEng: "Inglés",
     langJpn: "Japonés",
@@ -61,6 +82,13 @@ const STR = {
   },
   fr: {
     chooseImage: "Choisir une image",
+    chooseImages: "Choisir des images",
+    pageN: (n: number) => `Page ${n}`,
+    removePage: "Retirer",
+    downloadAll: "Tout télécharger (.txt)",
+    recognizingPage: (i: number, total: number) => `Reconnaissance de la page ${i} sur ${total}…`,
+    pageError: "Échec de la reconnaissance pour cette image.",
+    notRun: "Pas encore reconnu",
     language: "Langue de reconnaissance",
     langEng: "Anglais",
     langJpn: "Japonais",
@@ -79,6 +107,13 @@ const STR = {
   },
   de: {
     chooseImage: "Bild auswählen",
+    chooseImages: "Bilder auswählen",
+    pageN: (n: number) => `Seite ${n}`,
+    removePage: "Entfernen",
+    downloadAll: "Alle herunterladen (.txt)",
+    recognizingPage: (i: number, total: number) => `Seite ${i} von ${total} wird erkannt…`,
+    pageError: "Erkennung für dieses Bild fehlgeschlagen.",
+    notRun: "Noch nicht erkannt",
     language: "Erkennungssprache",
     langEng: "Englisch",
     langJpn: "Japanisch",
@@ -97,6 +132,13 @@ const STR = {
   },
   "pt-BR": {
     chooseImage: "Escolher uma imagem",
+    chooseImages: "Escolher imagens",
+    pageN: (n: number) => `Página ${n}`,
+    removePage: "Remover",
+    downloadAll: "Baixar tudo (.txt)",
+    recognizingPage: (i: number, total: number) => `Reconhecendo a página ${i} de ${total}…`,
+    pageError: "Falha no reconhecimento desta imagem.",
+    notRun: "Ainda não reconhecido",
     language: "Idioma de reconhecimento",
     langEng: "Inglês",
     langJpn: "Japonês",
@@ -115,6 +157,13 @@ const STR = {
   },
   ko: {
     chooseImage: "이미지 선택",
+    chooseImages: "이미지 선택",
+    pageN: (n: number) => `${n}페이지`,
+    removePage: "제거",
+    downloadAll: "모두 다운로드 (.txt)",
+    recognizingPage: (i: number, total: number) => `${total}페이지 중 ${i}페이지 인식 중…`,
+    pageError: "이 이미지의 인식에 실패했습니다.",
+    notRun: "아직 인식되지 않음",
     language: "인식 언어",
     langEng: "영어",
     langJpn: "일본어",
@@ -133,6 +182,13 @@ const STR = {
   },
   "zh-Hans": {
     chooseImage: "选择图片",
+    chooseImages: "选择图片",
+    pageN: (n: number) => `第 ${n} 页`,
+    removePage: "移除",
+    downloadAll: "下载全部 (.txt)",
+    recognizingPage: (i: number, total: number) => `正在识别第 ${i} 页，共 ${total} 页…`,
+    pageError: "此图片识别失败。",
+    notRun: "尚未识别",
     language: "识别语言",
     langEng: "英语",
     langJpn: "日语",
@@ -151,6 +207,13 @@ const STR = {
   },
   "zh-Hant": {
     chooseImage: "選擇圖片",
+    chooseImages: "選擇圖片",
+    pageN: (n: number) => `第 ${n} 頁`,
+    removePage: "移除",
+    downloadAll: "下載全部 (.txt)",
+    recognizingPage: (i: number, total: number) => `正在辨識第 ${i} 頁，共 ${total} 頁…`,
+    pageError: "此圖片辨識失敗。",
+    notRun: "尚未辨識",
     language: "辨識語言",
     langEng: "英語",
     langJpn: "日語",
@@ -169,6 +232,13 @@ const STR = {
   },
   hi: {
     chooseImage: "एक छवि चुनें",
+    chooseImages: "छवियाँ चुनें",
+    pageN: (n: number) => `पेज ${n}`,
+    removePage: "हटाएँ",
+    downloadAll: "सभी डाउनलोड करें (.txt)",
+    recognizingPage: (i: number, total: number) => `${total} में से पेज ${i} पहचाना जा रहा है…`,
+    pageError: "इस छवि की पहचान विफल रही।",
+    notRun: "अभी तक पहचाना नहीं गया",
     language: "पहचान की भाषा",
     langEng: "अंग्रेज़ी",
     langJpn: "जापानी",
@@ -187,6 +257,13 @@ const STR = {
   },
   ar: {
     chooseImage: "اختر صورة",
+    chooseImages: "اختر صورًا",
+    pageN: (n: number) => `الصفحة ${n}`,
+    removePage: "إزالة",
+    downloadAll: "تنزيل الكل (.txt)",
+    recognizingPage: (i: number, total: number) => `جارٍ التعرف على الصفحة ${i} من ${total}…`,
+    pageError: "فشل التعرف على هذه الصورة.",
+    notRun: "لم يتم التعرف بعد",
     language: "لغة التعرف",
     langEng: "الإنجليزية",
     langJpn: "اليابانية",
@@ -205,6 +282,13 @@ const STR = {
   },
   id: {
     chooseImage: "Pilih gambar",
+    chooseImages: "Pilih gambar",
+    pageN: (n: number) => `Halaman ${n}`,
+    removePage: "Hapus",
+    downloadAll: "Unduh semua (.txt)",
+    recognizingPage: (i: number, total: number) => `Mengenali halaman ${i} dari ${total}…`,
+    pageError: "Pengenalan gagal untuk gambar ini.",
+    notRun: "Belum dikenali",
     language: "Bahasa pengenalan",
     langEng: "Inggris",
     langJpn: "Jepang",
@@ -238,49 +322,92 @@ interface TesseractWorker {
   terminate: () => Promise<unknown>;
 }
 
+type OcrPage = {
+  id: number;
+  file: File;
+  previewUrl: string;
+  text: string;
+  status: "idle" | "done" | "error";
+};
+
+function downloadTextFile(text: string, name: string) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export default function ImageOcr({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
+  const [pages, setPages] = useState<OcrPage[]>([]);
   const [lang, setLang] = useState("eng");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [progress, setProgress] = useState(0);
-  const [text, setText] = useState("");
+  const [runPage, setRunPage] = useState<{ i: number; total: number } | null>(null);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
   const workerRef = useRef<TesseractWorker | null>(null);
-  // Neither the image nor the recognized text is persisted: warn before losing them.
-  useUnsavedGuard(file !== null);
+  const nextId = useRef(1);
+  const urlsRef = useRef<Set<string>>(new Set());
+  // Neither the images nor the recognized text is persisted: warn before losing them.
+  useUnsavedGuard(pages.length > 0);
 
   useEffect(() => {
     return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      for (const url of urlsRef.current) URL.revokeObjectURL(url);
       void workerRef.current?.terminate();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const pick = (f: File | undefined) => {
+  const addFiles = (files: FileList | File[]) => {
+    const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) return;
     setError("");
-    setText("");
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    if (!f) {
-      setFile(null);
-      setPreviewUrl("");
-      return;
-    }
-    setFile(f);
-    setPreviewUrl(URL.createObjectURL(f));
+    setPages((prev) => [
+      ...prev,
+      ...images.map((file) => {
+        const previewUrl = URL.createObjectURL(file);
+        urlsRef.current.add(previewUrl);
+        return {
+          id: nextId.current++,
+          file,
+          previewUrl,
+          text: "",
+          status: "idle" as const,
+        };
+      }),
+    ]);
   };
 
-  const dropProps = useFileDrop((dropped) => pick(dropped[0]));
+  const dropProps = useFileDrop((dropped) => addFiles(dropped));
+
+  const removePage = (id: number) => {
+    setPages((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target) {
+        URL.revokeObjectURL(target.previewUrl);
+        urlsRef.current.delete(target.previewUrl);
+      }
+      return prev.filter((p) => p.id !== id);
+    });
+  };
+
+  const patchPage = (id: number, patch: Partial<OcrPage>) => {
+    setPages((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  };
 
   const run = async () => {
-    if (!file) return;
+    if (busy) return;
+    // Snapshot the pending pages up front: pages added mid-run are
+    // picked up by the next run, not this one.
+    const pending = pages.filter((p) => p.status !== "done");
+    if (pending.length === 0) return;
     setBusy(true);
     setError("");
-    setText("");
     setProgress(0);
     setStatus("");
     try {
@@ -293,8 +420,19 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
       })) as unknown as TesseractWorker;
       workerRef.current = worker;
       try {
-        const result = await worker.recognize(file);
-        setText(result.data.text);
+        // One worker is reused across pages; a page that fails is
+        // marked and the remaining pages still run.
+        for (let i = 0; i < pending.length; i++) {
+          const page = pending[i];
+          setRunPage({ i: i + 1, total: pending.length });
+          setProgress(0);
+          try {
+            const result = await worker.recognize(page.file);
+            patchPage(page.id, { text: result.data.text, status: "done" });
+          } catch {
+            patchPage(page.id, { status: "error" });
+          }
+        }
       } finally {
         await worker.terminate();
         workerRef.current = null;
@@ -304,57 +442,59 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
     } finally {
       setStatus("");
       setProgress(0);
+      setRunPage(null);
       setBusy(false);
     }
   };
 
-  const copyText = async () => {
+  const copyText = async (page: OcrPage) => {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(page.text);
+      setCopiedId(page.id);
+      setTimeout(() => setCopiedId(null), 2000);
     } catch {
       /* clipboard unavailable */
     }
   };
 
-  const downloadTxt = () => {
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${file ? stripExt(file.name) : "ocr"}.txt`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  const downloadAll = () => {
+    const parts = pages
+      .filter((p) => p.text)
+      .map((p, i) => `--- ${s.pageN(i + 1)}: ${p.file.name} ---\n${p.text.replace(/\s+$/, "")}`);
+    if (parts.length === 0) return;
+    downloadTextFile(parts.join("\n\n") + "\n", `${stripExt(pages[0].file.name)}-all.txt`);
   };
+
+  const changeLang = (value: string) => {
+    setLang(value);
+    // Results in another language are stale: keep the text visible
+    // but mark finished pages pending so Run re-recognizes them.
+    setPages((prev) =>
+      prev.map((p) => (p.status === "done" ? { ...p, status: "idle" as const } : p)),
+    );
+  };
+
+  const hasPending = pages.some((p) => p.status !== "done");
+  const hasAnyText = pages.some((p) => p.text);
 
   return (
     <div>
       <div className="yt-dropzone" {...dropProps}>
         <label className="yt-label" htmlFor="ocr-input" style={{ marginTop: 0 }}>
-          {s.chooseImage}
+          {s.chooseImages}
         </label>
         <input
           id="ocr-input"
           className="yt-input"
           type="file"
           accept="image/*"
+          multiple
           onChange={(e) => {
-            pick(e.target.files?.[0]);
+            if (e.target.files) addFiles(e.target.files);
             e.target.value = "";
           }}
         />
       </div>
-      {previewUrl && (
-        <div className="yt-surface-frame" style={{ marginTop: "12px" }}>
-          <img
-            className="yt-preview-img"
-            src={previewUrl}
-            alt=""
-            style={{ maxHeight: "320px", display: "block" }}
-          />
-        </div>
-      )}
       <label className="yt-label" htmlFor="ocr-lang">
         {s.language}
       </label>
@@ -362,7 +502,7 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
         id="ocr-lang"
         className="yt-select"
         value={lang}
-        onChange={(e) => setLang(e.target.value)}
+        onChange={(e) => changeLang(e.target.value)}
       >
         <option value="eng">{s.langEng}</option>
         <option value="jpn">{s.langJpn}</option>
@@ -371,39 +511,78 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
       {error && <p className="yt-error">{error}</p>}
       {busy && (
         <div style={{ marginTop: "1rem" }}>
-          <p className="yt-muted">{status || s.working}</p>
+          <p className="yt-muted">
+            {runPage ? `${s.recognizingPage(runPage.i, runPage.total)} ` : ""}
+            {status || s.working}
+          </p>
           <div className="yt-progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
             <div style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
         </div>
       )}
       <div className="yt-toolbar" style={{ marginTop: "1rem" }}>
-        <button type="button" className="yt-btn yt-btn-primary" disabled={!file || busy} onClick={run}>
+        <button type="button" className="yt-btn yt-btn-primary" disabled={pages.length === 0 || !hasPending || busy} onClick={run}>
           {busy ? s.working : s.run}
         </button>
+        <button type="button" className="yt-btn" disabled={!hasAnyText || busy} onClick={downloadAll}>
+          {s.downloadAll}
+        </button>
       </div>
-      {text && (
-        <>
-          <label className="yt-label" htmlFor="ocr-result">
-            {s.result}
-          </label>
-          <textarea
-            id="ocr-result"
-            className="yt-textarea"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={10}
-          />
-          <div className="yt-toolbar">
-            <button type="button" className="yt-btn" onClick={copyText}>
-              {copied ? s.copied : s.copy}
-            </button>
-            <button type="button" className="yt-btn" onClick={downloadTxt}>
-              {s.downloadTxt}
-            </button>
+      {pages.map((page, index) => (
+        <section key={page.id} style={{ marginTop: "20px" }}>
+          <h3 style={{ marginBottom: "4px" }}>
+            {s.pageN(index + 1)}: {page.file.name}
+          </h3>
+          <div className="yt-surface-frame">
+            <img
+              className="yt-preview-img"
+              src={page.previewUrl}
+              alt=""
+              style={{ maxHeight: "240px", display: "block" }}
+            />
           </div>
-        </>
-      )}
+          {page.status === "error" && <p className="yt-error">{s.pageError}</p>}
+          {page.status === "done" || page.text ? (
+            <>
+              <label className="yt-label" htmlFor={`ocr-result-${page.id}`}>
+                {s.result}
+              </label>
+              <textarea
+                id={`ocr-result-${page.id}`}
+                className="yt-textarea"
+                value={page.text}
+                onChange={(e) => patchPage(page.id, { text: e.target.value })}
+                rows={8}
+              />
+              <div className="yt-toolbar">
+                <button type="button" className="yt-btn" disabled={!page.text} onClick={() => void copyText(page)}>
+                  {copiedId === page.id ? s.copied : s.copy}
+                </button>
+                <button
+                  type="button"
+                  className="yt-btn"
+                  disabled={!page.text}
+                  onClick={() => downloadTextFile(page.text, `${stripExt(page.file.name)}.txt`)}
+                >
+                  {s.downloadTxt}
+                </button>
+                <button type="button" className="yt-btn" disabled={busy} onClick={() => removePage(page.id)}>
+                  {s.removePage}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="yt-muted">{s.notRun}</p>
+              <div className="yt-toolbar">
+                <button type="button" className="yt-btn" disabled={busy} onClick={() => removePage(page.id)}>
+                  {s.removePage}
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      ))}
     </div>
   );
 }

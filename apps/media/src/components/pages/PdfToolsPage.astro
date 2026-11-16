@@ -18,7 +18,7 @@ const site = `https://${tool.subdomain}.yunedia.com`;
 const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
   "en": {
     howto: [
-      "Pick an operation from the tabs above: merge, split, rotate, extract pages, PDF to images, or images to PDF.",
+      "Pick an operation from the tabs above: merge, split, rotate, extract pages, PDF to images, images to PDF, finishing, or organize.",
       "Add your PDF or image files. For split, rotate and extract, type page ranges such as \"1-3,5\".",
       "Run the operation and download the resulting file.",
     ],
@@ -26,11 +26,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "What does the render scale mean in PDF to images?", a: "It is the zoom factor used when rasterizing each page. Higher values give sharper but larger PNG files: 2× suits print or zooming in, 1× is usually enough for on-screen checks." },
       { q: "What page size does Images to PDF produce?", a: "Each image becomes one page whose size in points equals the image's pixel dimensions." },
+      { q: "What does the Organize tab do?", a: "It shows every page as a thumbnail so you can delete pages and change their order visually, and it lets you edit the document information (title, author, subject, keywords, creator) stored in the PDF. The output is a newly built PDF with the pages in your chosen order." },
     ],
   },
   "ja": {
     howto: [
-      "上のタブから操作（結合・分割・回転・抽出・PDFを画像に・画像をPDFに）を選ぶ。",
+      "上のタブから操作（結合・分割・回転・抽出・PDFを画像に・画像をPDFに・仕上げ・ページ整理）を選ぶ。",
       "PDFまたは画像ファイルを追加する。分割・回転・抽出ではページ範囲を「1-3,5」のように指定する。",
       "実行ボタンを押すと処理が始まり、結果のファイルがダウンロードできる。",
     ],
@@ -38,11 +39,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "PDFを画像にするときのスケールとは？", a: "ページの描画倍率で、大きいほど高解像度で重いPNGになる。印刷や拡大表示には2×、画面確認には1×で十分なことが多い。" },
       { q: "画像をPDFにするとページサイズはどうなる？", a: "各画像のピクセル寸法をそのままページサイズ（ポイント）として、1画像1ページで配置する。" },
+      { q: "ページ整理タブでは何ができる？", a: "全ページをサムネイルで表示し、ページの削除や順序の入れ替えを目で見ながら行える。さらに、PDFに保存される文書情報（タイトル・作成者・件名・キーワード・作成アプリケーション）も編集できる。出力は、選んだ順序でページを並べた新しいPDFになる。" },
     ],
   },
   "es": {
     howto: [
-      "Elige una operación en las pestañas de arriba: combinar, dividir, girar, extraer páginas, PDF a imágenes o imágenes a PDF.",
+      "Elige una operación en las pestañas de arriba: combinar, dividir, girar, extraer páginas, PDF a imágenes, imágenes a PDF, acabado u organizar.",
       "Añade tus archivos PDF o de imagen. Para dividir, girar y extraer, escribe intervalos de páginas como \"1-3,5\".",
       "Ejecuta la operación y descarga el archivo resultante.",
     ],
@@ -50,11 +52,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "¿Qué significa la escala de renderizado en PDF a imágenes?", a: "Es el factor de zoom utilizado al rasterizar cada página. Los valores más altos producen archivos PNG más nítidos pero más grandes: 2× es adecuado para imprimir o ampliar, 1× suele ser suficiente para comprobar en pantalla." },
       { q: "¿Qué tamaño de página produce Imágenes a PDF?", a: "Cada imagen se convierte en una página cuyo tamaño en puntos equivale a las dimensiones en píxeles de la imagen." },
+      { q: "¿Qué hace la pestaña Organizar?", a: "Muestra cada página como una miniatura para que puedas eliminar páginas y cambiar su orden visualmente, y te permite editar la información del documento (título, autor, asunto, palabras clave, creador) guardada en el PDF. El resultado es un PDF recién construido con las páginas en el orden elegido." },
     ],
   },
   "fr": {
     howto: [
-      "Choisissez une opération dans les onglets ci-dessus : fusionner, diviser, faire pivoter, extraire des pages, PDF en images ou images en PDF.",
+      "Choisissez une opération dans les onglets ci-dessus : fusionner, diviser, faire pivoter, extraire des pages, PDF en images, images en PDF, finition ou organiser.",
       "Ajoutez vos fichiers PDF ou images. Pour diviser, faire pivoter et extraire, saisissez des plages de pages comme \"1-3,5\".",
       "Lancez l'opération et téléchargez le fichier obtenu.",
     ],
@@ -62,11 +65,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "Que signifie l'échelle de rendu dans PDF en images ?", a: "C'est le facteur de zoom utilisé lors de la rastérisation de chaque page. Des valeurs plus élevées donnent des fichiers PNG plus nets mais plus lourds : 2× convient à l'impression ou au zoom, 1× suffit généralement pour un contrôle à l'écran." },
       { q: "Quelle taille de page produit Images en PDF ?", a: "Chaque image devient une page dont la taille en points correspond aux dimensions en pixels de l'image." },
+      { q: "Que fait l'onglet Organiser ?", a: "Il affiche chaque page sous forme de vignette pour que vous puissiez supprimer des pages et modifier leur ordre visuellement, et il vous permet de modifier les informations du document (titre, auteur, sujet, mots-clés, créateur) stockées dans le PDF. Le résultat est un PDF nouvellement construit avec les pages dans l'ordre choisi." },
     ],
   },
   "de": {
     howto: [
-      "Wählen Sie oben über die Tabs einen Vorgang aus: Zusammenführen, Teilen, Drehen, Seiten extrahieren, PDF in Bilder oder Bilder in PDF.",
+      "Wählen Sie oben über die Tabs einen Vorgang aus: Zusammenführen, Teilen, Drehen, Seiten extrahieren, PDF in Bilder, Bilder in PDF, Fertigstellung oder Organisieren.",
       "Fügen Sie Ihre PDF- oder Bilddateien hinzu. Geben Sie zum Teilen, Drehen und Extrahieren Seitenbereiche wie \"1-3,5\" ein.",
       "Führen Sie den Vorgang aus und laden Sie die resultierende Datei herunter.",
     ],
@@ -74,11 +78,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "Was bedeutet der Render-Maßstab bei PDF in Bilder?", a: "Es ist der Zoomfaktor, mit dem jede Seite gerastert wird. Höhere Werte ergeben schärfere, aber größere PNG-Dateien: 2× eignet sich für Druck oder Vergrößerung, 1× reicht für die Bildschirmprüfung meist aus." },
       { q: "Welche Seitengröße erzeugt Bilder in PDF?", a: "Jedes Bild wird zu einer Seite, deren Größe in Punkt den Pixelabmessungen des Bildes entspricht." },
+      { q: "Was macht der Tab Organisieren?", a: "Er zeigt jede Seite als Miniatur, sodass Sie Seiten löschen und ihre Reihenfolge visuell ändern können, und Sie können die im PDF gespeicherten Dokumentinformationen (Titel, Autor, Betreff, Schlüsselwörter, Ersteller) bearbeiten. Das Ergebnis ist ein neu erstelltes PDF mit den Seiten in der gewählten Reihenfolge." },
     ],
   },
   "pt-BR": {
     howto: [
-      "Escolha uma operação nas abas acima: mesclar, dividir, girar, extrair páginas, PDF para imagens ou imagens para PDF.",
+      "Escolha uma operação nas abas acima: mesclar, dividir, girar, extrair páginas, PDF para imagens, imagens para PDF, acabamento ou organizar.",
       "Adicione seus arquivos PDF ou de imagem. Para dividir, girar e extrair, digite intervalos de páginas como \"1-3,5\".",
       "Execute a operação e baixe o arquivo resultante.",
     ],
@@ -86,11 +91,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "O que significa a escala de renderização em PDF para imagens?", a: "É o fator de zoom usado ao rasterizar cada página. Valores mais altos geram arquivos PNG mais nítidos, porém maiores: 2× é adequado para impressão ou ampliação, 1× geralmente é suficiente para verificação na tela." },
       { q: "Qual tamanho de página o Imagens para PDF produz?", a: "Cada imagem se torna uma página cujo tamanho em pontos é igual às dimensões em pixels da imagem." },
+      { q: "O que a guia Organizar faz?", a: "Ela mostra cada página como uma miniatura para você excluir páginas e alterar a ordem delas visualmente, e permite editar as informações do documento (título, autor, assunto, palavras-chave, criador) armazenadas no PDF. O resultado é um PDF recém-construído com as páginas na ordem escolhida." },
     ],
   },
   "ko": {
     howto: [
-      "위 탭에서 병합, 분할, 회전, 페이지 추출, PDF를 이미지로, 이미지를 PDF로 중 하나의 작업을 선택하세요.",
+      "위 탭에서 병합, 분할, 회전, 페이지 추출, PDF를 이미지로, 이미지를 PDF로, 마무리, 페이지 정리 중 하나의 작업을 선택하세요.",
       "PDF 또는 이미지 파일을 추가하세요. 분할, 회전, 추출에서는 \"1-3,5\"와 같이 페이지 범위를 입력하세요.",
       "작업을 실행하고 결과 파일을 다운로드하세요.",
     ],
@@ -98,11 +104,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "PDF를 이미지로 변환할 때 렌더링 배율이란 무엇인가요?", a: "각 페이지를 래스터화할 때 사용하는 확대 배율입니다. 값이 클수록 더 선명하지만 더 큰 PNG 파일이 됩니다. 2×는 인쇄나 확대 보기에 적합하고, 1×는 화면 확인에 보통 충분합니다." },
       { q: "이미지를 PDF로 변환하면 페이지 크기는 어떻게 되나요?", a: "각 이미지가 하나의 페이지가 되며, 포인트 단위의 페이지 크기는 이미지의 픽셀 크기와 같습니다." },
+      { q: "페이지 정리 탭은 무엇을 하나요?", a: "모든 페이지를 썸네일로 표시하여 페이지를 삭제하고 순서를 눈으로 보면서 바꿀 수 있으며, PDF에 저장된 문서 정보(제목, 작성자, 주제, 키워드, 만든 프로그램)도 편집할 수 있습니다. 결과는 선택한 순서대로 페이지가 배열된 새로 구축된 PDF입니다." },
     ],
   },
   "zh-Hans": {
     howto: [
-      "从上方标签页中选择一项操作：合并、拆分、旋转、提取页面、PDF 转图片或图片转 PDF。",
+      "从上方标签页中选择一项操作：合并、拆分、旋转、提取页面、PDF 转图片、图片转 PDF、修饰或整理页面。",
       "添加 PDF 或图片文件。拆分、旋转和提取时，请输入如 \"1-3,5\" 的页面范围。",
       "运行操作并下载生成的文件。",
     ],
@@ -110,11 +117,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "PDF 转图片中的渲染缩放是什么意思？", a: "它是栅格化每一页时使用的缩放系数。数值越大，PNG 越清晰但文件也越大：2× 适合打印或放大查看，1× 通常足以满足屏幕查看需求。" },
       { q: "图片转 PDF 生成的页面大小是多少？", a: "每张图片成为一页，其以点为单位的页面大小等于图片的像素尺寸。" },
+      { q: "“整理页面”标签页有什么作用？", a: "它将每一页显示为缩略图，让您可以直观地删除页面并调整顺序，还可以编辑 PDF 中存储的文档信息（标题、作者、主题、关键词、创建程序）。输出是按您选择的顺序排列页面的重新构建的 PDF。" },
     ],
   },
   "zh-Hant": {
     howto: [
-      "從上方分頁中選擇一項操作：合併、拆分、旋轉、擷取頁面、PDF 轉圖片或圖片轉 PDF。",
+      "從上方分頁中選擇一項操作：合併、拆分、旋轉、擷取頁面、PDF 轉圖片、圖片轉 PDF、修飾或整理頁面。",
       "加入 PDF 或圖片檔案。拆分、旋轉和擷取時，請輸入如 \"1-3,5\" 的頁面範圍。",
       "執行操作並下載產生的檔案。",
     ],
@@ -122,11 +130,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "PDF 轉圖片中的渲染縮放是什麼意思？", a: "它是點陣化每一頁時使用的縮放係數。數值越大，PNG 越清晰但檔案也越大：2× 適合列印或放大檢視，1× 通常足以滿足螢幕檢視需求。" },
       { q: "圖片轉 PDF 產生的頁面大小是多少？", a: "每張圖片成為一頁，其以點為單位的頁面大小等於圖片的像素尺寸。" },
+      { q: "「整理頁面」分頁有什麼作用？", a: "它將每一頁顯示為縮圖，讓您可以直觀地刪除頁面並調整順序，還可以編輯 PDF 中儲存的文件資訊（標題、作者、主旨、關鍵字、建立程式）。輸出是按您選擇的順序排列頁面的重新建構的 PDF。" },
     ],
   },
   "hi": {
     howto: [
-      "ऊपर दिए गए टैब से कोई ऑपरेशन चुनें: मर्ज, स्प्लिट, रोटेट, पेज निकालना, PDF से इमेज या इमेज से PDF।",
+      "ऊपर दिए गए टैब से कोई ऑपरेशन चुनें: मर्ज, स्प्लिट, रोटेट, पेज निकालना, PDF से इमेज, इमेज से PDF, फ़िनिशिंग या व्यवस्थित करें।",
       "अपनी PDF या इमेज फ़ाइलें जोड़ें। स्प्लिट, रोटेट और एक्सट्रैक्ट के लिए \"1-3,5\" जैसे पेज रेंज लिखें।",
       "ऑपरेशन चलाएँ और परिणामी फ़ाइल डाउनलोड करें।",
     ],
@@ -134,11 +143,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "PDF से इमेज में रेंडर स्केल का क्या मतलब है?", a: "यह प्रत्येक पेज को रास्टराइज़ करते समय उपयोग किया जाने वाला ज़ूम फ़ैक्टर है। अधिक मान से अधिक स्पष्ट लेकिन बड़ी PNG फ़ाइलें बनती हैं: 2× प्रिंट या ज़ूम के लिए उपयुक्त है, 1× आमतौर पर स्क्रीन पर जाँच के लिए पर्याप्त होता है।" },
       { q: "इमेज से PDF किस पेज आकार का निर्माण करता है?", a: "प्रत्येक इमेज एक पेज बन जाती है जिसका पॉइंट में आकार इमेज के पिक्सेल आयामों के बराबर होता है।" },
+      { q: "व्यवस्थित करें टैब क्या करता है?", a: "यह प्रत्येक पेज को थंबनेल के रूप में दिखाता है ताकि आप पेज हटा सकें और उनका क्रम देखकर बदल सकें, और यह आपको PDF में संग्रहीत दस्तावेज़ जानकारी (शीर्षक, लेखक, विषय, कीवर्ड, निर्माता) संपादित करने देता है। परिणाम आपके चुने क्रम में पेजों वाला एक नया बनाया गया PDF होता है।" },
     ],
   },
   "ar": {
     howto: [
-      "اختر عملية من علامات التبويب أعلاه: دمج أو تقسيم أو تدوير أو استخراج الصفحات أو تحويل PDF إلى صور أو الصور إلى PDF.",
+      "اختر عملية من علامات التبويب أعلاه: دمج أو تقسيم أو تدوير أو استخراج الصفحات أو تحويل PDF إلى صور أو الصور إلى PDF أو الإنهاء أو التنظيم.",
       "أضف ملفات PDF أو الصور. للتقسيم والتدوير والاستخراج، اكتب نطاقات الصفحات مثل \"1-3,5\".",
       "نفّذ العملية ونزّل الملف الناتج.",
     ],
@@ -146,11 +156,12 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "ماذا يعني مقياس العرض في تحويل PDF إلى صور؟", a: "هو عامل التكبير المستخدم عند تحويل كل صفحة إلى صورة نقطية. القيم الأعلى تعطي ملفات PNG أكثر وضوحًا لكن أكبر حجمًا: 2× مناسب للطباعة أو التكبير، و1× يكفي عادةً للتحقق على الشاشة." },
       { q: "ما حجم الصفحة الذي ينتجه تحويل الصور إلى PDF؟", a: "تصبح كل صورة صفحة واحدة بحجم بالنقاط يساوي أبعاد الصورة بالبكسل." },
+      { q: "ماذا تفعل علامة تبويب التنظيم؟", a: "تعرض كل صفحة كصورة مصغرة لتتمكن من حذف الصفحات وتغيير ترتيبها بصريًا، وتتيح لك تحرير معلومات المستند (العنوان، المؤلف، الموضوع، الكلمات المفتاحية، المنشئ) المخزنة في ملف PDF. النتيجة هي ملف PDF مُنشأ حديثًا بالصفحات بالترتيب الذي اخترته." },
     ],
   },
   "id": {
     howto: [
-      "Pilih operasi dari tab di atas: gabung, pisah, putar, ekstrak halaman, PDF ke gambar, atau gambar ke PDF.",
+      "Pilih operasi dari tab di atas: gabung, pisah, putar, ekstrak halaman, PDF ke gambar, gambar ke PDF, penyelesaian, atau atur halaman.",
       "Tambahkan file PDF atau gambar Anda. Untuk memisah, memutar, dan mengekstrak, ketik rentang halaman seperti \"1-3,5\".",
       "Jalankan operasi dan unduh file hasilnya.",
     ],
@@ -158,6 +169,7 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
     faq: [
       { q: "Apa arti skala render di PDF ke gambar?", a: "Itu adalah faktor zoom yang digunakan saat merasterisasi setiap halaman. Nilai yang lebih tinggi menghasilkan file PNG yang lebih tajam tetapi lebih besar: 2× cocok untuk mencetak atau memperbesar, 1× biasanya cukup untuk pemeriksaan di layar." },
       { q: "Ukuran halaman apa yang dihasilkan Gambar ke PDF?", a: "Setiap gambar menjadi satu halaman yang ukurannya dalam poin sama dengan dimensi piksel gambar." },
+      { q: "Apa fungsi tab Atur halaman?", a: "Tab ini menampilkan setiap halaman sebagai gambar mini sehingga Anda dapat menghapus halaman dan mengubah urutannya secara visual, serta memungkinkan Anda mengedit informasi dokumen (judul, penulis, subjek, kata kunci, pembuat) yang tersimpan di PDF. Hasilnya adalah PDF yang baru dibangun dengan halaman dalam urutan pilihan Anda." },
     ],
   },
 };

@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { makeDownloadProgressTracker } from "../lib/transformers";
+import { PipelineCache, RunGuard, toErrorMessage } from "../lib/model-run";
 import {
-  loadTransformers,
-  makeDownloadProgressTracker,
-  type AnyPipeline,
-} from "../lib/transformers";
-import { ModelDownloadSize, ModelEnvironment } from "./ModelEnvironment";
+  DownloadProgressBar,
+  ModelDownloadSize,
+  ModelEnvironment,
+} from "./ModelEnvironment";
 
 const MODEL_ID = "Xenova/vit-base-patch16-224";
 
@@ -209,7 +210,9 @@ interface Prediction {
   score: number;
 }
 
-let cachedPipeline: AnyPipeline | null = null;
+// Shared pipeline cache (lib/model-run): the single ViT pipeline for
+// the life of the page.
+const pipelineCache = new PipelineCache();
 
 export default function ImageClassification({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
@@ -220,9 +223,10 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
   const [error, setError] = useState<string | null>(null);
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
-  // Generation counter for cancellation: bumping it invalidates the
-  // in-flight run, whose late results are then discarded.
-  const runGenRef = useRef(0);
+  // Run guard for cancellation (lib/model-run): cancelling bumps the
+  // generation, which invalidates the in-flight run; its late results
+  // are then discarded.
+  const guardRef = useRef(new RunGuard());
 
   const onFile = (file: File | undefined) => {
     if (!file) return;
@@ -239,7 +243,7 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
   // it arrives. A downloaded model stays in the pipeline cache, so
   // the next run does not download it again.
   const cancel = () => {
-    runGenRef.current += 1;
+    guardRef.current.cancel();
     setBusy(false);
     setProgress(null);
     setStatus(s.cancelled);
@@ -250,39 +254,38 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
       setError(s.noImage);
       return;
     }
-    const gen = (runGenRef.current += 1);
-    const isCurrent = () => runGenRef.current === gen;
+    const gen = guardRef.current.begin();
+    const isCurrent = () => guardRef.current.isCurrent(gen);
     setBusy(true);
     setError(null);
     setPredictions([]);
     setProgress(null);
     try {
-      if (!cachedPipeline) {
+      if (!pipelineCache.has(MODEL_ID)) {
         setStatus(s.downloading);
-        const { pipeline } = await loadTransformers();
-        const pipe = (await pipeline("image-classification", MODEL_ID, {
-          device: "wasm",
-          dtype: "q8",
-          progress_callback: makeDownloadProgressTracker(({ percent, text }) => {
-            if (!isCurrent()) return;
-            setProgress(percent);
-            setStatus(text);
-          }),
-        })) as AnyPipeline;
-        // Cache even when this run was cancelled mid-download: the
-        // model files stay downloaded and the next run can use them.
-        cachedPipeline = pipe;
-        if (!isCurrent()) return;
       }
+      // PipelineCache caches even when this run was cancelled
+      // mid-download: the model files stay downloaded and the next
+      // run can use them; this run discards the instance via the guard.
+      const pipe = await pipelineCache.load(
+        "image-classification",
+        MODEL_ID,
+        makeDownloadProgressTracker(({ percent, text }) => {
+          if (!isCurrent()) return;
+          setProgress(percent);
+          setStatus(text);
+        }),
+      );
+      if (!isCurrent()) return;
       setProgress(null);
       setStatus(s.classifying);
-      const out = (await cachedPipeline(imageUrl, { top_k: 5 })) as Prediction[];
+      const out = (await pipe(imageUrl, { top_k: 5 })) as Prediction[];
       if (!isCurrent()) return; // cancelled while classifying: discard
       setPredictions(Array.isArray(out) ? out : []);
       setStatus("");
     } catch (e) {
       if (!isCurrent()) return;
-      setError(`${s.errorPrefix}${e instanceof Error ? e.message : String(e)}`);
+      setError(`${s.errorPrefix}${toErrorMessage(e)}`);
       setStatus("");
     } finally {
       if (isCurrent()) {
@@ -336,30 +339,7 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
           {status}
         </pre>
       )}
-      {progress !== null && (
-        <div
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          style={{
-            height: "8px",
-            borderRadius: "4px",
-            background: "var(--yt-border, #e5e7eb)",
-            overflow: "hidden",
-            marginTop: "8px",
-          }}
-        >
-          <div
-            style={{
-              height: "100%",
-              borderRadius: "4px",
-              background: "var(--yt-primary, #2563eb)",
-              width: `${progress}%`,
-            }}
-          />
-        </div>
-      )}
+      <DownloadProgressBar percent={progress} />
       {error && <p className="yt-error">{error}</p>}
       {predictions.length > 0 && (
         <div style={{ marginTop: "16px" }}>

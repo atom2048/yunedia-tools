@@ -29,62 +29,62 @@ const jsonLd = {
 
 const content = {
   en: {
-    howto: ["Write Markdown on the left and the rendered result appears on the right as you type. Headings, lists, tables, code blocks, blockquotes and other standard Markdown are supported. Copy sanitized HTML gives you the exact HTML behind the preview."],
+    howto: ["Write Markdown on the left and the rendered result appears on the right as you type. Headings, lists, tables, code blocks, blockquotes and other standard Markdown are supported. Copy sanitized HTML gives you the exact HTML behind the preview. \"Print / Save as PDF\" opens a clean print view of just the rendered content, using your browser's print-to-PDF."],
     notes: ["Everything runs in your browser. Rendering uses marked, and the generated HTML is sanitized with DOMPurify before display, so dangerous markup embedded in the Markdown is removed. Some GitHub-flavored extensions, such as footnotes, may not render exactly as on GitHub."],
     faq: [{ q: "Is my Markdown saved?", a: "No. The text is kept only in the open page and is gone when you leave." }, { q: "What happens to raw HTML in the source?", a: "It renders, but dangerous parts such as scripts and event handlers are removed by sanitization." }],
   },
   ja: {
-    howto: ["左側にMarkdownを書くと、右側にレンダリング結果がその場で表示されます。見出し、リスト、表、コードブロック、引用などの標準的なMarkdown記法に対応します。「サニタイズ済みHTMLをコピー」では、プレビューと同じ内容のHTMLを取得できます。"],
+    howto: ["左側にMarkdownを書くと、右側にレンダリング結果がその場で表示されます。見出し、リスト、表、コードブロック、引用などの標準的なMarkdown記法に対応します。「サニタイズ済みHTMLをコピー」では、プレビューと同じ内容のHTMLを取得できます。「印刷 / PDFとして保存」は、レンダリング結果だけの印刷用ビューを開き、ブラウザの印刷機能でPDF化できます。"],
     notes: ["処理はブラウザ内で完結します。レンダリングにはmarkedを使い、生成されたHTMLは表示前にDOMPurifyでサニタイズするため、Markdownに埋め込んだスクリプトなどの危険なHTMLは除去されます。脚注やタスクリストのチェックボックスなど、GitHub拡張記法の一部は再現されないことがあります。"],
     faq: [{ q: "入力したMarkdownは保存されますか？", a: "保存されません。ページを離れると入力内容は消えます。" }, { q: "生のHTMLを書くとどうなりますか？", a: "表示はされますが、スクリプトやイベントハンドラなど危険な部分はサニタイズで除去されます。" }],
   },
   es: {
-    howto: ["Escribe Markdown a la izquierda y el resultado renderizado aparece a la derecha mientras escribes. Se admiten encabezados, listas, tablas, bloques de código, citas en bloque y otro Markdown estándar. Copiar HTML saneado te da el HTML exacto detrás de la vista previa."],
+    howto: ["Escribe Markdown a la izquierda y el resultado renderizado aparece a la derecha mientras escribes. Se admiten encabezados, listas, tablas, bloques de código, citas en bloque y otro Markdown estándar. Copiar HTML saneado te da el HTML exacto detrás de la vista previa. «Imprimir / Guardar como PDF» abre una vista de impresión limpia con solo el contenido renderizado, usando la impresión a PDF de tu navegador."],
     notes: ["Todo se ejecuta en tu navegador. La renderización usa marked, y el HTML generado se sanea con DOMPurify antes de mostrarse, así que se elimina el marcado peligroso incrustado en el Markdown. Algunas extensiones de GitHub, como las notas al pie, pueden no renderizarse exactamente como en GitHub."],
     faq: [{ q: "¿Se guarda mi Markdown?", a: "No. El texto se conserva solo en la página abierta y desaparece cuando sales." }, { q: "¿Qué ocurre con el HTML sin procesar en el código fuente?", a: "Se renderiza, pero las partes peligrosas, como scripts y controladores de eventos, se eliminan mediante el saneamiento." }],
   },
   fr: {
-    howto: ["Écrivez du Markdown à gauche et le résultat rendu apparaît à droite au fur et à mesure de la saisie. Les titres, listes, tableaux, blocs de code, citations et autre Markdown standard sont pris en charge. Copier le HTML nettoyé vous donne le HTML exact derrière l'aperçu."],
+    howto: ["Écrivez du Markdown à gauche et le résultat rendu apparaît à droite au fur et à mesure de la saisie. Les titres, listes, tableaux, blocs de code, citations et autre Markdown standard sont pris en charge. Copier le HTML nettoyé vous donne le HTML exact derrière l'aperçu. « Imprimer / Enregistrer au format PDF » ouvre une vue d'impression épurée du seul contenu rendu, en utilisant l'impression PDF de votre navigateur."],
     notes: ["Tout s'exécute dans votre navigateur. Le rendu utilise marked, et le HTML généré est nettoyé avec DOMPurify avant l'affichage, donc le balisage dangereux intégré au Markdown est supprimé. Certaines extensions GitHub, comme les notes de bas de page, peuvent ne pas s'afficher exactement comme sur GitHub."],
     faq: [{ q: "Mon Markdown est-il enregistré ?", a: "Non. Le texte n'est conservé que dans la page ouverte et disparaît quand vous partez." }, { q: "Qu'arrive-t-il au HTML brut dans la source ?", a: "Il s'affiche, mais les parties dangereuses comme les scripts et les gestionnaires d'événements sont supprimées par le nettoyage." }],
   },
   de: {
-    howto: ["Schreibe links Markdown, und das gerenderte Ergebnis erscheint rechts beim Tippen. Überschriften, Listen, Tabellen, Codeblöcke, Blockzitate und weiteres Standard-Markdown werden unterstützt. „Bereinigtes HTML kopieren“ liefert dir genau das HTML hinter der Vorschau."],
+    howto: ["Schreibe links Markdown, und das gerenderte Ergebnis erscheint rechts beim Tippen. Überschriften, Listen, Tabellen, Codeblöcke, Blockzitate und weiteres Standard-Markdown werden unterstützt. „Bereinigtes HTML kopieren“ liefert dir genau das HTML hinter der Vorschau. „Drucken / Als PDF speichern“ öffnet eine saubere Druckansicht nur mit dem gerenderten Inhalt und nutzt den PDF-Druck deines Browsers."],
     notes: ["Alles läuft in deinem Browser. Das Rendern verwendet marked, und das erzeugte HTML wird vor der Anzeige mit DOMPurify bereinigt, sodass gefährliches, in das Markdown eingebettetes Markup entfernt wird. Einige GitHub-Erweiterungen, wie Fußnoten, werden möglicherweise nicht exakt wie auf GitHub gerendert."],
     faq: [{ q: "Wird mein Markdown gespeichert?", a: "Nein. Der Text wird nur in der geöffneten Seite gehalten und ist weg, wenn du sie verlässt." }, { q: "Was passiert mit rohem HTML in der Quelle?", a: "Es wird gerendert, aber gefährliche Teile wie Skripte und Event-Handler werden durch die Bereinigung entfernt." }],
   },
   "pt-BR": {
-    howto: ["Escreva Markdown à esquerda e o resultado renderizado aparece à direita enquanto você digita. Títulos, listas, tabelas, blocos de código, citações em bloco e outro Markdown padrão são compatíveis. Copiar HTML higienizado fornece o HTML exato por trás da pré-visualização."],
+    howto: ["Escreva Markdown à esquerda e o resultado renderizado aparece à direita enquanto você digita. Títulos, listas, tabelas, blocos de código, citações em bloco e outro Markdown padrão são compatíveis. Copiar HTML higienizado fornece o HTML exato por trás da pré-visualização. \"Imprimir / Salvar como PDF\" abre uma visualização de impressão limpa apenas com o conteúdo renderizado, usando a impressão em PDF do seu navegador."],
     notes: ["Tudo é executado no seu navegador. A renderização usa marked, e o HTML gerado é higienizado com DOMPurify antes da exibição, portanto marcações perigosas incorporadas no Markdown são removidas. Algumas extensões do GitHub, como notas de rodapé, podem não ser renderizadas exatamente como no GitHub."],
     faq: [{ q: "Meu Markdown é salvo?", a: "Não. O texto é mantido apenas na página aberta e desaparece quando você sai." }, { q: "O que acontece com HTML bruto no código-fonte?", a: "Ele é renderizado, mas partes perigosas, como scripts e manipuladores de eventos, são removidas pela higienização." }],
   },
   ko: {
-    howto: ["왼쪽에 Markdown을 작성하면 오른쪽에 렌더링 결과가 입력 즉시 표시됩니다. 제목, 목록, 표, 코드 블록, 인용 등 표준 Markdown을 지원합니다. '새니타이즈된 HTML 복사'를 사용하면 미리보기와 동일한 HTML을 얻을 수 있습니다."],
+    howto: ["왼쪽에 Markdown을 작성하면 오른쪽에 렌더링 결과가 입력 즉시 표시됩니다. 제목, 목록, 표, 코드 블록, 인용 등 표준 Markdown을 지원합니다. '새니타이즈된 HTML 복사'를 사용하면 미리보기와 동일한 HTML을 얻을 수 있습니다. \"인쇄 / PDF로 저장\"은 렌더링된 콘텐츠만 있는 깔끔한 인쇄 보기를 열어 브라우저의 PDF 인쇄를 사용합니다."],
     notes: ["모든 처리는 브라우저에서 실행됩니다. 렌더링에는 marked를 사용하고, 생성된 HTML은 표시 전에 DOMPurify로 새니타이즈하므로 Markdown에 포함된 스크립트 같은 위험한 HTML은 제거됩니다. 각주나 작업 목록 체크박스 등 GitHub 확장 문법 일부는 GitHub와 똑같이 재현되지 않을 수 있습니다."],
     faq: [{ q: "입력한 Markdown이 저장되나요?", a: "저장되지 않습니다. 텍스트는 열린 페이지에만 유지되며 페이지를 떠나면 사라집니다." }, { q: "원본에 raw HTML을 쓰면 어떻게 되나요?", a: "표시는 되지만 스크립트나 이벤트 핸들러 같은 위험한 부분은 새니타이즈로 제거됩니다." }],
   },
   "zh-Hans": {
-    howto: ["在左侧编写 Markdown，右侧会实时显示渲染结果。支持标题、列表、表格、代码块、引用等标准 Markdown。“复制已净化的 HTML”可获取预览背后的确切 HTML。"],
+    howto: ["在左侧编写 Markdown，右侧会实时显示渲染结果。支持标题、列表、表格、代码块、引用等标准 Markdown。“复制已净化的 HTML”可获取预览背后的确切 HTML。 “打印 / 另存为 PDF”会打开仅包含渲染内容的简洁打印视图，使用浏览器的打印为 PDF 功能。"],
     notes: ["一切都在浏览器中运行。渲染使用 marked，生成的 HTML 在显示前会用 DOMPurify 净化，因此嵌入 Markdown 中的危险标记会被删除。某些 GitHub 风格扩展（如脚注）可能无法完全按 GitHub 上的效果渲染。"],
     faq: [{ q: "我的 Markdown 会被保存吗？", a: "不会。文本仅保留在打开的页面中，离开后即消失。" }, { q: "源代码中的原始 HTML 会怎样？", a: "它会被渲染，但脚本和事件处理程序等危险部分会被净化删除。" }],
   },
   "zh-Hant": {
-    howto: ["在左側編寫 Markdown，右側會即時顯示彩現結果。支援標題、清單、表格、程式碼區塊、引用等標準 Markdown。「複製已淨化的 HTML」可取得預覽背後的確切 HTML。"],
+    howto: ["在左側編寫 Markdown，右側會即時顯示彩現結果。支援標題、清單、表格、程式碼區塊、引用等標準 Markdown。「複製已淨化的 HTML」可取得預覽背後的確切 HTML。 「列印 / 另存為 PDF」會開啟僅包含渲染內容的簡潔列印檢視，使用瀏覽器的列印為 PDF 功能。"],
     notes: ["一切都在瀏覽器中執行。彩現使用 marked，產生的 HTML 在顯示前會用 DOMPurify 淨化，因此嵌入 Markdown 中的危險標記會被刪除。某些 GitHub 風格擴充（如註腳）可能無法完全按 GitHub 上的效果彩現。"],
     faq: [{ q: "我的 Markdown 會被保存嗎？", a: "不會。文字僅保留在開啟的頁面中，離開後即消失。" }, { q: "原始碼中的原始 HTML 會怎樣？", a: "它會被彩現，但指令碼和事件處理常式等危險部分會被淨化刪除。" }],
   },
   hi: {
-    howto: ["बाईं ओर Markdown लिखें और दाईं ओर टाइप करते ही रेंडर किया गया परिणाम दिखाई देता है। शीर्षक, सूचियाँ, तालिकाएँ, कोड ब्लॉक, ब्लॉककोट और अन्य मानक Markdown समर्थित हैं। 'सैनिटाइज़ किया गया HTML कॉपी करें' आपको पूर्वावलोकन के पीछे का सटीक HTML देता है।"],
+    howto: ["बाईं ओर Markdown लिखें और दाईं ओर टाइप करते ही रेंडर किया गया परिणाम दिखाई देता है। शीर्षक, सूचियाँ, तालिकाएँ, कोड ब्लॉक, ब्लॉककोट और अन्य मानक Markdown समर्थित हैं। 'सैनिटाइज़ किया गया HTML कॉपी करें' आपको पूर्वावलोकन के पीछे का सटीक HTML देता है। \"प्रिंट करें / PDF के रूप में सहेजें\" केवल रेंडर किए गए कंटेंट का एक साफ़ प्रिंट दृश्य खोलता है, जो आपके ब्राउज़र के प्रिंट-टू-PDF का उपयोग करता है।"],
     notes: ["सब कुछ आपके ब्राउज़र में चलता है। रेंडरिंग marked का उपयोग करती है, और उत्पन्न HTML प्रदर्शन से पहले DOMPurify से सैनिटाइज़ किया जाता है, इसलिए Markdown में एम्बेड किया गया खतरनाक मार्कअप हटा दिया जाता है। GitHub-शैली के कुछ एक्सटेंशन, जैसे फ़ुटनोट, GitHub पर जैसे बिल्कुल वैसे रेंडर नहीं हो सकते।"],
     faq: [{ q: "क्या मेरा Markdown सहेजा जाता है?", a: "नहीं। पाठ केवल खुले पेज में रखा जाता है और आपके जाने पर गायब हो जाता है।" }, { q: "स्रोत में कच्चे HTML का क्या होता है?", a: "यह रेंडर होता है, लेकिन स्क्रिप्ट और इवेंट हैंडलर जैसे खतरनाक हिस्से सैनिटाइज़ेशन द्वारा हटा दिए जाते हैं।" }],
   },
   ar: {
-    howto: ["اكتب Markdown على اليسار وسيظهر الناتج المعروض على اليمين أثناء الكتابة. تُدعم العناوين والقوائم والجداول وكتل الشفرة والاقتباسات وغيرها من Markdown القياسي. يمنحك 'نسخ HTML المُطهَّر' HTML الدقيق خلف المعاينة."],
+    howto: ["اكتب Markdown على اليسار وسيظهر الناتج المعروض على اليمين أثناء الكتابة. تُدعم العناوين والقوائم والجداول وكتل الشفرة والاقتباسات وغيرها من Markdown القياسي. يمنحك 'نسخ HTML المُطهَّر' HTML الدقيق خلف المعاينة. \"طباعة / حفظ بصيغة PDF\" يفتح عرض طباعة نظيفًا للمحتوى المعروض فقط، باستخدام طباعة المتصفح إلى PDF."],
     notes: ["كل شيء يعمل في متصفحك. يستخدم العرض marked، ويُطهَّر HTML المُنشأ باستخدام DOMPurify قبل العرض، لذا يُزال الترميز الخطير المضمّن في Markdown. قد لا تُعرض بعض إضافات GitHub، مثل الحواشي، تمامًا كما على GitHub."],
     faq: [{ q: "هل يُحفظ Markdown الخاص بي؟", a: "لا. يُحتفظ بالنص فقط في الصفحة المفتوحة ويختفي عند مغادرتك." }, { q: "ماذا يحدث لـ HTML الخام في المصدر؟", a: "يُعرض، لكن الأجزاء الخطيرة مثل النصوص البرمجية ومعالجات الأحداث تُزال بالتطهير." }],
   },
   id: {
-    howto: ["Tulis Markdown di sebelah kiri dan hasil render akan muncul di sebelah kanan saat Anda mengetik. Judul, daftar, tabel, blok kode, kutipan blok, dan Markdown standar lainnya didukung. Salin HTML yang disanitasi memberi Anda HTML persis di balik pratinjau."],
+    howto: ["Tulis Markdown di sebelah kiri dan hasil render akan muncul di sebelah kanan saat Anda mengetik. Judul, daftar, tabel, blok kode, kutipan blok, dan Markdown standar lainnya didukung. Salin HTML yang disanitasi memberi Anda HTML persis di balik pratinjau. \"Cetak / Simpan sebagai PDF\" membuka tampilan cetak bersih berisi hanya konten yang dirender, menggunakan cetak-ke-PDF browser Anda."],
     notes: ["Semuanya berjalan di browser Anda. Rendering menggunakan marked, dan HTML yang dihasilkan disanitasi dengan DOMPurify sebelum ditampilkan, sehingga markup berbahaya yang disematkan di Markdown akan dihapus. Beberapa ekstensi khas GitHub, seperti catatan kaki, mungkin tidak dirender persis seperti di GitHub."],
     faq: [{ q: "Apakah Markdown saya disimpan?", a: "Tidak. Teks hanya disimpan di halaman yang terbuka dan hilang saat Anda meninggalkannya." }, { q: "Apa yang terjadi pada HTML mentah di sumber?", a: "HTML tersebut dirender, tetapi bagian berbahaya seperti skrip dan penangan peristiwa dihapus oleh sanitasi." }],
   },

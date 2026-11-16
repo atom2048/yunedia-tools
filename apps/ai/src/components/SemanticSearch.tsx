@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { makeDownloadProgressTracker } from "../lib/transformers";
+import { PipelineCache, RunGuard, toErrorMessage } from "../lib/model-run";
 import {
-  loadTransformers,
-  makeDownloadProgressTracker,
-  type AnyPipeline,
-} from "../lib/transformers";
-import { ModelDownloadSize, ModelEnvironment } from "./ModelEnvironment";
+  DownloadProgressBar,
+  ModelDownloadSize,
+  ModelEnvironment,
+} from "./ModelEnvironment";
 
 const MODEL_ID = "Xenova/all-MiniLM-L6-v2";
 
@@ -311,7 +312,9 @@ interface RankedDoc extends Doc {
   score: number;
 }
 
-let cachedExtractor: AnyPipeline | null = null;
+// Shared pipeline cache (lib/model-run): the single embedding
+// pipeline for the life of the page.
+const pipelineCache = new PipelineCache();
 
 function parseDocs(raw: string): Doc[] {
   return raw
@@ -340,9 +343,10 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<RankedDoc[]>([]);
-  // Generation counter for cancellation: bumping it invalidates the
-  // in-flight run, whose late results are then discarded.
-  const runGenRef = useRef(0);
+  // Run guard for cancellation (lib/model-run): cancelling bumps the
+  // generation, which invalidates the in-flight run; its late results
+  // are then discarded.
+  const guardRef = useRef(new RunGuard());
 
   // Cancelling during the embedding loop stops the search for real:
   // texts are embedded one at a time and the generation is checked
@@ -350,7 +354,7 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
   // during the model download discards the run; the downloaded model
   // stays in the pipeline cache for the next run.
   const cancel = () => {
-    runGenRef.current += 1;
+    guardRef.current.cancel();
     setBusy(false);
     setProgress(null);
     setStatus(s.cancelled);
@@ -366,30 +370,29 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
       setError(s.needQuery);
       return;
     }
-    const gen = (runGenRef.current += 1);
-    const isCurrent = () => runGenRef.current === gen;
+    const gen = guardRef.current.begin();
+    const isCurrent = () => guardRef.current.isCurrent(gen);
     setBusy(true);
     setError(null);
     setResults([]);
     setProgress(null);
     try {
-      if (!cachedExtractor) {
+      if (!pipelineCache.has(MODEL_ID)) {
         setStatus(s.downloading);
-        const { pipeline } = await loadTransformers();
-        const extractor = (await pipeline("feature-extraction", MODEL_ID, {
-          device: "wasm",
-          dtype: "q8",
-          progress_callback: makeDownloadProgressTracker(({ percent, text }) => {
-            if (!isCurrent()) return;
-            setProgress(percent);
-            setStatus(text);
-          }),
-        })) as AnyPipeline;
-        // Cache even when this run was cancelled mid-download: the
-        // model files stay downloaded and the next run can use them.
-        cachedExtractor = extractor;
-        if (!isCurrent()) return;
       }
+      // PipelineCache caches even when this run was cancelled
+      // mid-download: the model files stay downloaded and the next
+      // run can use them; this run discards the instance via the guard.
+      const extractor = await pipelineCache.load(
+        "feature-extraction",
+        MODEL_ID,
+        makeDownloadProgressTracker(({ percent, text }) => {
+          if (!isCurrent()) return;
+          setProgress(percent);
+          setStatus(text);
+        }),
+      );
+      if (!isCurrent()) return;
       setProgress(null);
       // Embed one text at a time (instead of one batched call) so a
       // cancel between texts stops the remaining work immediately.
@@ -400,7 +403,7 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
       for (let i = 0; i < inputs.length; i++) {
         if (!isCurrent()) return;
         setStatus(`${s.embedding} (${i + 1}/${inputs.length})`);
-        const output = await cachedExtractor(inputs[i] as string, {
+        const output = await extractor(inputs[i] as string, {
           pooling: "mean",
           normalize: true,
         });
@@ -421,7 +424,7 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
       setStatus("");
     } catch (e) {
       if (!isCurrent()) return;
-      setError(`${s.errorPrefix}${e instanceof Error ? e.message : String(e)}`);
+      setError(`${s.errorPrefix}${toErrorMessage(e)}`);
       setStatus("");
     } finally {
       if (isCurrent()) {
@@ -478,30 +481,7 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
           {status}
         </pre>
       )}
-      {progress !== null && (
-        <div
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          style={{
-            height: "8px",
-            borderRadius: "4px",
-            background: "var(--yt-border, #e5e7eb)",
-            overflow: "hidden",
-            marginTop: "8px",
-          }}
-        >
-          <div
-            style={{
-              height: "100%",
-              borderRadius: "4px",
-              background: "var(--yt-primary, #2563eb)",
-              width: `${progress}%`,
-            }}
-          />
-        </div>
-      )}
+      <DownloadProgressBar percent={progress} />
       {error && <p className="yt-error">{error}</p>}
       {results.length > 0 && (
         <div style={{ marginTop: "16px" }}>

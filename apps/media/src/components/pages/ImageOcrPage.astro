@@ -18,9 +18,9 @@ const site = `https://${tool.subdomain}.yunedia.com`;
 const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
   "en": {
     howto: [
-      "Choose an image that contains the text you want.",
+      "Choose one or more images that contain the text you want. Each image is treated as one page, and its recognized text stays attached to it.",
       "Select the recognition language: English, Japanese, or both.",
-      "Press \"Recognize text\". The first run takes a little longer while the OCR engine and language data download. You can edit the result in place, copy it, or download it as a .txt file.",
+      "Press \"Recognize text\". The first run takes a little longer while the OCR engine and language data download. Each page's result can be edited in place, copied, or downloaded as a .txt file, and all pages together can be downloaded as one .txt file with page separators.",
     ],
     notes: "Recognition runs with Tesseract.js inside a Web Worker in your browser. Your image is never uploaded to any server. One honest caveat: on the first run only, the OCR engine and the language data are downloaded from the Tesseract CDN (jsDelivr). They are cached by your browser afterwards, so later runs start fast. The recognized text never leaves this page either.",
     faq: [
@@ -30,9 +30,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "ja": {
     howto: [
-      "文字を読み取りたい画像を選ぶ。",
+      "文字を読み取りたい画像を1枚以上選ぶ。各画像は1ページとして扱われ、認識結果はその画像に紐づいたままになる。",
       "認識言語（英語 / 日本語 / 英語＋日本語）を選ぶ。",
-      "「テキストを認識」を押す。初回はOCRエンジンと言語データのダウンロードに少し時間がかかる。結果はその場で編集でき、コピーや .txt ダウンロードができる。",
+      "「テキストを認識」を押す。初回はOCRエンジンと言語データのダウンロードに少し時間がかかる。各ページの結果はその場で編集でき、ページごとのコピーや .txt ダウンロードのほか、全ページをページ区切り付きでまとめた .txt ダウンロードもできる。",
     ],
     notes: "認識処理は Tesseract.js を使い、ブラウザ内の Web Worker で実行される。画像がサーバーに送信されることは一切ない。ただし初回実行時のみ、OCRエンジン本体と言語データが Tesseract の CDN（jsDelivr）からダウンロードされる。これらはブラウザにキャッシュされ、2回目以降は高速に起動する。認識したテキストが外部に送られることもない。",
     faq: [
@@ -42,9 +42,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "es": {
     howto: [
-      "Elige una imagen que contenga el texto que quieres.",
+      "Elige una o varias imágenes que contengan el texto que quieres. Cada imagen se trata como una página y su resultado permanece junto a ella.",
       "Selecciona el idioma de reconocimiento: inglés, japonés o ambos.",
-      "Pulsa «Reconocer texto». La primera ejecución tarda un poco más mientras se descargan el motor OCR y los datos de idioma. Puedes editar el resultado en el sitio, copiarlo o descargarlo como archivo .txt.",
+      "Pulsa «Reconocer texto». La primera ejecución tarda un poco más mientras se descargan el motor OCR y los datos de idioma. El resultado de cada página se puede editar en el sitio, copiar o descargar como archivo .txt, y todas las páginas juntas se pueden descargar como un solo archivo .txt con separadores de página.",
     ],
     notes: "El reconocimiento se ejecuta con Tesseract.js dentro de un Web Worker en tu navegador. Tu imagen nunca se sube a ningún servidor. Una salvedad honesta: solo en la primera ejecución, el motor OCR y los datos de idioma se descargan desde la CDN de Tesseract (jsDelivr). Después quedan en caché en tu navegador, por lo que las siguientes ejecuciones se inician rápido. El texto reconocido tampoco sale nunca de esta página.",
     faq: [
@@ -54,9 +54,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "fr": {
     howto: [
-      "Choisissez une image contenant le texte souhaité.",
+      "Choisissez une ou plusieurs images contenant le texte souhaité. Chaque image est traitée comme une page et son résultat reste associé à celle-ci.",
       "Sélectionnez la langue de reconnaissance : anglais, japonais ou les deux.",
-      "Appuyez sur « Reconnaître le texte ». La première exécution prend un peu plus de temps pendant le téléchargement du moteur OCR et des données de langue. Vous pouvez modifier le résultat sur place, le copier ou le télécharger au format .txt.",
+      "Appuyez sur « Reconnaître le texte ». La première exécution prend un peu plus de temps pendant le téléchargement du moteur OCR et des données de langue. Le résultat de chaque page peut être modifié sur place, copié ou téléchargé au format .txt, et toutes les pages peuvent être téléchargées ensemble dans un seul fichier .txt avec des séparateurs de page.",
     ],
     notes: "La reconnaissance s'exécute avec Tesseract.js dans un Web Worker de votre navigateur. Votre image n'est jamais envoyée vers un serveur. Une réserve honnête : lors de la première exécution uniquement, le moteur OCR et les données de langue sont téléchargés depuis le CDN de Tesseract (jsDelivr). Ils sont ensuite mis en cache par votre navigateur, donc les exécutions suivantes démarrent vite. Le texte reconnu ne quitte jamais cette page non plus.",
     faq: [
@@ -66,9 +66,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "de": {
     howto: [
-      "Wählen Sie ein Bild aus, das den gewünschten Text enthält.",
+      "Wählen Sie ein oder mehrere Bilder aus, die den gewünschten Text enthalten. Jedes Bild wird als eine Seite behandelt, und sein Ergebnis bleibt bei ihm.",
       "Wählen Sie die Erkennungssprache: Englisch, Japanisch oder beides.",
-      "Drücken Sie „Text erkennen“. Der erste Lauf dauert etwas länger, während die OCR-Engine und die Sprachdaten heruntergeladen werden. Sie können das Ergebnis direkt bearbeiten, kopieren oder als .txt-Datei herunterladen.",
+      "Drücken Sie „Text erkennen“. Der erste Lauf dauert etwas länger, während die OCR-Engine und die Sprachdaten heruntergeladen werden. Das Ergebnis jeder Seite kann direkt bearbeitet, kopiert oder als .txt-Datei heruntergeladen werden, und alle Seiten zusammen können als eine .txt-Datei mit Seitentrennern heruntergeladen werden.",
     ],
     notes: "Die Erkennung läuft mit Tesseract.js in einem Web Worker in Ihrem Browser. Ihr Bild wird niemals auf einen Server hochgeladen. Ein ehrlicher Hinweis: Nur beim ersten Lauf werden die OCR-Engine und die Sprachdaten von der Tesseract CDN (jsDelivr) heruntergeladen. Sie werden danach von Ihrem Browser zwischengespeichert, sodass spätere Läufe schnell starten. Auch der erkannte Text verlässt diese Seite niemals.",
     faq: [
@@ -78,9 +78,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "pt-BR": {
     howto: [
-      "Escolha uma imagem que contenha o texto desejado.",
+      "Escolha uma ou mais imagens que contenham o texto desejado. Cada imagem é tratada como uma página e seu resultado permanece com ela.",
       "Selecione o idioma de reconhecimento: inglês, japonês ou ambos.",
-      "Pressione \"Reconhecer texto\". A primeira execução demora um pouco mais enquanto o mecanismo de OCR e os dados de idioma são baixados. Você pode editar o resultado no local, copiá-lo ou baixá-lo como arquivo .txt.",
+      "Pressione \"Reconhecer texto\". A primeira execução demora um pouco mais enquanto o mecanismo de OCR e os dados de idioma são baixados. O resultado de cada página pode ser editado no local, copiado ou baixado como arquivo .txt, e todas as páginas juntas podem ser baixadas como um único arquivo .txt com separadores de página.",
     ],
     notes: "O reconhecimento é executado com Tesseract.js dentro de um Web Worker no seu navegador. Sua imagem nunca é enviada para nenhum servidor. Uma ressalva honesta: somente na primeira execução, o mecanismo de OCR e os dados de idioma são baixados da CDN do Tesseract (jsDelivr). Depois, eles ficam em cache no seu navegador, então as execuções seguintes começam rápido. O texto reconhecido também nunca sai desta página.",
     faq: [
@@ -90,9 +90,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "ko": {
     howto: [
-      "읽고 싶은 텍스트가 포함된 이미지를 선택하세요.",
+      "읽고 싶은 텍스트가 포함된 이미지를 하나 이상 선택하세요. 각 이미지는 한 페이지로 취급되며, 결과는 해당 이미지와 함께 유지됩니다.",
       "인식 언어(영어, 일본어 또는 둘 다)를 선택하세요.",
-      "\"텍스트 인식\"을 누르세요. 첫 실행 시 OCR 엔진과 언어 데이터를 다운로드하느라 조금 더 걸립니다. 결과는 그 자리에서 편집하거나 복사하거나 .txt 파일로 다운로드할 수 있습니다.",
+      "\"텍스트 인식\"을 누르세요. 첫 실행 시 OCR 엔진과 언어 데이터를 다운로드하느라 조금 더 걸립니다. 각 페이지의 결과는 그 자리에서 편집하거나, 복사하거나, .txt 파일로 다운로드할 수 있으며, 모든 페이지를 페이지 구분자가 포함된 하나의 .txt 파일로 함께 다운로드할 수도 있습니다.",
     ],
     notes: "인식은 브라우저 내 Web Worker에서 Tesseract.js로 실행됩니다. 이미지가 서버에 업로드되는 일은 절대 없습니다. 한 가지 솔직한 주의사항: 첫 실행 시에만 OCR 엔진과 언어 데이터가 Tesseract CDN(jsDelivr)에서 다운로드됩니다. 이후에는 브라우저에 캐시되어 다음 실행부터 빠르게 시작합니다. 인식된 텍스트도 이 페이지를 벗어나지 않습니다.",
     faq: [
@@ -102,9 +102,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "zh-Hans": {
     howto: [
-      "选择一张包含所需文字的图片。",
+      "选择一张或多张包含所需文字的图片。每张图片视为一页，其结果与该图片保持对应。",
       "选择识别语言：英语、日语或两者。",
-      "点击“识别文字”。首次运行时需要下载 OCR 引擎和语言数据，会稍慢一些。您可以就地编辑结果、复制它，或将其下载为 .txt 文件。",
+      "点击“识别文字”。首次运行时需要下载 OCR 引擎和语言数据，会稍慢一些。每页的结果都可以就地编辑、复制或下载为 .txt 文件，所有页面也可以合并下载为一个带分页分隔符的 .txt 文件。",
     ],
     notes: "识别在浏览器内的 Web Worker 中使用 Tesseract.js 运行。您的图片绝不会上传到任何服务器。一个诚实的说明：仅在首次运行时，OCR 引擎和语言数据会从 Tesseract CDN（jsDelivr）下载。之后它们会被浏览器缓存，因此后续运行启动很快。识别出的文字也不会离开此页面。",
     faq: [
@@ -114,9 +114,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "zh-Hant": {
     howto: [
-      "選擇一張包含所需文字的圖片。",
+      "選擇一張或多張包含所需文字的圖片。每張圖片視為一頁，其結果與該圖片保持對應。",
       "選擇辨識語言：英語、日語或兩者。",
-      "按下「辨識文字」。首次執行時需要下載 OCR 引擎和語言資料，會稍慢一些。您可以就地編輯結果、複製它，或將其下載為 .txt 檔案。",
+      "按下「辨識文字」。首次執行時需要下載 OCR 引擎和語言資料，會稍慢一些。每頁的結果都可以就地編輯、複製或下載為 .txt 檔案，所有頁面也可以合併下載為一個帶分頁分隔符的 .txt 檔案。",
     ],
     notes: "辨識在瀏覽器內的 Web Worker 中使用 Tesseract.js 執行。您的圖片絕不會上傳到任何伺服器。一個誠實的說明：僅在首次執行時，OCR 引擎和語言資料會從 Tesseract CDN（jsDelivr）下載。之後它們會被瀏覽器快取，因此後續執行啟動很快。辨識出的文字也不會離開此頁面。",
     faq: [
@@ -126,9 +126,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "hi": {
     howto: [
-      "ऐसी इमेज चुनें जिसमें वह टेक्स्ट हो जो आप चाहते हैं।",
+      "ऐसी एक या अधिक इमेज चुनें जिनमें वह टेक्स्ट हो जो आप चाहते हैं। प्रत्येक इमेज को एक पेज माना जाता है और उसका परिणाम उसी के साथ रहता है।",
       "पहचान भाषा चुनें: अंग्रेज़ी, जापानी या दोनों।",
-      "\"टेक्स्ट पहचानें\" दबाएँ। पहली बार चलाने में थोड़ा अधिक समय लगता है क्योंकि OCR इंजन और भाषा डेटा डाउनलोड होता है। आप परिणाम को वहीं संपादित कर सकते हैं, कॉपी कर सकते हैं या .txt फ़ाइल के रूप में डाउनलोड कर सकते हैं।",
+      "\"टेक्स्ट पहचानें\" दबाएँ। पहली बार चलाने में OCR इंजन और भाषा डेटा डाउनलोड होने के कारण थोड़ा अधिक समय लगता है। प्रत्येक पेज का परिणाम उसी स्थान पर संपादित किया जा सकता है, कॉपी किया जा सकता है या .txt फ़ाइल के रूप में डाउनलोड किया जा सकता है, और सभी पेजों को पेज विभाजकों के साथ एक ही .txt फ़ाइल के रूप में एक साथ डाउनलोड किया जा सकता है।",
     ],
     notes: "पहचान आपके ब्राउज़र में एक Web Worker के अंदर Tesseract.js से चलती है। आपकी इमेज कभी किसी सर्वर पर अपलोड नहीं होती। एक ईमानदार चेतावनी: केवल पहली बार चलाने पर OCR इंजन और भाषा डेटा Tesseract CDN (jsDelivr) से डाउनलोड होते हैं। इसके बाद वे आपके ब्राउज़र द्वारा कैश कर लिए जाते हैं, इसलिए बाद की बार तेज़ी से शुरू होती है। पहचाना गया टेक्स्ट भी इस पेज से बाहर कभी नहीं जाता।",
     faq: [
@@ -138,9 +138,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "ar": {
     howto: [
-      "اختر صورة تحتوي على النص الذي تريده.",
+      "اختر صورة واحدة أو أكثر تحتوي على النص الذي تريده. تُعامل كل صورة كصفحة واحدة، ويبقى ناتجها مرتبطًا بها.",
       "حدد لغة التعرف: الإنجليزية أو اليابانية أو كليهما.",
-      "اضغط على \"التعرف على النص\". تستغرق المرة الأولى وقتًا أطول قليلًا أثناء تنزيل محرك OCR وبيانات اللغة. يمكنك تحرير النتيجة في مكانها أو نسخها أو تنزيلها كملف .txt.",
+      "اضغط على \"التعرف على النص\". تستغرق المرة الأولى وقتًا أطول قليلاً أثناء تنزيل محرك OCR وبيانات اللغة. يمكن تحرير نتيجة كل صفحة في مكانها أو نسخها أو تنزيلها كملف .txt، ويمكن تنزيل جميع الصفحات معًا كملف .txt واحد مع فواصل بين الصفحات.",
     ],
     notes: "يعمل التعرف باستخدام Tesseract.js داخل Web Worker في متصفحك. لا تُرفع صورتك أبدًا إلى أي خادم. تنبيه صادق واحد: في المرة الأولى فقط، يتم تنزيل محرك OCR وبيانات اللغة من CDN الخاص بـ Tesseract (jsDelivr). يتم تخزينها مؤقتًا في متصفحك بعد ذلك، لذا تبدأ المرات اللاحقة بسرعة. النص المتعرف عليه أيضًا لا يغادر هذه الصفحة أبدًا.",
     faq: [
@@ -150,9 +150,9 @@ const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string
   },
   "id": {
     howto: [
-      "Pilih gambar yang berisi teks yang Anda inginkan.",
+      "Pilih satu atau beberapa gambar yang berisi teks yang Anda inginkan. Setiap gambar diperlakukan sebagai satu halaman, dan hasilnya tetap terkait dengan gambar tersebut.",
       "Pilih bahasa pengenalan: Inggris, Jepang, atau keduanya.",
-      "Tekan \"Kenali teks\". Proses pertama memakan waktu sedikit lebih lama saat mesin OCR dan data bahasa diunduh. Anda dapat mengedit hasilnya di tempat, menyalinnya, atau mengunduhnya sebagai file .txt.",
+      "Tekan \"Kenali teks\". Proses pertama memakan waktu sedikit lebih lama saat mesin OCR dan data bahasa diunduh. Hasil setiap halaman dapat diedit di tempat, disalin, atau diunduh sebagai file .txt, dan semua halaman dapat diunduh bersama sebagai satu file .txt dengan pemisah halaman.",
     ],
     notes: "Pengenalan berjalan dengan Tesseract.js di dalam Web Worker di browser Anda. Gambar Anda tidak pernah diunggah ke server mana pun. Satu catatan jujur: hanya pada proses pertama, mesin OCR dan data bahasa diunduh dari CDN Tesseract (jsDelivr). Setelah itu, keduanya disimpan dalam cache oleh browser Anda, sehingga proses berikutnya dimulai dengan cepat. Teks yang dikenali juga tidak pernah meninggalkan halaman ini.",
     faq: [

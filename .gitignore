@@ -10,3 +10,13 @@ apps/dev/public/speed-payload.bin
 
 test-results/
 playwright-report/
+
+# visual regression baselines are machine-specific (font stack and
+# renderer); regenerate locally with scripts/visual-regression.mjs --update
+tests/visual-baselines/
+
+__pycache__/
+*.pyc
+
+# self-hosted ffmpeg.wasm engine assets (regenerate: pnpm --filter @yunedia/app-video build)
+apps/video/public/ffmpeg/

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import CopyButton from "./CopyButton";
 
 const EN_STOPWORDS = new Set(
   "a an the and or but if then else of at by for with about into through after over between out against during without before under around among is am are was were be been being have has had do does did will would shall should can could may might must i you he she it we they me him her us them my your his its our their this that these those as from in on to not no so than too very".split(
@@ -349,6 +350,9 @@ export default function Summarize({ locale }: { locale: Locale }) {
             <p className="yt-muted">
               {s.stats(beforeChars, afterChars, result.length)} / {totalSentences}
             </p>
+            <div className="yt-row" style={{ marginTop: "8px" }}>
+              <CopyButton locale={locale} text={summaryText} />
+            </div>
           </div>
         ))}
     </div>

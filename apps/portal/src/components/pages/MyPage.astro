@@ -1,0 +1,57 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import MyYunedia from "../MyYunedia";
+import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
+import { createTranslator, localePath, type Locale } from "@yunedia/i18n";
+import { pick, myYunediaContent } from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(myYunediaContent, locale);
+
+const otherSites = content.otherSites.flatMap((entry) => {
+  const tool = getTool(entry.toolId);
+  if (!tool) return [];
+  return [{ name: lt(tool.name, locale), url: toolUrl(tool, locale), note: entry.note }];
+});
+---
+
+<BaseLayout
+  title={`${t("legal.my.title")} — ${t("site.name")}`}
+  description={content.description}
+  locale={locale}
+  path="/my"
+  site={site}
+>
+  <section class="yt-section">
+    <h1>{t("legal.my.title")}</h1>
+    {content.intro.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
+
+  <MyYunedia client:load strings={content} locale={locale} />
+
+  <section class="yt-section">
+    <h2>{content.otherSitesHeading}</h2>
+    <p>{content.otherSitesIntro}</p>
+    <ul>
+      {
+        otherSites.map((entry) => (
+          <li>
+            <a href={entry.url}>{entry.name}</a>
+            {" — "}
+            {entry.note}
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      <a href={localePath(locale, "/privacy-data")}>{content.privacyDataLabel}</a>
+    </p>
+  </section>
+</BaseLayout>

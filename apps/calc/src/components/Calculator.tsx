@@ -476,6 +476,7 @@ export default function Calculator({ locale }: { locale: Locale }) {
         ref={panelRef}
         tabIndex={0}
         onKeyDown={onKeyDown}
+        role="group"
         aria-label={s.display}
         style={{ outlineOffset: "4px" }}
       >

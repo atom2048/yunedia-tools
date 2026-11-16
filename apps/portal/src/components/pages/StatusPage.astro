@@ -45,6 +45,20 @@ const blockedItems = health.blocked.map((entry) => {
     unblock: entry.unblock,
   };
 });
+
+const siteRows = Object.entries(health.publishedUrls.bySite).map(
+  ([site, count]) => ({ site, count }),
+);
+
+const quality = health.quality;
+const pct = (n: number, d: number) => `${((n / d) * 100).toFixed(1)}%`;
+const a11yRunText = quality.accessibility
+  ? new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "UTC",
+    }).format(new Date(quality.accessibility.runAt))
+  : null;
 ---
 
 <BaseLayout
@@ -109,6 +123,118 @@ const blockedItems = health.blocked.map((entry) => {
               <td>{nf.format(row.count)}</td>
             </tr>
           ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.urlsHeading}</h2>
+    <p>{content.urlsNote}</p>
+    <table class="yt-table">
+      <thead>
+        <tr>
+          <th>{content.siteColumn}</th>
+          <th>{content.countColumn}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          siteRows.map((row) => (
+            <tr>
+              <td>{row.site}</td>
+              <td>{nf.format(row.count)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.qualityHeading}</h2>
+    <p>{content.qualityNote}</p>
+    <table class="yt-table">
+      <tbody>
+        {
+          quality.searchQuality && (
+            <>
+              <tr>
+                <th scope="row">{content.searchCasesLabel}</th>
+                <td>{nf.format(quality.searchQuality.cases)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{content.searchTop1Label}</th>
+                <td>{pct(quality.searchQuality.top1, quality.searchQuality.cases)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{content.searchTop3Label}</th>
+                <td>{pct(quality.searchQuality.top3, quality.searchQuality.cases)}</td>
+              </tr>
+            </>
+          )
+        }
+        {
+          quality.i18nParity && (
+            <>
+              <tr>
+                <th scope="row">{content.i18nDictsLabel}</th>
+                <td>{nf.format(quality.i18nParity.dictionariesChecked)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{content.i18nProblemsLabel}</th>
+                <td>{nf.format(quality.i18nParity.problems)}</td>
+              </tr>
+            </>
+          )
+        }
+        {
+          quality.accessibility && (
+            <>
+              <tr>
+                <th scope="row">{content.a11yPagesLabel}</th>
+                <td>{nf.format(quality.accessibility.checks)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{content.a11yViolationsLabel}</th>
+                <td>{nf.format(quality.accessibility.violationNodes)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{content.a11yRunLabel}</th>
+                <td>
+                  <time datetime={quality.accessibility.runAt}>{a11yRunText} UTC</time>
+                </td>
+              </tr>
+            </>
+          )
+        }
+        {
+          health.contract && (
+            <>
+              <tr>
+                <th scope="row">{content.contractIoLabel}</th>
+                <td>
+                  {nf.format(health.contract.ioDeclared)} / {nf.format(health.contract.ioExpected)}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">{content.contractSpecLabel}</th>
+                <td>
+                  {nf.format(health.contract.specDocsPresent)} / {nf.format(health.contract.specDocsRequired)}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">{content.contractFaqLabel}</th>
+                <td>
+                  {nf.format(health.contract.faqPresent)} / {nf.format(health.contract.faqDeployed)}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">{content.contractOfflineLabel}</th>
+                <td>{nf.format(health.contract.offlineCapable)}</td>
+              </tr>
+            </>
+          )
         }
       </tbody>
     </table>

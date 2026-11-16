@@ -11,6 +11,16 @@ import {
 import { useUnsavedGuard } from "../lib/unsaved-guard";
 import { useFileDrop } from "../lib/use-file-drop";
 import { buildZip } from "../lib/zip";
+import {
+  EMPTY_METADATA,
+  deletePageAt,
+  initialPageOrder,
+  movePage,
+  splitKeywords,
+  validatePageOrder,
+  type PdfMetadata,
+} from "../lib/pdf-pages";
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 type NumStyle = "plain" | "slash" | "page" | "pageOf";
@@ -72,6 +82,25 @@ const STR = {
     rangeError: (msg: string) => `Invalid page range: ${msg}`,
     genericError: "Something went wrong while processing the file.",
     tabFinishing: "Finishing",
+    tabOrganize: "Organize",
+    organizeNote: "Reorder the pages, delete pages you do not need, and edit the document information (metadata). The result is a newly built PDF, so form field values and some annotations may not carry over.",
+    metadataHeading: "Document information",
+    metaTitle: "Title",
+    metaAuthor: "Author",
+    metaSubject: "Subject",
+    metaKeywords: "Keywords",
+    metaCreator: "Creator",
+    metaKeywordsHint: "Separate keywords with commas.",
+    pagesHeading: "Pages",
+    deletePage: "Delete page",
+    moveEarlier: "Move earlier",
+    moveLater: "Move later",
+    resetPages: "Reset pages",
+    organizeDownload: "Save and download",
+    organizeDone: (n: number, name: string, size: string) =>
+      `Created ${name} with ${n} page${n === 1 ? "" : "s"} (${size}).`,
+    thumbsCapped: (n: number) =>
+      `Thumbnails are rendered for the first ${n} pages only; the remaining pages appear as placeholders but can still be moved or deleted.`,
     finishingNote: "Page numbers and the watermark are drawn with a standard Latin font (Helvetica), so in this version the watermark text can only contain Latin characters.",
     pageNumbers: "Add page numbers",
     position: "Position",
@@ -164,6 +193,25 @@ const STR = {
     rangeError: (msg: string) => `ページ範囲が正しくありません： ${msg}`,
     genericError: "ファイルの処理中に問題が発生しました。",
     tabFinishing: "仕上げ",
+    tabOrganize: "ページ整理",
+    organizeNote: "ページの並べ替え、不要なページの削除、文書情報（メタデータ）の編集ができる。結果は新しく構築されたPDFになるため、フォーム入力値や一部の注釈は引き継がれない場合がある。",
+    metadataHeading: "文書情報",
+    metaTitle: "タイトル",
+    metaAuthor: "作成者",
+    metaSubject: "件名",
+    metaKeywords: "キーワード",
+    metaCreator: "作成アプリケーション",
+    metaKeywordsHint: "キーワードはカンマで区切る。",
+    pagesHeading: "ページ",
+    deletePage: "ページを削除",
+    moveEarlier: "前へ移動",
+    moveLater: "後へ移動",
+    resetPages: "ページをリセット",
+    organizeDownload: "保存してダウンロード",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name}を作成した（${n}ページ、${size}）。`,
+    thumbsCapped: (n: number) =>
+      `サムネイルは最初の${n}ページ分のみ描画される。残りのページはプレースホルダー表示になるが、移動や削除はできる。`,
     finishingNote: "ページ番号と透かしは標準ラテンフォント（Helvetica）で描画します。そのため、このバージョンでは透かし文字にはラテン文字のみ使用できます。",
     pageNumbers: "ページ番号を追加",
     position: "位置",
@@ -255,6 +303,25 @@ const STR = {
     rangeError: (msg: string) => `Rango de páginas no válido: ${msg}`,
     genericError: "Algo salió mal al procesar el archivo.",
     tabFinishing: "Acabado",
+    tabOrganize: "Organizar",
+    organizeNote: "Reordena las páginas, elimina las que no necesites y edita la información del documento (metadatos). El resultado es un PDF recién construido, por lo que los valores de los campos de formulario y algunas anotaciones podrían no transferirse.",
+    metadataHeading: "Información del documento",
+    metaTitle: "Título",
+    metaAuthor: "Autor",
+    metaSubject: "Asunto",
+    metaKeywords: "Palabras clave",
+    metaCreator: "Creador",
+    metaKeywordsHint: "Separa las palabras clave con comas.",
+    pagesHeading: "Páginas",
+    deletePage: "Eliminar página",
+    moveEarlier: "Mover antes",
+    moveLater: "Mover después",
+    resetPages: "Restablecer páginas",
+    organizeDownload: "Guardar y descargar",
+    organizeDone: (n: number, name: string, size: string) =>
+      `Se creó ${name} con ${n} página${n === 1 ? "" : "s"} (${size}).`,
+    thumbsCapped: (n: number) =>
+      `Las miniaturas se renderizan solo para las primeras ${n} páginas; el resto aparece como marcadores, pero aún se puede mover o eliminar.`,
     finishingNote: "Los números de página y la marca de agua se dibujan con una fuente latina estándar (Helvetica), por lo que en esta versión el texto de la marca de agua solo puede contener caracteres latinos.",
     pageNumbers: "Añadir números de página",
     position: "Posición",
@@ -347,6 +414,25 @@ const STR = {
     rangeError: (msg: string) => `Plage de pages invalide : ${msg}`,
     genericError: "Une erreur s'est produite lors du traitement du fichier.",
     tabFinishing: "Finition",
+    tabOrganize: "Organiser",
+    organizeNote: "Réorganisez les pages, supprimez celles dont vous n'avez pas besoin et modifiez les informations du document (métadonnées). Le résultat est un PDF nouvellement construit : les valeurs des champs de formulaire et certaines annotations peuvent donc ne pas être reprises.",
+    metadataHeading: "Informations du document",
+    metaTitle: "Titre",
+    metaAuthor: "Auteur",
+    metaSubject: "Sujet",
+    metaKeywords: "Mots-clés",
+    metaCreator: "Créateur",
+    metaKeywordsHint: "Séparez les mots-clés par des virgules.",
+    pagesHeading: "Pages",
+    deletePage: "Supprimer la page",
+    moveEarlier: "Déplacer avant",
+    moveLater: "Déplacer après",
+    resetPages: "Réinitialiser les pages",
+    organizeDownload: "Enregistrer et télécharger",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name} créé avec ${n} page${n === 1 ? "" : "s"} (${size}).`,
+    thumbsCapped: (n: number) =>
+      `Les vignettes ne sont rendues que pour les ${n} premières pages ; les autres apparaissent comme des espaces réservés, mais peuvent toujours être déplacées ou supprimées.`,
     finishingNote: "Les numéros de page et le filigrane sont dessinés avec une police latine standard (Helvetica) ; dans cette version, le texte du filigrane ne peut donc contenir que des caractères latins.",
     pageNumbers: "Ajouter les numéros de page",
     position: "Position",
@@ -439,6 +525,25 @@ const STR = {
     rangeError: (msg: string) => `Ungültiger Seitenbereich: ${msg}`,
     genericError: "Bei der Verarbeitung der Datei ist ein Fehler aufgetreten.",
     tabFinishing: "Fertigstellung",
+    tabOrganize: "Organisieren",
+    organizeNote: "Ordnen Sie die Seiten neu, löschen Sie nicht benötigte Seiten und bearbeiten Sie die Dokumentinformationen (Metadaten). Das Ergebnis ist ein neu erstelltes PDF, sodass Formularfeldwerte und einige Anmerkungen möglicherweise nicht übernommen werden.",
+    metadataHeading: "Dokumentinformationen",
+    metaTitle: "Titel",
+    metaAuthor: "Autor",
+    metaSubject: "Betreff",
+    metaKeywords: "Schlüsselwörter",
+    metaCreator: "Ersteller",
+    metaKeywordsHint: "Schlüsselwörter mit Kommas trennen.",
+    pagesHeading: "Seiten",
+    deletePage: "Seite löschen",
+    moveEarlier: "Nach vorne verschieben",
+    moveLater: "Nach hinten verschieben",
+    resetPages: "Seiten zurücksetzen",
+    organizeDownload: "Speichern und herunterladen",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name} mit ${n} Seite${n === 1 ? "" : "n"} erstellt (${size}).`,
+    thumbsCapped: (n: number) =>
+      `Miniaturen werden nur für die ersten ${n} Seiten gerendert; die übrigen erscheinen als Platzhalter, können aber weiterhin verschoben oder gelöscht werden.`,
     finishingNote: "Seitenzahlen und Wasserzeichen werden mit einer lateinischen Standardschrift (Helvetica) gezeichnet. Der Wasserzeichentext kann in dieser Version daher nur lateinische Zeichen enthalten.",
     pageNumbers: "Seitenzahlen hinzufügen",
     position: "Position",
@@ -530,6 +635,25 @@ const STR = {
     rangeError: (msg: string) => `Intervalo de páginas inválido: ${msg}`,
     genericError: "Algo deu errado ao processar o arquivo.",
     tabFinishing: "Acabamento",
+    tabOrganize: "Organizar",
+    organizeNote: "Reordene as páginas, exclua as que não precisa e edite as informações do documento (metadados). O resultado é um PDF recém-construído, portanto os valores dos campos de formulário e algumas anotações podem não ser transferidos.",
+    metadataHeading: "Informações do documento",
+    metaTitle: "Título",
+    metaAuthor: "Autor",
+    metaSubject: "Assunto",
+    metaKeywords: "Palavras-chave",
+    metaCreator: "Criador",
+    metaKeywordsHint: "Separe as palavras-chave com vírgulas.",
+    pagesHeading: "Páginas",
+    deletePage: "Excluir página",
+    moveEarlier: "Mover para antes",
+    moveLater: "Mover para depois",
+    resetPages: "Redefinir páginas",
+    organizeDownload: "Salvar e baixar",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name} criado com ${n} página${n === 1 ? "" : "s"} (${size}).`,
+    thumbsCapped: (n: number) =>
+      `As miniaturas são renderizadas apenas para as primeiras ${n} páginas; as demais aparecem como espaços reservados, mas ainda podem ser movidas ou excluídas.`,
     finishingNote: "Os números de página e a marca d'água são desenhados com uma fonte latina padrão (Helvetica), portanto, nesta versão, o texto da marca d'água só pode conter caracteres latinos.",
     pageNumbers: "Adicionar números de página",
     position: "Posição",
@@ -622,6 +746,25 @@ const STR = {
     rangeError: (msg: string) => `잘못된 페이지 범위: ${msg}`,
     genericError: "파일을 처리하는 중 문제가 발생했습니다.",
     tabFinishing: "마무리",
+    tabOrganize: "페이지 정리",
+    organizeNote: "페이지를 재정렬하고, 필요 없는 페이지를 삭제하고, 문서 정보(메타데이터)를 편집하세요. 결과는 새로 구축된 PDF이므로 양식 필드 값과 일부 주석이 반영되지 않을 수 있습니다.",
+    metadataHeading: "문서 정보",
+    metaTitle: "제목",
+    metaAuthor: "작성자",
+    metaSubject: "주제",
+    metaKeywords: "키워드",
+    metaCreator: "만든 프로그램",
+    metaKeywordsHint: "키워드는 쉼표로 구분하세요.",
+    pagesHeading: "페이지",
+    deletePage: "페이지 삭제",
+    moveEarlier: "앞으로 이동",
+    moveLater: "뒤로 이동",
+    resetPages: "페이지 초기화",
+    organizeDownload: "저장하고 다운로드",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name}을(를) 만들었습니다(${n}페이지, ${size}).`,
+    thumbsCapped: (n: number) =>
+      `썸네일은 처음 ${n}페이지만 렌더링됩니다. 나머지 페이지는 자리 표시자로 나타나지만 이동하거나 삭제할 수 있습니다.`,
     finishingNote: "페이지 번호와 워터마크는 표준 라틴 글꼴(Helvetica)로 그려집니다. 따라서 이 버전에서는 워터마크 텍스트에 라틴 문자만 사용할 수 있습니다.",
     pageNumbers: "페이지 번호 추가",
     position: "위치",
@@ -713,6 +856,25 @@ const STR = {
     rangeError: (msg: string) => `页面范围无效：${msg}`,
     genericError: "处理文件时出现问题。",
     tabFinishing: "收尾处理",
+    tabOrganize: "整理页面",
+    organizeNote: "重新排列页面、删除不需要的页面，并编辑文档信息（元数据）。结果是重新构建的 PDF，因此表单字段值和部分注释可能不会保留。",
+    metadataHeading: "文档信息",
+    metaTitle: "标题",
+    metaAuthor: "作者",
+    metaSubject: "主题",
+    metaKeywords: "关键词",
+    metaCreator: "创建程序",
+    metaKeywordsHint: "关键词之间用逗号分隔。",
+    pagesHeading: "页面",
+    deletePage: "删除页面",
+    moveEarlier: "前移",
+    moveLater: "后移",
+    resetPages: "重置页面",
+    organizeDownload: "保存并下载",
+    organizeDone: (n: number, name: string, size: string) =>
+      `已创建 ${name}，共 ${n} 页（${size}）。`,
+    thumbsCapped: (n: number) =>
+      `仅为前 ${n} 页渲染缩略图；其余页面显示为占位符，但仍可移动或删除。`,
     finishingNote: "页码和水印使用标准拉丁字体（Helvetica）绘制，因此在此版本中，水印文字只能包含拉丁字符。",
     pageNumbers: "添加页码",
     position: "位置",
@@ -804,6 +966,25 @@ const STR = {
     rangeError: (msg: string) => `頁面範圍無效：${msg}`,
     genericError: "處理檔案時發生問題。",
     tabFinishing: "收尾處理",
+    tabOrganize: "整理頁面",
+    organizeNote: "重新排列頁面、刪除不需要的頁面，並編輯文件資訊（詮釋資料）。結果是重新建構的 PDF，因此表單欄位值和部分註解可能不會保留。",
+    metadataHeading: "文件資訊",
+    metaTitle: "標題",
+    metaAuthor: "作者",
+    metaSubject: "主旨",
+    metaKeywords: "關鍵字",
+    metaCreator: "建立程式",
+    metaKeywordsHint: "關鍵字之間用逗號分隔。",
+    pagesHeading: "頁面",
+    deletePage: "刪除頁面",
+    moveEarlier: "前移",
+    moveLater: "後移",
+    resetPages: "重置頁面",
+    organizeDownload: "儲存並下載",
+    organizeDone: (n: number, name: string, size: string) =>
+      `已建立 ${name}，共 ${n} 頁（${size}）。`,
+    thumbsCapped: (n: number) =>
+      `僅為前 ${n} 頁算繪縮圖；其餘頁面顯示為佔位符，但仍可移動或刪除。`,
     finishingNote: "頁碼和浮水印使用標準拉丁字體（Helvetica）繪製，因此在此版本中，浮水印文字只能包含拉丁字元。",
     pageNumbers: "新增頁碼",
     position: "位置",
@@ -895,6 +1076,25 @@ const STR = {
     rangeError: (msg: string) => `अमान्य पृष्ठ श्रेणी: ${msg}`,
     genericError: "फ़ाइल को प्रोसेस करते समय कुछ गड़बड़ हो गई।",
     tabFinishing: "फ़िनिशिंग",
+    tabOrganize: "व्यवस्थित करें",
+    organizeNote: "पेजों को फिर से क्रमबद्ध करें, जिन पेजों की ज़रूरत नहीं है उन्हें हटाएँ, और दस्तावेज़ जानकारी (मेटाडेटा) संपादित करें। परिणाम एक नया बनाया गया PDF होता है, इसलिए फ़ॉर्म फ़ील्ड मान और कुछ एनोटेशन आगे नहीं बढ़ सकते।",
+    metadataHeading: "दस्तावेज़ जानकारी",
+    metaTitle: "शीर्षक",
+    metaAuthor: "लेखक",
+    metaSubject: "विषय",
+    metaKeywords: "कीवर्ड",
+    metaCreator: "निर्माता",
+    metaKeywordsHint: "कीवर्ड को अल्पविराम से अलग करें।",
+    pagesHeading: "पेज",
+    deletePage: "पेज हटाएँ",
+    moveEarlier: "पहले ले जाएँ",
+    moveLater: "बाद में ले जाएँ",
+    resetPages: "पेज रीसेट करें",
+    organizeDownload: "सहेजें और डाउनलोड करें",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name} बनाया गया (${n} पेज, ${size})।`,
+    thumbsCapped: (n: number) =>
+      `थंबनेल केवल पहले ${n} पेजों के लिए रेंडर होते हैं; बाकी पेज प्लेसहोल्डर के रूप में दिखाई देते हैं, लेकिन उन्हें फिर भी ले जाया या हटाया जा सकता है।`,
     finishingNote: "पृष्ठ संख्याएँ और वॉटरमार्क एक मानक लैटिन फ़ॉन्ट (Helvetica) से बनाए जाते हैं, इसलिए इस संस्करण में वॉटरमार्क टेक्स्ट में केवल लैटिन अक्षर हो सकते हैं।",
     pageNumbers: "पृष्ठ संख्याएँ जोड़ें",
     position: "स्थिति",
@@ -988,6 +1188,25 @@ const STR = {
     rangeError: (msg: string) => `نطاق صفحات غير صالح: ${msg}`,
     genericError: "حدث خطأ أثناء معالجة الملف.",
     tabFinishing: "اللمسات الأخيرة",
+    tabOrganize: "تنظيم",
+    organizeNote: "أعد ترتيب الصفحات، واحذف الصفحات التي لا تحتاجها، وحرّر معلومات المستند (البيانات الوصفية). النتيجة ملف PDF مُنشأ حديثًا، لذا قد لا تنتقل قيم حقول النماذج وبعض التعليقات التوضيحية.",
+    metadataHeading: "معلومات المستند",
+    metaTitle: "العنوان",
+    metaAuthor: "المؤلف",
+    metaSubject: "الموضوع",
+    metaKeywords: "الكلمات المفتاحية",
+    metaCreator: "المنشئ",
+    metaKeywordsHint: "افصل الكلمات المفتاحية بفواصل.",
+    pagesHeading: "الصفحات",
+    deletePage: "حذف الصفحة",
+    moveEarlier: "نقل إلى الأمام",
+    moveLater: "نقل إلى الخلف",
+    resetPages: "إعادة تعيين الصفحات",
+    organizeDownload: "حفظ وتنزيل",
+    organizeDone: (n: number, name: string, size: string) =>
+      `تم إنشاء ${name} بعدد ${n} صفحة (${size}).`,
+    thumbsCapped: (n: number) =>
+      `تُعرض الصور المصغرة لأول ${n} صفحة فقط؛ وتظهر الصفحات المتبقية كعناصر نائبة، لكن لا يزال بإمكانك نقلها أو حذفها.`,
     finishingNote: "تُرسم أرقام الصفحات والعلامة المائية بخط لاتيني قياسي (Helvetica)، لذا لا يمكن أن يحتوي نص العلامة المائية في هذا الإصدار إلا على أحرف لاتينية.",
     pageNumbers: "إضافة أرقام الصفحات",
     position: "الموضع",
@@ -1079,6 +1298,25 @@ const STR = {
     rangeError: (msg: string) => `Rentang halaman tidak valid: ${msg}`,
     genericError: "Terjadi kesalahan saat memproses file.",
     tabFinishing: "Penyelesaian",
+    tabOrganize: "Atur halaman",
+    organizeNote: "Susun ulang halaman, hapus halaman yang tidak Anda perlukan, dan edit informasi dokumen (metadata). Hasilnya adalah PDF yang baru dibangun, sehingga nilai kolom formulir dan beberapa anotasi mungkin tidak terbawa.",
+    metadataHeading: "Informasi dokumen",
+    metaTitle: "Judul",
+    metaAuthor: "Penulis",
+    metaSubject: "Subjek",
+    metaKeywords: "Kata kunci",
+    metaCreator: "Pembuat",
+    metaKeywordsHint: "Pisahkan kata kunci dengan koma.",
+    pagesHeading: "Halaman",
+    deletePage: "Hapus halaman",
+    moveEarlier: "Pindah ke depan",
+    moveLater: "Pindah ke belakang",
+    resetPages: "Atur ulang halaman",
+    organizeDownload: "Simpan dan unduh",
+    organizeDone: (n: number, name: string, size: string) =>
+      `${name} dibuat dengan ${n} halaman (${size}).`,
+    thumbsCapped: (n: number) =>
+      `Gambar mini hanya dirender untuk ${n} halaman pertama; halaman sisanya tampil sebagai penampung, tetapi tetap dapat dipindahkan atau dihapus.`,
     finishingNote: "Nomor halaman dan watermark digambar dengan font Latin standar (Helvetica), jadi dalam versi ini teks watermark hanya dapat berisi karakter Latin.",
     pageNumbers: "Tambahkan nomor halaman",
     position: "Posisi",
@@ -2206,6 +2444,312 @@ function FinishingPanel({ s }: { s: Strings }) {
   );
 }
 
+/* --------------------------- Organize + metadata -------------------------- */
+
+/** Thumbnails are rendered for at most this many source pages. */
+const THUMB_LIMIT = 100;
+
+/**
+ * One page thumbnail for the Organize grid. All thumbnails share the
+ * panel's single pdf.js document (passed as a promise) instead of
+ * re-parsing the file per page; any failure falls back to a plain
+ * document placeholder, like the merge list's PdfThumb.
+ */
+function OrganizeThumb({
+  docPromise,
+  pageIndex,
+}: {
+  docPromise: Promise<PDFDocumentProxy> | null;
+  pageIndex: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setFailed(false);
+    if (!docPromise) return;
+    void (async () => {
+      try {
+        const doc = await docPromise;
+        if (cancelled) return;
+        const page = await doc.getPage(pageIndex + 1);
+        try {
+          if (cancelled) return;
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          // ~96 CSS px wide, rendered at up to 2x for retina screens.
+          const base = page.getViewport({ scale: 1 });
+          const target = 96 * Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: target / base.width });
+          canvas.width = Math.max(1, Math.ceil(viewport.width));
+          canvas.height = Math.max(1, Math.ceil(viewport.height));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("no 2d context");
+          await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+        } finally {
+          page.cleanup();
+        }
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [docPromise, pageIndex]);
+
+  if (failed) {
+    return (
+      <span
+        aria-hidden="true"
+        style={{ display: "block", width: 96, textAlign: "center", fontSize: 36 }}
+      >
+        📄
+      </span>
+    );
+  }
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      width={96}
+      height={124}
+      style={{
+        width: 96,
+        height: "auto",
+        display: "block",
+        background: "#fff",
+        border: "1px solid #d4d4d8",
+        borderRadius: 4,
+      }}
+    />
+  );
+}
+
+function OrganizePanel({ s }: { s: Strings }) {
+  const { pdf, error, setError, load } = useSinglePdf(s);
+  const dropProps = useFileDrop((dropped) => {
+    void load(dropped[0]);
+  });
+  const [order, setOrder] = useState<number[]>([]);
+  const [meta, setMeta] = useState<PdfMetadata>(EMPTY_METADATA);
+  const [docPromise, setDocPromise] = useState<Promise<PDFDocumentProxy> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState("");
+
+  // A newly loaded PDF resets the page order, seeds the metadata
+  // form from the document's own info dictionary, and gets one
+  // shared pdf.js document for all of its thumbnails.
+  useEffect(() => {
+    if (!pdf) {
+      setOrder([]);
+      setMeta(EMPTY_METADATA);
+      setDocPromise(null);
+      return;
+    }
+    let cancelled = false;
+    setOrder(initialPageOrder(pdf.pageCount));
+    setDone("");
+    void (async () => {
+      try {
+        const { PDFDocument } = await import("pdf-lib");
+        const doc = await PDFDocument.load(pdf.bytes.slice());
+        if (cancelled) return;
+        setMeta({
+          title: doc.getTitle() ?? "",
+          author: doc.getAuthor() ?? "",
+          subject: doc.getSubject() ?? "",
+          keywords: doc.getKeywords() ?? "",
+          creator: doc.getCreator() ?? "",
+        });
+      } catch {
+        /* Metadata stays empty; a broken file already errored on load. */
+      }
+    })();
+    const promise = (async () => {
+      const pdfjs = await import("pdfjs-dist");
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+      return pdfjs.getDocument({ data: pdf.bytes.slice() }).promise;
+    })();
+    setDocPromise(promise);
+    return () => {
+      cancelled = true;
+      void promise.then((doc) => doc.destroy()).catch(() => undefined);
+    };
+  }, [pdf]);
+
+  const run = async () => {
+    if (!pdf) return;
+    if (validatePageOrder(order, pdf.pageCount) !== null) {
+      setError(s.genericError);
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setDone("");
+    try {
+      const { PDFDocument } = await import("pdf-lib");
+      const src = await PDFDocument.load(pdf.bytes.slice());
+      const out = await PDFDocument.create();
+      const copied = await out.copyPages(src, order);
+      for (const page of copied) out.addPage(page);
+      out.setTitle(meta.title);
+      out.setAuthor(meta.author);
+      out.setSubject(meta.subject);
+      out.setKeywords(splitKeywords(meta.keywords));
+      out.setCreator(meta.creator);
+      out.setModificationDate(new Date());
+      const bytes = await out.save();
+      const name = `${stripExt(pdf.file.name)}-organized.pdf`;
+      downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
+      setDone(s.organizeDone(order.length, name, formatBytes(bytes.length)));
+    } catch {
+      setError(s.genericError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const metaField = (
+    id: string,
+    label: string,
+    key: keyof PdfMetadata,
+    hint?: string,
+  ) => (
+    <>
+      <label className="yt-label" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className="yt-input"
+        type="text"
+        value={meta[key]}
+        onChange={(e) => setMeta((m) => ({ ...m, [key]: e.target.value }))}
+      />
+      {hint && <p className="yt-muted">{hint}</p>}
+    </>
+  );
+
+  return (
+    <div>
+      <div className="yt-dropzone" {...dropProps}>
+        <label className="yt-label" htmlFor="organize-input" style={{ marginTop: 0 }}>
+          {s.choosePdf}
+        </label>
+        <input
+          id="organize-input"
+          className="yt-input"
+          type="file"
+          accept="application/pdf,.pdf"
+          onChange={(e) => {
+            void load(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {pdf && (
+        <p className="yt-muted">
+          {pdf.file.name} — {s.pages(pdf.pageCount)} — {formatBytes(pdf.file.size)}
+        </p>
+      )}
+      <p className="yt-muted">{s.organizeNote}</p>
+
+      {pdf && (
+        <>
+          <h3>{s.metadataHeading}</h3>
+          {metaField("organize-title", s.metaTitle, "title")}
+          {metaField("organize-author", s.metaAuthor, "author")}
+          {metaField("organize-subject", s.metaSubject, "subject")}
+          {metaField("organize-keywords", s.metaKeywords, "keywords", s.metaKeywordsHint)}
+          {metaField("organize-creator", s.metaCreator, "creator")}
+
+          <h3>
+            {s.pagesHeading} ({order.length})
+          </h3>
+          {pdf.pageCount > THUMB_LIMIT && <p className="yt-muted">{s.thumbsCapped(THUMB_LIMIT)}</p>}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+            {order.map((pageIndex, position) => (
+              <div
+                key={pageIndex}
+                className="yt-card"
+                style={{ padding: "8px", width: "116px" }}
+              >
+                {pageIndex < THUMB_LIMIT ? (
+                  <OrganizeThumb docPromise={docPromise} pageIndex={pageIndex} />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    style={{ display: "block", width: 96, textAlign: "center", fontSize: 36 }}
+                  >
+                    📄
+                  </span>
+                )}
+                <div style={{ marginTop: "6px" }}>{s.pageLabel(pageIndex + 1)}</div>
+                <div className="yt-toolbar" style={{ marginTop: "4px" }}>
+                  <button
+                    type="button"
+                    className="yt-btn"
+                    aria-label={s.moveEarlier}
+                    title={s.moveEarlier}
+                    disabled={position === 0}
+                    onClick={() => setOrder((o) => movePage(o, position, -1))}
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    className="yt-btn"
+                    aria-label={s.moveLater}
+                    title={s.moveLater}
+                    disabled={position === order.length - 1}
+                    onClick={() => setOrder((o) => movePage(o, position, 1))}
+                  >
+                    →
+                  </button>
+                  <button
+                    type="button"
+                    className="yt-btn"
+                    aria-label={s.deletePage}
+                    title={s.deletePage}
+                    disabled={order.length <= 1}
+                    onClick={() => setOrder((o) => deletePageAt(o, position))}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="yt-toolbar">
+            <button
+              type="button"
+              className="yt-btn"
+              onClick={() => setOrder(initialPageOrder(pdf.pageCount))}
+            >
+              {s.resetPages}
+            </button>
+          </div>
+        </>
+      )}
+
+      {error && <p className="yt-error">{error}</p>}
+      {done && <p>{done}</p>}
+      <div className="yt-toolbar">
+        <button
+          type="button"
+          className="yt-btn yt-btn-primary"
+          disabled={!pdf || order.length === 0 || busy}
+          onClick={run}
+        >
+          {busy ? s.working : s.organizeDownload}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* --------------------------------- Root ----------------------------------- */
 
 type Tab =
@@ -2215,7 +2759,8 @@ type Tab =
   | "extract"
   | "toImages"
   | "fromImages"
-  | "finishing";
+  | "finishing"
+  | "organize";
 
 export default function PdfTools({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
@@ -2229,6 +2774,7 @@ export default function PdfTools({ locale }: { locale: Locale }) {
     { id: "toImages", label: s.tabToImages },
     { id: "fromImages", label: s.tabFromImages },
     { id: "finishing", label: s.tabFinishing },
+    { id: "organize", label: s.tabOrganize },
   ];
   return (
     <div>
@@ -2254,6 +2800,7 @@ export default function PdfTools({ locale }: { locale: Locale }) {
       {tab === "toImages" && <ToImagesPanel s={s} />}
       {tab === "fromImages" && <FromImagesPanel s={s} />}
       {tab === "finishing" && <FinishingPanel s={s} />}
+      {tab === "organize" && <OrganizePanel s={s} />}
     </div>
   );
 }

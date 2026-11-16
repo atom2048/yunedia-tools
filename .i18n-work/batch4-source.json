@@ -1,254 +1,289 @@
 {
- "gpa-calculator": {
-  "category": "study",
-  "name_en": "GPA Calculator",
-  "name_ja": "GPA計算",
-  "desc_en": "Calculate your GPA from course grades and credits, with support for common letter-grade scales. Your entries stay in your browser.",
-  "desc_ja": "科目の成績と単位数からGPAを計算する。一般的なレターグレード換算に対応し、入力はブラウザ内に保存される。"
- },
- "credit-manager": {
-  "category": "study",
-  "name_en": "Credit Manager",
-  "name_ja": "単位管理",
-  "desc_en": "Track earned and planned credits by category against your graduation requirements. Data is stored only on your device.",
-  "desc_ja": "卒業要件に対して取得済み・履修予定の単位を区分ごとに管理する。データは端末内にのみ保存される。"
- },
- "latex-editor": {
-  "category": "study",
-  "name_en": "LaTeX Equation Editor",
-  "name_ja": "LaTeX数式エディター",
-  "desc_en": "Write LaTeX math and see it rendered live with KaTeX. Rendering happens entirely in your browser.",
-  "desc_ja": "LaTeX数式を書くとKaTeXでリアルタイムに描画される。処理はすべてブラウザ内で完結する。"
- },
- "flashcards": {
-  "category": "study",
-  "name_en": "Flashcards",
-  "name_ja": "暗記カード",
-  "desc_en": "Create flashcard decks and study with flip cards and shuffle. Decks are stored only on your device.",
-  "desc_ja": "単語カードのデッキを作り、めくりとシャッフルで学習できる。デッキは端末内にのみ保存される。"
- },
- "math-problems": {
-  "category": "study",
-  "name_en": "Math Problem Generator",
-  "name_ja": "算数問題生成",
-  "desc_en": "Generate printable-style math problem sets (fractions, equations, quadratics and more) with an answer key.",
-  "desc_ja": "計算問題セット（分数・方程式・二次関数など）を解答つきで自動生成する。"
- },
- "arithmetic-practice": {
-  "category": "study",
-  "name_en": "Arithmetic Practice",
-  "name_ja": "四則演算練習",
-  "desc_en": "Timed arithmetic drills for addition, subtraction, multiplication and division, with score tracking for the session.",
-  "desc_ja": "四則演算のタイムアタック練習。セッション内のスコアを表示する。"
- },
- "bibliography": {
-  "category": "study",
-  "name_en": "Bibliography Generator",
-  "name_ja": "参考文献生成",
-  "desc_en": "Format references in APA, MLA and Chicago styles from book, journal and website details you enter.",
-  "desc_ja": "書籍・論文・Webサイトの情報を入力すると、APA・MLA・シカゴ式の参考文献形式に整える。"
- },
- "doi-lookup": {
-  "category": "study",
-  "name_en": "DOI Lookup",
-  "name_ja": "DOI検索",
-  "desc_en": "Look up a DOI in the public Crossref database and get the title, authors, journal and a formatted citation.",
-  "desc_ja": "DOIをCrossrefの公開データベースで検索し、タイトル・著者・誌名と引用形式を表示する。"
- },
- "circuit-calculator": {
-  "category": "study",
-  "name_en": "Circuit Calculator (Ohm's Law)",
-  "name_ja": "回路計算・オームの法則",
-  "desc_en": "Ohm's law, resistor series/parallel, voltage dividers, RC time constants and LED resistor calculations for electronics work.",
-  "desc_ja": "オームの法則、抵抗の直列・並列、分圧、RC時定数、LED抵抗の計算ができる電子工作向けツール。"
- },
- "statistics": {
-  "category": "study",
-  "name_en": "Statistics Calculator",
-  "name_ja": "統計計算",
-  "desc_en": "Descriptive statistics (mean, median, variance, quartiles) and linear regression with correlation, computed in your browser.",
-  "desc_ja": "平均・中央値・分散・四分位数などの記述統計と、相関つきの線形回帰をブラウザで計算する。"
- },
- "matrix": {
-  "category": "study",
-  "name_en": "Matrix Calculator",
-  "name_ja": "行列計算",
-  "desc_en": "Matrix addition, multiplication, transpose, determinant and inverse for matrices up to 5 by 5.",
-  "desc_ja": "最大5×5の行列の加減算・乗算・転置・行列式・逆行列を計算する。"
- },
- "base-converter": {
-  "category": "study",
-  "name_en": "Number Base Converter",
-  "name_ja": "進数変換",
-  "desc_en": "Convert integers between bases 2 and 36 with full precision, including values too large for floating point.",
-  "desc_ja": "2進数から36進数までの整数変換を、浮動小数点では扱えない大きな値でも正確に行う。"
- },
- "truth-table": {
-  "category": "study",
-  "name_en": "Truth Table Generator",
-  "name_ja": "真理値表",
-  "desc_en": "Generate a truth table for any propositional formula with AND, OR, NOT, XOR, implication and equivalence.",
-  "desc_ja": "AND・OR・NOT・XOR・含意・同値を含む命題論理式の真理値表を生成する。"
- },
- "set-operations": {
-  "category": "study",
-  "name_en": "Set Operations",
-  "name_ja": "集合演算",
-  "desc_en": "Compute union, intersection, difference and symmetric difference of two sets, with subset checks.",
-  "desc_ja": "2つの集合の和集合・積集合・差集合・対称差を計算し、部分集合かどうかも判定する。"
- },
- "probability": {
-  "category": "study",
-  "name_en": "Probability Calculator",
-  "name_ja": "確率計算",
-  "desc_en": "Permutations, combinations, binomial probabilities, normal distribution values and dice-sum distributions.",
-  "desc_ja": "順列・組み合わせ、二項分布、正規分布、サイコロの合計の分布を計算する。"
- },
- "function-graph": {
-  "category": "study",
-  "name_en": "Function Graph",
-  "name_ja": "関数グラフ",
-  "desc_en": "Plot up to three math functions on one graph with zoom and a value table. Drawn locally on a canvas.",
-  "desc_ja": "最大3つの関数を1つのグラフに描画する。ズームと値表つきで、描画はローカルのキャンバスで行う。"
- },
- "random-number": {
-  "category": "fun",
-  "name_en": "Random Number Generator",
-  "name_ja": "乱数生成",
-  "desc_en": "Generate random integers or decimals in any range using the Web Crypto API, with no-duplicate and sort options.",
-  "desc_ja": "Web Crypto APIで任意の範囲の乱数（整数・小数）を生成する。重複なしと並べ替えにも対応。"
- },
- "dice": {
-  "category": "fun",
-  "name_en": "Dice Roller",
-  "name_ja": "サイコロ",
-  "desc_en": "Roll up to ten dice with any number of sides and see each die plus the total. Uses cryptographic randomness.",
-  "desc_ja": "好きな面数のサイコロを最大10個振り、各目と合計を表示する。暗号論的乱数を使用。"
- },
- "coin-flip": {
-  "category": "fun",
-  "name_en": "Coin Flip",
-  "name_ja": "コイントス",
-  "desc_en": "Flip a coin with a running heads/tails count for the session. Uses cryptographic randomness.",
-  "desc_ja": "コイン投げをし、セッション内の表・裏の回数を数える。暗号論的乱数を使用。"
- },
- "roulette": {
-  "category": "fun",
-  "name_en": "Roulette",
-  "name_ja": "ルーレット",
-  "desc_en": "Spin a wheel of your own entries to pick one at random. Entries are yours to edit and stay in the browser.",
-  "desc_ja": "自分で項目を入れたルーレットを回して1つをランダムに選ぶ。項目はブラウザ内で編集できる。"
- },
- "lunch-picker": {
-  "category": "fun",
-  "name_en": "Lunch Picker",
-  "name_ja": "ランチ抽選",
-  "desc_en": "Save your lunch candidates and let the wheel of randomness pick today's lunch for you.",
-  "desc_ja": "ランチ候補を保存しておき、ランダムに今日のランチを決める。"
- },
- "team-splitter": {
-  "category": "fun",
-  "name_en": "Team Splitter",
-  "name_ja": "チーム分け",
-  "desc_en": "Split a list of names into balanced random teams. Uses cryptographic randomness.",
-  "desc_ja": "名前のリストをランダムにバランスよくチーム分けする。暗号論的乱数を使用。"
- },
- "order-picker": {
-  "category": "fun",
-  "name_en": "Order Picker",
-  "name_ja": "順番決定",
-  "desc_en": "Shuffle a list into a random order for presentations, seating or play order.",
-  "desc_ja": "発表順・席順・プレイ順などを決めるため、リストをランダムな順番に並べ替える。"
- },
- "math-game": {
-  "category": "fun",
-  "name_en": "Math Game",
-  "name_ja": "算数ゲーム",
-  "desc_en": "A 60-second arithmetic challenge: solve as many problems as you can and beat your best score.",
-  "desc_ja": "60秒の計算チャレンジ。できるだけ多く解いて自己ベストを目指す。"
- },
- "memory-game": {
-  "category": "fun",
-  "name_en": "Memory Game",
-  "name_ja": "記憶ゲーム",
-  "desc_en": "The classic card-matching memory game with move and time tracking and difficulty levels.",
-  "desc_ja": "定番の神経衰弱ゲーム。手数と時間の記録、難易度選択つき。"
- },
- "puzzle-game": {
-  "category": "fun",
-  "name_en": "Puzzle Game",
-  "name_ja": "パズル",
-  "desc_en": "A sliding tile puzzle (3x3 to 5x5) with a move counter. Guaranteed solvable shuffles.",
-  "desc_ja": "3×3から5×5のスライディングパズル。手数表示つきで、必ず解ける配置から始まる。"
- },
- "card-game": {
-  "category": "fun",
-  "name_en": "Original Card Game",
-  "name_ja": "オリジナルカードゲーム",
-  "desc_en": "Play Higher or Lower against the deck: guess whether the next card beats the current one and build a streak.",
-  "desc_ja": "次のカードが今のカードより大きいか小さいかを当てるハイ＆ロー。連続正解の記録に挑戦できる。"
- },
- "fortune": {
-  "category": "fun",
-  "name_en": "Fortune (Entertainment)",
-  "name_ja": "占い（娯楽）",
-  "desc_en": "A daily fortune in the omikuji tradition: one draw per day, the same result all day, with lucky color and item.",
-  "desc_ja": "おみくじ式の今日の運勢。1日1回、その日はいつ開いても同じ結果で、ラッキーカラーとアイテムつき。"
- },
- "file-share": {
-  "category": "sharing",
-  "name_en": "File Transfer (WebRTC)",
-  "name_ja": "ファイル転送",
-  "desc_en": "Send a file directly between two browsers over WebRTC with a one-time room code. The file never passes through or is stored on a server.",
-  "desc_ja": "ワンタイムのルームコードで、2つのブラウザ間をWebRTCで直接ファイル転送する。ファイルがサーバーを経由したり保存されたりすることはない。"
- },
- "chat": {
-  "category": "sharing",
-  "name_en": "Invite Chat",
-  "name_ja": "招待制チャット",
-  "desc_en": "A temporary invite-only chat room. No account needed; messages are relayed by the server and deleted when the room expires (24 hours at most).",
-  "desc_ja": "招待制の一時チャットルーム。アカウント不要。メッセージはサーバーが中継し、ルームの期限切れ（最長24時間）で削除される。"
- },
- "camera-share": {
-  "category": "sharing",
-  "name_en": "Camera Sharing (Time-limited)",
-  "name_ja": "カメラ共有（期限付き）",
-  "desc_en": "Share your camera with a few invited viewers over a time-limited link. Video flows peer-to-peer; the server only introduces the devices.",
-  "desc_ja": "時間制限つきリンクで、招待した少人数にカメラ映像を共有する。映像はピアツーピアで流れ、サーバーは端末同士の紹介だけを行う。"
- },
- "location-share": {
-  "category": "sharing",
-  "name_en": "Location Sharing (Time-limited)",
-  "name_ja": "位置共有（期限付き）",
-  "desc_en": "Share your live location with invited viewers over a time-limited link. Location updates flow peer-to-peer; stop any time, and sharing expires automatically.",
-  "desc_ja": "時間制限つきリンクで、招待した相手に現在地を共有する。位置の更新はピアツーピアで流れ、いつでも停止でき、自動でも期限切れになる。"
- },
- "map": {
-  "category": "sharing",
-  "name_en": "Map & Saved Places",
-  "name_ja": "地図・地点保存",
-  "desc_en": "A map with place search and your saved places. Saved places stay in your browser; search uses OpenStreetMap data.",
-  "desc_ja": "場所の検索と保存ができる地図。保存した場所はブラウザ内に残り、検索にはOpenStreetMapのデータを使う。"
- },
- "live-directory": {
-  "category": "sharing",
-  "name_en": "Live Stream Directory",
-  "name_ja": "ライブ配信一覧",
-  "desc_en": null,
-  "desc_ja": null
- },
- "trend": {
-  "category": "sharing",
-  "name_en": "Trend Information",
-  "name_ja": "トレンド情報",
-  "desc_en": null,
-  "desc_ja": null
- },
- "workspace": {
-  "category": "sharing",
-  "name_en": "Workspace",
-  "name_ja": "ワークスペース",
-  "desc_en": "Your personal dashboard on Yunedia Tools: favorite tools, recently used tools, a quick memo and a to-do list, all stored in this browser.",
-  "desc_ja": "Yunedia Toolsの個人ダッシュボード。お気に入り、最近使ったツール、クイックメモ、ToDoをこのブラウザに保存する。"
- }
+  "gpa-calculator": {
+    "category": "study",
+    "name_en": "GPA Calculator",
+    "name_ja": "GPA計算",
+    "desc_en": "Calculate your GPA from course grades and credits, with support for common letter-grade scales. Your entries stay in your browser.",
+    "desc_ja": "科目の成績と単位数からGPAを計算する。一般的なレターグレード換算に対応し、入力はブラウザ内に保存される。"
+  },
+  "credit-manager": {
+    "category": "study",
+    "name_en": "Credit Manager",
+    "name_ja": "単位管理",
+    "desc_en": "Track earned and planned credits by category against your graduation requirements. Data is stored only on your device.",
+    "desc_ja": "卒業要件に対して取得済み・履修予定の単位を区分ごとに管理する。データは端末内にのみ保存される。"
+  },
+  "latex-editor": {
+    "category": "study",
+    "name_en": "LaTeX Equation Editor",
+    "name_ja": "LaTeX数式エディター",
+    "desc_en": "Write LaTeX math and see it rendered live with KaTeX. Rendering happens entirely in your browser.",
+    "desc_ja": "LaTeX数式を書くとKaTeXでリアルタイムに描画される。処理はすべてブラウザ内で完結する。"
+  },
+  "flashcards": {
+    "category": "study",
+    "name_en": "Flashcards",
+    "name_ja": "暗記カード",
+    "desc_en": "Create flashcard decks and study with flip cards and shuffle. Decks are stored only on your device.",
+    "desc_ja": "単語カードのデッキを作り、めくりとシャッフルで学習できる。デッキは端末内にのみ保存される。"
+  },
+  "math-problems": {
+    "category": "study",
+    "name_en": "Math Problem Generator",
+    "name_ja": "算数問題生成",
+    "desc_en": "Generate printable-style math problem sets (fractions, equations, quadratics and more) with an answer key.",
+    "desc_ja": "計算問題セット（分数・方程式・二次関数など）を解答つきで自動生成する。"
+  },
+  "arithmetic-practice": {
+    "category": "study",
+    "name_en": "Arithmetic Practice",
+    "name_ja": "四則演算練習",
+    "desc_en": "Timed arithmetic drills for addition, subtraction, multiplication and division, with score tracking for the session.",
+    "desc_ja": "四則演算のタイムアタック練習。セッション内のスコアを表示する。"
+  },
+  "bibliography": {
+    "category": "study",
+    "name_en": "Bibliography Generator",
+    "name_ja": "参考文献生成",
+    "desc_en": "Format references in APA, MLA and Chicago styles from book, journal and website details you enter.",
+    "desc_ja": "書籍・論文・Webサイトの情報を入力すると、APA・MLA・シカゴ式の参考文献形式に整える。"
+  },
+  "doi-lookup": {
+    "category": "study",
+    "name_en": "DOI Lookup",
+    "name_ja": "DOI検索",
+    "desc_en": "Look up a DOI in the public Crossref database and get the title, authors, journal and a formatted citation.",
+    "desc_ja": "DOIをCrossrefの公開データベースで検索し、タイトル・著者・誌名と引用形式を表示する。"
+  },
+  "circuit-calculator": {
+    "category": "study",
+    "name_en": "Circuit Calculator (Ohm's Law)",
+    "name_ja": "回路計算・オームの法則",
+    "desc_en": "Ohm's law, resistor series/parallel, voltage dividers, RC time constants and LED resistor calculations for electronics work.",
+    "desc_ja": "オームの法則、抵抗の直列・並列、分圧、RC時定数、LED抵抗の計算ができる電子工作向けツール。"
+  },
+  "statistics": {
+    "category": "study",
+    "name_en": "Statistics Calculator",
+    "name_ja": "統計計算",
+    "desc_en": "Descriptive statistics (mean, median, variance, quartiles) and linear regression with correlation, computed in your browser.",
+    "desc_ja": "平均・中央値・分散・四分位数などの記述統計と、相関つきの線形回帰をブラウザで計算する。"
+  },
+  "matrix": {
+    "category": "study",
+    "name_en": "Matrix Calculator",
+    "name_ja": "行列計算",
+    "desc_en": "Matrix addition, multiplication, transpose, determinant and inverse for matrices up to 5 by 5.",
+    "desc_ja": "最大5×5の行列の加減算・乗算・転置・行列式・逆行列を計算する。"
+  },
+  "base-converter": {
+    "category": "study",
+    "name_en": "Number Base Converter",
+    "name_ja": "進数変換",
+    "desc_en": "Convert integers between bases 2 and 36 with full precision, including values too large for floating point.",
+    "desc_ja": "2進数から36進数までの整数変換を、浮動小数点では扱えない大きな値でも正確に行う。"
+  },
+  "truth-table": {
+    "category": "study",
+    "name_en": "Truth Table Generator",
+    "name_ja": "真理値表",
+    "desc_en": "Generate a truth table for any propositional formula with AND, OR, NOT, XOR, implication and equivalence.",
+    "desc_ja": "AND・OR・NOT・XOR・含意・同値を含む命題論理式の真理値表を生成する。"
+  },
+  "set-operations": {
+    "category": "study",
+    "name_en": "Set Operations",
+    "name_ja": "集合演算",
+    "desc_en": "Compute union, intersection, difference and symmetric difference of two sets, with subset checks.",
+    "desc_ja": "2つの集合の和集合・積集合・差集合・対称差を計算し、部分集合かどうかも判定する。"
+  },
+  "probability": {
+    "category": "study",
+    "name_en": "Probability Calculator",
+    "name_ja": "確率計算",
+    "desc_en": "Permutations, combinations, binomial probabilities, normal distribution values and dice-sum distributions.",
+    "desc_ja": "順列・組み合わせ、二項分布、正規分布、サイコロの合計の分布を計算する。"
+  },
+  "function-graph": {
+    "category": "study",
+    "name_en": "Function Graph",
+    "name_ja": "関数グラフ",
+    "desc_en": "Plot up to three math functions on one graph with zoom and a value table. Drawn locally on a canvas.",
+    "desc_ja": "最大3つの関数を1つのグラフに描画する。ズームと値表つきで、描画はローカルのキャンバスで行う。"
+  },
+  "random-number": {
+    "category": "fun",
+    "name_en": "Random Number Generator",
+    "name_ja": "乱数生成",
+    "desc_en": "Generate random integers or decimals in any range using the Web Crypto API, with no-duplicate and sort options.",
+    "desc_ja": "Web Crypto APIで任意の範囲の乱数（整数・小数）を生成する。重複なしと並べ替えにも対応。"
+  },
+  "dice": {
+    "category": "fun",
+    "name_en": "Dice Roller",
+    "name_ja": "サイコロ",
+    "desc_en": "Roll up to ten dice with any number of sides and see each die plus the total. Uses cryptographic randomness.",
+    "desc_ja": "好きな面数のサイコロを最大10個振り、各目と合計を表示する。暗号論的乱数を使用。"
+  },
+  "coin-flip": {
+    "category": "fun",
+    "name_en": "Coin Flip",
+    "name_ja": "コイントス",
+    "desc_en": "Flip a coin with a running heads/tails count for the session. Uses cryptographic randomness.",
+    "desc_ja": "コイン投げをし、セッション内の表・裏の回数を数える。暗号論的乱数を使用。"
+  },
+  "roulette": {
+    "category": "fun",
+    "name_en": "Roulette",
+    "name_ja": "ルーレット",
+    "desc_en": "Spin a wheel of your own entries to pick one at random. Entries are yours to edit and stay in the browser.",
+    "desc_ja": "自分で項目を入れたルーレットを回して1つをランダムに選ぶ。項目はブラウザ内で編集できる。"
+  },
+  "lunch-picker": {
+    "category": "fun",
+    "name_en": "Lunch Picker",
+    "name_ja": "ランチ抽選",
+    "desc_en": "Save your lunch candidates and let the wheel of randomness pick today's lunch for you.",
+    "desc_ja": "ランチ候補を保存しておき、ランダムに今日のランチを決める。"
+  },
+  "team-splitter": {
+    "category": "fun",
+    "name_en": "Team Splitter",
+    "name_ja": "チーム分け",
+    "desc_en": "Split a list of names into balanced random teams. Uses cryptographic randomness.",
+    "desc_ja": "名前のリストをランダムにバランスよくチーム分けする。暗号論的乱数を使用。"
+  },
+  "order-picker": {
+    "category": "fun",
+    "name_en": "Order Picker",
+    "name_ja": "順番決定",
+    "desc_en": "Shuffle a list into a random order for presentations, seating or play order.",
+    "desc_ja": "発表順・席順・プレイ順などを決めるため、リストをランダムな順番に並べ替える。"
+  },
+  "math-game": {
+    "category": "fun",
+    "name_en": "Math Game",
+    "name_ja": "算数ゲーム",
+    "desc_en": "A 60-second arithmetic challenge: solve as many problems as you can and beat your best score.",
+    "desc_ja": "60秒の計算チャレンジ。できるだけ多く解いて自己ベストを目指す。"
+  },
+  "memory-game": {
+    "category": "fun",
+    "name_en": "Memory Game",
+    "name_ja": "記憶ゲーム",
+    "desc_en": "The classic card-matching memory game with move and time tracking and difficulty levels.",
+    "desc_ja": "定番の神経衰弱ゲーム。手数と時間の記録、難易度選択つき。"
+  },
+  "puzzle-game": {
+    "category": "fun",
+    "name_en": "Puzzle Game",
+    "name_ja": "パズル",
+    "desc_en": "A sliding tile puzzle (3x3 to 5x5) with a move counter. Guaranteed solvable shuffles.",
+    "desc_ja": "3×3から5×5のスライディングパズル。手数表示つきで、必ず解ける配置から始まる。"
+  },
+  "card-game": {
+    "category": "fun",
+    "name_en": "Original Card Game",
+    "name_ja": "オリジナルカードゲーム",
+    "desc_en": "Play Higher or Lower against the deck: guess whether the next card beats the current one and build a streak.",
+    "desc_ja": "次のカードが今のカードより大きいか小さいかを当てるハイ＆ロー。連続正解の記録に挑戦できる。"
+  },
+  "fortune": {
+    "category": "fun",
+    "name_en": "Fortune (Entertainment)",
+    "name_ja": "占い（娯楽）",
+    "desc_en": "A daily fortune in the omikuji tradition: one draw per day, the same result all day, with lucky color and item.",
+    "desc_ja": "おみくじ式の今日の運勢。1日1回、その日はいつ開いても同じ結果で、ラッキーカラーとアイテムつき。"
+  },
+  "file-share": {
+    "category": "sharing",
+    "name_en": "File Transfer (WebRTC)",
+    "name_ja": "ファイル転送",
+    "desc_en": "Send a file directly between two browsers over WebRTC with a one-time room code. The file never passes through or is stored on a server.",
+    "desc_ja": "ワンタイムのルームコードで、2つのブラウザ間をWebRTCで直接ファイル転送する。ファイルがサーバーを経由したり保存されたりすることはない。"
+  },
+  "chat": {
+    "category": "sharing",
+    "name_en": "Invite Chat",
+    "name_ja": "招待制チャット",
+    "desc_en": "A temporary invite-only chat room. No account needed; messages are relayed by the server and deleted when the room expires (24 hours at most).",
+    "desc_ja": "招待制の一時チャットルーム。アカウント不要。メッセージはサーバーが中継し、ルームの期限切れ（最長24時間）で削除される。"
+  },
+  "camera-share": {
+    "category": "sharing",
+    "name_en": "Camera Sharing (Time-limited)",
+    "name_ja": "カメラ共有（期限付き）",
+    "desc_en": "Share your camera with a few invited viewers over a time-limited link. Video flows peer-to-peer; the server only introduces the devices.",
+    "desc_ja": "時間制限つきリンクで、招待した少人数にカメラ映像を共有する。映像はピアツーピアで流れ、サーバーは端末同士の紹介だけを行う。"
+  },
+  "location-share": {
+    "category": "sharing",
+    "name_en": "Location Sharing (Time-limited)",
+    "name_ja": "位置共有（期限付き）",
+    "desc_en": "Share your live location with invited viewers over a time-limited link. Location updates flow peer-to-peer; stop any time, and sharing expires automatically.",
+    "desc_ja": "時間制限つきリンクで、招待した相手に現在地を共有する。位置の更新はピアツーピアで流れ、いつでも停止でき、自動でも期限切れになる。"
+  },
+  "map": {
+    "category": "sharing",
+    "name_en": "Map & Saved Places",
+    "name_ja": "地図・地点保存",
+    "desc_en": "A map with place search and your saved places. Saved places stay in your browser; search uses OpenStreetMap data.",
+    "desc_ja": "場所の検索と保存ができる地図。保存した場所はブラウザ内に残り、検索にはOpenStreetMapのデータを使う。"
+  },
+  "live-directory": {
+    "category": "sharing",
+    "name_en": "Live Stream Directory",
+    "name_ja": "ライブ配信一覧",
+    "desc_en": null,
+    "desc_ja": null
+  },
+  "trend": {
+    "category": "sharing",
+    "name_en": "Trend Information",
+    "name_ja": "トレンド情報",
+    "desc_en": null,
+    "desc_ja": null
+  },
+  "workspace": {
+    "category": "sharing",
+    "name_en": "Workspace",
+    "name_ja": "ワークスペース",
+    "desc_en": "Your personal dashboard on Yunedia Tools: favorite tools, recently used tools, a quick memo and a to-do list, all stored in this browser.",
+    "desc_ja": "Yunedia Toolsの個人ダッシュボード。お気に入り、最近使ったツール、クイックメモ、ToDoをこのブラウザに保存する。"
+  },
+  "table-to-csv": {
+    "category": "pdf-image",
+    "name_en": "Table Image to CSV",
+    "name_ja": "表画像→CSV",
+    "desc_en": "Turn a photo or screenshot of a table into CSV: on-device OCR reads the words and their positions, rebuilds the grid as a layout estimate you can edit cell by cell, and exports CSV. The image never leaves your device.",
+    "desc_ja": "表の写真やスクリーンショットをCSVに変換する。端末上のOCRが単語とその位置を読み取り、レイアウト推定として表を再構成する。各セルは編集でき、CSVで書き出せる。画像が端末外に出ることはない。"
+  },
+  "bulk-rename": {
+    "category": "pdf-image",
+    "name_en": "Bulk Rename",
+    "name_ja": "一括リネーム",
+    "desc_en": "Rename many files at once with a prefix or suffix, find-and-replace, and sequential numbering. Preview every new name first, then download a ZIP with the renamed copies and a mapping CSV. Files are never uploaded; the originals are not modified.",
+    "desc_ja": "接頭辞・接尾辞、検索と置換、連番を使って、複数のファイル名を一括で変更する。新しい名前をすべてプレビューで確認してから、変更後のコピーと対応表CSVをZIPでダウンロードできる。ファイルはアップロードされず、元のファイルは変更されない。"
+  },
+  "csv-workbench": {
+    "category": "dev",
+    "name_en": "CSV Workbench",
+    "name_ja": "CSVワークベンチ",
+    "desc_en": "Open a CSV file into an editable table: remove duplicate rows, drop or rename columns, fix cells, then download as CSV (with spreadsheet formula-injection protection) or JSON. Everything runs locally in your browser.",
+    "desc_ja": "CSVファイルを編集可能な表として開く。重複行の削除、列の削除・名前変更、セルの修正ができ、CSV（表計算ソフトの数式インジェクション対策付き）またはJSONでダウンロードできる。処理はすべてブラウザ内で完結する。"
+  },
+  "qr-wifi": {
+    "category": "qr-text",
+    "name_en": "Wi-Fi QR Code Generator",
+    "name_ja": "Wi-Fi QRコード生成",
+    "desc_en": "Create a QR code that joins your Wi-Fi network when scanned: enter the network name and password, download or print the code, and guests connect with a camera tap instead of typing the password. Generated entirely in your browser; the password is never stored or sent anywhere.",
+    "desc_ja": "スキャンするとWi-Fiに接続できるQRコードを作成する。ネットワーク名とパスワードを入力してコードをダウンロード・印刷すれば、ゲストはパスワードを入力せずカメラをかざすだけで接続できる。生成はすべてブラウザ内で行われ、パスワードが保存されたり送信されたりすることはない。"
+  },
+  "bmi-calculator": {
+    "category": "audio-sensors",
+    "name_en": "BMI Calculator",
+    "name_ja": "BMI計算",
+    "desc_en": "Calculate your body mass index (BMI) from height and weight in metric or imperial units, see the WHO category for adults, and the weight range that corresponds to a BMI of 18.5–24.9 for your height. General information only, not medical advice; nothing you enter is stored or sent anywhere.",
+    "desc_ja": "身長と体重から体格指数（BMI）を計算する（メートル法とヤード・ポンド法に対応）。成人のWHO区分と、あなたの身長でBMI 18.5〜24.9に対応する体重の範囲も表示する。一般情報のみを目的とし、医療アドバイスではない。入力した内容が保存されたり送信されたりすることはない。"
+  }
 }

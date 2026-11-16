@@ -118,5 +118,17 @@
   "hi": "साझाकरण और जानकारी",
   "ar": "المشاركة والمعلومات",
   "id": "Berbagi & Informasi"
+ },
+ "video": {
+  "es": "Herramientas de video",
+  "fr": "Outils vidéo",
+  "de": "Video-Tools",
+  "pt-BR": "Ferramentas de vídeo",
+  "ko": "동영상 도구",
+  "zh-Hans": "视频工具",
+  "zh-Hant": "影片工具",
+  "hi": "वीडियो टूल",
+  "ar": "أدوات الفيديو",
+  "id": "Alat Video"
  }
 }

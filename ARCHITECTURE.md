@@ -30,7 +30,7 @@ outside the UI.
 ## Monorepo layout
 
 ```
-apps/       16 Astro apps (build units; see the table below)
+apps/       17 Astro apps (build units; see the table below)
 packages/   tool-registry, i18n, ui, state,
             core-time, core-text, core-math, core-color,
             core-dev, core-study
@@ -61,6 +61,7 @@ representative tool.
 | fun | random, games, fortune |
 | sensors | audio, sound, compass, measure, steps, score, vision, health |
 | share | file, chat, camera, location |
+| video | video |
 | calc, study, finance, ai, schedule, map | one subdomain each, same name |
 
 ## Request routing

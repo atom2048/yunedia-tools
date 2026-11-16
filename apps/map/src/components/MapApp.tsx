@@ -717,7 +717,6 @@ export default function MapApp({ locale }: Props) {
           ref={containerRef}
           className="yt-surface-frame yt-map-wrap flex-1"
           style={{ height: "70vh", minHeight: "320px" }}
-          aria-label={s.mapLoading}
         >
           {!mapReady && !mapError && (
             <p className="yt-muted" style={{ padding: "1rem" }}>

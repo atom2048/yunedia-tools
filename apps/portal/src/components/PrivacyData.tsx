@@ -10,7 +10,11 @@
  * says so and links to those tools instead.
  *
  * Deletions use the site's two-step confirm pattern ("click again to
- * confirm") rather than modal dialogs.
+ * confirm") rather than modal dialogs. "Delete everything" also
+ * expires the two shared *.yunedia.com cookies (prefs and recents):
+ * they are set with Domain=.yunedia.com, so this origin can delete
+ * them, and the scope note under the button says exactly what is and
+ * is not covered.
  */
 import { useCallback, useEffect, useState } from "react";
 import type { PrivacyDataContent } from "../i18n/content";
@@ -43,6 +47,43 @@ interface Inventory {
   idb: IdbInfo[] | null; // null: browser cannot list databases
   caches: CacheInfo[] | null; // null: Cache Storage unavailable
   estimate: { usage: number; quota: number } | null;
+  cookiesPresent: boolean;
+}
+
+/**
+ * The two shared first-party cookies set by the site chrome
+ * (packages/ui BaseLayout): language/theme preferences and the
+ * recently-used tool IDs. Both are written with Domain=.yunedia.com
+ * and Path=/ on production hosts, so this origin CAN expire them —
+ * "delete everything" does so, in both the domain-wide and host-only
+ * forms, instead of leaving them behind silently.
+ */
+const SHARED_COOKIE_NAMES = ["yunedia-tools-prefs", "yunedia-tools-recents"];
+
+function sharedCookiesPresent(): boolean {
+  try {
+    return document.cookie
+      .split(";")
+      .some((part) => SHARED_COOKIE_NAMES.includes(part.trim().split("=")[0] ?? ""));
+  } catch {
+    return false;
+  }
+}
+
+function expireSharedCookies(): void {
+  const base = "Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+  for (const name of SHARED_COOKIE_NAMES) {
+    try {
+      document.cookie = `${name}=; ${base}`;
+    } catch {
+      /* cookie access unavailable */
+    }
+    try {
+      document.cookie = `${name}=; ${base}; Domain=.yunedia.com`;
+    } catch {
+      /* not a yunedia.com host: the domain form is ignored, harmless */
+    }
+  }
 }
 
 const encoder = new TextEncoder();
@@ -149,6 +190,7 @@ async function collectInventory(s: PrivacyDataContent): Promise<Inventory> {
     idb,
     caches: cachesList,
     estimate,
+    cookiesPresent: sharedCookiesPresent(),
   };
 }
 
@@ -237,6 +279,7 @@ export default function PrivacyData({ strings: s }: { strings: PrivacyDataConten
         }
       }
     }
+    expireSharedCookies();
   };
 
   if (!inv) {
@@ -252,7 +295,8 @@ export default function PrivacyData({ strings: s }: { strings: PrivacyDataConten
     inv.localTotal === 0 &&
     inv.session.length === 0 &&
     (inv.idb === null || inv.idb.length === 0) &&
-    (inv.caches === null || inv.caches.length === 0);
+    (inv.caches === null || inv.caches.length === 0) &&
+    !inv.cookiesPresent;
 
   const entryRows = (entries: StorageEntry[], kind: "local" | "session") =>
     entries.map((entry) => (
@@ -316,6 +360,7 @@ export default function PrivacyData({ strings: s }: { strings: PrivacyDataConten
           {confirmId === "all" ? s.confirmClearAllLabel : s.clearAllLabel}
         </button>
       </p>
+      <p className="yt-muted">{s.clearScopeNote}</p>
 
       <h3>{s.sessionHeading}</h3>
       <p className="yt-muted">{s.sessionNote}</p>

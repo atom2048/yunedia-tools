@@ -1,0 +1,179 @@
+import { useEffect, useState } from "react";
+import { localePath, type Locale } from "@yunedia/i18n";
+import { lt } from "@yunedia/tool-registry";
+import { toolUrlFor } from "../lib/search";
+import { useSearchIndex, type SearchIndexEntry } from "../lib/search-index";
+import { readSavedWorkflows } from "../lib/studio-engine";
+import {
+  FAVORITES_KEY,
+  WORKSPACE_RECENT_KEY,
+  mergeRecentIds,
+  parseIdList,
+  parseRecentsCookie,
+  parseStoredRecents,
+  workflowSummaries,
+  type WorkflowSummary,
+} from "../lib/my-yunedia";
+import type { MyYunediaContent } from "../i18n/content";
+
+/**
+ * My Yunedia dashboard island for /my (Phase P2).
+ *
+ * Consolidates only what this origin (tools.yunedia.com) itself
+ * holds, reusing the exact sources the home page and workspace
+ * already read: favorites from "yt-workspace-favorites", recents
+ * from the shared "yunedia-tools-recents" cookie merged with the
+ * workspace's "yt-workspace-recent" list, and saved Workflow Studio
+ * workflows via studio-engine's validating reader. Everything is
+ * read on-device at mount; nothing is sent anywhere. Data stored by
+ * tools on their own subdomains cannot be read from here (browser
+ * storage is per origin) — the page's static section links to those
+ * tools instead. The "yt-search-misses" log is intentionally not
+ * surfaced: it is an operator debugging aid, not user content.
+ */
+
+interface Props {
+  locale: Locale;
+  strings: MyYunediaContent;
+}
+
+type ResolvedTool = SearchIndexEntry & {
+  nameText: string;
+  descText: string;
+  url: string;
+};
+
+function ToolCards({
+  entries,
+  inProgressLabel,
+  notStartedLabel,
+}: {
+  entries: ResolvedTool[];
+  inProgressLabel: string;
+  notStartedLabel: string;
+}) {
+  return (
+    <div className="yt-grid">
+      {entries.map((tool) => {
+        const host = new URL(tool.url).host;
+        if (tool.available) {
+          return (
+            <a key={tool.id} className="yt-card" href={tool.url}>
+              <span className="yt-badge">{host}</span>
+              <h3>{tool.nameText}</h3>
+              <p>{tool.descText}</p>
+            </a>
+          );
+        }
+        return (
+          <div key={tool.id} className="yt-card" aria-disabled="true">
+            <span className="yt-badge">{host}</span>
+            <h3>{tool.nameText}</h3>
+            <p>{tool.descText}</p>
+            <p className="yt-muted">
+              {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function readLocal(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export default function MyYunedia({ locale, strings }: Props) {
+  const index = useSearchIndex();
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [workflows, setWorkflows] = useState<WorkflowSummary[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setFavoriteIds(parseIdList(readLocal(FAVORITES_KEY)));
+    setRecentIds(
+      mergeRecentIds(
+        parseRecentsCookie(document.cookie),
+        parseStoredRecents(readLocal(WORKSPACE_RECENT_KEY)),
+      ),
+    );
+    setWorkflows(workflowSummaries(readSavedWorkflows()));
+    setReady(true);
+  }, []);
+
+  if (!ready || !index) return null;
+
+  const byId = new Map(index.map((entry) => [entry.id, entry]));
+  const resolve = (ids: string[]): ResolvedTool[] =>
+    ids
+      .map((id) => byId.get(id))
+      .filter((entry): entry is SearchIndexEntry => entry !== undefined)
+      .map((entry) => ({
+        ...entry,
+        nameText: lt(entry.name, locale),
+        descText: lt(entry.description, locale),
+        url: toolUrlFor(entry.subdomain, entry.path, locale),
+      }));
+
+  const favorites = resolve(favoriteIds);
+  const recents = resolve(recentIds);
+  const studioUrl = localePath(locale, "/workspace");
+
+  if (favorites.length === 0 && recents.length === 0 && workflows.length === 0) {
+    return (
+      <section className="yt-section">
+        <p>{strings.emptyNote}</p>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      {favorites.length > 0 ? (
+        <section className="yt-section">
+          <h2>{strings.favoritesHeading}</h2>
+          <ToolCards
+            entries={favorites}
+            inProgressLabel={strings.inProgressLabel}
+            notStartedLabel={strings.notStartedLabel}
+          />
+        </section>
+      ) : null}
+      {recents.length > 0 ? (
+        <section className="yt-section">
+          <h2>{strings.recentsHeading}</h2>
+          <ToolCards
+            entries={recents}
+            inProgressLabel={strings.inProgressLabel}
+            notStartedLabel={strings.notStartedLabel}
+          />
+        </section>
+      ) : null}
+      {workflows.length > 0 ? (
+        <section className="yt-section">
+          <h2>{strings.workflowsHeading}</h2>
+          <ul>
+            {workflows.map((workflow) => (
+              <li key={workflow.name}>
+                <strong>{workflow.name}</strong>
+                {" — "}
+                {strings.stepsLabel.replace(
+                  "__COUNT__",
+                  String(workflow.stepCount),
+                )}
+                {" · "}
+                <a href={studioUrl}>{strings.openStudioLabel}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}

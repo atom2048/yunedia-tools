@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import {
-  MODEL_CACHE_NAME,
   MODEL_DOWNLOADS,
   MODEL_SIZES_MEASURED_AT,
   formatBytes,
 } from "../lib/model-info";
+import {
+  deleteModelCache,
+  detectWasm,
+  detectWebGpu,
+} from "../lib/model-run";
 
 /**
  * Shared support panels for the on-device model tools.
@@ -336,6 +340,40 @@ const STR: Record<Locale, Str> = {
   },
 };
 
+/**
+ * The aggregate download progress bar shown while a model downloads.
+ * Identical markup was previously copy-pasted into AiTranscription,
+ * ImageClassification and SemanticSearch (Phase Q2 dedupe). Renders
+ * nothing while the percentage is unknown.
+ */
+export function DownloadProgressBar({ percent }: { percent: number | null }) {
+  if (percent === null) return null;
+  return (
+    <div
+      role="progressbar"
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      style={{
+        height: "8px",
+        borderRadius: "4px",
+        background: "var(--yt-border, #e5e7eb)",
+        overflow: "hidden",
+        marginTop: "8px",
+      }}
+    >
+      <div
+        style={{
+          height: "100%",
+          borderRadius: "4px",
+          background: "var(--yt-primary, #2563eb)",
+          width: `${percent}%`,
+        }}
+      />
+    </div>
+  );
+}
+
 export function ModelDownloadSize({
   locale,
   modelId,
@@ -356,10 +394,6 @@ export function ModelDownloadSize({
 
 type Tri = "checking" | "yes" | "no";
 
-interface GpuLike {
-  requestAdapter?: () => Promise<unknown>;
-}
-
 export function ModelEnvironment({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   const [webgpu, setWebgpu] = useState<Tri>("checking");
@@ -371,30 +405,13 @@ export function ModelEnvironment({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let cancelled = false;
-    // WebAssembly feature detection: validate a minimal module header.
-    try {
-      const ok =
-        typeof WebAssembly === "object" &&
-        WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
-      setWasm(ok ? "yes" : "no");
-    } catch {
-      setWasm("no");
-    }
-    // WebGPU: presence of navigator.gpu, refined by an adapter request so
-    // a present-but-unusable API is not reported as available.
-    const gpu = (navigator as unknown as { gpu?: GpuLike }).gpu;
-    if (!gpu || typeof gpu.requestAdapter !== "function") {
-      setWebgpu("no");
-    } else {
-      gpu
-        .requestAdapter()
-        .then((adapter) => {
-          if (!cancelled) setWebgpu(adapter ? "yes" : "no");
-        })
-        .catch(() => {
-          if (!cancelled) setWebgpu("no");
-        });
-    }
+    // Capability detection lives in lib/model-run (Phase Q2): WASM is a
+    // synchronous minimal-module validation; WebGPU counts as available
+    // only when an adapter can actually be obtained.
+    setWasm(detectWasm() ? "yes" : "no");
+    void detectWebGpu().then((ok) => {
+      if (!cancelled) setWebgpu(ok ? "yes" : "no");
+    });
     return () => {
       cancelled = true;
     };
@@ -419,20 +436,18 @@ export function ModelEnvironment({ locale }: { locale: Locale }) {
   const deleteModels = async () => {
     setDeleting(true);
     setDeleteMsg(null);
-    try {
-      const names = await caches.keys();
-      if (!names.includes(MODEL_CACHE_NAME)) {
-        setDeleteMsg(s.nothingToDelete);
-      } else {
-        const ok = await caches.delete(MODEL_CACHE_NAME);
-        setDeleteMsg(ok ? s.deleted : s.deleteFailed);
-      }
-    } catch {
-      setDeleteMsg(s.deleteFailed);
-    } finally {
-      setDeleting(false);
-      void refreshUsage();
-    }
+    // Cache handling lives in lib/model-run (Phase Q2); the result maps
+    // onto the same three messages as before.
+    const result = await deleteModelCache();
+    setDeleteMsg(
+      result === "deleted"
+        ? s.deleted
+        : result === "absent"
+          ? s.nothingToDelete
+          : s.deleteFailed,
+    );
+    setDeleting(false);
+    void refreshUsage();
   };
 
   const tri = (v: Tri, yes: string, no: string) =>
