@@ -141,7 +141,7 @@ jobs:
         run: |
           pnpm -r typecheck
           pnpm -r test
-          pnpm audit --prod --audit-level=high || true
+          pnpm audit --prod --audit-level=high
 
   e2e:
     # Cross-subdomain preference persistence against the production URLs,
