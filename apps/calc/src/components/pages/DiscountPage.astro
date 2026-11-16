@@ -1,0 +1,306 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Discount from "../Discount.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("discount")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Enter the original price and up to three discount percentages (leave a field blank to skip it). Discounts are applied in order, and the price after each step is shown in the breakdown. Formula: next price = current price × (100 − discount) ÷ 100.",
+      "Stacked discounts do not simply add up. 20% off followed by 10% off gives price × 0.8 × 0.9 = price × 0.72, an effective discount of 28%, not 30%.",
+      "With \"Add tax after discounts\" enabled, tax = discounted price × rate ÷ 100 is added on top of the discounted price and the total to pay is shown.",
+    ],
+    notes: [
+      "Money math uses decimal arithmetic and results are displayed to 2 decimal places. A shop's own rounding rule (floor or ceiling) may differ. All calculations run entirely in your browser.",
+    ],
+    faq: [
+      {
+        q: "Why is \"20% off + 10% off\" not 30% off?",
+        a: "Because the second discount applies to the already discounted price: 10,000 × 0.8 = 8,000, then 8,000 × 0.9 = 7,200, which is 28% off in total.",
+      },
+      {
+        q: "Is tax calculated before or after the discount?",
+        a: "This tool applies tax to the discounted price, which is the common treatment.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "元の価格と割引率（最大3つまで、空欄は未使用）を入力します。割引は順番に適用され、各ステップの価格が内訳に表示されます。計算式は「次の価格 = 現在の価格 × (100 − 割引率) ÷ 100」です。",
+      "重ね割引は単純な合計にはなりません。20%引きのあと10%引きの場合、最終価格は価格 × 0.8 × 0.9 = 価格 × 0.72 で、実質割引率は30%ではなく28%です。",
+      "「割引後に税金を加える」を有効にすると、割引後の価格に対して税額 = 割引後価格 × 税率 ÷ 100 を計算し、支払合計を表示します。",
+    ],
+    notes: [
+      "金額の計算には10進数演算を使い、表示は小数第2位までです。実際の店舗の端数処理（切り捨て・切り上げ）とは異なる場合があります。すべての計算はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "「20%引き＋10%引き」はなぜ30%引きにならないのですか？",
+        a: "2つ目の割引は、すでに割引された価格に対して適用されるためです。10,000円なら 10,000 × 0.8 = 8,000円、次に 8,000 × 0.9 = 7,200円となり、実質28%引きです。",
+      },
+      {
+        q: "税金は割引前と割引後のどちらにかかりますか？",
+        a: "このツールでは一般的な扱いに合わせ、割引後の価格に税金を計算します。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce el precio original y hasta tres porcentajes de descuento (deja un campo en blanco para omitirlo). Los descuentos se aplican en orden, y el precio tras cada paso se muestra en el desglose. Fórmula: precio siguiente = precio actual × (100 − descuento) ÷ 100.",
+      "Los descuentos acumulados no se suman simplemente. Un 20% de descuento seguido de un 10% da precio × 0,8 × 0,9 = precio × 0,72, un descuento efectivo del 28%, no del 30%.",
+      "Con «Añadir impuestos después de los descuentos» activado, se suma impuesto = precio con descuento × tasa ÷ 100 sobre el precio con descuento y se muestra el total a pagar.",
+    ],
+    notes: [
+      "Los cálculos monetarios usan aritmética decimal y los resultados se muestran con 2 decimales. La regla de redondeo de una tienda (a la baja o al alza) puede diferir. Todos los cálculos se realizan íntegramente en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué «20% + 10% de descuento» no es un 30% de descuento?",
+        a: "Porque el segundo descuento se aplica al precio ya rebajado: 10.000 × 0,8 = 8.000, luego 8.000 × 0,9 = 7.200, lo que supone un 28% de descuento en total.",
+      },
+      {
+        q: "¿El impuesto se calcula antes o después del descuento?",
+        a: "Esta herramienta aplica el impuesto al precio con descuento, que es el tratamiento habitual.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez le prix d'origine et jusqu'à trois pourcentages de remise (laissez un champ vide pour l'ignorer). Les remises sont appliquées dans l'ordre, et le prix après chaque étape s'affiche dans le détail. Formule : prix suivant = prix actuel × (100 − remise) ÷ 100.",
+      "Les remises cumulées ne s'additionnent pas simplement. 20 % de remise suivis de 10 % donnent prix × 0,8 × 0,9 = prix × 0,72, soit une remise effective de 28 %, et non 30 %.",
+      "Avec « Ajouter la taxe après les remises » activé, taxe = prix remisé × taux ÷ 100 est ajoutée au prix remisé et le total à payer s'affiche.",
+    ],
+    notes: [
+      "Les calculs monétaires utilisent l'arithmétique décimale et les résultats s'affichent avec 2 décimales. La règle d'arrondi d'un magasin (par défaut ou par excès) peut différer. Tous les calculs s'effectuent entièrement dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi « 20 % + 10 % de remise » ne font-ils pas 30 % ?",
+        a: "Parce que la deuxième remise s'applique au prix déjà remisé : 10 000 × 0,8 = 8 000, puis 8 000 × 0,9 = 7 200, soit 28 % de remise au total.",
+      },
+      {
+        q: "La taxe est-elle calculée avant ou après la remise ?",
+        a: "Cet outil applique la taxe au prix remisé, ce qui est le traitement courant.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie den Originalpreis und bis zu drei Rabattprozentsätze ein (lassen Sie ein Feld leer, um es zu überspringen). Rabatte werden der Reihe nach angewendet, und der Preis nach jedem Schritt wird in der Aufschlüsselung angezeigt. Formel: nächster Preis = aktueller Preis × (100 − Rabatt) ÷ 100.",
+      "Gestapelte Rabatte addieren sich nicht einfach. 20 % Rabatt gefolgt von 10 % Rabatt ergibt Preis × 0,8 × 0,9 = Preis × 0,72, ein effektiver Rabatt von 28 %, nicht 30 %.",
+      "Wenn „Steuer nach Rabatten hinzufügen“ aktiviert ist, wird Steuer = rabattierter Preis × Satz ÷ 100 auf den rabattierten Preis aufgeschlagen und die Gesamtsumme angezeigt.",
+    ],
+    notes: [
+      "Geldberechnungen verwenden Dezimalarithmetik, und die Ergebnisse werden mit 2 Dezimalstellen angezeigt. Die Rundungsregel eines Geschäfts (ab- oder aufrunden) kann abweichen. Alle Berechnungen laufen vollständig in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Warum sind „20 % + 10 % Rabatt“ nicht 30 % Rabatt?",
+        a: "Weil der zweite Rabatt auf den bereits rabattierten Preis angewendet wird: 10.000 × 0,8 = 8.000, dann 8.000 × 0,9 = 7.200, also insgesamt 28 % Rabatt.",
+      },
+      {
+        q: "Wird die Steuer vor oder nach dem Rabatt berechnet?",
+        a: "Dieses Tool wendet die Steuer auf den rabattierten Preis an, was der üblichen Behandlung entspricht.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira o preço original e até três porcentagens de desconto (deixe um campo em branco para ignorá-lo). Os descontos são aplicados em ordem, e o preço após cada etapa é mostrado no detalhamento. Fórmula: próximo preço = preço atual × (100 − desconto) ÷ 100.",
+      "Descontos acumulados não se somam simplesmente. 20% de desconto seguido de 10% resulta em preço × 0,8 × 0,9 = preço × 0,72, um desconto efetivo de 28%, não 30%.",
+      "Com \"Adicionar imposto após os descontos\" ativado, imposto = preço com desconto × taxa ÷ 100 é adicionado ao preço com desconto e o total a pagar é exibido.",
+    ],
+    notes: [
+      "Os cálculos monetários usam aritmética decimal e os resultados são exibidos com 2 casas decimais. A regra de arredondamento de uma loja (para baixo ou para cima) pode diferir. Todos os cálculos são feitos inteiramente no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "Por que \"20% + 10% de desconto\" não é 30% de desconto?",
+        a: "Porque o segundo desconto se aplica ao preço já com desconto: 10.000 × 0,8 = 8.000, depois 8.000 × 0,9 = 7.200, o que equivale a 28% de desconto no total.",
+      },
+      {
+        q: "O imposto é calculado antes ou depois do desconto?",
+        a: "Esta ferramenta aplica o imposto ao preço com desconto, que é o tratamento comum.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "원래 가격과 최대 3개까지의 할인율을 입력하세요 (빈칸은 건너뜁니다). 할인은 순서대로 적용되며, 각 단계의 가격이 내역에 표시됩니다. 계산식: 다음 가격 = 현재 가격 × (100 − 할인율) ÷ 100.",
+      "중복 할인은 단순 합산이 되지 않습니다. 20% 할인 후 10% 할인을 적용하면 가격 × 0.8 × 0.9 = 가격 × 0.72가 되어 실효 할인율은 30%가 아닌 28%입니다.",
+      "'할인 후 세금 추가'를 켜면 세액 = 할인 후 가격 × 세율 ÷ 100을 할인 후 가격에 더해 지불 합계를 표시합니다.",
+    ],
+    notes: [
+      "금액 계산에는 10진수 연산을 사용하고 결과는 소수점 둘째 자리까지 표시합니다. 실제 매장의 반올림 방식 (내림·올림)과 다를 수 있습니다. 모든 계산은 브라우저 내에서 완결됩니다.",
+    ],
+    faq: [
+      {
+        q: "'20% 할인 + 10% 할인'이 왜 30% 할인이 아닌가요?",
+        a: "두 번째 할인이 이미 할인된 가격에 적용되기 때문입니다. 10,000이면 10,000 × 0.8 = 8,000, 다음에 8,000 × 0.9 = 7,200이 되어 합계 28% 할인입니다.",
+      },
+      {
+        q: "세금은 할인 전과 할인 후 중 어느 쪽에 계산되나요?",
+        a: "이 도구는 일반적인 방식에 맞춰 할인 후 가격에 세금을 계산합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入原价和最多三个折扣百分比 (留空则跳过)。折扣按顺序应用，每个步骤后的价格会显示在明细中。公式：下一个价格 = 当前价格 × (100 − 折扣) ÷ 100。",
+      "叠加折扣并不是简单相加。先减 20% 再减 10% 得到 价格 × 0.8 × 0.9 = 价格 × 0.72，实际折扣为 28%，而不是 30%。",
+      "启用“折扣后加税”后，税额 = 折后价格 × 税率 ÷ 100 会加到折后价格上，并显示应付总额。",
+    ],
+    notes: [
+      "金额计算使用十进制运算，结果显示到小数点后 2 位。商店自身的舍入规则 (向下或向上) 可能不同。所有计算完全在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "为什么“20% 折扣 + 10% 折扣”不是 30% 折扣？",
+        a: "因为第二个折扣作用于已经打折的价格：10,000 × 0.8 = 8,000，然后 8,000 × 0.9 = 7,200，总共是 28% 的折扣。",
+      },
+      {
+        q: "税是在折扣前还是折扣后计算？",
+        a: "本工具将税应用于折后价格，这是常见的做法。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入原價和最多三個折扣百分比 (留空則跳過)。折扣按順序套用，每個步驟後的價格會顯示在明細中。公式：下一個價格 = 目前價格 × (100 − 折扣) ÷ 100。",
+      "疊加折扣並不是簡單相加。先減 20% 再減 10% 得到 價格 × 0.8 × 0.9 = 價格 × 0.72，實際折扣為 28%，而不是 30%。",
+      "啟用「折扣後加稅」後，稅額 = 折後價格 × 稅率 ÷ 100 會加到折後價格上，並顯示應付總額。",
+    ],
+    notes: [
+      "金額計算使用十進制運算，結果顯示到小數點後 2 位。商店自身的捨入規則 (向下或向上) 可能不同。所有計算完全在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "為什麼「20% 折扣 + 10% 折扣」不是 30% 折扣？",
+        a: "因為第二個折扣作用於已經打折的價格：10,000 × 0.8 = 8,000，然後 8,000 × 0.9 = 7,200，總共是 28% 的折扣。",
+      },
+      {
+        q: "稅是在折扣前還是折扣後計算？",
+        a: "本工具將稅套用於折後價格，這是常見的做法。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "मूल कीमत और अधिकतम तीन छूट प्रतिशत दर्ज करें (किसी फ़ील्ड को छोड़ने के लिए उसे खाली छोड़ दें)। छूटें क्रम से लागू होती हैं, और प्रत्येक चरण के बाद की कीमत विवरण में दिखाई जाती है। सूत्र: अगली कीमत = वर्तमान कीमत × (100 − छूट) ÷ 100।",
+      "एक के बाद एक छूटें बस जुड़ती नहीं हैं। 20% छूट के बाद 10% छूट देने पर कीमत × 0.8 × 0.9 = कीमत × 0.72 मिलता है, यानी प्रभावी छूट 28% है, 30% नहीं।",
+      "«छूट के बाद कर जोड़ें» सक्षम होने पर, कर = छूट वाली कीमत × दर ÷ 100 छूट वाली कीमत पर जोड़ा जाता है और भुगतान योग्य कुल राशि दिखाई जाती है।",
+    ],
+    notes: [
+      "धन की गणना में दशमलव अंकगणित का उपयोग होता है और परिणाम 2 दशमलव स्थानों तक दिखाए जाते हैं। किसी दुकान का अपना राउंडिंग नियम (नीचे या ऊपर) अलग हो सकता है। सभी गणनाएँ पूरी तरह आपके ब्राउज़र में होती हैं।",
+    ],
+    faq: [
+      {
+        q: "«20% छूट + 10% छूट» 30% छूट क्यों नहीं है?",
+        a: "क्योंकि दूसरी छूट पहले से छूट वाली कीमत पर लागू होती है: 10,000 × 0.8 = 8,000, फिर 8,000 × 0.9 = 7,200, जो कुल मिलाकर 28% छूट है।",
+      },
+      {
+        q: "कर छूट से पहले लगता है या बाद में?",
+        a: "यह टूल कर को छूट वाली कीमत पर लागू करता है, जो सामान्य व्यवहार है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل السعر الأصلي وما يصل إلى ثلاث نسب خصم (اترك الحقل فارغًا لتخطيه). تُطبق الخصومات بالترتيب، ويظهر السعر بعد كل خطوة في التفصيل. الصيغة: السعر التالي = السعر الحالي × (100 − الخصم) ÷ 100.",
+      "الخصومات المتراكمة لا تُجمع ببساطة. خصم 20% يليه خصم 10% يعطي السعر × 0.8 × 0.9 = السعر × 0.72، أي خصم فعلي بنسبة 28% وليس 30%.",
+      "عند تفعيل «إضافة الضريبة بعد الخصومات»، تُضاف الضريبة = السعر بعد الخصم × المعدل ÷ 100 إلى السعر بعد الخصم ويظهر الإجمالي المستحق.",
+    ],
+    notes: [
+      "تستخدم حسابات المال الحساب العشري وتُعرض النتائج بمنزلتين عشريتين. قد تختلف قاعدة التقريب الخاصة بالمتجر (للأسفل أو للأعلى). تتم جميع الحسابات بالكامل في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "لماذا لا يساوي «خصم 20% + خصم 10%» خصمًا بنسبة 30%؟",
+        a: "لأن الخصم الثاني يُطبق على السعر المخفّض أصلًا: 10,000 × 0.8 = 8,000، ثم 8,000 × 0.9 = 7,200، أي خصم بنسبة 28% في المجموع.",
+      },
+      {
+        q: "هل تُحسب الضريبة قبل الخصم أم بعده؟",
+        a: "تُطبق هذه الأداة الضريبة على السعر بعد الخصم، وهو التعامل الشائع.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan harga asli dan hingga tiga persentase diskon (biarkan kolom kosong untuk melewatinya). Diskon diterapkan secara berurutan, dan harga setelah setiap langkah ditampilkan dalam rincian. Rumus: harga berikutnya = harga saat ini × (100 − diskon) ÷ 100.",
+      "Diskon bertumpuk tidak sekadar dijumlahkan. Diskon 20% diikuti diskon 10% menghasilkan harga × 0,8 × 0,9 = harga × 0,72, diskon efektif 28%, bukan 30%.",
+      "Dengan \"Tambah pajak setelah diskon\" diaktifkan, pajak = harga setelah diskon × tarif ÷ 100 ditambahkan ke harga setelah diskon dan total yang harus dibayar ditampilkan.",
+    ],
+    notes: [
+      "Perhitungan uang menggunakan aritmetika desimal dan hasil ditampilkan hingga 2 tempat desimal. Aturan pembulatan toko sendiri (ke bawah atau ke atas) mungkin berbeda. Semua perhitungan berjalan sepenuhnya di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Mengapa \"diskon 20% + 10%\" bukan diskon 30%?",
+        a: "Karena diskon kedua diterapkan pada harga yang sudah didiskon: 10.000 × 0,8 = 8.000, lalu 8.000 × 0,9 = 7.200, yaitu diskon 28% secara total.",
+      },
+      {
+        q: "Apakah pajak dihitung sebelum atau sesudah diskon?",
+        a: "Alat ini menerapkan pajak pada harga setelah diskon, yang merupakan perlakuan umum.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Discount client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

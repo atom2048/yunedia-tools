@@ -1,0 +1,860 @@
+{
+ "age-calculator": {
+  "description": {
+   "ar": "احسب العمر الدقيق بالسنوات والأشهر والأيام من تاريخ الميلاد، بالإضافة إلى يوم الأسبوع الذي وُلدت فيه.",
+   "de": "Berechnen Sie aus einem Geburtsdatum das genaue Alter in Jahren, Monaten und Tagen – plus den Wochentag, an dem Sie geboren wurden.",
+   "es": "Calcula una edad exacta en años, meses y días a partir de la fecha de nacimiento, además del día de la semana en que naciste.",
+   "fr": "Calculez un âge exact en années, mois et jours à partir d'une date de naissance, ainsi que le jour de la semaine de votre naissance.",
+   "hi": "जन्मतिथि से वर्षों, महीनों और दिनों में सटीक आयु की गणना करें, साथ ही यह भी जानें कि आप सप्ताह के किस दिन पैदा हुए थे।",
+   "id": "Hitung usia yang tepat dalam tahun, bulan, dan hari dari tanggal lahir, ditambah hari apa Anda lahir.",
+   "ko": "생년월일로부터 나이(연·월·일)를 정확히 계산하고 태어난 요일도 알려줍니다.",
+   "pt-BR": "Calcule a idade exata em anos, meses e dias a partir da data de nascimento, além do dia da semana em que você nasceu.",
+   "zh-Hans": "根据出生日期计算确切的年龄（年、月、日），并显示您出生那天是星期几。",
+   "zh-Hant": "根據出生日期計算確切的年齡（年、月、日），並顯示您出生那天是星期幾。"
+  },
+  "name": {
+   "ar": "حاسبة العمر",
+   "de": "Altersrechner",
+   "es": "Calculadora de edad",
+   "fr": "Calculateur d'âge",
+   "hi": "आयु कैलकुलेटर",
+   "id": "Kalkulator Usia",
+   "ko": "나이 계산기",
+   "pt-BR": "Calculadora de idade",
+   "zh-Hans": "年龄计算器",
+   "zh-Hant": "年齡計算器"
+  }
+ },
+ "asset-tracker": {
+  "description": {
+   "ar": "تتبّع أصولك يدويًا: حسابات وحيازات بالمبالغ والمجاميع والتوزيع. تُحفظ على جهازك فقط، دون بيانات سوق.",
+   "de": "Verfolgen Sie Ihr Vermögen manuell: Konten und Bestände mit Beträgen, Summen und Verteilung. Nur auf Ihrem Gerät gespeichert, keine Marktdaten.",
+   "es": "Lleva un registro manual de tus activos: cuentas y posiciones con importes, totales y distribución. Guardado solo en tu dispositivo, sin datos de mercado.",
+   "fr": "Suivez vos actifs manuellement : comptes et positions avec montants, totaux et répartition. Stocké uniquement sur votre appareil, sans données de marché.",
+   "hi": "अपनी संपत्ति को मैन्युअल रूप से ट्रैक करें: राशियों, योग और आवंटन के साथ खाते और होल्डिंग। केवल आपके डिवाइस पर संग्रहीत, कोई बाज़ार डेटा नहीं।",
+   "id": "Lacak aset Anda secara manual: akun dan kepemilikan dengan jumlah, total, dan alokasi. Disimpan hanya di perangkat Anda, tanpa data pasar.",
+   "ko": "자산을 수동으로 관리합니다. 금액, 합계, 배분을 담은 계좌와 보유 자산을 기록합니다. 사용자의 기기에만 저장되며 시장 데이터는 사용하지 않습니다.",
+   "pt-BR": "Acompanhe seus ativos manualmente: contas e posições com valores, totais e alocação. Armazenado apenas no seu dispositivo, sem dados de mercado.",
+   "zh-Hans": "手动跟踪您的资产：记录账户和持仓的金额、总计和配置比例。仅保存在您的设备上，不使用市场数据。",
+   "zh-Hant": "手動追蹤您的資產：記錄帳戶和持倉的金額、總計和配置比例。僅保存在您的裝置上，不使用市場資料。"
+  },
+  "name": {
+   "ar": "متتبع الأصول (يدوي)",
+   "de": "Vermögensübersicht (manuell)",
+   "es": "Seguimiento de activos (manual)",
+   "fr": "Suivi d'actifs (manuel)",
+   "hi": "संपत्ति ट्रैकर (मैन्युअल)",
+   "id": "Pelacak Aset (Manual)",
+   "ko": "자산 관리 (수동)",
+   "pt-BR": "Acompanhamento de ativos (manual)",
+   "zh-Hans": "资产跟踪（手动）",
+   "zh-Hant": "資產追蹤（手動）"
+  }
+ },
+ "business-days": {
+  "description": {
+   "ar": "احسب أيام العمل بين تاريخين أو أضف أيام عمل إلى تاريخ. تُستبعد عطلات نهاية الأسبوع ويمكن تفعيل العطلات الرسمية أو إيقافها.",
+   "de": "Zählen Sie die Arbeitstage zwischen zwei Daten oder addieren Sie Arbeitstage zu einem Datum. Wochenenden werden ausgeschlossen, Feiertage lassen sich ein- oder ausblenden.",
+   "es": "Cuenta los días laborables entre dos fechas o suma días laborables a una fecha. Los fines de semana se excluyen y los festivos se pueden activar o desactivar.",
+   "fr": "Comptez les jours ouvrables entre deux dates ou ajoutez des jours ouvrables à une date. Les week-ends sont exclus et les jours fériés peuvent être activés ou désactivés.",
+   "hi": "दो तिथियों के बीच कार्य दिवस गिनें, या किसी तिथि में कार्य दिवस जोड़ें। सप्ताहांत बाहर रखे जाते हैं और छुट्टियाँ चालू/बंद की जा सकती हैं।",
+   "id": "Hitung hari kerja di antara dua tanggal, atau tambahkan hari kerja ke sebuah tanggal. Akhir pekan dikecualikan dan hari libur dapat diaktifkan atau dinonaktifkan.",
+   "ko": "두 날짜 사이의 영업일을 세거나 날짜에 영업일을 더할 수 있습니다. 주말은 제외되며 공휴일은 켜고 끌 수 있습니다.",
+   "pt-BR": "Conte os dias úteis entre duas datas ou some dias úteis a uma data. Os fins de semana são excluídos e os feriados podem ser ativados ou desativados.",
+   "zh-Hans": "计算两个日期之间的工作日数量，或为某个日期加上若干工作日。周末会被排除，节假日可切换是否计入。",
+   "zh-Hant": "計算兩個日期之間的工作日數量，或為某個日期加上若干工作日。週末會被排除，節假日可切換是否計入。"
+  },
+  "name": {
+   "ar": "حاسبة أيام العمل",
+   "de": "Arbeitstage-Rechner",
+   "es": "Calculadora de días laborables",
+   "fr": "Calculateur de jours ouvrables",
+   "hi": "कार्य दिवस कैलकुलेटर",
+   "id": "Kalkulator Hari Kerja",
+   "ko": "영업일 계산기",
+   "pt-BR": "Calculadora de dias úteis",
+   "zh-Hans": "工作日计算器",
+   "zh-Hant": "工作日計算器"
+  }
+ },
+ "calculator": {
+  "description": {
+   "ar": "آلة حاسبة سريعة للاستخدام اليومي مع دعم لوحة المفاتيح وسجلّ للحسابات.",
+   "de": "Ein schneller Alltagsrechner mit Tastaturunterstützung und Berechnungsverlauf.",
+   "es": "Una calculadora rápida para el día a día, con soporte de teclado e historial de cálculos.",
+   "fr": "Une calculatrice quotidienne rapide avec prise en charge du clavier et historique des calculs.",
+   "hi": "कीबोर्ड समर्थन और गणना इतिहास के साथ एक तेज़ रोज़मर्रा का कैलकुलेटर।",
+   "id": "Kalkulator harian yang cepat dengan dukungan keyboard dan riwayat perhitungan.",
+   "ko": "키보드 지원과 계산 기록을 갖춘 빠른 일상용 계산기입니다.",
+   "pt-BR": "Uma calculadora rápida para o dia a dia, com suporte a teclado e histórico de cálculos.",
+   "zh-Hans": "一款快速的日常计算器，支持键盘输入并带有计算历史。",
+   "zh-Hant": "一款快速的日常計算機，支援鍵盤輸入並附有計算歷史。"
+  },
+  "name": {
+   "ar": "آلة حاسبة",
+   "de": "Taschenrechner",
+   "es": "Calculadora",
+   "fr": "Calculatrice",
+   "hi": "कैलकुलेटर",
+   "id": "Kalkulator",
+   "ko": "계산기",
+   "pt-BR": "Calculadora",
+   "zh-Hans": "计算器",
+   "zh-Hant": "計算機"
+  }
+ },
+ "calendar": {
+  "description": {
+   "ar": "تقويم شهري واضح مع أرقام الأسابيع ومراعاة العطلات، بالإضافة إلى روابط سريعة لحاسبات التاريخ.",
+   "de": "Ein übersichtlicher Monatskalender mit Kalenderwochen und Feiertagen sowie Schnellzugriffen auf Datumsrechner.",
+   "es": "Un calendario mensual claro con números de semana y festivos, además de enlaces rápidos a calculadoras de fechas.",
+   "fr": "Un calendrier mensuel épuré avec numéros de semaine et jours fériés, plus des liens rapides vers des calculateurs de dates.",
+   "hi": "सप्ताह संख्याओं और छुट्टियों की जानकारी वाला साफ़ मासिक कैलेंडर, साथ ही दिनांक कैलकुलेटर के त्वरित लिंक।",
+   "id": "Kalender bulanan yang bersih dengan nomor minggu dan keterangan hari libur, ditambah tautan cepat ke kalkulator tanggal.",
+   "ko": "주차 번호와 공휴일을 표시하는 깔끔한 월간 달력과 날짜 계산 도구로의 빠른 링크를 제공합니다.",
+   "pt-BR": "Um calendário mensal limpo com números das semanas e feriados, além de links rápidos para calculadoras de datas.",
+   "zh-Hans": "一款简洁的月历，带有周序号并可显示节假日，还提供日期计算工具的快捷链接。",
+   "zh-Hant": "一款簡潔的月曆，附有週序號並可顯示節假日，還提供日期計算工具的快速連結。"
+  },
+  "name": {
+   "ar": "تقويم",
+   "de": "Kalender",
+   "es": "Calendario",
+   "fr": "Calendrier",
+   "hi": "कैलेंडर",
+   "id": "Kalender",
+   "ko": "달력",
+   "pt-BR": "Calendário",
+   "zh-Hans": "日历",
+   "zh-Hant": "日曆"
+  }
+ },
+ "clock": {
+  "description": {
+   "ar": "ساعة دقيقة بعرض رقمي وتناظري وساعة عالمية ووضع ملء الشاشة دون تشتيت. كل شيء يعمل في متصفحك.",
+   "de": "Eine präzise Uhr mit digitaler und analoger Anzeige, Weltzeituhr und einem ablenkungsfreien Vollbildmodus. Alles läuft in Ihrem Browser.",
+   "es": "Un reloj preciso con visualización digital y analógica, reloj mundial y un modo de pantalla completa sin distracciones. Todo funciona en tu navegador.",
+   "fr": "Une horloge précise avec affichages numérique et analogique, une horloge mondiale et un mode plein écran sans distractions. Tout fonctionne dans votre navigateur.",
+   "hi": "डिजिटल और एनालॉग प्रदर्शन, विश्व घड़ी और बिना ध्यान भटकाए पूर्ण-स्क्रीन मोड वाली एक सटीक घड़ी। सब कुछ आपके ब्राउज़र में चलता है।",
+   "id": "Jam presisi dengan tampilan digital dan analog, jam dunia, dan mode layar penuh tanpa gangguan. Semuanya berjalan di browser Anda.",
+   "ko": "디지털 및 아날로그 표시, 세계 시계, 방해 요소 없는 전체 화면 모드를 갖춘 정확한 시계입니다. 모든 기능이 브라우저 안에서 동작합니다.",
+   "pt-BR": "Um relógio preciso com exibição digital e analógica, relógio mundial e um modo de tela cheia sem distrações. Tudo funciona no seu navegador.",
+   "zh-Hans": "一款精准的时钟，支持数字和模拟显示、世界时钟以及无干扰的全屏模式。全部功能都在您的浏览器中运行。",
+   "zh-Hant": "一款精準的時鐘，支援數位和模擬顯示、世界時鐘以及無干擾的全螢幕模式。全部功能都在您的瀏覽器中運行。"
+  },
+  "name": {
+   "ar": "ساعة",
+   "de": "Uhr",
+   "es": "Reloj",
+   "fr": "Horloge",
+   "hi": "घड़ी",
+   "id": "Jam",
+   "ko": "시계",
+   "pt-BR": "Relógio",
+   "zh-Hans": "时钟",
+   "zh-Hant": "時鐘"
+  }
+ },
+ "compound-interest": {
+  "description": {
+   "ar": "فائدة مركبة مع مساهمات شهرية: شاهد الرصيد ينمو عامًا بعد عام مع تفصيل لرأس المال والفائدة.",
+   "de": "Zinseszins mit monatlichen Einzahlungen: Sehen Sie, wie das Guthaben Jahr für Jahr wächst, mit Aufschlüsselung von Kapital und Zinsen.",
+   "es": "Interés compuesto con aportaciones mensuales: observa cómo crece el saldo año tras año con un desglose del capital y los intereses.",
+   "fr": "Intérêts composés avec des versements mensuels : voyez le solde croître année après année avec le détail du capital et des intérêts.",
+   "hi": "मासिक योगदान के साथ चक्रवृद्धि ब्याज: मूलधन और ब्याज के विवरण के साथ हर साल बढ़ती शेष राशि देखें।",
+   "id": "Bunga majemuk dengan setoran bulanan: lihat saldo tumbuh dari tahun ke tahun dengan rincian pokok dan bunga.",
+   "ko": "매월 적립하는 복리 계산입니다. 원금과 이자의 내역과 함께 잔액이 해마다 늘어나는 모습을 확인할 수 있습니다.",
+   "pt-BR": "Juros compostos com aportes mensais: veja o saldo crescer ano a ano com o detalhamento de capital e juros.",
+   "zh-Hans": "带每月定投的复利计算：逐年查看余额增长，并显示本金和利息的明细。",
+   "zh-Hant": "附每月定投的複利計算：逐年查看餘額增長，並顯示本金和利息的明細。"
+  },
+  "name": {
+   "ar": "حاسبة الفائدة المركبة",
+   "de": "Zinseszinsrechner",
+   "es": "Calculadora de interés compuesto",
+   "fr": "Calculateur d'intérêts composés",
+   "hi": "चक्रवृद्धि ब्याज कैलकुलेटर",
+   "id": "Kalkulator Bunga Majemuk",
+   "ko": "복리 계산기",
+   "pt-BR": "Calculadora de juros compostos",
+   "zh-Hans": "复利计算器",
+   "zh-Hant": "複利計算器"
+  }
+ },
+ "counter": {
+  "description": {
+   "ar": "عدّادات متعددة بأسماء مع سجلّ ومجاميع وتصدير CSV. مفيدة لعدّ أي شيء في أي مكان.",
+   "de": "Mehrere benannte Zähler mit Verlauf, Summen und CSV-Export. Nützlich, um alles zu zählen, überall.",
+   "es": "Varios contadores con nombre, con historial, totales y exportación CSV. Útil para contar cualquier cosa, en cualquier lugar.",
+   "fr": "Plusieurs compteurs nommés avec historique, totaux et exportation CSV. Utile pour tout compter, partout.",
+   "hi": "इतिहास, योग और CSV निर्यात के साथ कई नाम वाले काउंटर। कहीं भी, कुछ भी गिनने के लिए उपयोगी।",
+   "id": "Beberapa penghitung bernama dengan riwayat, total, dan ekspor CSV. Berguna untuk menghitung apa saja, di mana saja.",
+   "ko": "기록, 합계, CSV 내보내기를 지원하는 이름 붙은 카운터 여러 개를 사용할 수 있습니다. 언제 어디서든 무엇이든 세는 데 유용합니다.",
+   "pt-BR": "Vários contadores nomeados com histórico, totais e exportação em CSV. Útil para contar qualquer coisa, em qualquer lugar.",
+   "zh-Hans": "多个可命名的计数器，带历史记录、总计和 CSV 导出功能。随时随地数任何东西都很方便。",
+   "zh-Hant": "多個可命名的計數器，附歷史記錄、總計和 CSV 匯出功能。隨時隨地數任何東西都很方便。"
+  },
+  "name": {
+   "ar": "عدّاد",
+   "de": "Zähler",
+   "es": "Contador",
+   "fr": "Compteur",
+   "hi": "काउंटर",
+   "id": "Penghitung",
+   "ko": "카운터",
+   "pt-BR": "Contador",
+   "zh-Hans": "计数器",
+   "zh-Hant": "計數器"
+  }
+ },
+ "date-difference": {
+  "description": {
+   "ar": "احسب العدد الدقيق للأيام والأسابيع والأشهر والسنوات بين تاريخين.",
+   "de": "Berechnen Sie die genaue Anzahl von Tagen, Wochen, Monaten und Jahren zwischen zwei Daten.",
+   "es": "Calcula el número exacto de días, semanas, meses y años entre dos fechas.",
+   "fr": "Calculez le nombre exact de jours, semaines, mois et années entre deux dates.",
+   "hi": "दो तिथियों के बीच दिनों, सप्ताहों, महीनों और वर्षों की सटीक संख्या की गणना करें।",
+   "id": "Hitung jumlah hari, minggu, bulan, dan tahun yang tepat di antara dua tanggal.",
+   "ko": "두 날짜 사이의 정확한 일수, 주수, 개월 수, 연수를 계산합니다.",
+   "pt-BR": "Calcule o número exato de dias, semanas, meses e anos entre duas datas.",
+   "zh-Hans": "计算两个日期之间确切的天数、周数、月数和年数。",
+   "zh-Hant": "計算兩個日期之間確切的天數、週數、月數和年數。"
+  },
+  "name": {
+   "ar": "حاسبة الفرق بين التواريخ",
+   "de": "Datumsdifferenz-Rechner",
+   "es": "Calculadora de diferencia de fechas",
+   "fr": "Calculateur d'écart de dates",
+   "hi": "तिथि अंतर कैलकुलेटर",
+   "id": "Kalkulator Selisih Tanggal",
+   "ko": "날짜 차이 계산기",
+   "pt-BR": "Calculadora de diferença de datas",
+   "zh-Hans": "日期差计算器",
+   "zh-Hant": "日期差計算器"
+  }
+ },
+ "discount": {
+  "description": {
+   "ar": "احسب الأسعار بعد الخصم ومبلغ الخصم والنسبة الفعلية للخصم، بما في ذلك الخصومات المتراكبة.",
+   "de": "Berechnen Sie rabattierte Preise, den Rabattbetrag und den effektiven Prozentsatz, einschließlich gestapelter Rabatte.",
+   "es": "Calcula precios con descuento, el importe del descuento y el porcentaje efectivo de rebaja, incluidos los descuentos acumulados.",
+   "fr": "Calculez les prix remisés, le montant de la remise et le pourcentage de réduction effectif, y compris les remises cumulées.",
+   "hi": "छूट के बाद की कीमत, छूट की राशि और प्रभावी प्रतिशत छूट की गणना करें, जिसमें एक के ऊपर एक लगी छूट भी शामिल है।",
+   "id": "Hitung harga setelah diskon, jumlah diskon, dan persentase potongan efektif, termasuk diskon bertumpuk.",
+   "ko": "할인된 가격, 할인 금액, 실효 할인율을 계산합니다. 중복 할인도 포함됩니다.",
+   "pt-BR": "Calcule preços com desconto, o valor do desconto e o percentual efetivo de redução, incluindo descontos acumulados.",
+   "zh-Hans": "计算折后价格、折扣金额和实际折扣百分比，包括叠加折扣。",
+   "zh-Hant": "計算折後價格、折扣金額和實際折扣百分比，包括疊加折扣。"
+  },
+  "name": {
+   "ar": "حاسبة الخصومات",
+   "de": "Rabattrechner",
+   "es": "Calculadora de descuentos",
+   "fr": "Calculateur de remises",
+   "hi": "छूट कैलकुलेटर",
+   "id": "Kalkulator Diskon",
+   "ko": "할인 계산기",
+   "pt-BR": "Calculadora de desconto",
+   "zh-Hans": "折扣计算器",
+   "zh-Hant": "折扣計算器"
+  }
+ },
+ "fire-simulator": {
+  "description": {
+   "ar": "توقّع متى قد تصل أصولك إلى رقم FIRE الخاص بك (الإنفاق السنوي مضروبًا في 25) من المدخرات والعوائد. مجرد توقّع بسيط، وليس نصيحة مالية.",
+   "de": "Projizieren Sie, wann Ihr Vermögen Ihre FIRE-Zahl (jährliche Ausgaben mal 25) aus Ersparnissen und Renditen erreichen könnte. Eine einfache Projektion, keine Finanzberatung.",
+   "es": "Proyecta cuándo tus activos podrían alcanzar tu número FIRE (el gasto anual multiplicado por 25) a partir de los ahorros y los rendimientos. Una proyección simple, no es asesoramiento financiero.",
+   "fr": "Projetez le moment où vos actifs pourraient atteindre votre nombre FIRE (les dépenses annuelles multipliées par 25) grâce à l'épargne et aux rendements. Une simple projection, pas un conseil financier.",
+   "hi": "अनुमान लगाएं कि बचत और रिटर्न से आपकी संपत्ति आपके FIRE नंबर (वार्षिक खर्च का 25 गुना) तक कब पहुंच सकती है। यह एक साधारण अनुमान है, वित्तीय सलाह नहीं।",
+   "id": "Proyeksikan kapan aset Anda dapat mencapai angka FIRE Anda (pengeluaran tahunan dikali 25) dari tabungan dan imbal hasil. Proyeksi sederhana, bukan nasihat keuangan.",
+   "ko": "저축과 수익률로부터 자산이 FIRE 숫자(연간 지출의 25배)에 도달하는 시점을 추정합니다. 단순한 추정이며 금융 조언이 아닙니다.",
+   "pt-BR": "Projete quando seus ativos poderão atingir seu número FIRE (gastos anuais vezes 25) a partir de poupança e rendimentos. Uma projeção simples, não é aconselhamento financeiro.",
+   "zh-Hans": "根据储蓄和回报，推算您的资产何时能达到 FIRE 数字（年支出乘以 25）。这只是简单的推算，不是财务建议。",
+   "zh-Hant": "根據儲蓄和回報，推算您的資產何時能達到 FIRE 數字（年支出乘以 25）。這只是簡單的推算，不是財務建議。"
+  },
+  "name": {
+   "ar": "محاكي FIRE",
+   "de": "FIRE-Simulator",
+   "es": "Simulador FIRE",
+   "fr": "Simulateur FIRE",
+   "hi": "FIRE सिम्युलेटर",
+   "id": "Simulator FIRE",
+   "ko": "FIRE 시뮬레이터",
+   "pt-BR": "Simulador FIRE",
+   "zh-Hans": "FIRE 模拟器",
+   "zh-Hant": "FIRE 模擬器"
+  }
+ },
+ "interval-timer": {
+  "description": {
+   "ar": "مؤقّت فواصل للتمارين والدراسة، مع جولات عمل وراحة قابلة للضبط وتنبيهات صوتية.",
+   "de": "Ein Intervall-Timer für Training und Lernen, mit einstellbaren Arbeits- und Ruhephasen und akustischen Signalen.",
+   "es": "Un temporizador de intervalos para entrenamientos y estudio, con rondas de trabajo y descanso configurables y señales sonoras.",
+   "fr": "Un minuteur d'intervalles pour le sport et l'étude, avec des cycles de travail et de repos configurables et des signaux sonores.",
+   "hi": "वर्कआउट और अध्ययन के लिए इंटरवल टाइमर, जिसमें काम और आराम के राउंड कॉन्फ़िगर किए जा सकते हैं और ध्वनि संकेत मिलते हैं।",
+   "id": "Timer interval untuk latihan dan belajar, dengan ronde kerja dan istirahat yang dapat diatur serta isyarat suara.",
+   "ko": "운동과 공부용 인터벌 타이머입니다. 작업과 휴식 라운드를 설정할 수 있고 소리로 알려줍니다.",
+   "pt-BR": "Um temporizador de intervalos para treinos e estudos, com rodadas de trabalho e descanso configuráveis e sinais sonoros.",
+   "zh-Hans": "一款适用于锻炼和学习的间隔计时器，可设置工作与休息轮次，并有声音提示。",
+   "zh-Hant": "一款適用於鍛鍊和學習的間隔計時器，可設定工作與休息回合，並有聲音提示。"
+  },
+  "name": {
+   "ar": "مؤقّت الفواصل",
+   "de": "Intervall-Timer",
+   "es": "Temporizador de intervalos",
+   "fr": "Minuteur d'intervalles",
+   "hi": "इंटरवल टाइमर",
+   "id": "Timer Interval",
+   "ko": "인터벌 타이머",
+   "pt-BR": "Temporizador de intervalos",
+   "zh-Hans": "间隔计时器",
+   "zh-Hant": "間隔計時器"
+  }
+ },
+ "list": {
+  "description": {
+   "ar": "قوائم تحقق ومهام وقوائم تسوق مع تتبع التقدم، تُحفظ على جهازك فقط.",
+   "de": "Checklisten, To-dos und Einkaufslisten mit Fortschrittsanzeige, nur auf Ihrem Gerät gespeichert.",
+   "es": "Listas de verificación, tareas y listas de la compra con seguimiento del progreso, guardadas solo en tu dispositivo.",
+   "fr": "Listes de contrôle, tâches et listes de courses avec suivi de la progression, stockés uniquement sur votre appareil.",
+   "hi": "प्रगति ट्रैकिंग के साथ चेकलिस्ट, टू-डू और खरीदारी सूचियाँ, जो केवल आपके डिवाइस पर संग्रहीत होती हैं।",
+   "id": "Daftar periksa, tugas, dan daftar belanja dengan pelacakan kemajuan, disimpan hanya di perangkat Anda.",
+   "ko": "진행 상황을 추적할 수 있는 체크리스트, 할 일, 쇼핑 목록을 제공합니다. 데이터는 사용자의 기기에만 저장됩니다.",
+   "pt-BR": "Listas de verificação, tarefas e listas de compras com acompanhamento de progresso, armazenadas apenas no seu dispositivo.",
+   "zh-Hans": "带有进度跟踪的清单、待办事项和购物清单，仅保存在您的设备上。",
+   "zh-Hant": "附有進度追蹤的清單、待辦事項和購物清單，僅保存在您的裝置上。"
+  },
+  "name": {
+   "ar": "قائمة التحقق والمهام",
+   "de": "Checkliste & To-do",
+   "es": "Lista de verificación y tareas",
+   "fr": "Liste de contrôle et tâches",
+   "hi": "चेकलिस्ट और टू-डू",
+   "id": "Daftar Periksa & Tugas",
+   "ko": "체크리스트 · 할 일",
+   "pt-BR": "Lista de verificação e tarefas",
+   "zh-Hans": "清单与待办",
+   "zh-Hant": "清單與待辦"
+  }
+ },
+ "market-charts": {
+  "description": {
+   "ar": "مخططات مرجعية للسوق على Yunedia Tools. مجانية، دون تسجيل، وتُعالج محليًا في متصفحك كلما أمكن ذلك.",
+   "de": "Markt-Referenzcharts auf Yunedia Tools. Kostenlos, ohne Registrierung und wann immer möglich lokal in Ihrem Browser verarbeitet.",
+   "es": "Gráficos de referencia del mercado en Yunedia Tools. Gratis, sin registro y procesado localmente en tu navegador siempre que sea posible.",
+   "fr": "Graphiques de référence des marchés sur Yunedia Tools. Gratuit, sans inscription, et traité localement dans votre navigateur chaque fois que c'est possible.",
+   "hi": "Yunedia Tools पर बाज़ार संदर्भ चार्ट। मुफ़्त, बिना साइन-अप के, और जब भी संभव हो आपके ब्राउज़र में स्थानीय रूप से संसाधित।",
+   "id": "Bagan Referensi Pasar di Yunedia Tools. Gratis, tanpa pendaftaran, dan diproses secara lokal di browser Anda bila memungkinkan.",
+   "ko": "Yunedia Tools의 시장 참고 차트. 무료이며 가입이 필요 없고, 가능한 경우 브라우저에서 로컬로 처리됩니다.",
+   "pt-BR": "Gráficos de referência do mercado no Yunedia Tools. Grátis, sem cadastro e processado localmente no seu navegador sempre que possível.",
+   "zh-Hans": "Yunedia Tools 上的市场参考图表。免费，无需注册，并尽可能在您的浏览器中本地处理。",
+   "zh-Hant": "Yunedia Tools 上的市場參考圖表。免費，無需註冊，並盡可能在您的瀏覽器中本地處理。"
+  },
+  "name": {
+   "ar": "مخططات مرجعية للسوق",
+   "de": "Markt-Referenzcharts",
+   "es": "Gráficos de referencia del mercado",
+   "fr": "Graphiques de référence des marchés",
+   "hi": "बाज़ार संदर्भ चार्ट",
+   "id": "Bagan Referensi Pasar",
+   "ko": "시장 참고 차트",
+   "pt-BR": "Gráficos de referência do mercado",
+   "zh-Hans": "市场参考图表",
+   "zh-Hant": "市場參考圖表"
+  }
+ },
+ "memo": {
+  "description": {
+   "ar": "تطبيق مذكرات سريع يدعم Markdown والبحث والحفظ التلقائي. لا تغادر ملاحظاتك جهازك أبدًا.",
+   "de": "Eine schnelle Notiz-App mit Markdown-Unterstützung, Suche und automatischem Speichern. Notizen verlassen Ihr Gerät nie.",
+   "es": "Una aplicación de notas rápida con soporte de Markdown, búsqueda y guardado automático. Las notas nunca salen de tu dispositivo.",
+   "fr": "Une application de mémo rapide avec prise en charge de Markdown, recherche et enregistrement automatique. Les notes ne quittent jamais votre appareil.",
+   "hi": "Markdown समर्थन, खोज और स्वतः सहेजने के साथ एक तेज़ मेमो ऐप। नोट्स कभी आपके डिवाइस को नहीं छोड़ते।",
+   "id": "Aplikasi memo cepat dengan dukungan Markdown, pencarian, dan penyimpanan otomatis. Catatan tidak pernah meninggalkan perangkat Anda.",
+   "ko": "Markdown 지원, 검색, 자동 저장을 갖춘 빠른 메모 앱입니다. 노트는 기기를 벗어나지 않습니다.",
+   "pt-BR": "Um aplicativo de notas rápido com suporte a Markdown, busca e salvamento automático. As notas nunca saem do seu dispositivo.",
+   "zh-Hans": "一款快速的备忘录应用，支持 Markdown、搜索和自动保存。笔记不会离开您的设备。",
+   "zh-Hant": "一款快速的備忘錄應用程式，支援 Markdown、搜尋和自動儲存。筆記不會離開您的裝置。"
+  },
+  "name": {
+   "ar": "مذكرة",
+   "de": "Notizen",
+   "es": "Notas",
+   "fr": "Mémo",
+   "hi": "मेमो",
+   "id": "Memo",
+   "ko": "메모",
+   "pt-BR": "Notas",
+   "zh-Hans": "备忘录",
+   "zh-Hant": "備忘錄"
+  }
+ },
+ "mortgage": {
+  "description": {
+   "ar": "أقساط الرهن العقاري وجدول إطفاء كامل، مع خيار دفعات شهرية إضافية. حساب فقط، دون توصيات بمنتجات.",
+   "de": "Hypothekenraten und ein vollständiger Tilgungsplan, mit Option auf zusätzliche monatliche Zahlungen. Nur Berechnung, keine Produktempfehlungen.",
+   "es": "Cuotas de hipoteca y un cuadro de amortización completo, con opción de pagos mensuales adicionales. Solo cálculo, sin recomendaciones de productos.",
+   "fr": "Mensualités de prêt immobilier et tableau d'amortissement complet, avec une option de remboursements mensuels supplémentaires. Calcul uniquement, aucune recommandation de produits.",
+   "hi": "बंधक भुगतान और पूर्ण ऋण-मुक्ति अनुसूची, अतिरिक्त मासिक भुगतान के विकल्प के साथ। केवल गणना, कोई उत्पाद अनुशंसा नहीं।",
+   "id": "Cicilan KPR dan jadwal amortisasi lengkap, dengan opsi pembayaran bulanan tambahan. Hanya perhitungan, tanpa rekomendasi produk.",
+   "ko": "주택담보대출 상환액과 전체 상환 일정을 계산하며, 매월 추가 상환 옵션도 있습니다. 계산 전용이며 상품 추천은 하지 않습니다.",
+   "pt-BR": "Parcelas de financiamento imobiliário e uma tabela de amortização completa, com opção de pagamentos mensais extras. Apenas cálculo, sem recomendações de produtos.",
+   "zh-Hans": "房贷月供和完整的分期还款表，并可选择每月额外还款。仅供计算，不推荐任何产品。",
+   "zh-Hant": "房貸月供和完整的分期還款表，並可選擇每月額外還款。僅供計算，不推薦任何產品。"
+  },
+  "name": {
+   "ar": "حاسبة الرهن العقاري",
+   "de": "Hypothekenrechner",
+   "es": "Calculadora de hipotecas",
+   "fr": "Calculateur de prêt immobilier",
+   "hi": "बंधक कैलकुलेटर",
+   "id": "Kalkulator KPR",
+   "ko": "주택담보대출 계산기",
+   "pt-BR": "Calculadora de financiamento imobiliário",
+   "zh-Hans": "房贷计算器",
+   "zh-Hant": "房貸計算器"
+  }
+ },
+ "percentage": {
+  "description": {
+   "ar": "احسب النسب المئوية والتغيّر النسبي والنسب والتناسب، مع عرض الصيغة لكل نتيجة.",
+   "de": "Berechnen Sie Prozente, prozentuale Veränderungen, Verhältnisse und Proportionen – mit der Formel zu jedem Ergebnis.",
+   "es": "Calcula porcentajes, variación porcentual, razones y proporciones, mostrando la fórmula de cada resultado.",
+   "fr": "Calculez les pourcentages, les variations en pourcentage, les rapports et les proportions, avec la formule affichée pour chaque résultat.",
+   "hi": "प्रतिशत, प्रतिशत परिवर्तन, अनुपात और समानुपात की गणना करें, हर परिणाम के साथ सूत्र दिखाया जाता है।",
+   "id": "Hitung persentase, perubahan persentase, rasio, dan proporsi dengan rumus yang ditampilkan untuk setiap hasil.",
+   "ko": "퍼센트, 퍼센트 변화, 비율과 비례를 계산하며 모든 결과에 계산식을 함께 표시합니다.",
+   "pt-BR": "Calcule porcentagens, variação percentual, razões e proporções, com a fórmula exibida para cada resultado.",
+   "zh-Hans": "计算百分比、百分比变化、比率和比例，并为每个结果显示计算公式。",
+   "zh-Hant": "計算百分比、百分比變化、比率和比例，並為每個結果顯示計算公式。"
+  },
+  "name": {
+   "ar": "حاسبة النسب المئوية",
+   "de": "Prozentrechner",
+   "es": "Calculadora de porcentajes",
+   "fr": "Calculateur de pourcentages",
+   "hi": "प्रतिशत कैलकुलेटर",
+   "id": "Kalkulator Persentase",
+   "ko": "퍼센트 계산기",
+   "pt-BR": "Calculadora de porcentagem",
+   "zh-Hans": "百分比计算器",
+   "zh-Hant": "百分比計算器"
+  }
+ },
+ "pomodoro": {
+  "description": {
+   "ar": "مؤقّت بومودورو بمدد تركيز واستراحة قابلة للضبط، وسجلّ جلسات يُحفظ على جهازك فقط.",
+   "de": "Ein Pomodoro-Timer mit einstellbaren Fokus- und Pausenzeiten und einem Sitzungsverlauf, der nur auf Ihrem Gerät gespeichert wird.",
+   "es": "Un temporizador Pomodoro con duraciones de concentración y descanso configurables, y un historial de sesiones guardado solo en tu dispositivo.",
+   "fr": "Un minuteur Pomodoro avec des durées de concentration et de pause configurables, et un historique des sessions conservé uniquement sur votre appareil.",
+   "hi": "कॉन्फ़िगर करने योग्य फोकस और ब्रेक अवधि वाला पोमोडोरो टाइमर, जिसका सत्र इतिहास केवल आपके डिवाइस पर रखा जाता है।",
+   "id": "Timer Pomodoro dengan durasi fokus dan istirahat yang dapat diatur, serta riwayat sesi yang disimpan hanya di perangkat Anda.",
+   "ko": "집중 시간과 휴식 시간을 설정할 수 있는 포모도로 타이머입니다. 세션 기록은 사용자의 기기에만 저장됩니다.",
+   "pt-BR": "Um temporizador Pomodoro com durações de foco e pausa configuráveis e um histórico de sessões mantido apenas no seu dispositivo.",
+   "zh-Hans": "一款番茄钟计时器，可设置专注和休息时长，会话历史仅保存在您的设备上。",
+   "zh-Hant": "一款番茄鐘計時器，可設定專注和休息時長，工作階段歷史僅保存在您的裝置上。"
+  },
+  "name": {
+   "ar": "مؤقّت بومودورو",
+   "de": "Pomodoro-Timer",
+   "es": "Temporizador Pomodoro",
+   "fr": "Minuteur Pomodoro",
+   "hi": "पोमोडोरो टाइमर",
+   "id": "Timer Pomodoro",
+   "ko": "포모도로 타이머",
+   "pt-BR": "Temporizador Pomodoro",
+   "zh-Hans": "番茄钟计时器",
+   "zh-Hant": "番茄鐘計時器"
+  }
+ },
+ "qr-generator": {
+  "description": {
+   "ar": "أنشئ رموز QR لعناوين URL والنصوص وبيانات Wi-Fi وجهات الاتصال. نزّلها بصيغة PNG أو SVG. تُنشأ محليًا ولا يُرفع أي شيء.",
+   "de": "Erstellen Sie QR-Codes für URLs, Text, WLAN-Zugangsdaten und Kontakte. Als PNG oder SVG herunterladen. Lokal erstellt, nichts wird hochgeladen.",
+   "es": "Genera códigos QR para URL, texto, credenciales de Wi-Fi y contactos. Descárgalos como PNG o SVG. Se generan localmente, no se sube nada.",
+   "fr": "Générez des codes QR pour des URL, du texte, des identifiants Wi-Fi et des contacts. Téléchargez-les au format PNG ou SVG. Génération locale, rien n'est envoyé.",
+   "hi": "URL, टेक्स्ट, Wi-Fi क्रेडेंशियल और संपर्कों के लिए QR कोड बनाएं। PNG या SVG के रूप में डाउनलोड करें। स्थानीय रूप से बनाया जाता है, कुछ भी अपलोड नहीं होता।",
+   "id": "Buat kode QR untuk URL, teks, kredensial Wi-Fi, dan kontak. Unduh sebagai PNG atau SVG. Dibuat secara lokal, tidak ada yang diunggah.",
+   "ko": "URL, 텍스트, Wi-Fi 정보, 연락처용 QR 코드를 생성합니다. PNG 또는 SVG로 다운로드할 수 있습니다. 로컬에서 생성되며 아무것도 업로드되지 않습니다.",
+   "pt-BR": "Gere códigos QR para URLs, texto, credenciais de Wi-Fi e contatos. Baixe como PNG ou SVG. Gerado localmente, nada é enviado.",
+   "zh-Hans": "为网址、文本、Wi-Fi 凭据和联系人生成二维码。可下载为 PNG 或 SVG。在本地生成，不上传任何内容。",
+   "zh-Hant": "為網址、文字、Wi-Fi 憑證和聯絡人產生 QR 碼。可下載為 PNG 或 SVG。在本地產生，不上傳任何內容。"
+  },
+  "name": {
+   "ar": "منشئ رموز QR",
+   "de": "QR-Code-Generator",
+   "es": "Generador de códigos QR",
+   "fr": "Générateur de codes QR",
+   "hi": "QR कोड जनरेटर",
+   "id": "Pembuat Kode QR",
+   "ko": "QR 코드 생성기",
+   "pt-BR": "Gerador de código QR",
+   "zh-Hans": "二维码生成器",
+   "zh-Hant": "QR 碼產生器"
+  }
+ },
+ "qr-scanner": {
+  "description": {
+   "ar": "امسح رموز QR بالكاميرا أو من ملف صورة. يُعرض المحتوى المفكوك كنص ولا يُفتح تلقائيًا أبدًا ولا يُرسل إلى أي مكان.",
+   "de": "Scannen Sie QR-Codes mit Ihrer Kamera oder aus einer Bilddatei. Der dekodierte Inhalt wird als Text angezeigt und niemals automatisch geöffnet oder irgendwohin gesendet.",
+   "es": "Escanea códigos QR con tu cámara o desde un archivo de imagen. El contenido decodificado se muestra como texto y nunca se abre automáticamente ni se envía a ningún sitio.",
+   "fr": "Scannez des codes QR avec votre caméra ou à partir d'un fichier image. Le contenu décodé s'affiche sous forme de texte et n'est jamais ouvert automatiquement ni envoyé où que ce soit.",
+   "hi": "अपने कैमरे से या किसी इमेज फ़ाइल से QR कोड स्कैन करें। डिकोड की गई सामग्री टेक्स्ट के रूप में दिखाई जाती है और कभी भी अपने आप नहीं खोली जाती या कहीं नहीं भेजी जाती।",
+   "id": "Pindai kode QR dengan kamera Anda atau dari file gambar. Konten hasil dekode ditampilkan sebagai teks dan tidak pernah dibuka otomatis atau dikirim ke mana pun.",
+   "ko": "카메라나 이미지 파일로 QR 코드를 스캔합니다. 디코딩된 내용은 텍스트로 표시되며 자동으로 열리거나 어디에도 전송되지 않습니다.",
+   "pt-BR": "Leia códigos QR com a câmera ou a partir de um arquivo de imagem. O conteúdo decodificado é exibido como texto e nunca é aberto automaticamente nem enviado a lugar nenhum.",
+   "zh-Hans": "使用相机或从图像文件扫描二维码。解码后的内容以文本形式显示，绝不会自动打开或发送到任何地方。",
+   "zh-Hant": "使用相機或從圖像檔案掃描 QR 碼。解碼後的內容以文字形式顯示，絕不會自動開啟或傳送到任何地方。"
+  },
+  "name": {
+   "ar": "ماسح رموز QR",
+   "de": "QR-Code-Scanner",
+   "es": "Escáner de códigos QR",
+   "fr": "Scanner de codes QR",
+   "hi": "QR कोड स्कैनर",
+   "id": "Pemindai Kode QR",
+   "ko": "QR 코드 스캐너",
+   "pt-BR": "Leitor de código QR",
+   "zh-Hans": "二维码扫描器",
+   "zh-Hant": "QR 碼掃描器"
+  }
+ },
+ "real-estate-stats": {
+  "description": {
+   "ar": "مخطط له: إحصاءات رسمية يابانية لمعاملات العقارات. غير متاحة بعد لأن واجهة برمجة البيانات الرسمية تتطلب تسجيل المشغّل.",
+   "de": "Geplant: offizielle japanische Statistiken zu Immobilientransaktionen. Noch nicht verfügbar, da die offizielle Daten-API eine Registrierung des Betreibers erfordert.",
+   "es": "Previsto: estadísticas oficiales japonesas de transacciones inmobiliarias. Aún no está disponible porque la API oficial de datos requiere un registro del operador.",
+   "fr": "Prévu : statistiques officielles japonaises des transactions immobilières. Pas encore disponible, car l'API officielle de données exige un enregistrement de l'opérateur.",
+   "hi": "योजनाबद्ध: आधिकारिक जापानी रियल एस्टेट लेन-देन सांख्यिकी। अभी उपलब्ध नहीं है क्योंकि आधिकारिक डेटा API के लिए ऑपरेटर पंजीकरण आवश्यक है।",
+   "id": "Direncanakan: statistik resmi transaksi real estat Jepang. Belum tersedia karena API data resmi memerlukan pendaftaran operator.",
+   "ko": "제공 예정: 일본 부동산 거래 공식 통계. 공식 데이터 API 이용에 운영자 등록이 필요해 아직 이용할 수 없습니다.",
+   "pt-BR": "Planejado: estatísticas oficiais japonesas de transações imobiliárias. Ainda não disponível porque a API oficial de dados exige o registro do operador.",
+   "zh-Hans": "计划中：日本官方房地产交易统计。由于官方数据 API 需要运营者注册，目前尚不可用。",
+   "zh-Hant": "計畫中：日本官方不動產交易統計。由於官方資料 API 需要營運者註冊，目前尚不可用。"
+  },
+  "name": {
+   "ar": "إحصاءات عقارية مفتوحة",
+   "de": "Offene Immobilienstatistiken",
+   "es": "Estadísticas abiertas de bienes raíces",
+   "fr": "Statistiques immobilières ouvertes",
+   "hi": "रियल एस्टेट खुला सांख्यिकी",
+   "id": "Statistik Terbuka Real Estat",
+   "ko": "부동산 공개 통계",
+   "pt-BR": "Estatísticas abertas do mercado imobiliário",
+   "zh-Hans": "房地产公开统计",
+   "zh-Hant": "不動產公開統計"
+  }
+ },
+ "schedule": {
+  "description": {
+   "ar": "نسّق موعد اجتماع: أنشئ حدثًا بأوقات مقترحة، وشارك الرابط، واطّلع على توفّر الجميع في جدول واحد. تنتهي الأحداث تلقائيًا.",
+   "de": "Stimmen Sie einen Besprechungstermin ab: Erstellen Sie ein Ereignis mit Terminvorschlägen, teilen Sie den Link und sehen Sie die Verfügbarkeit aller in einer Übersicht. Ereignisse laufen automatisch ab.",
+   "es": "Coordina la hora de una reunión: crea un evento con horarios candidatos, comparte el enlace y consulta la disponibilidad de todos en una sola tabla. Los eventos caducan automáticamente.",
+   "fr": "Coordonnez l'horaire d'une réunion : créez un événement avec des créneaux candidats, partagez le lien et consultez la disponibilité de chacun dans un seul tableau. Les événements expirent automatiquement.",
+   "hi": "बैठक का समय तय करें: संभावित समयों के साथ एक इवेंट बनाएं, लिंक साझा करें और एक ही ग्रिड में सभी की उपलब्धता देखें। इवेंट अपने आप समाप्त हो जाते हैं।",
+   "id": "Koordinasikan waktu rapat: buat acara dengan waktu kandidat, bagikan tautannya, dan lihat ketersediaan semua orang dalam satu tabel. Acara kedaluwarsa secara otomatis.",
+   "ko": "회의 시간을 조율합니다. 후보 시간을 담은 일정을 만들고 링크를 공유하면 모두의 가능 여부를 한 표에서 확인할 수 있습니다. 일정은 자동으로 만료됩니다.",
+   "pt-BR": "Coordene o horário de uma reunião: crie um evento com horários candidatos, compartilhe o link e veja a disponibilidade de todos em uma única grade. Os eventos expiram automaticamente.",
+   "zh-Hans": "协调会议时间：创建带有候选时间的活动，分享链接，即可在一个表格中查看所有人的空闲情况。活动会自动过期。",
+   "zh-Hant": "協調會議時間：建立帶有候選時間的活動，分享連結，即可在一個表格中查看所有人的空閒情況。活動會自動過期。"
+  },
+  "name": {
+   "ar": "منسّق المواعيد",
+   "de": "Terminabstimmung",
+   "es": "Coordinador de horarios",
+   "fr": "Coordination d'horaires",
+   "hi": "शेड्यूल समन्वयक",
+   "id": "Koordinator Jadwal",
+   "ko": "일정 조율",
+   "pt-BR": "Coordenador de agenda",
+   "zh-Hans": "日程协调",
+   "zh-Hant": "日程協調"
+  }
+ },
+ "scientific-calculator": {
+  "description": {
+   "ar": "آلة حاسبة علمية بدوال مثلثية ولوغاريتمية ودوال قوى وثوابت، تُحسب محليًا بدقة عشرية.",
+   "de": "Ein wissenschaftlicher Taschenrechner mit trigonometrischen, logarithmischen, Potenz- und Konstantenfunktionen, lokal mit Dezimalpräzision berechnet.",
+   "es": "Una calculadora científica con funciones trigonométricas, logarítmicas, de potencia y constantes, evaluadas localmente con precisión decimal.",
+   "fr": "Une calculatrice scientifique avec des fonctions trigonométriques, logarithmiques, de puissance et des constantes, évaluées localement avec une précision décimale.",
+   "hi": "त्रिकोणमितीय, लघुगणकीय, घात और स्थिरांक फलनों वाला वैज्ञानिक कैलकुलेटर, जो स्थानीय रूप से दशमलव सटीकता के साथ गणना करता है।",
+   "id": "Kalkulator ilmiah dengan fungsi trigonometri, logaritma, pangkat, dan konstanta, dihitung secara lokal dengan presisi desimal.",
+   "ko": "삼각함수, 로그, 거듭제곱, 상수 함수를 갖춘 공학용 계산기로, 로컬에서 십진 정밀도로 계산합니다.",
+   "pt-BR": "Uma calculadora científica com funções trigonométricas, logarítmicas, de potência e constantes, avaliadas localmente com precisão decimal.",
+   "zh-Hans": "一款科学计算器，具备三角函数、对数、幂和常数函数，在本地以十进制精度计算。",
+   "zh-Hant": "一款科學計算機，具備三角函數、對數、冪和常數函數，在本地以十進位精度計算。"
+  },
+  "name": {
+   "ar": "آلة حاسبة علمية",
+   "de": "Wissenschaftlicher Taschenrechner",
+   "es": "Calculadora científica",
+   "fr": "Calculatrice scientifique",
+   "hi": "वैज्ञानिक कैलकुलेटर",
+   "id": "Kalkulator Ilmiah",
+   "ko": "공학용 계산기",
+   "pt-BR": "Calculadora científica",
+   "zh-Hans": "科学计算器",
+   "zh-Hant": "科學計算機"
+  }
+ },
+ "split-bill": {
+  "description": {
+   "ar": "قسّم الفاتورة بعدالة بين أي عدد من الأشخاص، مع تقريب مبالغ كل شخص بشكل معقول وعرض المبلغ المتبقي.",
+   "de": "Teilen Sie eine Rechnung fair auf beliebig viele Personen auf, mit sinnvoll gerundeten Beträgen pro Person und angezeigtem Restbetrag.",
+   "es": "Divide una cuenta equitativamente entre cualquier número de personas, con importes por persona redondeados de forma sensata y el resto indicado.",
+   "fr": "Partagez une addition équitablement entre un nombre quelconque de personnes, avec des montants par personne arrondis de façon sensée et le reste affiché.",
+   "hi": "किसी भी संख्या के लोगों के बीच बिल को न्यायसंगत रूप से बांटें, प्रति व्यक्ति राशि को समझदारी से पूर्णांकित करके और शेष राशि दिखाकर।",
+   "id": "Bagi tagihan secara adil di antara berapa pun jumlah orang, dengan jumlah per orang yang dibulatkan secara wajar dan sisa yang ditampilkan.",
+   "ko": "인원수에 관계없이 금액을 공정하게 나눕니다. 1인당 금액은 합리적으로 반올림되고 나머지도 표시됩니다.",
+   "pt-BR": "Divida uma conta de forma justa entre qualquer número de pessoas, com valores por pessoa arredondados de forma sensata e o resto exibido.",
+   "zh-Hans": "将账单在任意人数之间公平分摊，每人金额会合理取整，余数也会显示出来。",
+   "zh-Hant": "將帳單在任意人數之間公平分攤，每人金額會合理取整，餘額也會顯示出來。"
+  },
+  "name": {
+   "ar": "حاسبة تقسيم الفاتورة",
+   "de": "Rechnungsteiler",
+   "es": "Calculadora para dividir la cuenta",
+   "fr": "Calculateur de partage d'addition",
+   "hi": "बिल बांटने का कैलकुलेटर",
+   "id": "Kalkulator Bagi Tagihan",
+   "ko": "더치페이 계산기",
+   "pt-BR": "Calculadora de divisão de conta",
+   "zh-Hans": "分账计算器",
+   "zh-Hant": "分帳計算器"
+  }
+ },
+ "stopwatch": {
+  "description": {
+   "ar": "ساعة إيقاف مع أوقات اللفات وتمييز أسرع وأبطأ لفة وتصدير CSV. تعمل بالكامل في متصفحك.",
+   "de": "Eine Stoppuhr mit Rundenzeiten, Hervorhebung der schnellsten und langsamsten Runde und CSV-Export. Läuft vollständig in Ihrem Browser.",
+   "es": "Un cronómetro con tiempos por vuelta, resaltado de la vuelta más rápida y la más lenta, y exportación CSV. Funciona por completo en tu navegador.",
+   "fr": "Un chronomètre avec temps au tour, mise en évidence du tour le plus rapide et du plus lent, et exportation CSV. Fonctionne entièrement dans votre navigateur.",
+   "hi": "लैप समय, सबसे तेज़ और सबसे धीमी लैप की हाइलाइट और CSV निर्यात के साथ स्टॉपवॉच। पूरी तरह आपके ब्राउज़र में चलती है।",
+   "id": "Stopwatch dengan waktu putaran, sorotan putaran tercepat dan terlambat, serta ekspor CSV. Berjalan sepenuhnya di browser Anda.",
+   "ko": "랩 타임, 가장 빠른 랩과 가장 느린 랩 강조, CSV 내보내기를 지원하는 스톱워치입니다. 전적으로 브라우저 안에서 동작합니다.",
+   "pt-BR": "Um cronômetro com tempos de volta, destaque para a volta mais rápida e a mais lenta, e exportação em CSV. Funciona inteiramente no seu navegador.",
+   "zh-Hans": "一款支持分圈计时、最快与最慢圈速高亮以及 CSV 导出的秒表。全部功能都在浏览器中运行。",
+   "zh-Hant": "一款支援分圈計時、最快與最慢圈速醒目標示以及 CSV 匯出的碼錶。全部功能都在瀏覽器中運行。"
+  },
+  "name": {
+   "ar": "ساعة إيقاف",
+   "de": "Stoppuhr",
+   "es": "Cronómetro",
+   "fr": "Chronomètre",
+   "hi": "स्टॉपवॉच",
+   "id": "Stopwatch",
+   "ko": "스톱워치",
+   "pt-BR": "Cronômetro",
+   "zh-Hans": "秒表",
+   "zh-Hant": "碼錶"
+  }
+ },
+ "tax-calculator": {
+  "description": {
+   "ar": "أضف الضريبة أو أزلها بأي نسبة، مع تفصيل للسعر الصافي ومبلغ الضريبة والإجمالي.",
+   "de": "Addieren oder entfernen Sie Steuern zu beliebigem Satz, mit Aufschlüsselung von Nettopreis, Steuerbetrag und Gesamtbetrag.",
+   "es": "Añade o quita impuestos a cualquier tipo, con un desglose del precio neto, el importe del impuesto y el total.",
+   "fr": "Ajoutez ou retirez une taxe à n'importe quel taux, avec le détail du prix net, du montant de la taxe et du total.",
+   "hi": "किसी भी दर पर कर जोड़ें या हटाएं, जिसमें शुद्ध कीमत, कर राशि और कुल का विवरण दिखाया जाता है।",
+   "id": "Tambahkan atau hapus pajak dengan tarif berapa pun, dengan rincian harga bersih, jumlah pajak, dan total.",
+   "ko": "어떤 세율로든 세금을 더하거나 뺄 수 있으며, 순가격, 세액, 합계의 내역을 표시합니다.",
+   "pt-BR": "Adicione ou remova impostos a qualquer alíquota, com o detalhamento do preço líquido, do valor do imposto e do total.",
+   "zh-Hans": "按任意税率加上或去除税款，并显示净价、税额和总计的明细。",
+   "zh-Hant": "按任意稅率加上或去除稅款，並顯示淨價、稅額和總計的明細。"
+  },
+  "name": {
+   "ar": "حاسبة الضرائب",
+   "de": "Steuerrechner",
+   "es": "Calculadora de impuestos",
+   "fr": "Calculateur de taxes",
+   "hi": "कर कैलकुलेटर",
+   "id": "Kalkulator Pajak",
+   "ko": "세금 계산기",
+   "pt-BR": "Calculadora de impostos",
+   "zh-Hans": "税额计算器",
+   "zh-Hant": "稅額計算器"
+  }
+ },
+ "text-compare": {
+  "description": {
+   "ar": "قارن بين نصين جنبًا إلى جنب وميّز الاختلافات سطرًا بسطر وحرفًا بحرف.",
+   "de": "Vergleichen Sie zwei Texte nebeneinander und heben Sie die Unterschiede Zeile für Zeile und Zeichen für Zeichen hervor.",
+   "es": "Compara dos textos en paralelo y resalta las diferencias línea por línea y carácter por carácter.",
+   "fr": "Comparez deux textes côte à côte et mettez en évidence les différences ligne par ligne et caractère par caractère.",
+   "hi": "दो टेक्स्ट को साथ-साथ रखें और पंक्ति-दर-पंक्ति और वर्ण-दर-वर्ण अंतरों को हाइलाइट करें।",
+   "id": "Bandingkan dua teks berdampingan dan soroti perbedaannya baris per baris dan karakter per karakter.",
+   "ko": "두 텍스트를 나란히 비교하고 줄 단위와 문자 단위로 차이점을 강조 표시합니다.",
+   "pt-BR": "Compare dois textos lado a lado e destaque as diferenças linha por linha e caractere por caractere.",
+   "zh-Hans": "并排比较两段文本，并逐行、逐字符地高亮显示差异。",
+   "zh-Hant": "並排比較兩段文字，並逐行、逐字元地醒目顯示差異。"
+  },
+  "name": {
+   "ar": "مقارنة النصوص (Diff)",
+   "de": "Textvergleich (Diff)",
+   "es": "Comparador de textos (diferencias)",
+   "fr": "Comparaison de textes (diff)",
+   "hi": "टेक्स्ट तुलना (Diff)",
+   "id": "Perbandingan Teks (Diff)",
+   "ko": "텍스트 비교 (diff)",
+   "pt-BR": "Comparação de textos (diff)",
+   "zh-Hans": "文本比较 (Diff)",
+   "zh-Hant": "文字比較 (Diff)"
+  }
+ },
+ "text-counter": {
+  "description": {
+   "ar": "عُدّ الأحرف والكلمات والأسطر والجمل والبايتات في الوقت الفعلي، بما في ذلك وضع طول التقارير المستخدم للمقالات والواجبات.",
+   "de": "Zählen Sie Zeichen, Wörter, Zeilen, Sätze und Bytes in Echtzeit, einschließlich eines Modus für Textlängen bei Aufsätzen und Hausarbeiten.",
+   "es": "Cuenta caracteres, palabras, líneas, frases y bytes en tiempo real, incluido un modo de longitud de informes útil para ensayos y trabajos.",
+   "fr": "Comptez les caractères, mots, lignes, phrases et octets en temps réel, avec un mode de longueur de rapport utilisé pour les essais et les devoirs.",
+   "hi": "रीयल टाइम में वर्ण, शब्द, पंक्तियाँ, वाक्य और बाइट गिनें, जिसमें निबंधों और असाइनमेंट के लिए रिपोर्ट-लंबाई मोड भी शामिल है।",
+   "id": "Hitung karakter, kata, baris, kalimat, dan byte secara real-time, termasuk mode panjang laporan yang digunakan untuk esai dan tugas.",
+   "ko": "문자, 단어, 줄, 문장, 바이트 수를 실시간으로 셉니다. 에세이와 과제용 리포트 분량 모드도 포함되어 있습니다.",
+   "pt-BR": "Conte caracteres, palavras, linhas, frases e bytes em tempo real, incluindo um modo de tamanho de relatório usado para redações e trabalhos.",
+   "zh-Hans": "实时统计字符、单词、行数、句子和字节数，还包含用于论文和作业的篇幅计算模式。",
+   "zh-Hant": "即時統計字元、單詞、行數、句子和位元組數，還包含用於論文和作業的篇幅計算模式。"
+  },
+  "name": {
+   "ar": "عدّاد الأحرف",
+   "de": "Zeichenzähler",
+   "es": "Contador de caracteres",
+   "fr": "Compteur de caractères",
+   "hi": "वर्ण गणक",
+   "id": "Penghitung Karakter",
+   "ko": "글자 수 세기",
+   "pt-BR": "Contador de caracteres",
+   "zh-Hans": "字符计数器",
+   "zh-Hant": "字元計數器"
+  }
+ },
+ "text-transform": {
+  "description": {
+   "ar": "حوّل النص في متصفحك: استبدل، وأزل المسافات البيضاء، واحذف الأسطر المكررة، ورتّب الأسطر، وحوّل حالة الأحرف وعرضها.",
+   "de": "Wandeln Sie Text in Ihrem Browser um: ersetzen, Leerzeichen entfernen, doppelte Zeilen löschen, Zeilen sortieren und Groß-/Kleinschreibung sowie Zeichenbreite konvertieren.",
+   "es": "Transforma texto en tu navegador: reemplaza, elimina espacios en blanco, borra líneas duplicadas, ordena líneas y convierte mayúsculas/minúsculas y el ancho de los caracteres.",
+   "fr": "Transformez du texte dans votre navigateur : remplacez, supprimez les espaces, effacez les lignes en double, triez les lignes et convertissez la casse et la largeur des caractères.",
+   "hi": "अपने ब्राउज़र में टेक्स्ट बदलें: बदलें, रिक्त स्थान हटाएं, डुप्लिकेट पंक्तियाँ मिटाएं, पंक्तियाँ क्रमबद्ध करें और केस व चौड़ाई बदलें।",
+   "id": "Ubah teks di browser Anda: ganti, hapus spasi, hapus baris duplikat, urutkan baris, dan ubah huruf besar/kecil serta lebar karakter.",
+   "ko": "브라우저에서 텍스트를 변환합니다. 바꾸기, 공백 제거, 중복 줄 삭제, 줄 정렬, 대소문자 및 전각·반각 변환을 지원합니다.",
+   "pt-BR": "Transforme texto no seu navegador: substitua, remova espaços em branco, exclua linhas duplicadas, ordene linhas e converta maiúsculas/minúsculas e a largura dos caracteres.",
+   "zh-Hans": "在浏览器中转换文本：替换、去除空白、删除重复行、行排序，以及大小写和全角/半角转换。",
+   "zh-Hant": "在瀏覽器中轉換文字：取代、去除空白、刪除重複行、行排序，以及大小寫和全形/半形轉換。"
+  },
+  "name": {
+   "ar": "أدوات تحويل النص",
+   "de": "Textumwandlung",
+   "es": "Herramientas de transformación de texto",
+   "fr": "Outils de transformation de texte",
+   "hi": "टेक्स्ट रूपांतरण टूल",
+   "id": "Alat Transformasi Teks",
+   "ko": "텍스트 변환 도구",
+   "pt-BR": "Ferramentas de transformação de texto",
+   "zh-Hans": "文本转换工具",
+   "zh-Hant": "文字轉換工具"
+  }
+ },
+ "timer": {
+  "description": {
+   "ar": "مؤقّت عدّ تنازلي مع عدة مؤقّتات متزامنة. يُحسب الوقت المتبقي من وقت الانتهاء المطلق، فيبقى دقيقًا في علامات التبويب في الخلفية.",
+   "de": "Ein Countdown-Timer mit mehreren gleichzeitigen Timern. Die Restzeit wird aus der absoluten Endzeit berechnet und bleibt daher auch in Hintergrund-Tabs genau.",
+   "es": "Un temporizador de cuenta atrás con varios temporizadores simultáneos. El tiempo restante se calcula desde la hora de fin absoluta, por lo que se mantiene preciso en pestañas en segundo plano.",
+   "fr": "Un compte à rebours avec plusieurs minuteurs simultanés. Le temps restant est calculé à partir de l'heure de fin absolue, ce qui le maintient précis dans les onglets en arrière-plan.",
+   "hi": "कई टाइमर एक साथ चलाने वाला काउंटडाउन टाइमर। शेष समय पूर्ण समाप्ति समय से गणना किया जाता है, इसलिए यह पृष्ठभूमि टैब में भी सटीक रहता है।",
+   "id": "Timer hitung mundur dengan beberapa timer yang berjalan bersamaan. Sisa waktu dihitung dari waktu selesai absolut, sehingga tetap akurat di tab latar belakang.",
+   "ko": "여러 타이머를 동시에 사용할 수 있는 카운트다운 타이머입니다. 남은 시간을 절대 종료 시각 기준으로 계산하므로 백그라운드 탭에서도 정확합니다.",
+   "pt-BR": "Um temporizador de contagem regressiva com vários temporizadores simultâneos. O tempo restante é calculado a partir do horário de término absoluto, por isso permanece preciso em abas em segundo plano.",
+   "zh-Hans": "一款可同时运行多个计时器的倒计时工具。剩余时间根据绝对结束时间计算，因此在后台标签页中也能保持准确。",
+   "zh-Hant": "一款可同時運行多個計時器的倒數計時工具。剩餘時間根據絕對結束時間計算，因此在背景分頁中也能保持準確。"
+  },
+  "name": {
+   "ar": "مؤقّت",
+   "de": "Timer",
+   "es": "Temporizador",
+   "fr": "Minuteur",
+   "hi": "टाइमर",
+   "id": "Timer",
+   "ko": "타이머",
+   "pt-BR": "Temporizador",
+   "zh-Hans": "计时器",
+   "zh-Hant": "計時器"
+  }
+ },
+ "timezone-converter": {
+  "description": {
+   "ar": "حوّل التاريخ والوقت بين المناطق الزمنية حول العالم، مع التعامل الصحيح مع التوقيت الصيفي.",
+   "de": "Rechnen Sie Datum und Uhrzeit zwischen Zeitzonen auf der ganzen Welt um – die Sommerzeit wird korrekt berücksichtigt.",
+   "es": "Convierte una fecha y hora entre zonas horarias de todo el mundo, con el horario de verano aplicado correctamente.",
+   "fr": "Convertissez une date et une heure entre les fuseaux horaires du monde entier, avec une gestion correcte de l'heure d'été.",
+   "hi": "दुनिया भर के समय क्षेत्रों के बीच दिनांक और समय बदलें, जिसमें डेलाइट सेविंग टाइम का सही ढंग से ध्यान रखा जाता है।",
+   "id": "Konversikan tanggal dan waktu antar zona waktu di seluruh dunia, dengan penanganan waktu musim panas (daylight saving) yang benar.",
+   "ko": "전 세계 시간대 간에 날짜와 시간을 변환합니다. 서머타임도 올바르게 처리합니다.",
+   "pt-BR": "Converta uma data e hora entre fusos horários de todo o mundo, com o horário de verão tratado corretamente.",
+   "zh-Hans": "在全球各个时区之间转换日期和时间，并正确处理夏令时。",
+   "zh-Hant": "在全球各個時區之間轉換日期和時間，並正確處理夏令時間。"
+  },
+  "name": {
+   "ar": "محوّل المنطقة الزمنية",
+   "de": "Zeitzonen-Umrechner",
+   "es": "Convertidor de zona horaria",
+   "fr": "Convertisseur de fuseau horaire",
+   "hi": "समय क्षेत्र परिवर्तक",
+   "id": "Konverter Zona Waktu",
+   "ko": "시간대 변환기",
+   "pt-BR": "Conversor de fuso horário",
+   "zh-Hans": "时区转换器",
+   "zh-Hant": "時區轉換器"
+  }
+ },
+ "translate": {
+  "description": {
+   "ar": "ترجم بين اللغات الرئيسية بنماذج OPUS-MT على الجهاز. لا يغادر النص جهازك أبدًا؛ ويُنزَّل نموذج زوج اللغات عند أول استخدام.",
+   "de": "Übersetzen Sie zwischen wichtigen Sprachen mit OPUS-MT-Modellen auf dem Gerät. Der Text verlässt Ihr Gerät nie; das Modell für ein Sprachpaar wird bei der ersten Verwendung heruntergeladen.",
+   "es": "Traduce entre los principales idiomas con modelos OPUS-MT en el dispositivo. El texto nunca sale de tu dispositivo; el modelo de un par de idiomas se descarga en el primer uso.",
+   "fr": "Traduisez entre les principales langues avec des modèles OPUS-MT sur l'appareil. Le texte ne quitte jamais votre appareil ; le modèle d'une paire de langues se télécharge lors de la première utilisation.",
+   "hi": "ऑन-डिवाइस OPUS-MT मॉडल के साथ प्रमुख भाषाओं के बीच अनुवाद करें। टेक्स्ट कभी आपके डिवाइस को नहीं छोड़ता; भाषा जोड़ी का मॉडल पहले उपयोग पर डाउनलोड होता है।",
+   "id": "Terjemahkan antar bahasa utama dengan model OPUS-MT di perangkat. Teks tidak pernah meninggalkan perangkat Anda; model untuk pasangan bahasa diunduh saat pertama kali digunakan.",
+   "ko": "온디바이스 OPUS-MT 모델로 주요 언어 간에 번역합니다. 텍스트는 기기를 벗어나지 않으며, 언어 쌍 모델은 처음 사용할 때 다운로드됩니다.",
+   "pt-BR": "Traduza entre os principais idiomas com modelos OPUS-MT no dispositivo. O texto nunca sai do seu dispositivo; o modelo de um par de idiomas é baixado no primeiro uso.",
+   "zh-Hans": "使用设备上的 OPUS-MT 模型在主要语言之间翻译。文本不会离开您的设备；语言对模型会在首次使用时下载。",
+   "zh-Hant": "使用裝置上的 OPUS-MT 模型在主要語言之間翻譯。文字不會離開您的裝置；語言對模型會在首次使用時下載。"
+  },
+  "name": {
+   "ar": "مترجم على الجهاز",
+   "de": "Übersetzer auf dem Gerät",
+   "es": "Traductor en el dispositivo",
+   "fr": "Traducteur sur l'appareil",
+   "hi": "ऑन-डिवाइस अनुवादक",
+   "id": "Penerjemah Di Perangkat",
+   "ko": "온디바이스 번역기",
+   "pt-BR": "Tradutor no dispositivo",
+   "zh-Hans": "设备端翻译",
+   "zh-Hant": "裝置端翻譯"
+  }
+ },
+ "unit-converter": {
+  "description": {
+   "ar": "حوّل وحدات الطول والوزن ودرجة الحرارة والمساحة والحجم والسرعة والوقت والبيانات بعوامل تحويل دقيقة.",
+   "de": "Rechnen Sie Längen-, Gewichts-, Temperatur-, Flächen-, Volumen-, Geschwindigkeits-, Zeit- und Dateneinheiten mit exakten Umrechnungsfaktoren um.",
+   "es": "Convierte unidades de longitud, peso, temperatura, superficie, volumen, velocidad, tiempo y datos con factores de conversión exactos.",
+   "fr": "Convertissez les unités de longueur, poids, température, surface, volume, vitesse, temps et données avec des facteurs de conversion exacts.",
+   "hi": "सटीक रूपांतरण गुणकों के साथ लंबाई, वज़न, तापमान, क्षेत्रफल, आयतन, गति, समय और डेटा इकाइयों को बदलें।",
+   "id": "Konversikan satuan panjang, berat, suhu, luas, volume, kecepatan, waktu, dan data dengan faktor konversi yang tepat.",
+   "ko": "길이, 무게, 온도, 면적, 부피, 속도, 시간, 데이터 단위를 정확한 변환 계수로 변환합니다.",
+   "pt-BR": "Converta unidades de comprimento, peso, temperatura, área, volume, velocidade, tempo e dados com fatores de conversão exatos.",
+   "zh-Hans": "使用精确的换算系数转换长度、重量、温度、面积、体积、速度、时间和数据单位。",
+   "zh-Hant": "使用精確的換算係數轉換長度、重量、溫度、面積、體積、速度、時間和資料單位。"
+  },
+  "name": {
+   "ar": "محوّل الوحدات",
+   "de": "Einheiten-Umrechner",
+   "es": "Convertidor de unidades",
+   "fr": "Convertisseur d'unités",
+   "hi": "इकाई परिवर्तक",
+   "id": "Konverter Satuan",
+   "ko": "단위 변환기",
+   "pt-BR": "Conversor de unidades",
+   "zh-Hans": "单位换算器",
+   "zh-Hant": "單位換算器"
+  }
+ }
+}

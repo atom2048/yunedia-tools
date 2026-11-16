@@ -1,0 +1,626 @@
+{
+ "token-counter": {
+  "name": {
+   "es": "Contador de tokens LLM",
+   "fr": "Compteur de tokens LLM",
+   "de": "LLM-Token-Zähler",
+   "pt-BR": "Contador de tokens de LLM",
+   "ko": "LLM 토큰 카운터",
+   "zh-Hans": "LLM Token 计数器",
+   "zh-Hant": "LLM Token 計數器",
+   "hi": "LLM टोकन काउंटर",
+   "ar": "عدّاد توكن LLM",
+   "id": "Penghitung Token LLM"
+  },
+  "description": {
+   "es": "Cuenta tokens con el tokenizador BPE real para los modelos de OpenAI (exacto), además de estimaciones claramente identificadas para Claude, Gemini y otros modelos.",
+   "fr": "Comptez les tokens avec le vrai tokenizer BPE pour les modèles OpenAI (exact), plus des estimations clairement indiquées pour Claude, Gemini et d'autres modèles.",
+   "de": "Zählen Sie Tokens mit dem echten BPE-Tokenizer für OpenAI-Modelle (exakt), plus klar gekennzeichnete Schätzungen für Claude, Gemini und andere Modelle.",
+   "pt-BR": "Conte tokens com o tokenizador BPE real para modelos da OpenAI (exato), além de estimativas claramente identificadas para Claude, Gemini e outros modelos.",
+   "ko": "OpenAI 모델은 실제 BPE 토크나이저로 정확히 세고, Claude, Gemini 등 다른 모델은 추정치임을 명확히 표시합니다.",
+   "zh-Hans": "使用真实的 BPE 分词器为 OpenAI 模型精确计算 token，并为 Claude、Gemini 等其他模型提供明确标注的估算值。",
+   "zh-Hant": "使用真實的 BPE 分詞器為 OpenAI 模型精確計算 token，並為 Claude、Gemini 等其他模型提供明確標示的估算值。",
+   "hi": "OpenAI मॉडल के लिए वास्तविक BPE टोकनाइज़र से टोकन गिनें (सटीक), साथ ही Claude, Gemini और अन्य मॉडल के लिए स्पष्ट रूप से चिह्नित अनुमान।",
+   "ar": "احسب الرموز (التوكن) باستخدام مُجزّئ BPE الحقيقي لنماذج OpenAI (بدقة تامة)، بالإضافة إلى تقديرات موسومة بوضوح لنماذج Claude وGemini وغيرها.",
+   "id": "Hitung token dengan tokenizer BPE asli untuk model OpenAI (tepat), ditambah perkiraan yang diberi label jelas untuk Claude, Gemini, dan model lainnya."
+  }
+ },
+ "api-cost": {
+  "name": {
+   "es": "Calculadora de costos de API",
+   "fr": "Calculateur de coût d'API",
+   "de": "API-Kostenrechner",
+   "pt-BR": "Calculadora de custos de API",
+   "ko": "API 비용 계산기",
+   "zh-Hans": "API 成本计算器",
+   "zh-Hant": "API 成本計算器",
+   "hi": "API लागत कैलकुलेटर",
+   "ar": "حاسبة تكلفة API",
+   "id": "Kalkulator Biaya API"
+  },
+  "description": {
+   "es": "Estima los costos de la API de LLM a partir del número de tokens de entrada y salida, usando una tabla de precios con fecha tomada de las páginas oficiales de precios.",
+   "fr": "Estimez les coûts d'API de LLM à partir du nombre de tokens d'entrée et de sortie, à l'aide d'un tableau de prix daté issu des pages de tarification officielles.",
+   "de": "Schätzen Sie LLM-API-Kosten anhand der Eingabe- und Ausgabe-Tokenzahlen, mit einer datierten Preistabelle von den offiziellen Preisseiten.",
+   "pt-BR": "Estime os custos da API de LLM a partir do número de tokens de entrada e saída, usando uma tabela de preços datada retirada das páginas oficiais de preços.",
+   "ko": "공식 가격 페이지에서 가져온 날짜가 명시된 가격표를 사용해 입력 및 출력 토큰 수로 LLM API 비용을 추정합니다.",
+   "zh-Hans": "根据输入和输出 token 数量估算 LLM API 成本，价格表取自官方定价页面并标注日期。",
+   "zh-Hant": "根據輸入和輸出 token 數量估算 LLM API 成本，價格表取自官方定價頁面並標註日期。",
+   "hi": "आधिकारिक मूल्य पृष्ठों से ली गई दिनांकित मूल्य तालिका का उपयोग करके, इनपुट और आउटपुट टोकन संख्या से LLM API लागत का अनुमान लगाएं।",
+   "ar": "قدّر تكاليف واجهة برمجة تطبيقات LLM من عدد رموز الإدخال والإخراج، باستخدام جدول أسعار مؤرّخ مأخوذ من صفحات التسعير الرسمية.",
+   "id": "Perkirakan biaya API LLM dari jumlah token input dan output, menggunakan tabel harga bertanggal yang diambil dari halaman harga resmi."
+  }
+ },
+ "model-compare": {
+  "name": {
+   "es": "Comparación de modelos de IA",
+   "fr": "Comparaison de modèles d'IA",
+   "de": "KI-Modellvergleich",
+   "pt-BR": "Comparação de modelos de IA",
+   "ko": "AI 모델 비교",
+   "zh-Hans": "AI 模型对比",
+   "zh-Hant": "AI 模型比較",
+   "hi": "AI मॉडल तुलना",
+   "ar": "مقارنة نماذج الذكاء الاصطناعي",
+   "id": "Perbandingan Model AI"
+  },
+  "description": {
+   "es": "Compara los principales modelos de API de LLM por proveedor, precio de entrada/salida y precio de entrada en caché, con fuentes y la fecha en que se verificaron los datos.",
+   "fr": "Comparez les principaux modèles d'API de LLM par fournisseur, prix d'entrée/sortie et prix des entrées mises en cache, avec les sources et la date de vérification des données.",
+   "de": "Vergleichen Sie führende LLM-API-Modelle nach Anbieter, Eingabe-/Ausgabepreis und Preis für zwischengespeicherte Eingaben, mit Quellen und dem Datum der Datenprüfung.",
+   "pt-BR": "Compare os principais modelos de API de LLM por provedor, preço de entrada/saída e preço de entrada em cache, com fontes e a data em que os dados foram verificados.",
+   "ko": "주요 LLM API 모델을 제공업체, 입력/출력 가격, 캐시된 입력 가격 기준으로 비교합니다. 출처와 데이터 확인 날짜가 함께 표시됩니다.",
+   "zh-Hans": "按提供商、输入/输出价格和缓存输入价格对比主流 LLM API 模型，并附来源和数据核查日期。",
+   "zh-Hant": "按提供商、輸入/輸出價格和快取輸入價格比較主流 LLM API 模型，並附來源和資料核查日期。",
+   "hi": "प्रमुख LLM API मॉडल की तुलना प्रदाता, इनपुट/आउटपुट मूल्य और कैश किए गए इनपुट मूल्य के आधार पर करें, स्रोतों और डेटा जांच की तारीख के साथ।",
+   "ar": "قارن بين نماذج واجهة برمجة تطبيقات LLM الرئيسية حسب المزوّد وسعر الإدخال/الإخراج وسعر الإدخال المخزّن مؤقتًا، مع المصادر وتاريخ التحقق من البيانات.",
+   "id": "Bandingkan model API LLM utama berdasarkan penyedia, harga input/output, dan harga input yang di-cache, lengkap dengan sumber dan tanggal pemeriksaan data."
+  }
+ },
+ "vram-calculator": {
+  "name": {
+   "es": "Calculadora de VRAM",
+   "fr": "Calculateur de VRAM",
+   "de": "VRAM-Rechner",
+   "pt-BR": "Calculadora de VRAM",
+   "ko": "VRAM 계산기",
+   "zh-Hans": "VRAM 计算器",
+   "zh-Hant": "VRAM 計算器",
+   "hi": "VRAM कैलकुलेटर",
+   "ar": "حاسبة VRAM",
+   "id": "Kalkulator VRAM"
+  },
+  "description": {
+   "es": "Estima la VRAM necesaria para ejecutar un LLM: los pesos del modelo según la cuantización más la caché KV para tu longitud de contexto y tamaño de lote.",
+   "fr": "Estimez la VRAM nécessaire pour exécuter un LLM : les poids du modèle selon la quantification, plus le cache KV pour votre longueur de contexte et votre taille de lot.",
+   "de": "Schätzen Sie den VRAM-Bedarf zum Ausführen eines LLM: Modellgewichte je nach Quantisierung plus KV-Cache für Ihre Kontextlänge und Batch-Größe.",
+   "pt-BR": "Estime a VRAM necessária para executar um LLM: os pesos do modelo por quantização mais o cache KV para o seu comprimento de contexto e tamanho de lote.",
+   "ko": "LLM 실행에 필요한 VRAM을 추정합니다. 양자화별 모델 가중치에 컨텍스트 길이와 배치 크기에 맞는 KV 캐시를 더한 값입니다.",
+   "zh-Hans": "估算运行 LLM 所需的 VRAM：按量化方式计算的模型权重，加上与您的上下文长度和批大小对应的 KV 缓存。",
+   "zh-Hant": "估算運行 LLM 所需的 VRAM：按量化方式計算的模型權重，加上與您的上下文長度和批次大小對應的 KV 快取。",
+   "hi": "LLM चलाने के लिए आवश्यक VRAM का अनुमान लगाएं: क्वांटाइज़ेशन के अनुसार मॉडल वेट, साथ ही आपकी कॉन्टेक्स्ट लंबाई और बैच आकार के लिए KV कैश।",
+   "ar": "قدّر حجم VRAM اللازم لتشغيل نموذج LLM: أوزان النموذج حسب التكميم (quantization) بالإضافة إلى ذاكرة KV المؤقتة لطول السياق وحجم الدفعة لديك.",
+   "id": "Perkirakan VRAM yang dibutuhkan untuk menjalankan LLM: bobot model berdasarkan kuantisasi ditambah cache KV untuk panjang konteks dan ukuran batch Anda."
+  }
+ },
+ "prompt-diff": {
+  "name": {
+   "es": "Diferencias entre prompts",
+   "fr": "Diff de prompts",
+   "de": "Prompt-Vergleich (Diff)",
+   "pt-BR": "Diferenças de prompt",
+   "ko": "프롬프트 비교 (Diff)",
+   "zh-Hans": "提示词差异对比",
+   "zh-Hant": "提示詞差異比較",
+   "hi": "प्रॉम्प्ट अंतर (Diff)",
+   "ar": "مقارنة فروق المطالبات",
+   "id": "Perbandingan Prompt (Diff)"
+  },
+  "description": {
+   "es": "Compara dos prompts o textos y ve resaltadas las diferencias a nivel de palabra y de carácter, todo en tu navegador.",
+   "fr": "Comparez deux prompts ou textes et voyez les différences au niveau des mots et des caractères mises en évidence, entièrement dans votre navigateur.",
+   "de": "Vergleichen Sie zwei Prompts oder Texte und sehen Sie Unterschiede auf Wort- und Zeichenebene hervorgehoben – vollständig in Ihrem Browser.",
+   "pt-BR": "Compare dois prompts ou textos e veja as diferenças no nível de palavras e caracteres destacadas, tudo no seu navegador.",
+   "ko": "두 프롬프트나 텍스트를 비교해 단어 단위와 문자 단위의 차이를 강조 표시합니다. 모든 처리는 브라우저 안에서 이루어집니다.",
+   "zh-Hans": "对比两个提示词或文本，以高亮显示单词级和字符级的差异，全部在您的浏览器中完成。",
+   "zh-Hant": "比較兩個提示詞或文本，以醒目顯示單詞級和字元級的差異，全部在您的瀏覽器中完成。",
+   "hi": "दो प्रॉम्प्ट या टेक्स्ट की तुलना करें और शब्द-स्तर तथा वर्ण-स्तर के अंतर हाइलाइट किए हुए देखें, पूरी तरह आपके ब्राउज़र में।",
+   "ar": "قارن بين مطالبتين أو نصين وشاهد الفروق على مستوى الكلمات والأحرف مظللة، بالكامل داخل متصفحك.",
+   "id": "Bandingkan dua prompt atau teks dan lihat perbedaan tingkat kata dan tingkat karakter yang disorot, sepenuhnya di browser Anda."
+  }
+ },
+ "image-classification": {
+  "name": {
+   "es": "Clasificación de imágenes",
+   "fr": "Classification d'images",
+   "de": "Bildklassifizierung",
+   "pt-BR": "Classificação de imagens",
+   "ko": "이미지 분류",
+   "zh-Hans": "图像分类",
+   "zh-Hant": "圖像分類",
+   "hi": "छवि वर्गीकरण",
+   "ar": "تصنيف الصور",
+   "id": "Klasifikasi Gambar"
+  },
+  "description": {
+   "es": "Clasifica una imagen con un modelo de visión en el dispositivo (las 5 etiquetas principales con puntuaciones). La imagen nunca sale de tu dispositivo; el modelo se descarga en el primer uso.",
+   "fr": "Classifiez une image avec un modèle de vision embarqué (les 5 meilleures étiquettes avec scores). L'image ne quitte jamais votre appareil ; le modèle se télécharge à la première utilisation.",
+   "de": "Klassifizieren Sie ein Bild mit einem Vision-Modell auf dem Gerät (Top-5-Labels mit Scores). Das Bild verlässt Ihr Gerät nie; das Modell wird bei der ersten Nutzung heruntergeladen.",
+   "pt-BR": "Classifique uma imagem com um modelo de visão no dispositivo (os 5 principais rótulos com pontuações). A imagem nunca sai do seu dispositivo; o modelo é baixado no primeiro uso.",
+   "ko": "기기 내 비전 모델로 이미지를 분류합니다(점수와 함께 상위 5개 라벨). 이미지는 기기를 벗어나지 않으며, 모델은 처음 사용할 때 다운로드됩니다.",
+   "zh-Hans": "使用设备端视觉模型对图像进行分类（前 5 个标签及分数）。图像不会离开您的设备；模型在首次使用时下载。",
+   "zh-Hant": "使用裝置端視覺模型對圖像進行分類（前 5 個標籤及分數）。圖像不會離開您的裝置；模型在首次使用時下載。",
+   "hi": "डिवाइस पर मौजूद विज़न मॉडल से छवि को वर्गीकृत करें (स्कोर के साथ शीर्ष 5 लेबल)। छवि कभी आपके डिवाइस से बाहर नहीं जाती; मॉडल पहले उपयोग पर डाउनलोड होता है।",
+   "ar": "صنّف صورة باستخدام نموذج رؤية يعمل على الجهاز (أفضل 5 تصنيفات مع الدرجات). لا تغادر الصورة جهازك أبدًا؛ ويُنزَّل النموذج عند أول استخدام.",
+   "id": "Klasifikasikan gambar dengan model visi di perangkat (5 label teratas beserta skor). Gambar tidak pernah meninggalkan perangkat Anda; model diunduh saat pertama kali digunakan."
+  }
+ },
+ "summarize": {
+  "name": {
+   "es": "Resumidor de texto",
+   "fr": "Résumé de texte",
+   "de": "Textzusammenfassung",
+   "pt-BR": "Resumidor de texto",
+   "ko": "텍스트 요약",
+   "zh-Hans": "文本摘要",
+   "zh-Hant": "文本摘要",
+   "hi": "टेक्स्ट सारांशक",
+   "ar": "ملخّص النصوص",
+   "id": "Peringkas Teks"
+  },
+  "description": {
+   "es": "Un resumidor extractivo: puntúa las oraciones por frecuencia de palabras y posición, y elige las clave. Sin modelo de IA, sin subidas, funciona sin conexión.",
+   "fr": "Un outil de résumé extractif : il note les phrases selon la fréquence des mots et leur position, puis sélectionne les plus importantes. Aucun modèle d'IA, aucun envoi, fonctionne hors ligne.",
+   "de": "Ein extraktives Zusammenfassungstool: Es bewertet Sätze nach Worthäufigkeit und Position und wählt die wichtigsten aus. Kein KI-Modell, kein Upload, funktioniert offline.",
+   "pt-BR": "Um resumidor extrativo: ele pontua as frases pela frequência das palavras e pela posição, e escolhe as principais. Sem modelo de IA, sem upload, funciona offline.",
+   "ko": "추출형 요약 도구입니다. 단어 빈도와 위치로 문장을 평가해 핵심 문장을 골라냅니다. AI 모델도, 업로드도 없으며 오프라인에서도 작동합니다.",
+   "zh-Hans": "抽取式摘要工具：根据词频和位置为句子评分，然后挑选关键句。无需 AI 模型，无需上传，可离线使用。",
+   "zh-Hant": "抽取式摘要工具：根據詞頻和位置為句子評分，然後挑選關鍵句。無需 AI 模型，無需上傳，可離線使用。",
+   "hi": "एक एक्सट्रैक्टिव सारांशक: यह शब्द आवृत्ति और स्थिति के आधार पर वाक्यों को स्कोर करता है, फिर मुख्य वाक्य चुनता है। कोई AI मॉडल नहीं, कोई अपलोड नहीं, ऑफ़लाइन काम करता है।",
+   "ar": "أداة تلخيص استخراجية: تقيّم الجمل حسب تكرار الكلمات وموضعها، ثم تختار الجمل الأساسية. بدون نموذج ذكاء اصطناعي، وبدون رفع، وتعمل دون اتصال.",
+   "id": "Peringkas ekstraktif: menilai kalimat berdasarkan frekuensi kata dan posisi, lalu memilih kalimat kunci. Tanpa model AI, tanpa unggahan, bekerja offline."
+  }
+ },
+ "ai-transcription": {
+  "name": {
+   "es": "Voz a texto (en el dispositivo)",
+   "fr": "Transcription vocale (sur l'appareil)",
+   "de": "Sprache zu Text (auf dem Gerät)",
+   "pt-BR": "Fala para texto (no dispositivo)",
+   "ko": "음성 텍스트 변환 (기기 내)",
+   "zh-Hans": "语音转文字（设备端）",
+   "zh-Hant": "語音轉文字（裝置端）",
+   "hi": "स्पीच टू टेक्स्ट (डिवाइस पर)",
+   "ar": "تحويل الكلام إلى نص (على الجهاز)",
+   "id": "Ucapan ke Teks (Di Perangkat)"
+  },
+  "description": {
+   "es": "Transcribe voz desde un archivo o el micrófono con un modelo Whisper en el dispositivo. El audio nunca sale de tu dispositivo; el modelo se descarga en el primer uso.",
+   "fr": "Transcrivez la parole depuis un fichier ou le microphone avec un modèle Whisper embarqué. L'audio ne quitte jamais votre appareil ; le modèle se télécharge à la première utilisation.",
+   "de": "Transkribieren Sie Sprache aus einer Datei oder dem Mikrofon mit einem Whisper-Modell auf dem Gerät. Audio verlässt Ihr Gerät nie; das Modell wird bei der ersten Nutzung heruntergeladen.",
+   "pt-BR": "Transcreva fala de um arquivo ou do microfone com um modelo Whisper no dispositivo. O áudio nunca sai do seu dispositivo; o modelo é baixado no primeiro uso.",
+   "ko": "기기 내 Whisper 모델로 파일이나 마이크의 음성을 전사합니다. 오디오는 기기를 벗어나지 않으며, 모델은 처음 사용할 때 다운로드됩니다.",
+   "zh-Hans": "使用设备端 Whisper 模型将文件或麦克风中的语音转成文字。音频不会离开您的设备；模型在首次使用时下载。",
+   "zh-Hant": "使用裝置端 Whisper 模型將檔案或麥克風中的語音轉成文字。音訊不會離開您的裝置；模型在首次使用時下載。",
+   "hi": "डिवाइस पर मौजूद Whisper मॉडल से फ़ाइल या माइक्रोफ़ोन की स्पीच को ट्रांसक्राइब करें। ऑडियो कभी आपके डिवाइस से बाहर नहीं जाता; मॉडल पहले उपयोग पर डाउनलोड होता है।",
+   "ar": "حوّل الكلام من ملف أو من الميكروفون إلى نص باستخدام نموذج Whisper يعمل على الجهاز. لا يغادر الصوت جهازك أبدًا؛ ويُنزَّل النموذج عند أول استخدام.",
+   "id": "Transkripsikan ucapan dari file atau mikrofon dengan model Whisper di perangkat. Audio tidak pernah meninggalkan perangkat Anda; model diunduh saat pertama kali digunakan."
+  }
+ },
+ "text-similarity": {
+  "name": {
+   "es": "Similitud de textos",
+   "fr": "Similarité de textes",
+   "de": "Textähnlichkeit",
+   "pt-BR": "Similaridade de textos",
+   "ko": "텍스트 유사도",
+   "zh-Hans": "文本相似度",
+   "zh-Hant": "文本相似度",
+   "hi": "टेक्स्ट समानता",
+   "ar": "تشابه النصوص",
+   "id": "Kemiripan Teks"
+  },
+  "description": {
+   "es": "Mide qué tan similares son dos textos con similitud coseno TF-IDF, similitud de Jaccard y distancia de edición, calculados localmente.",
+   "fr": "Mesurez la similarité entre deux textes avec la similarité cosinus TF-IDF, la similarité de Jaccard et la distance d'édition, calculées localement.",
+   "de": "Messen Sie die Ähnlichkeit zweier Texte mit TF-IDF-Kosinusähnlichkeit, Jaccard-Ähnlichkeit und Editierdistanz – lokal berechnet.",
+   "pt-BR": "Meça a similaridade entre dois textos com similaridade de cosseno TF-IDF, similaridade de Jaccard e distância de edição, calculados localmente.",
+   "ko": "TF-IDF 코사인 유사도, Jaccard 유사도, 편집 거리로 두 텍스트가 얼마나 비슷한지 측정합니다. 모든 계산은 로컬에서 이루어집니다.",
+   "zh-Hans": "使用 TF-IDF 余弦相似度、Jaccard 相似度和编辑距离衡量两个文本的相似程度，全部在本地计算。",
+   "zh-Hant": "使用 TF-IDF 餘弦相似度、Jaccard 相似度和編輯距離衡量兩個文本的相似程度，全部在本地計算。",
+   "hi": "TF-IDF कोसाइन समानता, Jaccard समानता और एडिट डिस्टेंस से मापें कि दो टेक्स्ट कितने समान हैं, गणना स्थानीय रूप से होती है।",
+   "ar": "قِس مدى تشابه نصين باستخدام تشابه جيب التمام TF-IDF وتشابه جاكارد ومسافة التحرير، وتُحسب كلها محليًا.",
+   "id": "Ukur seberapa mirip dua teks dengan kemiripan kosinus TF-IDF, kemiripan Jaccard, dan jarak edit, yang dihitung secara lokal."
+  }
+ },
+ "semantic-search": {
+  "name": {
+   "es": "Búsqueda semántica (en el dispositivo)",
+   "fr": "Recherche sémantique (sur l'appareil)",
+   "de": "Semantische Suche (auf dem Gerät)",
+   "pt-BR": "Busca semântica (no dispositivo)",
+   "ko": "시맨틱 검색 (기기 내)",
+   "zh-Hans": "语义搜索（设备端）",
+   "zh-Hant": "語義搜尋（裝置端）",
+   "hi": "सिमेंटिक सर्च (डिवाइस पर)",
+   "ar": "البحث الدلالي (على الجهاز)",
+   "id": "Pencarian Semantik (Di Perangkat)"
+  },
+  "description": {
+   "es": "Busca en tus propios documentos por significado con embeddings en el dispositivo: pega varios textos, haz una pregunta y obtén los resultados ordenados.",
+   "fr": "Recherchez dans vos propres documents par le sens grâce à des embeddings embarqués : collez plusieurs textes, posez une question, obtenez un classement.",
+   "de": "Durchsuchen Sie Ihre eigenen Dokumente nach Bedeutung mit Embeddings auf dem Gerät: Fügen Sie mehrere Texte ein, stellen Sie eine Frage und erhalten Sie eine Rangfolge.",
+   "pt-BR": "Pesquise seus próprios documentos por significado com embeddings no dispositivo: cole vários textos, faça uma pergunta e receba os resultados classificados.",
+   "ko": "기기 내 임베딩으로 내 문서를 의미 기반으로 검색합니다. 여러 텍스트를 붙여넣고 질문하면 관련도 순으로 정렬해 줍니다.",
+   "zh-Hans": "使用设备端嵌入按语义搜索您自己的文档：粘贴多段文本，提出问题，即可获得排序结果。",
+   "zh-Hant": "使用裝置端嵌入按語義搜尋您自己的文件：貼上多段文本，提出問題，即可獲得排序結果。",
+   "hi": "डिवाइस पर मौजूद एम्बेडिंग से अपने दस्तावेज़ों को अर्थ के आधार पर खोजें: कई टेक्स्ट चिपकाएं, सवाल पूछें, और उन्हें क्रमबद्ध पाएं।",
+   "ar": "ابحث في مستنداتك الخاصة حسب المعنى باستخدام التضمينات على الجهاز: الصق عدة نصوص، واطرح سؤالًا، واحصل عليها مرتبة.",
+   "id": "Cari dokumen Anda sendiri berdasarkan makna dengan embedding di perangkat: tempel beberapa teks, ajukan pertanyaan, dan dapatkan hasilnya terurut."
+  }
+ },
+ "audio-recorder": {
+  "name": {
+   "es": "Grabadora de audio",
+   "fr": "Enregistreur audio",
+   "de": "Audio-Rekorder",
+   "pt-BR": "Gravador de áudio",
+   "ko": "오디오 녹음기",
+   "zh-Hans": "录音机",
+   "zh-Hant": "錄音機",
+   "hi": "ऑडियो रिकॉर्डर",
+   "ar": "مسجّل الصوت",
+   "id": "Perekam Audio"
+  },
+  "description": {
+   "es": "Graba audio desde tu micrófono y guárdalo en tu dispositivo. Las grabaciones nunca salen de tu navegador a menos que las descargues.",
+   "fr": "Enregistrez de l'audio depuis votre microphone et conservez-le sur votre appareil. Les enregistrements ne quittent jamais votre navigateur, sauf si vous les téléchargez.",
+   "de": "Nehmen Sie Audio über Ihr Mikrofon auf und speichern Sie es auf Ihrem Gerät. Aufnahmen verlassen Ihren Browser nie, außer wenn Sie sie herunterladen.",
+   "pt-BR": "Grave áudio do seu microfone e salve no seu dispositivo. As gravações nunca saem do seu navegador, a menos que você as baixe.",
+   "ko": "마이크로 녹음해 기기에 저장합니다. 녹음 파일은 다운로드하지 않는 한 브라우저를 벗어나지 않습니다.",
+   "zh-Hans": "通过麦克风录制音频并保存到您的设备。除非您主动下载，录音不会离开您的浏览器。",
+   "zh-Hant": "透過麥克風錄製音訊並儲存到您的裝置。除非您主動下載，錄音不會離開您的瀏覽器。",
+   "hi": "अपने माइक्रोफ़ोन से ऑडियो रिकॉर्ड करें और अपने डिवाइस पर सहेजें। रिकॉर्डिंग कभी आपके ब्राउज़र से बाहर नहीं जाती, जब तक आप उन्हें डाउनलोड न करें।",
+   "ar": "سجّل الصوت من الميكروفون واحفظه على جهازك. لا تغادر التسجيلات متصفحك أبدًا ما لم تُنزّلها بنفسك.",
+   "id": "Rekam audio dari mikrofon Anda dan simpan di perangkat Anda. Rekaman tidak pernah meninggalkan browser Anda kecuali Anda mengunduhnya."
+  }
+ },
+ "text-to-speech": {
+  "name": {
+   "es": "Texto a voz",
+   "fr": "Synthèse vocale",
+   "de": "Text zu Sprache",
+   "pt-BR": "Texto para fala",
+   "ko": "텍스트 음성 변환",
+   "zh-Hans": "文字转语音",
+   "zh-Hant": "文字轉語音",
+   "hi": "टेक्स्ट टू स्पीच",
+   "ar": "تحويل النص إلى كلام",
+   "id": "Teks ke Ucapan"
+  },
+  "description": {
+   "es": "Lee texto en voz alta con las voces integradas de tu navegador, con control de velocidad y tono. Ningún texto se envía a un servidor.",
+   "fr": "Lisez du texte à voix haute avec les voix intégrées de votre navigateur, avec contrôle de la vitesse et de la hauteur. Aucun texte n'est envoyé à un serveur.",
+   "de": "Lassen Sie Text mit den integrierten Stimmen Ihres Browsers vorlesen, mit Steuerung von Geschwindigkeit und Tonhöhe. Es wird kein Text an einen Server gesendet.",
+   "pt-BR": "Leia texto em voz alta com as vozes integradas do seu navegador, com controle de velocidade e tom. Nenhum texto é enviado a um servidor.",
+   "ko": "브라우저 내장 음성으로 텍스트를 소리 내어 읽어 주며, 속도와 음높이를 조절할 수 있습니다. 텍스트가 서버로 전송되지 않습니다.",
+   "zh-Hans": "使用浏览器内置语音朗读文本，可调节语速和音调。文本不会发送到任何服务器。",
+   "zh-Hant": "使用瀏覽器內置語音朗讀文本，可調節語速和音調。文本不會傳送到任何伺服器。",
+   "hi": "अपने ब्राउज़र की अंतर्निहित आवाज़ों से टेक्स्ट को ज़ोर से पढ़ें, गति और पिच नियंत्रण के साथ। कोई टेक्स्ट किसी सर्वर पर नहीं भेजा जाता।",
+   "ar": "اقرأ النص بصوت عالٍ باستخدام أصوات متصفحك المدمجة، مع التحكم في السرعة ودرجة الصوت. لا يُرسل أي نص إلى خادم.",
+   "id": "Bacakan teks dengan suara bawaan browser Anda, dengan kontrol kecepatan dan nada. Tidak ada teks yang dikirim ke server."
+  }
+ },
+ "audio-transcription": {
+  "name": {
+   "es": "Transcripción de audio",
+   "fr": "Transcription audio",
+   "de": "Audio-Transkription",
+   "pt-BR": "Transcrição de áudio",
+   "ko": "오디오 전사",
+   "zh-Hans": "音频转录",
+   "zh-Hant": "音訊轉錄",
+   "hi": "ऑडियो ट्रांसक्रिप्शन",
+   "ar": "نسخ الصوت",
+   "id": "Transkripsi Audio"
+  },
+  "description": {
+   "es": "Transcribe voz desde tu micrófono con el reconocimiento de voz del navegador, donde sea compatible. La compatibilidad varía según el navegador.",
+   "fr": "Transcrivez la parole depuis votre microphone avec la reconnaissance vocale du navigateur, là où elle est prise en charge. La prise en charge varie selon le navigateur.",
+   "de": "Transkribieren Sie Sprache über Ihr Mikrofon mit der Spracherkennung des Browsers, wo sie unterstützt wird. Die Unterstützung variiert je nach Browser.",
+   "pt-BR": "Transcreva fala do seu microfone com o reconhecimento de fala do navegador, onde houver suporte. O suporte varia conforme o navegador.",
+   "ko": "지원되는 경우 브라우저의 음성 인식으로 마이크 음성을 전사합니다. 지원 여부는 브라우저마다 다릅니다.",
+   "zh-Hans": "在受支持的浏览器中，使用浏览器语音识别将麦克风语音转成文字。支持情况因浏览器而异。",
+   "zh-Hant": "在受支援的瀏覽器中，使用瀏覽器語音辨識將麥克風語音轉成文字。支援情況因瀏覽器而異。",
+   "hi": "जहां समर्थित हो, ब्राउज़र की स्पीच पहचान से अपने माइक्रोफ़ोन की स्पीच को ट्रांसक्राइब करें। समर्थन ब्राउज़र के अनुसार अलग-अलग होता है।",
+   "ar": "حوّل الكلام من الميكروفون إلى نص باستخدام التعرّف على الكلام في المتصفح حيثما كان مدعومًا. يختلف الدعم باختلاف المتصفح.",
+   "id": "Transkripsikan ucapan dari mikrofon Anda dengan pengenalan ucapan browser di mana didukung. Dukungan berbeda-beda menurut browser."
+  }
+ },
+ "volume-meter": {
+  "name": {
+   "es": "Medidor de volumen (relativo)",
+   "fr": "Mesure de volume (relative)",
+   "de": "Lautstärkemesser (relativ)",
+   "pt-BR": "Medidor de volume (relativo)",
+   "ko": "볼륨 미터 (상대값)",
+   "zh-Hans": "音量计（相对值）",
+   "zh-Hant": "音量計（相對值）",
+   "hi": "वॉल्यूम मीटर (सापेक्ष)",
+   "ar": "مقياس مستوى الصوت (نسبي)",
+   "id": "Pengukur Volume (Relatif)"
+  },
+  "description": {
+   "es": "Un medidor de nivel de micrófono en vivo en decibelios relativos a la escala completa (dBFS). Esto no es una medición calibrada de presión sonora (dB SPL).",
+   "fr": "Un indicateur de niveau de microphone en direct, en décibels par rapport à la pleine échelle (dBFS). Ce n'est pas une mesure calibrée de la pression acoustique (dB SPL).",
+   "de": "Ein Live-Mikrofonpegelmesser in Dezibel relativ zum Vollpegel (dBFS). Dies ist keine kalibrierte Schalldruckmessung (dB SPL).",
+   "pt-BR": "Um medidor de nível de microfone ao vivo em decibéis relativos à escala completa (dBFS). Isto não é uma medição calibrada de pressão sonora (dB SPL).",
+   "ko": "풀 스케일 대비 데시벨(dBFS)로 표시하는 실시간 마이크 레벨 미터입니다. 보정된 음압(dB SPL) 측정이 아닙니다.",
+   "zh-Hans": "以相对于满量程的分贝（dBFS）显示的实时麦克风电平计。这不是经过校准的声压（dB SPL）测量。",
+   "zh-Hant": "以相對於滿量程的分貝（dBFS）顯示的即時麥克風電平計。這不是經過校準的聲壓（dB SPL）測量。",
+   "hi": "फुल स्केल के सापेक्ष डेसिबल (dBFS) में एक लाइव माइक्रोफ़ोन स्तर मीटर। यह कैलिब्रेटेड ध्वनि-दाब (dB SPL) माप नहीं है।",
+   "ar": "مقياس مباشر لمستوى الميكروفون بالديسيبل نسبةً إلى النطاق الكامل (dBFS). هذا ليس قياسًا معايَرًا لضغط الصوت (dB SPL).",
+   "id": "Pengukur level mikrofon langsung dalam desibel relatif terhadap skala penuh (dBFS). Ini bukan pengukuran tekanan suara (dB SPL) yang terkalibrasi."
+  }
+ },
+ "frequency-analyzer": {
+  "name": {
+   "es": "Analizador de frecuencias",
+   "fr": "Analyseur de fréquences",
+   "de": "Frequenzanalysator",
+   "pt-BR": "Analisador de frequência",
+   "ko": "주파수 분석기",
+   "zh-Hans": "频率分析仪",
+   "zh-Hant": "頻率分析儀",
+   "hi": "फ़्रीक्वेंसी एनालाइज़र",
+   "ar": "محلّل الترددات",
+   "id": "Penganalisis Frekuensi"
+  },
+  "description": {
+   "es": "Ve el espectro de frecuencias de la entrada del micrófono o de un archivo de audio, con la frecuencia dominante y la nota musical más cercana.",
+   "fr": "Visualisez le spectre de fréquences de l'entrée du microphone ou d'un fichier audio, avec la fréquence dominante et la note de musique la plus proche.",
+   "de": "Sehen Sie das Frequenzspektrum von Mikrofoneingang oder einer Audiodatei, mit der dominanten Frequenz und der nächstgelegenen Musiknote.",
+   "pt-BR": "Veja o espectro de frequência da entrada do microfone ou de um arquivo de áudio, com a frequência dominante e a nota musical mais próxima.",
+   "ko": "마이크 입력이나 오디오 파일의 주파수 스펙트럼을 지배 주파수 및 가장 가까운 음이름과 함께 표시합니다.",
+   "zh-Hans": "查看麦克风输入或音频文件的频谱，并显示主导频率和最接近的音名。",
+   "zh-Hant": "查看麥克風輸入或音訊檔案的頻譜，並顯示主導頻率和最接近的音名。",
+   "hi": "माइक्रोफ़ोन इनपुट या ऑडियो फ़ाइल का फ़्रीक्वेंसी स्पेक्ट्रम देखें, प्रमुख फ़्रीक्वेंसी और निकटतम संगीत नोट के साथ।",
+   "ar": "شاهد طيف ترددات إدخال الميكروفون أو ملف صوتي، مع التردد السائد وأقرب نغمة موسيقية.",
+   "id": "Lihat spektrum frekuensi dari input mikrofon atau file audio, beserta frekuensi dominan dan nada musik terdekat."
+  }
+ },
+ "tone-generator": {
+  "name": {
+   "es": "Generador de tonos",
+   "fr": "Générateur de tonalités",
+   "de": "Tongenerator",
+   "pt-BR": "Gerador de tons",
+   "ko": "톤 생성기",
+   "zh-Hans": "音调发生器",
+   "zh-Hant": "音調產生器",
+   "hi": "टोन जनरेटर",
+   "ar": "مولّد النغمات",
+   "id": "Generator Nada"
+  },
+  "description": {
+   "es": "Genera tonos de 20 Hz a 20 kHz con formas de onda sinusoidal, cuadrada, triangular y de diente de sierra. Cuida tu audición: empieza con volumen bajo.",
+   "fr": "Générez des tonalités de 20 Hz à 20 kHz avec des formes d'onde sinusoïdale, carrée, triangulaire et en dents de scie. Protégez votre audition : commencez à faible volume.",
+   "de": "Erzeugen Sie Töne von 20 Hz bis 20 kHz mit Sinus-, Rechteck-, Dreieck- und Sägezahn-Wellenformen. Schonen Sie Ihr Gehör: Beginnen Sie leise.",
+   "pt-BR": "Gere tons de 20 Hz a 20 kHz com formas de onda senoidal, quadrada, triangular e dente de serra. Cuide da sua audição: comece com volume baixo.",
+   "ko": "사인, 사각, 삼각, 톱니 파형으로 20Hz부터 20kHz까지의 톤을 생성합니다. 청력 보호를 위해 작은 볼륨부터 시작하세요.",
+   "zh-Hans": "生成 20 Hz 至 20 kHz 的音调，可选正弦波、方波、三角波和锯齿波。注意保护听力：请从小音量开始。",
+   "zh-Hant": "產生 20 Hz 至 20 kHz 的音調，可選正弦波、方波、三角波和鋸齒波。注意保護聽力：請從小音量開始。",
+   "hi": "साइन, स्क्वायर, ट्रायंगल और सॉटूथ वेवफ़ॉर्म के साथ 20 Hz से 20 kHz तक के टोन बनाएं। अपनी सुनने की क्षमता का ध्यान रखें: धीमी आवाज़ से शुरू करें।",
+   "ar": "ولّد نغمات من 20 هرتز إلى 20 كيلوهرتز بموجات جيبية ومربعة ومثلثة وسنّية. حافظ على سمعك: ابدأ بصوت منخفض.",
+   "id": "Hasilkan nada dari 20 Hz hingga 20 kHz dengan bentuk gelombang sinus, persegi, segitiga, dan gigi gergaji. Jaga pendengaran Anda: mulailah dengan volume rendah."
+  }
+ },
+ "metronome": {
+  "name": {
+   "es": "Metrónomo",
+   "fr": "Métronome",
+   "de": "Metronom",
+   "pt-BR": "Metrônomo",
+   "ko": "메트로놈",
+   "zh-Hans": "节拍器",
+   "zh-Hant": "節拍器",
+   "hi": "मेट्रोनोम",
+   "ar": "المترونوم",
+   "id": "Metronom"
+  },
+  "description": {
+   "es": "Un metrónomo Web Audio preciso con ajustes de tempo, tiempos por compás y subdivisión. Tus ajustes se recuerdan.",
+   "fr": "Un métronome Web Audio précis avec réglages de tempo, de temps par mesure et de subdivision. Vos réglages sont mémorisés.",
+   "de": "Ein präzises Web-Audio-Metronom mit Einstellungen für Tempo, Schläge pro Takt und Unterteilung. Ihre Einstellungen werden gespeichert.",
+   "pt-BR": "Um metrônomo Web Audio preciso com configurações de andamento, tempos por compasso e subdivisão. Suas configurações são lembradas.",
+   "ko": "템포, 박자, 세분화 설정을 갖춘 정확한 Web Audio 메트로놈입니다. 설정이 저장됩니다.",
+   "zh-Hans": "一款精确的 Web Audio 节拍器，可设置速度、每小节拍数和细分。您的设置会被记住。",
+   "zh-Hant": "一款精確的 Web Audio 節拍器，可設定速度、每小節拍數和細分。您的設定會被記住。",
+   "hi": "एक सटीक Web Audio मेट्रोनोम, जिसमें टेम्पो, प्रति बार बीट और सबडिवीज़न सेटिंग हैं। आपकी सेटिंग याद रखी जाती हैं।",
+   "ar": "مترونوم دقيق بتقنية Web Audio مع إعدادات للإيقاع والنبضات في كل مازورة والتقسيمات الفرعية. تُحفظ إعداداتك.",
+   "id": "Metronom Web Audio yang akurat dengan pengaturan tempo, ketukan per birama, dan subdivisi. Pengaturan Anda akan diingat."
+  }
+ },
+ "sound-effects": {
+  "name": {
+   "es": "Efectos de sonido",
+   "fr": "Effets sonores",
+   "de": "Soundeffekte",
+   "pt-BR": "Efeitos sonoros",
+   "ko": "효과음",
+   "zh-Hans": "音效",
+   "zh-Hant": "音效",
+   "hi": "साउंड इफ़ेक्ट",
+   "ar": "المؤثرات الصوتية",
+   "id": "Efek Suara"
+  },
+  "description": {
+   "es": "Reproduce efectos de sonido sintetizados (pitidos, campanadas, alarmas y más) generados en vivo con Web Audio. No se necesitan archivos de audio.",
+   "fr": "Jouez des effets sonores synthétisés (bips, carillons, alarmes et plus) générés en direct avec Web Audio. Aucun fichier audio nécessaire.",
+   "de": "Spielen Sie synthetisierte Soundeffekte (Pieptöne, Glockenklänge, Alarme und mehr), die live mit Web Audio erzeugt werden. Keine Audiodateien nötig.",
+   "pt-BR": "Reproduza efeitos sonoros sintetizados (bipes, sinos, alarmes e mais) gerados ao vivo com Web Audio. Nenhum arquivo de áudio é necessário.",
+   "ko": "Web Audio로 실시간 합성한 효과음(비프, 차임, 알람 등)을 재생합니다. 오디오 파일이 필요 없습니다.",
+   "zh-Hans": "播放使用 Web Audio 实时生成的合成音效（蜂鸣、铃声、警报等）。无需音频文件。",
+   "zh-Hant": "播放使用 Web Audio 即時產生的合成音效（蜂鳴、鈴聲、警報等）。無需音訊檔案。",
+   "hi": "Web Audio से लाइव बनाए गए सिंथेसाइज़्ड साउंड इफ़ेक्ट (बीप, चाइम, अलार्म और अधिक) चलाएं। किसी ऑडियो फ़ाइल की आवश्यकता नहीं।",
+   "ar": "شغّل مؤثرات صوتية مُصنّعة (أصوات تنبيه وأجراس وإنذارات والمزيد) تُولّد مباشرة بتقنية Web Audio. لا حاجة إلى ملفات صوتية.",
+   "id": "Putar efek suara hasil sintesis (bunyi bip, lonceng, alarm, dan lainnya) yang dihasilkan secara langsung dengan Web Audio. Tidak perlu file audio."
+  }
+ },
+ "compass": {
+  "name": {
+   "es": "Brújula",
+   "fr": "Boussole",
+   "de": "Kompass",
+   "pt-BR": "Bússola",
+   "ko": "나침반",
+   "zh-Hans": "指南针",
+   "zh-Hant": "指南針",
+   "hi": "कंपास",
+   "ar": "البوصلة",
+   "id": "Kompas"
+  },
+  "description": {
+   "es": "Una brújula que usa el sensor de orientación de tu dispositivo, con grados y puntos cardinales. En los teléfonos puede hacer falta tocar para dar permiso y calibrar.",
+   "fr": "Une boussole utilisant le capteur d'orientation de votre appareil, avec les degrés et les points cardinaux. Sur les téléphones, un appui pour l'autorisation et un calibrage peuvent être nécessaires.",
+   "de": "Ein Kompass mit dem Orientierungssensor Ihres Geräts, mit Gradangabe und Himmelsrichtung. Auf Handys können ein Tippen zur Berechtigung und eine Kalibrierung nötig sein.",
+   "pt-BR": "Uma bússola que usa o sensor de orientação do seu dispositivo, com graus e pontos cardeais. Em celulares, pode ser necessário tocar para permitir e calibrar.",
+   "ko": "기기의 방향 센서를 사용하는 나침반으로, 각도와 방위를 표시합니다. 휴대폰에서는 권한 허용 탭과 보정이 필요할 수 있습니다.",
+   "zh-Hans": "使用设备方向传感器的指南针，显示度数和基本方位。手机上可能需要点按授权并进行校准。",
+   "zh-Hant": "使用裝置方向感測器的指南針，顯示度數和基本方位。手機上可能需要點按授權並進行校準。",
+   "hi": "आपके डिवाइस के ओरिएंटेशन सेंसर का उपयोग करने वाला कंपास, डिग्री और मुख्य दिशाओं के साथ। फ़ोन पर अनुमति के लिए टैप और कैलिब्रेशन की आवश्यकता हो सकती है।",
+   "ar": "بوصلة تستخدم مستشعر اتجاه جهازك، مع الدرجات والاتجاهات الأساسية. قد تحتاج الهواتف إلى نقرة لمنح الإذن وإلى معايرة.",
+   "id": "Kompas yang menggunakan sensor orientasi perangkat Anda, lengkap dengan derajat dan arah mata angin. Di ponsel, mungkin perlu ketukan izin dan kalibrasi."
+  }
+ },
+ "measure": {
+  "name": {
+   "es": "Regla y medición en pantalla",
+   "fr": "Règle et mesure à l'écran",
+   "de": "Bildschirmlineal & Messen",
+   "pt-BR": "Régua e medição na tela",
+   "ko": "화면 자 및 측정",
+   "zh-Hans": "屏幕标尺与测量",
+   "zh-Hant": "螢幕標尺與測量",
+   "hi": "स्क्रीन रूलर और माप",
+   "ar": "مسطرة الشاشة والقياس",
+   "id": "Penggaris & Ukur Layar"
+  },
+  "description": {
+   "es": "Una regla en pantalla que puedes calibrar con una tarjeta real, más una regla en píxeles para medir cualquier cosa en la página.",
+   "fr": "Une règle à l'écran que vous pouvez calibrer avec une vraie carte, plus une règle en pixels pour mesurer n'importe quoi sur la page.",
+   "de": "Ein Bildschirmlineal, das Sie mit einer echten Karte kalibrieren können, plus ein Pixel-Lineal zum Messen von allem auf der Seite.",
+   "pt-BR": "Uma régua na tela que você pode calibrar com um cartão real, além de uma régua em pixels para medir qualquer coisa na página.",
+   "ko": "실제 카드로 보정할 수 있는 화면 자와, 페이지 위의 모든 것을 잴 수 있는 픽셀 자를 제공합니다.",
+   "zh-Hans": "可使用真实卡片校准的屏幕标尺，外加一把可测量页面上任意对象的像素标尺。",
+   "zh-Hant": "可使用真實卡片校準的螢幕標尺，外加一把可測量頁面上任意物件的像素標尺。",
+   "hi": "एक ऑन-स्क्रीन रूलर जिसे आप असली कार्ड से कैलिब्रेट कर सकते हैं, साथ ही पेज पर कुछ भी मापने के लिए एक पिक्सेल रूलर।",
+   "ar": "مسطرة على الشاشة يمكنك معايرتها ببطاقة حقيقية، بالإضافة إلى مسطرة بالبكسل لقياس أي شيء على الصفحة.",
+   "id": "Penggaris di layar yang dapat Anda kalibrasi dengan kartu sungguhan, ditambah penggaris piksel untuk mengukur apa pun di halaman."
+  }
+ },
+ "step-counter": {
+  "name": {
+   "es": "Contador de pasos (estimación)",
+   "fr": "Compteur de pas (estimation)",
+   "de": "Schrittzähler (Schätzung)",
+   "pt-BR": "Contador de passos (estimativa)",
+   "ko": "걸음 수 카운터 (추정)",
+   "zh-Hans": "计步器（估算）",
+   "zh-Hant": "計步器（估算）",
+   "hi": "स्टेप काउंटर (अनुमान)",
+   "ar": "عدّاد الخطوات (تقديري)",
+   "id": "Penghitung Langkah (Perkiraan)"
+  },
+  "description": {
+   "es": "Cuenta pasos con el sensor de movimiento de tu teléfono mientras esta página está abierta. El conteo se detiene cuando se cierra la página.",
+   "fr": "Comptez vos pas avec le capteur de mouvement de votre téléphone tant que cette page est ouverte. Le comptage s'arrête à la fermeture de la page.",
+   "de": "Zählen Sie Schritte mit dem Bewegungssensor Ihres Handys, solange diese Seite geöffnet ist. Die Zählung stoppt, wenn die Seite geschlossen wird.",
+   "pt-BR": "Conte passos com o sensor de movimento do seu celular enquanto esta página estiver aberta. A contagem para quando a página é fechada.",
+   "ko": "이 페이지가 열려 있는 동안 휴대폰의 모션 센서로 걸음을 셉니다. 페이지를 닫으면 측정이 중지됩니다.",
+   "zh-Hans": "在此页面打开期间，使用手机的运动传感器计步。关闭页面后停止计数。",
+   "zh-Hant": "在此頁面開啟期間，使用手機的運動感測器計步。關閉頁面後停止計數。",
+   "hi": "जब तक यह पेज खुला है, अपने फ़ोन के मोशन सेंसर से कदम गिनें। पेज बंद होने पर गिनती रुक जाती है।",
+   "ar": "احسب الخطوات باستخدام مستشعر حركة هاتفك أثناء فتح هذه الصفحة. يتوقف العدّ عند إغلاق الصفحة.",
+   "id": "Hitung langkah dengan sensor gerak ponsel Anda selama halaman ini terbuka. Penghitungan berhenti saat halaman ditutup."
+  }
+ },
+ "scoreboard": {
+  "name": {
+   "es": "Marcador",
+   "fr": "Tableau de score",
+   "de": "Punktetafel",
+   "pt-BR": "Placar",
+   "ko": "스코어보드",
+   "zh-Hans": "记分牌",
+   "zh-Hant": "計分牌",
+   "hi": "स्कोरबोर्ड",
+   "ar": "لوحة النتائج",
+   "id": "Papan Skor"
+  },
+  "description": {
+   "es": "Un marcador para juegos y partidos: añade jugadores, toca para sumar puntos y guarda los totales en tu dispositivo.",
+   "fr": "Un tableau de score pour les jeux et les matchs : ajoutez des joueurs, touchez pour ajouter des points, et conservez les totaux sur votre appareil.",
+   "de": "Eine Punktetafel für Spiele und Matches: Spieler hinzufügen, zum Punktezählen tippen, und die Summen bleiben auf Ihrem Gerät.",
+   "pt-BR": "Um placar para jogos e partidas: adicione jogadores, toque para somar pontos e mantenha os totais no seu dispositivo.",
+   "ko": "게임과 경기를 위한 스코어보드입니다. 플레이어를 추가하고 탭해서 점수를 올리세요. 합계는 기기에 저장됩니다.",
+   "zh-Hans": "适用于游戏和比赛的记分牌：添加玩家，点按加分，总分保存在您的设备上。",
+   "zh-Hant": "適用於遊戲和比賽的計分牌：新增玩家，點按加分，總分儲存在您的裝置上。",
+   "hi": "खेलों और मैचों के लिए एक स्कोरबोर्ड: खिलाड़ी जोड़ें, अंक जोड़ने के लिए टैप करें, और कुल योग अपने डिवाइस पर रखें।",
+   "ar": "لوحة نتائج للألعاب والمباريات: أضف لاعبين، وانقر لإضافة النقاط، واحتفظ بالمجاميع على جهازك.",
+   "id": "Papan skor untuk permainan dan pertandingan: tambahkan pemain, ketuk untuk menambah poin, dan simpan totalnya di perangkat Anda."
+  }
+ },
+ "vision-check": {
+  "name": {
+   "es": "Prueba de visión (solo referencia)",
+   "fr": "Test de vision (à titre indicatif)",
+   "de": "Sehtest (nur zur Orientierung)",
+   "pt-BR": "Teste de visão (apenas referência)",
+   "ko": "시각 검사 (참고용)",
+   "zh-Hans": "视力检查（仅供参考）",
+   "zh-Hant": "視力檢查（僅供參考）",
+   "hi": "दृष्टि जांच (केवल संदर्भ के लिए)",
+   "ar": "فحص النظر (للاطّلاع فقط)",
+   "id": "Pemeriksaan Penglihatan (Hanya Referensi)"
+  },
+  "description": {
+   "es": "Pruebas de visión solo como referencia: una prueba de láminas de visión cromática y una tabla de agudeza visual. No constituyen un diagnóstico médico.",
+   "fr": "Tests de vision à titre indicatif uniquement : un test de planches de vision des couleurs et une échelle d'acuité visuelle. Ils ne constituent pas un diagnostic médical.",
+   "de": "Sehtests nur zur Orientierung: ein Farbsehtest mit Tafeln und eine Sehschärfetafel. Dies ist keine medizinische Diagnose.",
+   "pt-BR": "Testes de visão apenas como referência: um teste de pranchas de visão de cores e uma tabela de acuidade visual. Isto não é um diagnóstico médico.",
+   "ko": "참고용 시각 검사입니다. 색각 검사표 테스트와 시력표를 제공합니다. 이는 의학적 진단이 아닙니다.",
+   "zh-Hans": "仅供参考的视力检查：色觉检查图测试和视力表。这些不是医学诊断。",
+   "zh-Hant": "僅供參考的視力檢查：色覺檢查圖測試和視力表。這些不是醫學診斷。",
+   "hi": "केवल संदर्भ के लिए दृष्टि जांच: एक रंग-दृष्टि प्लेट परीक्षण और एक दृश्य तीक्ष्णता चार्ट। ये कोई चिकित्सीय निदान नहीं हैं।",
+   "ar": "فحوص نظر للاطّلاع فقط: اختبار لوحات رؤية الألوان ومخطط لحدّة البصر. هذه ليست تشخيصًا طبيًا.",
+   "id": "Pemeriksaan penglihatan hanya sebagai referensi: tes pelat penglihatan warna dan bagan ketajaman visual. Ini bukan diagnosis medis."
+  }
+ },
+ "health-calculators": {
+  "name": {
+   "es": "Calculadoras de salud (adultos)",
+   "fr": "Calculateurs de santé (adultes)",
+   "de": "Gesundheitsrechner (Erwachsene)",
+   "pt-BR": "Calculadoras de saúde (adultos)",
+   "ko": "건강 계산기 (성인용)",
+   "zh-Hans": "健康计算器（成人）",
+   "zh-Hant": "健康計算器（成人）",
+   "hi": "स्वास्थ्य कैलकुलेटर (वयस्क)",
+   "ar": "حاسبات الصحة (للبالغين)",
+   "id": "Kalkulator Kesehatan (Dewasa)"
+  },
+  "description": {
+   "es": "Calculadoras de salud generales para adultos: IMC, tasa metabólica basal, necesidades calóricas diarias y grasa corporal estimada. Solo información general, no es consejo médico.",
+   "fr": "Calculateurs de santé généraux pour adultes : IMC, métabolisme de base, besoins caloriques quotidiens et masse grasse estimée. Informations générales uniquement, pas un avis médical.",
+   "de": "Allgemeine Gesundheitsrechner für Erwachsene: BMI, Grundumsatz, täglicher Kalorienbedarf und geschätzter Körperfettanteil. Nur allgemeine Informationen, keine medizinische Beratung.",
+   "pt-BR": "Calculadoras de saúde gerais para adultos: IMC, taxa metabólica basal, necessidades calóricas diárias e gordura corporal estimada. Apenas informações gerais, não é aconselhamento médico.",
+   "ko": "성인용 일반 건강 계산기입니다. BMI, 기초대사량, 일일 필요 칼로리, 추정 체지방을 계산합니다. 일반 정보일 뿐 의료 조언이 아닙니다.",
+   "zh-Hans": "面向成人的通用健康计算器：BMI、基础代谢率、每日热量需求和估算体脂。仅提供一般信息，不是医疗建议。",
+   "zh-Hant": "面向成人的通用健康計算器：BMI、基礎代謝率、每日熱量需求和估算體脂。僅提供一般資訊，不是醫療建議。",
+   "hi": "वयस्कों के लिए सामान्य स्वास्थ्य कैलकुलेटर: BMI, बेसल मेटाबॉलिक रेट, दैनिक कैलोरी आवश्यकताएं और अनुमानित शरीर वसा। केवल सामान्य जानकारी, चिकित्सीय सलाह नहीं।",
+   "ar": "حاسبات صحية عامة للبالغين: مؤشر كتلة الجسم، ومعدل الأيض الأساسي، واحتياجات السعرات اليومية، ونسبة دهون الجسم التقديرية. معلومات عامة فقط، وليست نصيحة طبية.",
+   "id": "Kalkulator kesehatan umum untuk dewasa: BMI, laju metabolisme basal, kebutuhan kalori harian, dan perkiraan lemak tubuh. Hanya informasi umum, bukan nasihat medis."
+  }
+ }
+}

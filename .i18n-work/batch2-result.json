@@ -1,0 +1,860 @@
+{
+  "paint": {
+    "name": {
+      "es": "Dibujo",
+      "fr": "Dessin",
+      "de": "Zeichnen",
+      "pt-BR": "Pintura",
+      "ko": "그림판",
+      "zh-Hans": "画图",
+      "zh-Hant": "畫圖",
+      "hi": "पेंट",
+      "ar": "الرسام",
+      "id": "Paint"
+    },
+    "description": {
+      "es": "Una sencilla app de dibujo con lápiz, formas y borrador. Tus dibujos permanecen en tu dispositivo y puedes guardarlos como PNG.",
+      "fr": "Une application de dessin simple avec stylo, formes et gomme. Vos dessins restent sur votre appareil et peuvent être enregistrés au format PNG.",
+      "de": "Eine einfache Zeichen-App mit Stift, Formen und Radiergummi. Deine Zeichnungen bleiben auf deinem Gerät und lassen sich als PNG speichern.",
+      "pt-BR": "Um app de desenho simples com caneta, formas e borracha. Seus desenhos ficam no seu dispositivo e podem ser salvos como PNG.",
+      "ko": "펜, 도형, 지우개를 갖춘 간단한 그림 앱입니다. 그림은 기기에만 저장되며 PNG로 저장할 수 있습니다.",
+      "zh-Hans": "一款简单的绘画应用，带有画笔、形状和橡皮擦。你的作品只保存在你的设备上，并可保存为 PNG。",
+      "zh-Hant": "一款簡單的繪畫應用程式，帶有畫筆、形狀和橡皮擦。你的作品只保存在你的裝置上，並可儲存為 PNG。",
+      "hi": "पेन, आकृतियों और इरेज़र के साथ एक सरल ड्राइंग ऐप। आपकी ड्राइंग आपके डिवाइस पर ही रहती हैं और PNG के रूप में सहेजी जा सकती हैं।",
+      "ar": "تطبيق رسم بسيط مزود بقلم وأشكال وممحاة. تبقى رسوماتك على جهازك ويمكن حفظها بصيغة PNG.",
+      "id": "Aplikasi menggambar sederhana dengan pena, bentuk, dan penghapus. Gambar Anda tetap di perangkat Anda dan dapat disimpan sebagai PNG."
+    }
+  },
+  "pdf-tools": {
+    "name": {
+      "es": "Herramientas PDF",
+      "fr": "Outils PDF",
+      "de": "PDF-Tools",
+      "pt-BR": "Ferramentas PDF",
+      "ko": "PDF 도구",
+      "zh-Hans": "PDF 工具",
+      "zh-Hant": "PDF 工具",
+      "hi": "PDF टूल्स",
+      "ar": "أدوات PDF",
+      "id": "Alat PDF"
+    },
+    "description": {
+      "es": "Une, divide, rota y extrae páginas de PDF, convierte PDF a imágenes e imágenes a PDF. Los archivos se procesan localmente en tu navegador y nunca se suben.",
+      "fr": "Fusionnez, divisez, faites pivoter et extrayez des pages PDF, convertissez des PDF en images et des images en PDF. Les fichiers sont traités localement dans votre navigateur et ne sont jamais envoyés.",
+      "de": "PDF-Seiten zusammenführen, teilen, drehen und extrahieren, PDFs in Bilder und Bilder in PDF umwandeln. Dateien werden lokal in deinem Browser verarbeitet und niemals hochgeladen.",
+      "pt-BR": "Una, divida, gire e extraia páginas de PDF, converta PDF em imagens e imagens em PDF. Os arquivos são processados localmente no seu navegador e nunca são enviados.",
+      "ko": "PDF 페이지를 병합, 분할, 회전, 추출하고 PDF를 이미지로, 이미지를 PDF로 변환합니다. 파일은 브라우저에서 로컬로 처리되며 업로드되지 않습니다.",
+      "zh-Hans": "合并、拆分、旋转和提取 PDF 页面，将 PDF 转换为图片、将图片转换为 PDF。文件在浏览器中本地处理，绝不上传。",
+      "zh-Hant": "合併、拆分、旋轉和擷取 PDF 頁面，將 PDF 轉換為圖片、將圖片轉換為 PDF。檔案在瀏覽器中本地處理，絕不傳。",
+      "hi": "PDF पेजों को जोड़ें, विभाजित करें, घुमाएँ और निकालें, PDF को इमेज में और इमेज को PDF में बदलें। फ़ाइलें आपके ब्राउज़र में स्थानीय रूप से प्रोसेस होती हैं और कभी अपलोड नहीं होतीं।",
+      "ar": "ادمج صفحات PDF وقسّمها ودوّرها واستخرجها، وحوّل ملفات PDF إلى صور والصور إلى PDF. تُعالج الملفات محليًا في متصفحك ولا تُرفع أبدًا.",
+      "id": "Gabungkan, pisahkan, putar, dan ekstrak halaman PDF, konversi PDF ke gambar dan gambar ke PDF. File diproses secara lokal di browser Anda dan tidak pernah diunggah."
+    }
+  },
+  "image-tools": {
+    "name": {
+      "es": "Herramientas de imagen",
+      "fr": "Outils d'image",
+      "de": "Bild-Tools",
+      "pt-BR": "Ferramentas de imagem",
+      "ko": "이미지 도구",
+      "zh-Hans": "图片工具",
+      "zh-Hant": "圖片工具",
+      "hi": "इमेज टूल्स",
+      "ar": "أدوات الصور",
+      "id": "Alat Gambar"
+    },
+    "description": {
+      "es": "Redimensiona, rota, voltea, filtra y convierte imágenes (PNG, JPEG, WebP) con control de calidad. El procesamiento ocurre por completo en tu navegador.",
+      "fr": "Redimensionnez, faites pivoter, retournez, filtrez et convertissez des images (PNG, JPEG, WebP) avec contrôle de la qualité. Le traitement s'effectue entièrement dans votre navigateur.",
+      "de": "Bilder (PNG, JPEG, WebP) skalieren, drehen, spiegeln, filtern und umwandeln – mit Qualitätssteuerung. Die Verarbeitung erfolgt vollständig in deinem Browser.",
+      "pt-BR": "Redimensione, gire, inverta, filtre e converta imagens (PNG, JPEG, WebP) com controle de qualidade. O processamento acontece inteiramente no seu navegador.",
+      "ko": "품질을 조절하며 이미지(PNG, JPEG, WebP)의 크기를 조정하고 회전, 반전, 필터 적용, 변환을 할 수 있습니다. 처리는 전적으로 브라우저에서 이루어집니다.",
+      "zh-Hans": "调整大小、旋转、翻转、滤镜处理和转换图片（PNG、JPEG、WebP），并可控制质量。处理完全在你的浏览器中进行。",
+      "zh-Hant": "調整大小、旋轉、翻轉、濾鏡處理和轉換圖片（PNG、JPEG、WebP），並可控制品質。處理完全在你的瀏覽器中進行。",
+      "hi": "गुणवत्ता नियंत्रण के साथ इमेज (PNG, JPEG, WebP) का आकार बदलें, घुमाएँ, पलटें, फ़िल्टर लगाएँ और बदलें। प्रोसेसिंग पूरी तरह आपके ब्राउज़र में होती है।",
+      "ar": "غيّر حجم الصور (PNG وJPEG وWebP) ودوّرها واقلبها ورشّحها وحوّلها مع التحكم في الجودة. تتم المعالجة بالكامل في متصفحك.",
+      "id": "Ubah ukuran, putar, balik, filter, dan konversi gambar (PNG, JPEG, WebP) dengan kontrol kualitas. Pemrosesan sepenuhnya terjadi di browser Anda."
+    }
+  },
+  "image-ocr": {
+    "name": {
+      "es": "OCR de imágenes",
+      "fr": "OCR d'image",
+      "de": "Bild-OCR",
+      "pt-BR": "OCR de imagem",
+      "ko": "이미지 OCR",
+      "zh-Hans": "图片 OCR",
+      "zh-Hant": "圖片 OCR",
+      "hi": "इमेज OCR",
+      "ar": "التعرف الضوئي على الصور (OCR)",
+      "id": "OCR Gambar"
+    },
+    "description": {
+      "es": "Extrae texto de imágenes con OCR en el dispositivo (inglés y japonés). La imagen nunca sale de tu dispositivo; solo se descarga el motor de OCR la primera vez.",
+      "fr": "Extrayez le texte d'images grâce à l'OCR sur l'appareil (anglais et japonais). L'image ne quitte jamais votre appareil ; seul le moteur OCR est téléchargé lors de la première utilisation.",
+      "de": "Text aus Bildern mit On-Device-OCR extrahieren (Englisch und Japanisch). Das Bild verlässt dein Gerät nie; nur die OCR-Engine wird bei der ersten Nutzung heruntergeladen.",
+      "pt-BR": "Extraia texto de imagens com OCR no dispositivo (inglês e japonês). A imagem nunca sai do seu dispositivo; apenas o mecanismo de OCR é baixado no primeiro uso.",
+      "ko": "기기 내 OCR로 이미지에서 텍스트를 추출합니다(영어와 일본어). 이미지는 기기를 떠나지 않으며, 처음 사용할 때 OCR 엔진만 다운로드됩니다.",
+      "zh-Hans": "使用设备端 OCR 从图片中提取文字（支持英语和日语）。图片绝不离开你的设备；仅在首次使用时下载 OCR 引擎。",
+      "zh-Hant": "使用裝置端 OCR 從圖片中擷取文字（支援英語和日語）。圖片絕不離開你的裝置；僅在首次使用時下載 OCR 引擎。",
+      "hi": "डिवाइस पर OCR के साथ इमेज से टेक्स्ट निकालें (अंग्रेज़ी और जापानी)। इमेज आपके डिवाइस से कभी बाहर नहीं जाती; केवल पहली बार उपयोग पर OCR इंजन डाउनलोड होता है।",
+      "ar": "استخرج النص من الصور باستخدام التعرف الضوئي (OCR) على الجهاز (الإنجليزية واليابانية). لا تغادر الصورة جهازك أبدًا؛ يُنزَّل محرك OCR فقط عند أول استخدام.",
+      "id": "Ekstrak teks dari gambar dengan OCR di perangkat (Inggris dan Jepang). Gambar tidak pernah meninggalkan perangkat Anda; hanya mesin OCR yang diunduh saat pertama kali digunakan."
+    }
+  },
+  "background-remove": {
+    "name": {
+      "es": "Quitar fondo",
+      "fr": "Suppression d'arrière-plan",
+      "de": "Hintergrund entfernen",
+      "pt-BR": "Removedor de fundo",
+      "ko": "배경 제거",
+      "zh-Hans": "背景移除",
+      "zh-Hant": "背景移除",
+      "hi": "बैकग्राउंड रिमूवर",
+      "ar": "إزالة الخلفية",
+      "id": "Penghapus Latar Belakang"
+    },
+    "description": {
+      "es": "Quita el fondo de una foto con un modelo de IA en el dispositivo y descarga un PNG transparente. La imagen se procesa localmente y nunca se sube.",
+      "fr": "Supprimez l'arrière-plan d'une photo grâce à un modèle d'IA sur l'appareil et téléchargez un PNG transparent. L'image est traitée localement et n'est jamais envoyée.",
+      "de": "Entferne den Hintergrund eines Fotos mit einem On-Device-KI-Modell und lade ein transparentes PNG herunter. Das Bild wird lokal verarbeitet und niemals hochgeladen.",
+      "pt-BR": "Remova o fundo de uma foto com um modelo de IA no dispositivo e baixe um PNG transparente. A imagem é processada localmente e nunca é enviada.",
+      "ko": "기기 내 AI 모델로 사진의 배경을 제거하고 투명 PNG로 다운로드합니다. 이미지는 로컬에서 처리되며 업로드되지 않습니다.",
+      "zh-Hans": "使用设备端 AI 模型去除照片背景，并下载透明 PNG。图片在本地处理，绝不上传。",
+      "zh-Hant": "使用裝置端 AI 模型去除照片背景，並下載透明 PNG。圖片在本地處理，絕不傳。",
+      "hi": "डिवाइस पर मौजूद AI मॉडल से फ़ोटो का बैकग्राउंड हटाएँ और पारदर्शी PNG डाउनलोड करें। इमेज स्थानीय रूप से प्रोसेस होती है और कभी अपलोड नहीं होती।",
+      "ar": "أزل خلفية صورة باستخدام نموذج ذكاء اصطناعي على الجهاز ونزّل صورة PNG شفافة. تُعالج الصورة محليًا ولا تُرفع أبدًا.",
+      "id": "Hapus latar belakang foto dengan model AI di perangkat dan unduh PNG transparan. Gambar diproses secara lokal dan tidak pernah diunggah."
+    }
+  },
+  "color-picker": {
+    "name": {
+      "es": "Selector y conversor de color",
+      "fr": "Sélecteur et convertisseur de couleurs",
+      "de": "Farbwähler & Konverter",
+      "pt-BR": "Seletor e conversor de cores",
+      "ko": "색상 선택 및 변환",
+      "zh-Hans": "取色器与颜色转换",
+      "zh-Hant": "取色器與顏色轉換",
+      "hi": "कलर पिकर और कन्वर्टर",
+      "ar": "منتقي الألوان ومحوّلها",
+      "id": "Pemilih & Konverter Warna"
+    },
+    "description": {
+      "es": "Elige un color y conviértelo entre HEX, RGB, HSL y HSV, con un historial de tus colores recientes guardado en tu dispositivo.",
+      "fr": "Choisissez une couleur et convertissez-la entre HEX, RGB, HSL et HSV, avec un historique de vos couleurs récentes conservé sur votre appareil.",
+      "de": "Wähle eine Farbe und wandle zwischen HEX, RGB, HSL und HSV um – mit einem Verlauf deiner zuletzt verwendeten Farben, der auf deinem Gerät gespeichert wird.",
+      "pt-BR": "Escolha uma cor e converta entre HEX, RGB, HSL e HSV, com um histórico das suas cores recentes mantido no seu dispositivo.",
+      "ko": "색상을 선택해 HEX, RGB, HSL, HSV 간에 변환할 수 있으며, 최근 사용한 색상의 기록이 기기에 저장됩니다.",
+      "zh-Hans": "选择颜色并在 HEX、RGB、HSL 和 HSV 之间转换，最近使用的颜色历史记录保存在你的设备上。",
+      "zh-Hant": "選擇顏色並在 HEX、RGB、HSL 和 HSV 之間轉換，最近使用的顏色歷史記錄保存在你的裝置上。",
+      "hi": "रंग चुनें और HEX, RGB, HSL और HSV के बीच बदलें, आपके हाल के रंगों का इतिहास आपके डिवाइस पर रखा जाता है।",
+      "ar": "اختر لونًا وحوّل بين HEX وRGB وHSL وHSV، مع حفظ سجل بألوانك الأخيرة على جهازك.",
+      "id": "Pilih warna dan konversi antara HEX, RGB, HSL, dan HSV, dengan riwayat warna terakhir Anda tersimpan di perangkat Anda."
+    }
+  },
+  "palette-generator": {
+    "name": {
+      "es": "Generador de paletas",
+      "fr": "Générateur de palettes",
+      "de": "Paletten-Generator",
+      "pt-BR": "Gerador de paletas",
+      "ko": "팔레트 생성기",
+      "zh-Hans": "调色板生成器",
+      "zh-Hant": "調色板產生器",
+      "hi": "पैलेट जनरेटर",
+      "ar": "منشئ لوحات الألوان",
+      "id": "Pembuat Palet"
+    },
+    "description": {
+      "es": "Genera paletas de colores armoniosas (complementarias, análogas, triádicas, tonos y más) desde cualquier color base, con exportación a CSS.",
+      "fr": "Générez des palettes de couleurs harmonieuses (complémentaires, analogues, triadiques, nuances et plus) à partir de n'importe quelle couleur de base, avec export CSS.",
+      "de": "Erzeuge harmonische Farbpaletten (Komplementär, Analog, Triadisch, Abstufungen und mehr) aus jeder Basisfarbe, mit CSS-Export.",
+      "pt-BR": "Gere paletas de cores harmoniosas (complementares, análogas, triádicas, tons e mais) a partir de qualquer cor base, com exportação para CSS.",
+      "ko": "어떤 기준 색상에서든 조화로운 색상 팔레트(보색, 유사색, 삼색 배합, 명암 전개 등)를 생성하고 CSS로 내보낼 수 있습니다.",
+      "zh-Hans": "从任意基础色生成和谐的配色方案（互补色、类似色、三色配色、明暗色调等），并可导出为 CSS。",
+      "zh-Hant": "從任意基礎色產生和諧的配色方案（互補色、類似色、三色配色、明暗色調等），並可匯出為 CSS。",
+      "hi": "किसी भी आधार रंग से सामंजस्यपूर्ण रंग पैलेट (पूरक, अनुरूप, त्रिक, शेड और अधिक) बनाएं, CSS निर्यात के साथ।",
+      "ar": "أنشئ لوحات ألوان متناسقة (تكميلية ومتناظرة وثلاثية وتدرجات والمزيد) من أي لون أساسي، مع التصدير إلى CSS.",
+      "id": "Buat palet warna yang harmonis (komplementer, analog, triadik, gradasi, dan lainnya) dari warna dasar apa pun, dengan ekspor CSS."
+    }
+  },
+  "gradient-generator": {
+    "name": {
+      "es": "Generador de degradados",
+      "fr": "Générateur de dégradés",
+      "de": "Verlauf-Generator",
+      "pt-BR": "Gerador de gradientes",
+      "ko": "그라데이션 생성기",
+      "zh-Hans": "渐变生成器",
+      "zh-Hant": "漸層產生器",
+      "hi": "ग्रेडिएंट जनरेटर",
+      "ar": "منشئ التدرجات",
+      "id": "Pembuat Gradien"
+    },
+    "description": {
+      "es": "Diseña degradados CSS lineales y radiales con hasta cuatro paradas de color, previsualízalos en vivo y copia el CSS.",
+      "fr": "Concevez des dégradés CSS linéaires et radiaux avec jusqu'à quatre arrêts de couleur, prévisualisez-les en direct et copiez le CSS.",
+      "de": "Gestalte lineare und radiale CSS-Verläufe mit bis zu vier Farbstopps, sieh dir die Vorschau live an und kopiere das CSS.",
+      "pt-BR": "Crie gradientes CSS lineares e radiais com até quatro paradas de cor, visualize em tempo real e copie o CSS.",
+      "ko": "최대 4개의 색상 스톱으로 선형 및 방사형 CSS 그라데이션을 디자인하고 실시간으로 미리 보며 CSS를 복사할 수 있습니다.",
+      "zh-Hans": "设计最多四个色标的线性和径向 CSS 渐变，实时预览并复制 CSS。",
+      "zh-Hant": "設計最多四個色標的線性和放射狀 CSS 漸層，即時預覽並複製 CSS。",
+      "hi": "अधिकतम चार कलर स्टॉप के साथ रैखिक और रेडियल CSS ग्रेडिएंट डिज़ाइन करें, लाइव पूर्वावलोकन देखें और CSS कॉपी करें।",
+      "ar": "صمّم تدرجات CSS خطية وشعاعية بما يصل إلى أربع نقاط لونية، وعاينها مباشرة وانسخ CSS.",
+      "id": "Desain gradien CSS linear dan radial dengan hingga empat titik warna, pratinjau secara langsung, dan salin CSS-nya."
+    }
+  },
+  "contrast-checker": {
+    "name": {
+      "es": "Verificador de contraste",
+      "fr": "Vérificateur de contraste",
+      "de": "Kontrastprüfer",
+      "pt-BR": "Verificador de contraste",
+      "ko": "명암비 검사기",
+      "zh-Hans": "对比度检查器",
+      "zh-Hant": "對比度檢查器",
+      "hi": "कंट्रास्ट चेकर",
+      "ar": "مدقق التباين",
+      "id": "Pemeriksa Kontras"
+    },
+    "description": {
+      "es": "Comprueba el contraste entre el color del texto y el fondo según WCAG AA y AAA, y ajusta un color automáticamente hasta que cumpla.",
+      "fr": "Vérifiez le contraste entre le texte et l'arrière-plan selon WCAG AA et AAA, et ajustez automatiquement une couleur jusqu'à ce qu'elle soit conforme.",
+      "de": "Prüfe den Kontrast von Text- und Hintergrundfarbe gegen WCAG AA und AAA und passe eine Farbe automatisch an, bis sie besteht.",
+      "pt-BR": "Verifique o contraste entre texto e fundo segundo WCAG AA e AAA e ajuste uma cor automaticamente até ela ser aprovada.",
+      "ko": "텍스트와 배경 색상의 명암비를 WCAG AA 및 AAA 기준으로 검사하고, 통과할 때까지 색상을 자동으로 조정합니다.",
+      "zh-Hans": "根据 WCAG AA 和 AAA 标准检查文字与背景颜色的对比度，并自动调整颜色直到达标。",
+      "zh-Hant": "根據 WCAG AA 和 AAA 標準檢查文字與背景顏色的對比度，並自動調整顏色直到達標。",
+      "hi": "WCAG AA और AAA के अनुसार टेक्स्ट/बैकग्राउंड रंग का कंट्रास्ट जाँचें, और किसी रंग को पास होने तक स्वचालित रूप से समायोजित करें।",
+      "ar": "تحقق من تباين لون النص والخلفية وفق معياري WCAG AA وAAA، واضبط اللون تلقائيًا حتى يجتاز المعيار.",
+      "id": "Periksa kontras warna teks/latar belakang terhadap WCAG AA dan AAA, serta sesuaikan warna secara otomatis hingga lolos."
+    }
+  },
+  "closet": {
+    "name": {
+      "es": "Gestor de armario",
+      "fr": "Gestionnaire de garde-robe",
+      "de": "Kleiderschrank-Manager",
+      "pt-BR": "Gerenciador de guarda-roupa",
+      "ko": "옷장 관리",
+      "zh-Hans": "衣橱管理",
+      "zh-Hant": "衣櫥管理",
+      "hi": "क्लोज़ेट मैनेजर",
+      "ar": "مدير خزانة الملابس",
+      "id": "Pengelola Lemari Pakaian"
+    },
+    "description": {
+      "es": "Gestiona tu armario en tu dispositivo: fotos de prendas, categorías, temporadas y conjuntos. Las fotos se guardan solo en tu navegador.",
+      "fr": "Gérez votre garde-robe sur votre appareil : photos des articles, catégories, saisons et tenues. Les photos sont stockées uniquement dans votre navigateur.",
+      "de": "Verwalte deine Garderobe auf deinem Gerät: Fotos der Stücke, Kategorien, Jahreszeiten und Outfit-Sets. Fotos werden nur in deinem Browser gespeichert.",
+      "pt-BR": "Gerencie seu guarda-roupa no seu dispositivo: fotos das peças, categorias, estações e conjuntos. As fotos ficam armazenadas apenas no seu navegador.",
+      "ko": "기기에서 옷장을 관리하세요: 아이템 사진, 카테고리, 계절, 코디 세트. 사진은 브라우저에만 저장됩니다.",
+      "zh-Hans": "在你的设备上管理衣橱：单品照片、分类、季节和穿搭套装。照片仅存储在你的浏览器中。",
+      "zh-Hant": "在你的裝置上管理衣櫥：單品照片、分類、季節和穿搭套裝。照片僅儲存在你的瀏覽器中。",
+      "hi": "अपने डिवाइस पर अपनी अलमारी प्रबंधित करें: आइटम की फ़ोटो, श्रेणियाँ, मौसम और आउटफ़िट सेट। फ़ोटो केवल आपके ब्राउज़र में संग्रहीत होती हैं।",
+      "ar": "أدر خزانة ملابسك على جهازك: صور القطع وفئاتها ومواسمها وأطقم الملابس. تُحفظ الصور في متصفحك فقط.",
+      "id": "Kelola lemari pakaian Anda di perangkat Anda: foto item, kategori, musim, dan set pakaian. Foto hanya disimpan di browser Anda."
+    }
+  },
+  "json-formatter": {
+    "name": {
+      "es": "Formateador y validador JSON",
+      "fr": "Formateur et validateur JSON",
+      "de": "JSON-Formatierer & Validator",
+      "pt-BR": "Formatador e validador JSON",
+      "ko": "JSON 포맷터 및 검증기",
+      "zh-Hans": "JSON 格式化与验证",
+      "zh-Hant": "JSON 格式化與驗證",
+      "hi": "JSON फ़ॉर्मैटर और वैलिडेटर",
+      "ar": "منسّق JSON ومدققه",
+      "id": "Pemformat & Validator JSON"
+    },
+    "description": {
+      "es": "Formatea, minifica, ordena y valida JSON en tu navegador, con informes precisos de errores de análisis. Nada se envía a un servidor.",
+      "fr": "Formatez, minifiez, triez et validez du JSON dans votre navigateur, avec un signalement précis des erreurs d'analyse. Rien n'est envoyé à un serveur.",
+      "de": "JSON im Browser formatieren, minifizieren, sortieren und validieren – mit präziser Anzeige von Parsing-Fehlern. Nichts wird an einen Server gesendet.",
+      "pt-BR": "Formate, minifique, ordene e valide JSON no seu navegador, com relatórios precisos de erros de análise. Nada é enviado a um servidor.",
+      "ko": "브라우저에서 JSON을 포맷, 축소, 정렬, 검증하며 정확한 파싱 오류를 알려줍니다. 서버로 전송되는 것은 없습니다.",
+      "zh-Hans": "在浏览器中格式化、压缩、排序和验证 JSON，并精确报告解析错误。任何数据都不会发送到服务器。",
+      "zh-Hant": "在瀏覽器中格式化、壓縮、排序和驗證 JSON，並精確報告解析錯誤。任何資料都不會傳送到伺服器。",
+      "hi": "अपने ब्राउज़र में JSON को फ़ॉर्मैट, मिनिफ़ाई, सॉर्ट और मान्य करें, सटीक पार्स त्रुटि रिपोर्ट के साथ। सर्वर को कुछ भी नहीं भेजा जाता।",
+      "ar": "نسّق JSON وصغّره ورتّبه وتحقق منه في متصفحك، مع تقارير دقيقة عن أخطاء التحليل. لا يُرسل أي شيء إلى خادم.",
+      "id": "Format, perkecil, urutkan, dan validasi JSON di browser Anda, dengan laporan kesalahan parsing yang presisi. Tidak ada yang dikirim ke server."
+    }
+  },
+  "json-schema": {
+    "name": {
+      "es": "Validador de JSON Schema",
+      "fr": "Validateur JSON Schema",
+      "de": "JSON-Schema-Validator",
+      "pt-BR": "Validador de JSON Schema",
+      "ko": "JSON 스키마 검증기",
+      "zh-Hans": "JSON Schema 验证器",
+      "zh-Hant": "JSON Schema 驗證器",
+      "hi": "JSON Schema वैलिडेटर",
+      "ar": "مدقق JSON Schema",
+      "id": "Validator JSON Schema"
+    },
+    "description": {
+      "es": "Valida datos JSON contra un JSON Schema con Ajv, enumerando cada infracción con su ruta. Funciona por completo en tu navegador.",
+      "fr": "Validez des données JSON par rapport à un schéma JSON avec Ajv, en listant chaque violation avec son chemin. Fonctionne entièrement dans votre navigateur.",
+      "de": "Validiere JSON-Daten gegen ein JSON Schema mit Ajv und liste jeden Verstoß mit seinem Pfad auf. Läuft vollständig in deinem Browser.",
+      "pt-BR": "Valide dados JSON em relação a um JSON Schema com Ajv, listando cada violação com seu caminho. Funciona inteiramente no seu navegador.",
+      "ko": "Ajv로 JSON 데이터를 JSON 스키마에 대해 검증하고 모든 위반 사항을 경로와 함께 나열합니다. 전적으로 브라우저에서 실행됩니다.",
+      "zh-Hans": "使用 Ajv 根据 JSON Schema 验证 JSON 数据，并列出每一处违规及其路径。完全在你的浏览器中运行。",
+      "zh-Hant": "使用 Ajv 根據 JSON Schema 驗證 JSON 資料，並列出每一處違規及其路徑。完全在你的瀏覽器中運行。",
+      "hi": "Ajv के साथ JSON Schema के विरुद्ध JSON डेटा को मान्य करें, हर उल्लंघन को उसके पथ के साथ सूचीबद्ध करें। पूरी तरह आपके ब्राउज़र में चलता है।",
+      "ar": "تحقق من بيانات JSON مقابل JSON Schema باستخدام Ajv، مع سرد كل انتهاك ومساره. يعمل بالكامل في متصفحك.",
+      "id": "Validasi data JSON terhadap JSON Schema dengan Ajv, mencantumkan setiap pelanggaran beserta jalurnya. Sepenuhnya berjalan di browser Anda."
+    }
+  },
+  "data-convert": {
+    "name": {
+      "es": "Conversor JSON / CSV / YAML",
+      "fr": "Convertisseur JSON / CSV / YAML",
+      "de": "JSON / CSV / YAML Konverter",
+      "pt-BR": "Conversor JSON / CSV / YAML",
+      "ko": "JSON / CSV / YAML 변환기",
+      "zh-Hans": "JSON / CSV / YAML 转换器",
+      "zh-Hant": "JSON / CSV / YAML 轉換器",
+      "hi": "JSON / CSV / YAML कन्वर्टर",
+      "ar": "محوّل JSON / CSV / YAML",
+      "id": "Konverter JSON / CSV / YAML"
+    },
+    "description": {
+      "es": "Convierte entre los formatos JSON, CSV y YAML en ambas direcciones, por completo en tu navegador.",
+      "fr": "Convertissez entre les formats JSON, CSV et YAML dans les deux sens, entièrement dans votre navigateur.",
+      "de": "Wandle zwischen den Formaten JSON, CSV und YAML in beide Richtungen um – vollständig in deinem Browser.",
+      "pt-BR": "Converta entre os formatos JSON, CSV e YAML nos dois sentidos, inteiramente no seu navegador.",
+      "ko": "JSON, CSV, YAML 형식을 양방향으로 변환합니다. 전적으로 브라우저에서 이루어집니다.",
+      "zh-Hans": "在 JSON、CSV 和 YAML 格式之间双向转换，完全在你的浏览器中进行。",
+      "zh-Hant": "在 JSON、CSV 和 YAML 格式之間雙向轉換，完全在你的瀏覽器中進行。",
+      "hi": "JSON, CSV और YAML प्रारूपों के बीच दोनों दिशाओं में बदलें, पूरी तरह आपके ब्राउज़र में।",
+      "ar": "حوّل بين تنسيقات JSON وCSV وYAML في كلا الاتجاهين، بالكامل في متصفحك.",
+      "id": "Konversi antara format JSON, CSV, dan YAML dalam kedua arah, sepenuhnya di browser Anda."
+    }
+  },
+  "url-encode": {
+    "name": {
+      "es": "Codificador / decodificador de URL",
+      "fr": "Encodeur / décodeur d'URL",
+      "de": "URL-Encoder / Decoder",
+      "pt-BR": "Codificador / decodificador de URL",
+      "ko": "URL 인코더 / 디코더",
+      "zh-Hans": "URL 编码 / 解码",
+      "zh-Hant": "URL 編碼 / 解碼",
+      "hi": "URL एनकोडर / डिकोडर",
+      "ar": "مشفّر / فاكّ تشفير URL",
+      "id": "Enkoder / Dekoder URL"
+    },
+    "description": {
+      "es": "Codifica y decodifica texto en URL con la semántica de encodeURIComponent o encodeURI, con errores claros para entradas mal formadas.",
+      "fr": "Encodez et décodez du texte en URL avec la sémantique d'encodeURIComponent ou d'encodeURI, avec des erreurs claires en cas d'entrée mal formée.",
+      "de": "Text mit encodeURIComponent- oder encodeURI-Semantik URL-kodieren und dekodieren – mit klaren Fehlermeldungen bei fehlerhafter Eingabe.",
+      "pt-BR": "Codifique e decodifique texto em URL com a semântica de encodeURIComponent ou encodeURI, com erros claros para entradas malformadas.",
+      "ko": "encodeURIComponent 또는 encodeURI 의미론으로 텍스트를 URL 인코딩 및 디코딩하며, 잘못된 입력에는 명확한 오류를 표시합니다.",
+      "zh-Hans": "使用 encodeURIComponent 或 encodeURI 语义对文本进行 URL 编码和解码，对格式错误的输入给出清晰的错误提示。",
+      "zh-Hant": "使用 encodeURIComponent 或 encodeURI 語義對文字進行 URL 編碼和解碼，對格式錯誤的輸入給出清晰的錯誤提示。",
+      "hi": "encodeURIComponent या encodeURI सिमेंटिक्स के साथ टेक्स्ट को URL-एनकोड और डिकोड करें, गलत इनपुट के लिए स्पष्ट त्रुटियों के साथ।",
+      "ar": "شفّر النص وفكّ تشفيره بصيغة URL باستخدام دلالات encodeURIComponent أو encodeURI، مع أخطاء واضحة عند الإدخال المشوّه.",
+      "id": "Enkode dan dekode teks URL dengan semantik encodeURIComponent atau encodeURI, dengan kesalahan yang jelas untuk input yang tidak valid."
+    }
+  },
+  "html-entities": {
+    "name": {
+      "es": "Conversor de entidades HTML",
+      "fr": "Convertisseur d'entités HTML",
+      "de": "HTML-Entities-Konverter",
+      "pt-BR": "Conversor de entidades HTML",
+      "ko": "HTML 엔터티 변환기",
+      "zh-Hans": "HTML 实体转换器",
+      "zh-Hant": "HTML 實體轉換器",
+      "hi": "HTML एंटिटी कन्वर्टर",
+      "ar": "محوّل كيانات HTML",
+      "id": "Konverter Entitas HTML"
+    },
+    "description": {
+      "es": "Codifica texto como entidades HTML (mínimas, con nombre o numéricas) y decodifica entidades de vuelta a texto.",
+      "fr": "Encodez du texte en entités HTML (minimales, nommées ou numériques) et décodez les entités en texte.",
+      "de": "Text als HTML-Entities kodieren (minimal, benannt oder numerisch) und Entities wieder in Text dekodieren.",
+      "pt-BR": "Codifique texto como entidades HTML (mínimas, nomeadas ou numéricas) e decodifique entidades de volta para texto.",
+      "ko": "텍스트를 HTML 엔터티(최소, 이름, 숫자)로 인코딩하고 엔터티를 다시 텍스트로 디코딩합니다.",
+      "zh-Hans": "将文本编码为 HTML 实体（最简、命名或数字形式），并将实体解码回文本。",
+      "zh-Hant": "將文字編碼為 HTML 實體（最簡、命名或數字形式），並將實體解碼回文字。",
+      "hi": "टेक्स्ट को HTML एंटिटी (न्यूनतम, नामित या संख्यात्मक) के रूप में एनकोड करें और एंटिटी को वापस टेक्स्ट में डिकोड करें।",
+      "ar": "شفّر النص إلى كيانات HTML (مختصرة أو مسماة أو رقمية) وفكّ تشفير الكيانات إلى نص.",
+      "id": "Enkode teks sebagai entitas HTML (minimal, bernama, atau numerik) dan dekode entitas kembali menjadi teks."
+    }
+  },
+  "minify": {
+    "name": {
+      "es": "Minificador de JavaScript / CSS",
+      "fr": "Minificateur JavaScript / CSS",
+      "de": "JavaScript / CSS Minifier",
+      "pt-BR": "Minificador de JavaScript / CSS",
+      "ko": "JavaScript / CSS 압축기",
+      "zh-Hans": "JavaScript / CSS 压缩工具",
+      "zh-Hant": "JavaScript / CSS 壓縮工具",
+      "hi": "JavaScript / CSS मिनिफ़ायर",
+      "ar": "مصغّر JavaScript / CSS",
+      "id": "Minifier JavaScript / CSS"
+    },
+    "description": {
+      "es": "Minifica JavaScript, CSS, HTML y JSON en tu navegador y ve exactamente cuánto espacio ahorras.",
+      "fr": "Minifiez JavaScript, CSS, HTML et JSON dans votre navigateur et voyez exactement combien d'espace vous gagnez.",
+      "de": "Minifiziere JavaScript, CSS, HTML und JSON in deinem Browser und sieh genau, wie viel Platz du sparst.",
+      "pt-BR": "Minifique JavaScript, CSS, HTML e JSON no seu navegador e veja exatamente quanto espaço você economiza.",
+      "ko": "브라우저에서 JavaScript, CSS, HTML, JSON을 축소하고 정확히 얼마나 절약되는지 확인하세요.",
+      "zh-Hans": "在浏览器中压缩 JavaScript、CSS、HTML 和 JSON，并精确查看节省了多少空间。",
+      "zh-Hant": "在瀏覽器中壓縮 JavaScript、CSS、HTML 和 JSON，並精確查看節省了多少空間。",
+      "hi": "अपने ब्राउज़र में JavaScript, CSS, HTML और JSON को मिनिफ़ाई करें और देखें कि आप ठीक कितनी जगह बचाते हैं।",
+      "ar": "صغّر JavaScript وCSS وHTML وJSON في متصفحك واعرف بالضبط مقدار المساحة التي توفرها.",
+      "id": "Perkecil JavaScript, CSS, HTML, dan JSON di browser Anda dan lihat persis berapa banyak ruang yang Anda hemat."
+    }
+  },
+  "excel-to-html": {
+    "name": {
+      "es": "Excel a HTML",
+      "fr": "Excel vers HTML",
+      "de": "Excel zu HTML",
+      "pt-BR": "Excel para HTML",
+      "ko": "Excel → HTML 변환",
+      "zh-Hans": "Excel 转 HTML",
+      "zh-Hant": "Excel 轉 HTML",
+      "hi": "Excel से HTML",
+      "ar": "Excel إلى HTML",
+      "id": "Excel ke HTML"
+    },
+    "description": {
+      "es": "Abre un archivo de Excel o CSV y convierte una hoja en una tabla HTML. El archivo se lee localmente y nunca se sube.",
+      "fr": "Ouvrez un fichier Excel ou CSV et convertissez une feuille en tableau HTML. Le fichier est lu localement et n'est jamais envoyé.",
+      "de": "Öffne eine Excel- oder CSV-Datei und wandle ein Blatt in eine HTML-Tabelle um. Die Datei wird lokal gelesen und niemals hochgeladen.",
+      "pt-BR": "Abra um arquivo Excel ou CSV e converta uma planilha em uma tabela HTML. O arquivo é lido localmente e nunca é enviado.",
+      "ko": "Excel 또는 CSV 파일을 열어 시트를 HTML 표로 변환합니다. 파일은 로컬에서 읽히며 업로드되지 않습니다.",
+      "zh-Hans": "打开 Excel 或 CSV 文件，将工作表转换为 HTML 表格。文件在本地读取，绝不上传。",
+      "zh-Hant": "開啟 Excel 或 CSV 檔案，將工作表轉換為 HTML 表格。檔案在本地讀取，絕不傳。",
+      "hi": "Excel या CSV फ़ाइल खोलें और शीट को HTML तालिका में बदलें। फ़ाइल स्थानीय रूप से पढ़ी जाती है और कभी अपलोड नहीं होती।",
+      "ar": "افتح ملف Excel أو CSV وحوّل ورقة إلى جدول HTML. يُقرأ الملف محليًا ولا يُرفع أبدًا.",
+      "id": "Buka file Excel atau CSV dan konversi sheet menjadi tabel HTML. File dibaca secara lokal dan tidak pernah diunggah."
+    }
+  },
+  "unicode": {
+    "name": {
+      "es": "Conversor Unicode",
+      "fr": "Convertisseur Unicode",
+      "de": "Unicode-Konverter",
+      "pt-BR": "Conversor Unicode",
+      "ko": "유니코드 변환기",
+      "zh-Hans": "Unicode 转换器",
+      "zh-Hant": "Unicode 轉換器",
+      "hi": "Unicode कन्वर्टर",
+      "ar": "محوّل Unicode",
+      "id": "Konverter Unicode"
+    },
+    "description": {
+      "es": "Escapa y desescapa secuencias Unicode e inspecciona el punto de código, los bytes UTF-8 y las unidades UTF-16 de cada carácter.",
+      "fr": "Échappez et déséchappez les séquences Unicode et inspectez le point de code, les octets UTF-8 et les unités UTF-16 de chaque caractère.",
+      "de": "Unicode-Sequenzen escapen und unescapen und Codepoint, UTF-8-Bytes und UTF-16-Einheiten jedes Zeichens untersuchen.",
+      "pt-BR": "Escape e desescape sequências Unicode e inspecione o ponto de código, os bytes UTF-8 e as unidades UTF-16 de cada caractere.",
+      "ko": "유니코드 시퀀스를 이스케이프 및 이스케이프 해제하고 각 문자의 코드 포인트, UTF-8 바이트, UTF-16 단위를 검사합니다.",
+      "zh-Hans": "对 Unicode 序列进行转义和反转义，并检查每个字符的代码点、UTF-8 字节和 UTF-16 单元。",
+      "zh-Hant": "對 Unicode 序列進行轉義和反轉義，並檢查每個字元的碼點、UTF-8 位元組和 UTF-16 單元。",
+      "hi": "Unicode अनुक्रमों को एस्केप और अनएस्केप करें और हर वर्ण का कोड पॉइंट, UTF-8 बाइट और UTF-16 यूनिट देखें।",
+      "ar": "هرّب تسلسلات Unicode وألغِ تهريبها وافحص نقطة الشفرة وبايتات UTF-8 ووحدات UTF-16 لكل حرف.",
+      "id": "Escape dan unescape urutan Unicode serta periksa titik kode, byte UTF-8, dan unit UTF-16 setiap karakter."
+    }
+  },
+  "base64": {
+    "name": {
+      "es": "Codificador / decodificador Base64",
+      "fr": "Encodeur / décodeur Base64",
+      "de": "Base64-Encoder / Decoder",
+      "pt-BR": "Codificador / decodificador Base64",
+      "ko": "Base64 인코더 / 디코더",
+      "zh-Hans": "Base64 编码 / 解码",
+      "zh-Hant": "Base64 編碼 / 解碼",
+      "hi": "Base64 एनकोडर / डिकोडर",
+      "ar": "مشفّر / فاكّ تشفير Base64",
+      "id": "Enkoder / Dekoder Base64"
+    },
+    "description": {
+      "es": "Codifica y decodifica Base64 para texto (seguro con UTF-8) y archivos, con salida segura para URL. Todo funciona localmente.",
+      "fr": "Encodez et décodez le Base64 pour le texte (compatible UTF-8) et les fichiers, avec une sortie sûre pour les URL. Tout fonctionne localement.",
+      "de": "Base64 für Text (UTF-8-sicher) und Dateien kodieren und dekodieren, mit URL-sicherer Ausgabe. Alles läuft lokal.",
+      "pt-BR": "Codifique e decodifique Base64 para texto (seguro com UTF-8) e arquivos, com saída segura para URL. Tudo funciona localmente.",
+      "ko": "텍스트(UTF-8 안전)와 파일을 Base64로 인코딩 및 디코딩하며 URL 안전 출력을 지원합니다. 모든 처리는 로컬에서 이루어집니다.",
+      "zh-Hans": "对文本（UTF-8 安全）和文件进行 Base64 编码和解码，并支持 URL 安全输出。所有处理都在本地进行。",
+      "zh-Hant": "對文字（UTF-8 安全）和檔案進行 Base64 編碼和解碼，並支援 URL 安全輸出。所有處理都在本地進行。",
+      "hi": "टेक्स्ट (UTF-8 सुरक्षित) और फ़ाइलों के लिए Base64 एनकोड और डिकोड करें, URL-सुरक्षित आउटपुट के साथ। सब कुछ स्थानीय रूप से चलता है।",
+      "ar": "شفّر Base64 وفكّ تشفيره للنص (آمن مع UTF-8) والملفات، مع إخراج آمن للروابط. كل شيء يعمل محليًا.",
+      "id": "Enkode dan dekode Base64 untuk teks (aman UTF-8) dan file, dengan keluaran yang aman untuk URL. Semuanya berjalan secara lokal."
+    }
+  },
+  "uuid": {
+    "name": {
+      "es": "Generador de UUID",
+      "fr": "Générateur d'UUID",
+      "de": "UUID-Generator",
+      "pt-BR": "Gerador de UUID",
+      "ko": "UUID 생성기",
+      "zh-Hans": "UUID 生成器",
+      "zh-Hant": "UUID 產生器",
+      "hi": "UUID जनरेटर",
+      "ar": "منشئ UUID",
+      "id": "Pembuat UUID"
+    },
+    "description": {
+      "es": "Genera valores UUID v4 y v7 en bloque, y valida UUID existentes para ver su versión y variante.",
+      "fr": "Générez des UUID v4 et v7 en masse, et validez des UUID existants pour voir leur version et leur variante.",
+      "de": "Erzeuge UUID-v4- und v7-Werte in großen Mengen und validiere vorhandene UUIDs, um ihre Version und Variante zu sehen.",
+      "pt-BR": "Gere valores UUID v4 e v7 em massa e valide UUIDs existentes para ver sua versão e variante.",
+      "ko": "UUID v4와 v7 값을 대량으로 생성하고, 기존 UUID를 검증해 버전과 변형을 확인할 수 있습니다.",
+      "zh-Hans": "批量生成 UUID v4 和 v7 值，并验证现有 UUID 以查看其版本和变体。",
+      "zh-Hant": "批量產生 UUID v4 和 v7 值，並驗證現有 UUID 以查看其版本和變體。",
+      "hi": "थोक में UUID v4 और v7 मान बनाएं, और मौजूदा UUID को मान्य करके उनका संस्करण और प्रकार देखें।",
+      "ar": "أنشئ قيم UUID v4 وv7 بكميات كبيرة، وتحقق من UUIDs موجودة لعرض إصدارها ونوعها.",
+      "id": "Buat nilai UUID v4 dan v7 dalam jumlah besar, dan validasi UUID yang sudah ada untuk melihat versi dan variannya."
+    }
+  },
+  "hash": {
+    "name": {
+      "es": "Calculadora de hash",
+      "fr": "Calculateur de hachage",
+      "de": "Hash-Rechner",
+      "pt-BR": "Calculadora de hash",
+      "ko": "해시 계산기",
+      "zh-Hans": "哈希计算器",
+      "zh-Hant": "雜湊計算器",
+      "hi": "हैश कैलकुलेटर",
+      "ar": "حاسبة التجزئة",
+      "id": "Kalkulator Hash"
+    },
+    "description": {
+      "es": "Calcula hashes SHA-1, SHA-256, SHA-384 y SHA-512 de texto o archivos con la Web Crypto API. Los datos nunca salen de tu dispositivo.",
+      "fr": "Calculez les hachages SHA-1, SHA-256, SHA-384 et SHA-512 de textes ou de fichiers avec l'API Web Crypto. Les données ne quittent jamais votre appareil.",
+      "de": "Berechne SHA-1-, SHA-256-, SHA-384- und SHA-512-Hashes von Text oder Dateien mit der Web Crypto API. Daten verlassen dein Gerät nie.",
+      "pt-BR": "Calcule hashes SHA-1, SHA-256, SHA-384 e SHA-512 de texto ou arquivos com a Web Crypto API. Os dados nunca saem do seu dispositivo.",
+      "ko": "Web Crypto API로 텍스트나 파일의 SHA-1, SHA-256, SHA-384, SHA-512 해시를 계산합니다. 데이터는 기기를 떠나지 않습니다.",
+      "zh-Hans": "使用 Web Crypto API 计算文本或文件的 SHA-1、SHA-256、SHA-384 和 SHA-512 哈希。数据绝不离开你的设备。",
+      "zh-Hant": "使用 Web Crypto API 計算文字或檔案的 SHA-1、SHA-256、SHA-384 和 SHA-512 雜湊。資料絕不離開你的裝置。",
+      "hi": "Web Crypto API के साथ टेक्स्ट या फ़ाइलों के SHA-1, SHA-256, SHA-384 और SHA-512 हैश की गणना करें। डेटा आपके डिवाइस से कभी बाहर नहीं जाता।",
+      "ar": "احسب تجزئات SHA-1 وSHA-256 وSHA-384 وSHA-512 للنص أو الملفات باستخدام Web Crypto API. لا تغادر البيانات جهازك أبدًا.",
+      "id": "Hitung hash SHA-1, SHA-256, SHA-384, dan SHA-512 dari teks atau file dengan Web Crypto API. Data tidak pernah meninggalkan perangkat Anda."
+    }
+  },
+  "jwt": {
+    "name": {
+      "es": "Decodificador JWT",
+      "fr": "Décodeur JWT",
+      "de": "JWT-Decoder",
+      "pt-BR": "Decodificador JWT",
+      "ko": "JWT 디코더",
+      "zh-Hans": "JWT 解码器",
+      "zh-Hant": "JWT 解碼器",
+      "hi": "JWT डिकोडर",
+      "ar": "فاكّ تشفير JWT",
+      "id": "Dekoder JWT"
+    },
+    "description": {
+      "es": "Decodifica un JSON Web Token para inspeccionar su encabezado y sus claims. Decodificar no es verificar: la firma no se comprueba.",
+      "fr": "Décodez un JSON Web Token pour inspecter son en-tête et ses claims. Le décodage n'est pas une vérification : la signature n'est pas contrôlée.",
+      "de": "Dekodiere ein JSON Web Token, um Header und Claims zu untersuchen. Dekodieren ist keine Verifizierung: Die Signatur wird nicht geprüft.",
+      "pt-BR": "Decodifique um JSON Web Token para inspecionar seu cabeçalho e suas claims. Decodificar não é verificar: a assinatura não é conferida.",
+      "ko": "JSON Web Token을 디코딩해 헤더와 클레임을 검사합니다. 디코딩은 검증이 아닙니다: 서명은 확인되지 않습니다.",
+      "zh-Hans": "解码 JSON Web Token 以查看其标头和声明。解码不等于验证：不会检查签名。",
+      "zh-Hant": "解碼 JSON Web Token 以查看其標頭和宣告。解碼不等於驗證：不會檢查簽章。",
+      "hi": "हेडर और दावों (claims) का निरीक्षण करने के लिए JSON Web Token को डिकोड करें। डिकोडिंग सत्यापन नहीं है: हस्ताक्षर की जाँच नहीं की जाती।",
+      "ar": "فكّ تشفير JSON Web Token لفحص ترويسته ومطالباته. فك التشفير ليس تحققًا: لا يتم فحص التوقيع.",
+      "id": "Dekode JSON Web Token untuk memeriksa header dan klaimnya. Mendekode bukan verifikasi: tanda tangan tidak diperiksa."
+    }
+  },
+  "regex-tester": {
+    "name": {
+      "es": "Probador de expresiones regulares",
+      "fr": "Testeur de regex",
+      "de": "Regex-Tester",
+      "pt-BR": "Testador de regex",
+      "ko": "정규식 테스터",
+      "zh-Hans": "正则表达式测试器",
+      "zh-Hant": "正規表示式測試器",
+      "hi": "Regex टेस्टर",
+      "ar": "مختبِر التعبيرات النمطية",
+      "id": "Penguji Regex"
+    },
+    "description": {
+      "es": "Prueba expresiones regulares con resaltado de coincidencias en vivo y detalles de los grupos de captura, con límites de entrada por seguridad.",
+      "fr": "Testez des expressions régulières avec mise en évidence des correspondances en direct et détails des groupes de capture, avec des limites de saisie pour la sécurité.",
+      "de": "Teste reguläre Ausdrücke mit Live-Hervorhebung der Treffer und Details zu Capture-Gruppen – mit Eingabegrenzen zur Sicherheit.",
+      "pt-BR": "Teste expressões regulares com destaque de correspondências em tempo real e detalhes dos grupos de captura, com limites de entrada para segurança.",
+      "ko": "실시간 매치 하이라이트와 캡처 그룹 세부 정보로 정규식을 테스트합니다. 안전을 위한 입력 제한이 있습니다.",
+      "zh-Hans": "测试正则表达式，实时高亮匹配并显示捕获组详情，出于安全考虑设有输入限制。",
+      "zh-Hant": "測試正規表示式，即時醒目顯示符合並顯示擷取群組詳情，出於安全考量設有輸入限制。",
+      "hi": "लाइव मैच हाइलाइटिंग और कैप्चर ग्रुप विवरण के साथ नियमित अभिव्यक्तियों का परीक्षण करें, सुरक्षा के लिए इनपुट सीमाओं के साथ।",
+      "ar": "اختبر التعبيرات النمطية مع تمييز المطابقات مباشرة وتفاصيل مجموعات الالتقاط، مع حدود للإدخال من أجل السلامة.",
+      "id": "Uji ekspresi reguler dengan sorotan kecocokan langsung dan detail grup tangkapan, dengan batas input demi keamanan."
+    }
+  },
+  "cron-parser": {
+    "name": {
+      "es": "Analizador de expresiones cron",
+      "fr": "Analyseur d'expressions cron",
+      "de": "Cron-Ausdruck-Parser",
+      "pt-BR": "Analisador de expressões cron",
+      "ko": "cron 식 파서",
+      "zh-Hans": "Cron 表达式解析器",
+      "zh-Hant": "Cron 運算式解析器",
+      "hi": "Cron एक्सप्रेशन पार्सर",
+      "ar": "محلّل تعبيرات Cron",
+      "id": "Pengurai Ekspresi Cron"
+    },
+    "description": {
+      "es": "Analiza una expresión cron, ve cada campo explicado y previsualiza las próximas ejecuciones en tu zona horaria local.",
+      "fr": "Analysez une expression cron, voyez chaque champ expliqué et prévisualisez les prochaines exécutions dans votre fuseau horaire local.",
+      "de": "Analysiere einen Cron-Ausdruck, sieh dir die Erklärung jedes Felds an und sieh die nächsten Ausführungszeiten in deiner lokalen Zeitzone.",
+      "pt-BR": "Analise uma expressão cron, veja cada campo explicado e visualize os próximos horários de execução no seu fuso horário local.",
+      "ko": "cron 식을 파싱하고 각 필드의 설명을 확인하며 현지 시간대로 다음 실행 시간을 미리 볼 수 있습니다.",
+      "zh-Hans": "解析 cron 表达式，查看每个字段的说明，并按你的本地时区预览接下来的运行时间。",
+      "zh-Hant": "解析 cron 運算式，查看每個欄位的說明，並按你的本地時區預覽接下來的執行時間。",
+      "hi": "cron एक्सप्रेशन को पार्स करें, हर फ़ील्ड की व्याख्या देखें और अपने स्थानीय समय क्षेत्र में अगले रन समय का पूर्वावलोकन करें।",
+      "ar": "حلّل تعبير cron، واطّلع على شرح كل حقل وعاين أوقات التشغيل التالية في منطقتك الزمنية المحلية.",
+      "id": "Urai ekspresi cron, lihat penjelasan setiap bidang, dan pratinjau waktu eksekusi berikutnya di zona waktu lokal Anda."
+    }
+  },
+  "markdown-preview": {
+    "name": {
+      "es": "Vista previa de Markdown",
+      "fr": "Aperçu Markdown",
+      "de": "Markdown-Vorschau",
+      "pt-BR": "Pré-visualização de Markdown",
+      "ko": "마크다운 미리보기",
+      "zh-Hans": "Markdown 预览",
+      "zh-Hant": "Markdown 預覽",
+      "hi": "Markdown प्रीव्यू",
+      "ar": "معاينة Markdown",
+      "id": "Pratinjau Markdown"
+    },
+    "description": {
+      "es": "Escribe Markdown y previsualiza el HTML saneado lado a lado, luego copia el HTML. Funciona por completo en tu navegador.",
+      "fr": "Écrivez du Markdown et prévisualisez le HTML nettoyé côte à côte, puis copiez le HTML. Fonctionne entièrement dans votre navigateur.",
+      "de": "Schreibe Markdown und sieh dir das bereinigte HTML daneben in der Vorschau an, dann kopiere das HTML. Läuft vollständig in deinem Browser.",
+      "pt-BR": "Escreva Markdown e visualize o HTML sanitizado lado a lado, depois copie o HTML. Funciona inteiramente no seu navegador.",
+      "ko": "마크다운을 작성하고 살균된 HTML을 나란히 미리 본 뒤 HTML을 복사할 수 있습니다. 전적으로 브라우저에서 실행됩니다.",
+      "zh-Hans": "编写 Markdown 并并排预览经过清理的 HTML，然后复制 HTML。完全在你的浏览器中运行。",
+      "zh-Hant": "撰寫 Markdown 並並排預覽經過清理的 HTML，然後複製 HTML。完全在你的瀏覽器中運行。",
+      "hi": "Markdown लिखें और साफ़ किए गए HTML का साथ-साथ पूर्वावलोकन करें, फिर HTML कॉपी करें। पूरी तरह आपके ब्राउज़र में चलता है।",
+      "ar": "اكتب Markdown وعاين HTML المنقّى جنبًا إلى جنب، ثم انسخ HTML. يعمل بالكامل في متصفحك.",
+      "id": "Tulis Markdown dan pratinjau HTML yang telah disanitasi secara berdampingan, lalu salin HTML-nya. Sepenuhnya berjalan di browser Anda."
+    }
+  },
+  "mermaid-editor": {
+    "name": {
+      "es": "Editor Mermaid",
+      "fr": "Éditeur Mermaid",
+      "de": "Mermaid-Editor",
+      "pt-BR": "Editor Mermaid",
+      "ko": "Mermaid 편집기",
+      "zh-Hans": "Mermaid 编辑器",
+      "zh-Hant": "Mermaid 編輯器",
+      "hi": "Mermaid एडिटर",
+      "ar": "محرر Mermaid",
+      "id": "Editor Mermaid"
+    },
+    "description": {
+      "es": "Escribe diagramas Mermaid y renderízalos en vivo como SVG, con mensajes de error que señalan el problema.",
+      "fr": "Écrivez des diagrammes Mermaid et affichez-les en direct au format SVG, avec des messages d'erreur qui pointent le problème.",
+      "de": "Schreibe Mermaid-Diagramme und rendere sie live als SVG – mit Fehlermeldungen, die auf das Problem zeigen.",
+      "pt-BR": "Escreva diagramas Mermaid e renderize-os em tempo real como SVG, com mensagens de erro que apontam o problema.",
+      "ko": "Mermaid 다이어그램을 작성하면 SVG로 실시간 렌더링되며, 문제를 짚어 주는 오류 메시지가 표시됩니다.",
+      "zh-Hans": "编写 Mermaid 图表并实时渲染为 SVG，错误消息会指出问题所在。",
+      "zh-Hant": "撰寫 Mermaid 圖表並即時轉譯為 SVG，錯誤訊息會指出問題所在。",
+      "hi": "Mermaid डायग्राम लिखें और उन्हें SVG के रूप में लाइव रेंडर करें, समस्या की ओर इशारा करने वाले त्रुटि संदेशों के साथ।",
+      "ar": "اكتب مخططات Mermaid واعرضها مباشرة بصيغة SVG، مع رسائل خطأ تشير إلى المشكلة.",
+      "id": "Tulis diagram Mermaid dan render secara langsung sebagai SVG, dengan pesan kesalahan yang menunjukkan letak masalahnya."
+    }
+  },
+  "browser-info": {
+    "name": {
+      "es": "Información del navegador",
+      "fr": "Informations du navigateur",
+      "de": "Browser-Informationen",
+      "pt-BR": "Informações do navegador",
+      "ko": "브라우저 정보",
+      "zh-Hans": "浏览器信息",
+      "zh-Hant": "瀏覽器資訊",
+      "hi": "ब्राउज़र जानकारी",
+      "ar": "معلومات المتصفح",
+      "id": "Informasi Browser"
+    },
+    "description": {
+      "es": "Ve lo que tu navegador informa sobre sí mismo: agente de usuario, plataforma, pantalla, idioma, zona horaria y más. Se lee localmente y nunca se envía a ninguna parte.",
+      "fr": "Voyez ce que votre navigateur rapporte sur lui-même : agent utilisateur, plateforme, écran, langue, fuseau horaire et plus. Lu localement, jamais envoyé nulle part.",
+      "de": "Sieh, was dein Browser über sich selbst meldet: User Agent, Plattform, Bildschirm, Sprache, Zeitzone und mehr. Lokal gelesen, niemals irgendwohin gesendet.",
+      "pt-BR": "Veja o que seu navegador relata sobre si mesmo: agente do usuário, plataforma, tela, idioma, fuso horário e mais. Lido localmente, nunca enviado a lugar nenhum.",
+      "ko": "브라우저가 자신에 대해 보고하는 정보(사용자 에이전트, 플랫폼, 화면, 언어, 시간대 등)를 확인하세요. 로컬에서 읽으며 어디에도 전송되지 않습니다.",
+      "zh-Hans": "查看浏览器报告的自身信息：用户代理、平台、屏幕、语言、时区等。在本地读取，绝不发送到任何地方。",
+      "zh-Hant": "查看瀏覽器報告的自身資訊：使用者代理、平台、螢幕、語言、時區等。在本地讀取，絕不傳送到任何地方。",
+      "hi": "देखें कि आपका ब्राउज़र अपने बारे में क्या रिपोर्ट करता है: यूज़र एजेंट, प्लेटफ़ॉर्म, स्क्रीन, भाषा, समय क्षेत्र और अधिक। स्थानीय रूप से पढ़ा जाता है, कहीं नहीं भेजा जाता।",
+      "ar": "اطّلع على ما يبلّغ عنه متصفحك عن نفسه: وكيل المستخدم والمنصة والشاشة واللغة والمنطقة الزمنية والمزيد. يُقرأ محليًا ولا يُرسل إلى أي مكان.",
+      "id": "Lihat apa yang dilaporkan browser Anda tentang dirinya: agen pengguna, platform, layar, bahasa, zona waktu, dan lainnya. Dibaca secara lokal, tidak pernah dikirim ke mana pun."
+    }
+  },
+  "http-check": {
+    "name": {
+      "es": "Verificador de peticiones HTTP",
+      "fr": "Vérificateur de requêtes HTTP",
+      "de": "HTTP-Anfrage-Prüfer",
+      "pt-BR": "Verificador de requisições HTTP",
+      "ko": "HTTP 요청 검사기",
+      "zh-Hans": "HTTP 请求检查器",
+      "zh-Hant": "HTTP 請求檢查器",
+      "hi": "HTTP अनुरोध चेकर",
+      "ar": "مدقق طلبات HTTP",
+      "id": "Pemeriksa Permintaan HTTP"
+    },
+    "description": {
+      "es": "Obtén una URL desde tu navegador e inspecciona el estado y los encabezados. Sujeto a CORS: los destinos que no permiten lecturas de origen cruzado no pueden inspeccionarse.",
+      "fr": "Récupérez une URL depuis votre navigateur et inspectez le statut et les en-têtes. Soumis à CORS : les cibles qui n'autorisent pas les lectures cross-origin ne peuvent pas être inspectées.",
+      "de": "Rufe eine URL aus deinem Browser ab und untersuche Status und Header. Unterliegt CORS: Ziele, die keine Cross-Origin-Lesezugriffe erlauben, können nicht untersucht werden.",
+      "pt-BR": "Busque uma URL a partir do seu navegador e inspecione o status e os cabeçalhos. Sujeito a CORS: destinos que não permitem leituras de origem cruzada não podem ser inspecionados.",
+      "ko": "브라우저에서 URL을 가져와 상태와 헤더를 검사합니다. CORS의 제약을 받습니다: 교차 출처 읽기를 허용하지 않는 대상은 검사할 수 없습니다.",
+      "zh-Hans": "从你的浏览器获取 URL 并检查状态和响应头。受 CORS 限制：不允许跨源读取的目标无法检查。",
+      "zh-Hant": "從你的瀏覽器擷取 URL 並檢查狀態和標頭。受 CORS 限制：不允許跨來源讀取的目標無法檢查。",
+      "hi": "अपने ब्राउज़र से URL प्राप्त करें और स्थिति व हेडर का निरीक्षण करें। CORS के अधीन: जो लक्ष्य क्रॉस-ऑरिजिन रीड की अनुमति नहीं देते, उनका निरीक्षण नहीं किया जा सकता।",
+      "ar": "اجلب عنوان URL من متصفحك وافحص الحالة والترويسات. يخضع لـ CORS: لا يمكن فحص الأهداف التي لا تسمح بالقراءة عبر المصادر.",
+      "id": "Ambil URL dari browser Anda dan periksa status serta headernya. Tunduk pada CORS: target yang tidak mengizinkan pembacaan lintas asal tidak dapat diperiksa."
+    }
+  },
+  "ui-reference": {
+    "name": {
+      "es": "Referencia de UI HTML / CSS / React",
+      "fr": "Référence UI HTML / CSS / React",
+      "de": "HTML / CSS / React UI-Referenz",
+      "pt-BR": "Referência de UI HTML / CSS / React",
+      "ko": "HTML / CSS / React UI 레퍼런스",
+      "zh-Hans": "HTML / CSS / React UI 参考",
+      "zh-Hant": "HTML / CSS / React UI 參考",
+      "hi": "HTML / CSS / React UI संदर्भ",
+      "ar": "مرجع واجهة HTML / CSS / React",
+      "id": "Referensi UI HTML / CSS / React"
+    },
+    "description": {
+      "es": "Una referencia con buscador de elementos HTML y propiedades CSS comunes, con descripciones breves y precisas en inglés y japonés.",
+      "fr": "Une référence consultable des éléments HTML et propriétés CSS courants, avec des descriptions courtes et précises en anglais et en japonais.",
+      "de": "Eine durchsuchbare Referenz gängiger HTML-Elemente und CSS-Eigenschaften mit kurzen, präzisen Beschreibungen auf Englisch und Japanisch.",
+      "pt-BR": "Uma referência pesquisável de elementos HTML e propriedades CSS comuns, com descrições curtas e precisas em inglês e japonês.",
+      "ko": "일반적인 HTML 요소와 CSS 속성을 검색할 수 있는 레퍼런스로, 영어와 일본어로 짧고 정확한 설명을 제공합니다.",
+      "zh-Hans": "可搜索的常见 HTML 元素和 CSS 属性参考，附有简短准确的英语和日语说明。",
+      "zh-Hant": "可搜尋的常見 HTML 元素和 CSS 屬性參考，附有簡短準確的英語和日語說明。",
+      "hi": "सामान्य HTML तत्वों और CSS गुणों का खोजा जा सकने वाला संदर्भ, अंग्रेज़ी और जापानी में संक्षिप्त, सटीक विवरण के साथ।",
+      "ar": "مرجع قابل للبحث لعناصر HTML وخصائص CSS الشائعة، مع أوصاف قصيرة ودقيقة بالإنجليزية واليابانية.",
+      "id": "Referensi yang dapat dicari tentang elemen HTML dan properti CSS umum dengan deskripsi singkat dan akurat dalam bahasa Inggris dan Jepang."
+    }
+  },
+  "speed-test": {
+    "name": {
+      "es": "Test de velocidad de internet",
+      "fr": "Test de vitesse internet",
+      "de": "Internet-Geschwindigkeitstest",
+      "pt-BR": "Teste de velocidade da internet",
+      "ko": "인터넷 속도 측정",
+      "zh-Hans": "网速测试",
+      "zh-Hant": "網速測試",
+      "hi": "इंटरनेट स्पीड टेस्ट",
+      "ar": "اختبار سرعة الإنترنت",
+      "id": "Tes Kecepatan Internet"
+    },
+    "description": {
+      "es": "Mide tu conexión a este sitio: latencia, jitter, velocidad de descarga y subida. Los resultados son aproximados y dependen de tu ruta hasta Cloudflare.",
+      "fr": "Mesurez votre connexion à ce site : latence, gigue, vitesse de téléchargement et d'envoi. Les résultats sont approximatifs et dépendent de votre itinéraire vers Cloudflare.",
+      "de": "Miss deine Verbindung zu dieser Website: Latenz, Jitter, Download- und Upload-Geschwindigkeit. Die Ergebnisse sind Näherungswerte und hängen von deiner Route zu Cloudflare ab.",
+      "pt-BR": "Meça sua conexão com este site: latência, jitter, velocidade de download e upload. Os resultados são aproximados e dependem da sua rota até a Cloudflare.",
+      "ko": "이 사이트까지의 연결을 측정합니다: 지연 시간, 지터, 다운로드 및 업로드 속도. 결과는 대략적인 값이며 Cloudflare까지의 경로에 따라 달라집니다.",
+      "zh-Hans": "测量你与本站的连接：延迟、抖动、下载和上传速度。结果为近似值，取决于你到 Cloudflare 的路由。",
+      "zh-Hant": "測量你與本站的連線：延遲、抖動、下載和上傳速度。結果為近似值，取決於你到 Cloudflare 的路由。",
+      "hi": "इस साइट से अपने कनेक्शन को मापें: विलंबता, जिटर, डाउनलोड और अपलोड गति। परिणाम अनुमानित हैं और Cloudflare तक के आपके मार्ग पर निर्भर करते हैं।",
+      "ar": "قِس اتصالك بهذا الموقع: زمن الوصول والاهتزاز وسرعة التنزيل والرفع. النتائج تقريبية وتعتمد على مسارك إلى Cloudflare.",
+      "id": "Ukur koneksi Anda ke situs ini: latensi, jitter, kecepatan unduh dan unggah. Hasilnya bersifat perkiraan dan bergantung pada rute Anda ke Cloudflare."
+    }
+  },
+  "seo-tools": {
+    "name": {
+      "es": "Herramientas SEO",
+      "fr": "Outils SEO",
+      "de": "SEO-Tools",
+      "pt-BR": "Ferramentas de SEO",
+      "ko": "SEO 도구",
+      "zh-Hans": "SEO 工具",
+      "zh-Hant": "SEO 工具",
+      "hi": "SEO टूल्स",
+      "ar": "أدوات SEO",
+      "id": "Alat SEO"
+    },
+    "description": {
+      "es": "Comprueba el título, la descripción, las etiquetas Open Graph y la densidad de palabras clave de una página desde su HTML, además de una vista previa del resultado de búsqueda. El análisis se ejecuta localmente.",
+      "fr": "Vérifiez le titre, la description, les balises Open Graph et la densité de mots-clés d'une page à partir de son HTML, plus un aperçu du résultat de recherche. L'analyse s'exécute localement.",
+      "de": "Prüfe Titel, Beschreibung, Open-Graph-Tags und Keyword-Dichte einer Seite aus ihrem HTML, plus eine Vorschau des Suchergebnisses. Die Analyse läuft lokal.",
+      "pt-BR": "Verifique o título, a descrição, as tags Open Graph e a densidade de palavras-chave de uma página a partir do seu HTML, além de uma prévia do resultado de busca. A análise roda localmente.",
+      "ko": "페이지의 HTML에서 제목, 설명, Open Graph 태그, 키워드 밀도를 확인하고 검색 결과 미리보기를 제공합니다. 분석은 로컬에서 실행됩니다.",
+      "zh-Hans": "从页面的 HTML 检查其标题、描述、Open Graph 标签和关键词密度，并提供搜索结果预览。分析在本地运行。",
+      "zh-Hant": "從頁面的 HTML 檢查其標題、描述、Open Graph 標籤和關鍵字密度，並提供搜尋結果預覽。分析在本地運行。",
+      "hi": "किसी पेज के HTML से उसका शीर्षक, विवरण, Open Graph टैग और कीवर्ड घनत्व जाँचें, साथ ही खोज परिणाम पूर्वावलोकन। विश्लेषण स्थानीय रूप से चलता है।",
+      "ar": "تحقق من عنوان الصفحة ووصفها ووسوم Open Graph وكثافة الكلمات المفتاحية من HTML الخاص بها، بالإضافة إلى معاينة لنتيجة البحث. يعمل التحليل محليًا.",
+      "id": "Periksa judul, deskripsi, tag Open Graph, dan kepadatan kata kunci halaman dari HTML-nya, ditambah pratinjau hasil pencarian. Analisis berjalan secara lokal."
+    }
+  },
+  "password-generator": {
+    "name": {
+      "es": "Generador de contraseñas",
+      "fr": "Générateur de mots de passe",
+      "de": "Passwort-Generator",
+      "pt-BR": "Gerador de senhas",
+      "ko": "비밀번호 생성기",
+      "zh-Hans": "密码生成器",
+      "zh-Hant": "密碼產生器",
+      "hi": "पासवर्ड जनरेटर",
+      "ar": "منشئ كلمات المرور",
+      "id": "Pembuat Kata Sandi"
+    },
+    "description": {
+      "es": "Genera contraseñas aleatorias seguras con la API Web Crypto: elige la longitud y los conjuntos de caracteres, excluye los caracteres ambiguos y crea hasta 50 a la vez. Las contraseñas nunca se guardan ni se envían a ningún sitio.",
+      "fr": "Générez des mots de passe aléatoires forts avec l'API Web Crypto : choisissez la longueur et les jeux de caractères, excluez les caractères ambigus et créez-en jusqu'à 50 à la fois. Les mots de passe ne sont jamais stockés ni envoyés nulle part.",
+      "de": "Erzeuge starke Zufallspasswörter mit der Web Crypto API: Länge und Zeichensätze wählen, mehrdeutige Zeichen ausschließen und bis zu 50 auf einmal erstellen. Passwörter werden nie gespeichert oder irgendwohin gesendet.",
+      "pt-BR": "Gere senhas aleatórias fortes com a API Web Crypto: escolha o comprimento e os conjuntos de caracteres, exclua caracteres ambíguos e crie até 50 de uma vez. As senhas nunca são armazenadas nem enviadas para lugar nenhum.",
+      "ko": "Web Crypto API로 강력한 무작위 비밀번호를 생성합니다. 길이와 문자 집합을 선택하고, 혼동하기 쉬운 문자를 제외하며, 최대 50개까지 한 번에 만들 수 있습니다. 비밀번호는 저장되거나 어디로도 전송되지 않습니다.",
+      "zh-Hans": "使用 Web Crypto API 生成强随机密码：选择长度和字符集，排除易混淆字符，一次最多生成 50 个。密码从不存储，也不会发送到任何地方。",
+      "zh-Hant": "使用 Web Crypto API 產生強隨機密碼：選擇長度和字元集，排除易混淆字元，一次最多產生 50 個。密碼從不儲存，也不會傳送到任何地方。",
+      "hi": "Web Crypto API के साथ मज़बूत यादृच्छिक पासवर्ड बनाएँ: लंबाई और वर्ण सेट चुनें, अस्पष्ट वर्णों को हटाएँ, और एक बार में 50 तक बनाएँ। पासवर्ड कभी संग्रहीत या कहीं भेजे नहीं जाते।",
+      "ar": "أنشئ كلمات مرور عشوائية قوية باستخدام Web Crypto API: اختر الطول ومجموعات الأحرف، واستبعد الأحرف الملتبسة، وأنشئ حتى 50 كلمة في المرة الواحدة. لا تُحفظ كلمات المرور ولا تُرسل إلى أي مكان أبدًا.",
+      "id": "Buat kata sandi acak yang kuat dengan Web Crypto API: pilih panjang dan set karakter, kecualikan karakter yang ambigu, dan buat hingga 50 sekaligus. Kata sandi tidak pernah disimpan atau dikirim ke mana pun."
+    }
+  },
+  "document-scan": {
+    "name": {
+      "es": "Escáner de documentos",
+      "fr": "Scan de documents",
+      "de": "Dokumentenscanner",
+      "pt-BR": "Scanner de documentos",
+      "ko": "문서 스캔",
+      "zh-Hans": "文档扫描",
+      "zh-Hant": "文件掃描",
+      "hi": "दस्तावेज़ स्कैन",
+      "ar": "ماسح المستندات",
+      "id": "Pemindai Dokumen"
+    },
+    "description": {
+      "es": "Convierte una foto de un documento en un escaneo plano y enderezado: arrastra las esquinas hasta los bordes de la página, corrige la perspectiva, mejóralo y guárdalo como imagen o PDF de varias páginas. Todo se ejecuta en tu navegador; las fotos nunca se suben.",
+      "fr": "Transformez une photo d'un document en un scan plat et redressé : faites glisser les coins sur les bords de la page, corrigez la perspective, améliorez-la et enregistrez-la comme image ou PDF multipage. Tout s'exécute dans votre navigateur ; les photos ne sont jamais envoyées.",
+      "de": "Verwandle ein Foto eines Dokuments in einen flachen, begradigten Scan: Ziehe die Ecken auf die Seitenkanten, korrigiere die Perspektive, verbessere das Ergebnis und speichere es als Bild oder mehrseitiges PDF. Alles läuft in deinem Browser; Fotos werden nie hochgeladen.",
+      "pt-BR": "Transforme uma foto de um documento em uma digitalização plana e endireitada: arraste os cantos até as bordas da página, corrija a perspectiva, aprimore e salve como imagem ou PDF de várias páginas. Tudo roda no seu navegador; as fotos nunca são enviadas.",
+      "ko": "문서 사진을 평평하고 반듯한 스캔으로 바꿉니다. 모서리를 페이지 가장자리로 드래그하고, 원근을 보정하고, 보정한 뒤 이미지나 여러 페이지 PDF로 저장하세요. 모든 처리는 브라우저에서 이루어지며 사진은 업로드되지 않습니다.",
+      "zh-Hans": "将文档照片变成平整、端正的扫描件：将角点拖到页面边缘，校正透视，增强画质，并保存为图片或多页 PDF。一切都在你的浏览器中运行；照片绝不会被上传。",
+      "zh-Hant": "將文件照片變成平整、端正的掃描件：將角點拖到頁面邊緣，校正透視，增強畫質，並儲存為圖片或多頁 PDF。一切都在你的瀏覽器中執行；照片絕不會被上傳。",
+      "hi": "दस्तावेज़ की फ़ोटो को एक सपाट, सीधा स्कैन बनाएँ: कोनों को पेज के किनारों पर खींचें, परिप्रेक्ष्य ठीक करें, इसे बेहतर बनाएँ और इमेज या कई पेजों वाले PDF के रूप में सहेजें। सब कुछ आपके ब्राउज़र में चलता है; फ़ोटो कभी अपलोड नहीं होतीं।",
+      "ar": "حوّل صورة مستند إلى مسح ضوئي مسطح ومستقيم: اسحب الزوايا إلى حواف الصفحة، وصحّح المنظور، وحسّنه، واحفظه كصورة أو ملف PDF متعدد الصفحات. كل شيء يعمل في متصفحك؛ لا تُرفع الصور أبدًا.",
+      "id": "Ubah foto dokumen menjadi pindaian yang rata dan lurus: seret sudut ke tepi halaman, perbaiki perspektif, tingkatkan, dan simpan sebagai gambar atau PDF multi-halaman. Semuanya berjalan di browser Anda; foto tidak pernah diunggah."
+    }
+  }
+}

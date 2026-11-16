@@ -1,0 +1,306 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CompoundInterest from "../CompoundInterest.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("compound-interest")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Enter an initial principal, a monthly contribution, an annual rate and a period in years. The balance is projected with monthly compounding. Each month:",
+      "balance = balance × (1 + annual rate ÷ 100 ÷ 12) + monthly contribution. Interest for the month is applied first, then the contribution is added.",
+      "Example: a principal of 10,000 with 100 per month at 5% for 10 years grows to about 32,000 — 22,000 contributed and about 10,000 of interest.",
+    ],
+    notes: [
+      "Calculations use exact decimal arithmetic (compoundInterest from @yunedia/core-math, compounded monthly) and are rounded to whole units for display. This is a projection, not a guarantee: taxes, fees and inflation are not included, and it is not financial advice. All calculations run in your browser.",
+    ],
+    faq: [
+      {
+        q: "Are contributions added at the start or the end of the month?",
+        a: "At the end. Each month, interest is applied first and the contribution is added afterwards, so results are slightly lower than a start-of-month assumption.",
+      },
+      {
+        q: "Can I calculate with yearly compounding instead?",
+        a: "This tool always compounds monthly. Treat the result as a monthly-compounding projection; it will not exactly match a yearly-compounding calculation.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "初期元本、毎月の積立額、年利、期間（年）を入力すると、月複利で残高がどう増えるかを計算します。各月の処理は次の通りです。",
+      "残高 = 残高 × (1 + 年利 ÷ 100 ÷ 12) + 毎月の積立額。つまり、まず1か月分の利息がつき、そのあとに積立額が加算されます。",
+      "例：元本10,000、毎月100、年利5%、10年の場合、最終残高は約32,000になります（拠出合計22,000、利息は約10,000）。",
+    ],
+    notes: [
+      "計算には10進数の正確な計算（@yunedia/core-math の compoundInterest、月複利）を使い、表示は整数へ丸めています。これは試算であり、税金・手数料・インフレは含まれていません。将来の運用成果を保証するものではなく、金融アドバイスでもありません。計算はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "積立は月初と月末のどちらに入りますか？",
+        a: "月末です。各月、まず利息がついてから積立額が加算されます。月初に積み立てる前提の計算より、わずかに小さい結果になります。",
+      },
+      {
+        q: "年複利で計算できますか？",
+        a: "このツールは月複利固定です。年複利のみで概算したい場合は、毎月の積立額を0にして年利で調整するのではなく、年単位の近似として結果を読み替えてください。厳密な年複利とは一致しません。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce un capital inicial, una aportación mensual, una tasa anual y un período en años. El saldo se proyecta con capitalización mensual. Cada mes:",
+      "saldo = saldo × (1 + tasa anual ÷ 100 ÷ 12) + aportación mensual. Primero se aplica el interés del mes y después se suma la aportación.",
+      "Ejemplo: un capital de 10.000 con 100 al mes al 5% durante 10 años crece hasta unos 32.000: 22.000 aportados y unos 10.000 de intereses.",
+    ],
+    notes: [
+      "Los cálculos usan aritmética decimal exacta (compoundInterest de @yunedia/core-math, con capitalización mensual) y se redondean a unidades enteras para su visualización. Es una proyección, no una garantía: no se incluyen impuestos, comisiones ni inflación, y no es asesoramiento financiero. Todos los cálculos se realizan en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿Las aportaciones se suman al principio o al final del mes?",
+        a: "Al final. Cada mes, primero se aplica el interés y después se suma la aportación, por lo que los resultados son ligeramente inferiores a los de una suposición de principio de mes.",
+      },
+      {
+        q: "¿Puedo calcular con capitalización anual?",
+        a: "Esta herramienta siempre capitaliza mensualmente. Trata el resultado como una proyección con capitalización mensual; no coincidirá exactamente con un cálculo de capitalización anual.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez un capital initial, un versement mensuel, un taux annuel et une durée en années. Le solde est projeté avec des intérêts composés mensuels. Chaque mois :",
+      "solde = solde × (1 + taux annuel ÷ 100 ÷ 12) + versement mensuel. Les intérêts du mois sont appliqués d'abord, puis le versement est ajouté.",
+      "Exemple : un capital de 10 000 avec 100 par mois à 5 % pendant 10 ans atteint environ 32 000 — 22 000 versés et environ 10 000 d'intérêts.",
+    ],
+    notes: [
+      "Les calculs utilisent une arithmétique décimale exacte (compoundInterest de @yunedia/core-math, composé mensuellement) et sont arrondis à l'unité pour l'affichage. Il s'agit d'une projection, pas d'une garantie : les impôts, frais et l'inflation ne sont pas inclus, et ce n'est pas un conseil financier. Tous les calculs s'effectuent dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Les versements sont-ils ajoutés en début ou en fin de mois ?",
+        a: "En fin de mois. Chaque mois, les intérêts sont appliqués d'abord et le versement est ajouté ensuite, de sorte que les résultats sont légèrement inférieurs à ceux d'une hypothèse de début de mois.",
+      },
+      {
+        q: "Puis-je calculer avec des intérêts composés annuels ?",
+        a: "Cet outil compose toujours mensuellement. Considérez le résultat comme une projection à composition mensuelle ; il ne correspondra pas exactement à un calcul à composition annuelle.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie ein Anfangskapital, einen monatlichen Beitrag, einen Jahreszins und einen Zeitraum in Jahren ein. Das Guthaben wird mit monatlicher Verzinsung projiziert. Jeden Monat:",
+      "Guthaben = Guthaben × (1 + Jahreszins ÷ 100 ÷ 12) + monatlicher Beitrag. Zuerst werden die Zinsen des Monats angewendet, dann wird der Beitrag addiert.",
+      "Beispiel: Ein Kapital von 10.000 mit 100 pro Monat zu 5 % über 10 Jahre wächst auf etwa 32.000 — 22.000 eingezahlt und etwa 10.000 Zinsen.",
+    ],
+    notes: [
+      "Die Berechnungen verwenden exakte Dezimalarithmetik (compoundInterest aus @yunedia/core-math, monatlich verzinst) und werden zur Anzeige auf ganze Einheiten gerundet. Dies ist eine Projektion, keine Garantie: Steuern, Gebühren und Inflation sind nicht enthalten, und es handelt sich nicht um Finanzberatung. Alle Berechnungen laufen in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Werden Beiträge am Monatsanfang oder am Monatsende addiert?",
+        a: "Am Ende. Jeden Monat werden zuerst die Zinsen angewendet und der Beitrag danach addiert, sodass die Ergebnisse etwas niedriger sind als bei einer Annahme zum Monatsanfang.",
+      },
+      {
+        q: "Kann ich stattdessen mit jährlicher Verzinsung rechnen?",
+        a: "Dieses Tool verzinst immer monatlich. Betrachten Sie das Ergebnis als Projektion mit monatlicher Verzinsung; es stimmt nicht exakt mit einer Berechnung mit jährlicher Verzinsung überein.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira um capital inicial, uma contribuição mensal, uma taxa anual e um período em anos. O saldo é projetado com juros compostos mensais. A cada mês:",
+      "saldo = saldo × (1 + taxa anual ÷ 100 ÷ 12) + contribuição mensal. Os juros do mês são aplicados primeiro e depois a contribuição é adicionada.",
+      "Exemplo: um capital de 10.000 com 100 por mês a 5% por 10 anos cresce para cerca de 32.000 — 22.000 contribuídos e cerca de 10.000 de juros.",
+    ],
+    notes: [
+      "Os cálculos usam aritmética decimal exata (compoundInterest de @yunedia/core-math, com capitalização mensal) e são arredondados para unidades inteiras na exibição. É uma projeção, não uma garantia: impostos, taxas e inflação não estão incluídos, e não é aconselhamento financeiro. Todos os cálculos são feitos no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "As contribuições são adicionadas no início ou no fim do mês?",
+        a: "No fim. A cada mês, os juros são aplicados primeiro e a contribuição é adicionada depois, de modo que os resultados são ligeiramente menores do que com a suposição de início de mês.",
+      },
+      {
+        q: "Posso calcular com capitalização anual?",
+        a: "Esta ferramenta sempre capitaliza mensalmente. Trate o resultado como uma projeção com capitalização mensal; ele não corresponderá exatamente a um cálculo com capitalização anual.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "초기 원금, 월 적립액, 연이율, 기간 (년)을 입력하세요. 잔액은 월복리로 전망합니다. 매월 처리 방식은 다음과 같습니다.",
+      "잔액 = 잔액 × (1 + 연이율 ÷ 100 ÷ 12) + 월 적립액. 즉 먼저 한 달 치 이자가 붙고 그다음 적립액이 더해집니다.",
+      "예: 원금 10,000, 매월 100, 연 5%, 10년이면 최종 잔액은 약 32,000이 됩니다 (납입 합계 22,000, 이자 약 10,000).",
+    ],
+    notes: [
+      "계산에는 10진수 정확한 연산 (@yunedia/core-math의 compoundInterest, 월복리)을 사용하고 표시할 때 정수로 반올림합니다. 이것은 전망치이며 보장이 아닙니다. 세금·수수료·인플레이션은 포함되지 않으며, 금융 조언이 아닙니다. 모든 계산은 브라우저에서 이루어집니다.",
+    ],
+    faq: [
+      {
+        q: "적립은 월초와 월말 중 언제 들어가나요?",
+        a: "월말입니다. 매월 먼저 이자가 붙은 뒤 적립액이 더해지므로, 월초 적립을 가정한 계산보다 결과가 약간 작아집니다.",
+      },
+      {
+        q: "연복리로 계산할 수 있나요?",
+        a: "이 도구는 월복리 고정입니다. 결과는 월복리 전망으로 읽어 주세요. 엄밀한 연복리 계산과는 일치하지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入初始本金、每月定投额、年利率和期限 (年)。余额按月复利进行预测。每个月的处理如下：",
+      "余额 = 余额 × (1 + 年利率 ÷ 100 ÷ 12) + 每月定投额。也就是说，先计入一个月的利息，然后再加上定投额。",
+      "示例：本金 10,000，每月 100，年利率 5%，10 年后最终余额约为 32,000 (累计投入 22,000，利息约 10,000)。",
+    ],
+    notes: [
+      "计算使用精确的十进制运算 (@yunedia/core-math 的 compoundInterest，按月复利)，显示时四舍五入为整数。这是预测而非保证：不包括税费、手续费和通货膨胀，也不构成财务建议。所有计算都在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "定投是在月初还是月末加入？",
+        a: "月末。每个月先计算利息，再加上定投额，因此结果比按月初定投假设的计算略低。",
+      },
+      {
+        q: "可以用年复利计算吗？",
+        a: "本工具固定使用月复利。请将结果视为月复利预测；它与严格的年复利计算不会完全一致。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入初始本金、每月定投額、年利率和期限 (年)。餘額按月複利進行預測。每個月的處理如下：",
+      "餘額 = 餘額 × (1 + 年利率 ÷ 100 ÷ 12) + 每月定投額。也就是說，先計入一個月的利息，然後再加上定投額。",
+      "示例：本金 10,000，每月 100，年利率 5%，10 年後最終餘額約為 32,000 (累計投入 22,000，利息約 10,000)。",
+    ],
+    notes: [
+      "計算使用精確的十進制運算 (@yunedia/core-math 的 compoundInterest，按月複利)，顯示時四捨五入為整數。這是預測而非保證：不包括稅費、手續費和通貨膨脹，也不構成財務建議。所有計算都在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "定投是在月初還是月末加入？",
+        a: "月末。每個月先計算利息，再加上定投額，因此結果比按月初定投假設的計算略低。",
+      },
+      {
+        q: "可以用年複利計算嗎？",
+        a: "本工具固定使用月複利。請將結果視為月複利預測；它與嚴格的年複利計算不會完全一致。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "प्रारंभिक मूलधन, मासिक योगदान, वार्षिक दर और वर्षों में अवधि दर्ज करें। शेष राशि मासिक चक्रवृद्धि के साथ प्रक्षेपित की जाती है। हर महीने:",
+      "शेष = शेष × (1 + वार्षिक दर ÷ 100 ÷ 12) + मासिक योगदान। महीने का ब्याज पहले लगाया जाता है, फिर योगदान जोड़ा जाता है।",
+      "उदाहरण: 10,000 का मूलधन, 100 प्रति माह, 5% पर 10 वर्षों में बढ़कर लगभग 32,000 हो जाता है — 22,000 योगदान और लगभग 10,000 ब्याज।",
+    ],
+    notes: [
+      "गणनाओं में सटीक दशमलव अंकगणित (@yunedia/core-math का compoundInterest, मासिक चक्रवृद्धि) का उपयोग होता है और प्रदर्शन के लिए पूर्ण इकाइयों में राउंड किया जाता है। यह एक प्रक्षेपण है, गारंटी नहीं: कर, शुल्क और मुद्रास्फीति शामिल नहीं हैं, और यह वित्तीय सलाह नहीं है। सभी गणनाएँ आपके ब्राउज़र में होती हैं।",
+    ],
+    faq: [
+      {
+        q: "योगदान महीने की शुरुआत में जुड़ता है या अंत में?",
+        a: "अंत में। हर महीने पहले ब्याज लगाया जाता है और योगदान उसके बाद जोड़ा जाता है, इसलिए परिणाम महीने की शुरुआत की धारणा की तुलना में थोड़े कम होते हैं।",
+      },
+      {
+        q: "क्या मैं इसके बजाय वार्षिक चक्रवृद्धि से गणना कर सकता हूँ?",
+        a: "यह टूल हमेशा मासिक चक्रवृद्धि करता है। परिणाम को मासिक-चक्रवृद्धि प्रक्षेपण मानें; यह वार्षिक-चक्रवृद्धि गणना से बिल्कुल मेल नहीं खाएगा।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل رأس مال أوليًا ومساهمة شهرية ومعدلًا سنويًا وفترة بالسنوات. يُسقَط الرصيد بفائدة مركبة شهرية. كل شهر:",
+      "الرصيد = الرصيد × (1 + المعدل السنوي ÷ 100 ÷ 12) + المساهمة الشهرية. تُطبق فائدة الشهر أولًا، ثم تُضاف المساهمة.",
+      "مثال: رأس مال قدره 10,000 مع 100 شهريًا بمعدل 5% لمدة 10 سنوات ينمو إلى نحو 32,000 — 22,000 مُساهَم بها ونحو 10,000 فوائد.",
+    ],
+    notes: [
+      "تستخدم الحسابات حسابات عشرية دقيقة (compoundInterest من @yunedia/core-math، بفائدة مركبة شهرية) وتُقرّب إلى وحدات كاملة للعرض. هذا إسقاط وليس ضمانًا: لا تُشمل الضرائب والرسوم والتضخم، وليس نصيحة مالية. تتم جميع الحسابات في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "هل تُضاف المساهمات في بداية الشهر أم نهايته؟",
+        a: "في النهاية. كل شهر تُطبق الفائدة أولًا ثم تُضاف المساهمة، لذا تكون النتائج أقل قليلًا من افتراض بداية الشهر.",
+      },
+      {
+        q: "هل يمكنني الحساب بالفائدة المركبة السنوية بدلًا من ذلك؟",
+        a: "تستخدم هذه الأداة دائمًا التركيب الشهري. تعامل مع النتيجة كإسقاط بتركيب شهري؛ ولن تطابق تمامًا حسابًا بتركيب سنوي.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan pokok awal, kontribusi bulanan, suku bunga tahunan, dan periode dalam tahun. Saldo diproyeksikan dengan bunga majemuk bulanan. Setiap bulan:",
+      "saldo = saldo × (1 + suku bunga tahunan ÷ 100 ÷ 12) + kontribusi bulanan. Bunga bulan tersebut diterapkan terlebih dahulu, lalu kontribusi ditambahkan.",
+      "Contoh: pokok 10.000 dengan 100 per bulan pada 5% selama 10 tahun tumbuh menjadi sekitar 32.000 — 22.000 dikontribusikan dan sekitar 10.000 bunga.",
+    ],
+    notes: [
+      "Perhitungan menggunakan aritmetika desimal yang tepat (compoundInterest dari @yunedia/core-math, dimajemukkan bulanan) dan dibulatkan ke satuan bulat untuk tampilan. Ini adalah proyeksi, bukan jaminan: pajak, biaya, dan inflasi tidak termasuk, dan ini bukan nasihat keuangan. Semua perhitungan berjalan di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Apakah kontribusi ditambahkan di awal atau di akhir bulan?",
+        a: "Di akhir. Setiap bulan, bunga diterapkan terlebih dahulu dan kontribusi ditambahkan setelahnya, sehingga hasilnya sedikit lebih rendah daripada asumsi awal bulan.",
+      },
+      {
+        q: "Bisakah saya menghitung dengan bunga majemuk tahunan?",
+        a: "Alat ini selalu memajemukkan secara bulanan. Perlakukan hasilnya sebagai proyeksi bunga majemuk bulanan; hasilnya tidak akan sama persis dengan perhitungan bunga majemuk tahunan.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CompoundInterest client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

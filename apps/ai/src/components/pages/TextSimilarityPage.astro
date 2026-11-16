@@ -1,0 +1,219 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TextSimilarityTool from "../TextSimilarity";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("text-similarity")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT = {
+  "en": {
+    howto: [
+      "Enter the two texts you want to compare.",
+      "Three metrics are computed automatically: TF-IDF cosine, Jaccard and Levenshtein similarity.",
+      "Read the explanation on each card — they measure different things, so disagreement between them is normal.",
+    ],
+    notes: [
+      "All three metrics measure the surface (words and characters), not meaning, and everything is computed in your browser. Tokenization uses character bigrams when a text is mostly CJK, otherwise lowercase words. Levenshtein uses at most 5,000 characters from each text. Paraphrased texts can score low here; for meaning-level similarity use an embedding approach such as the Semantic Search tool.",
+    ],
+    faq: [
+      { q: "Can I use this to check for plagiarism?", a: "It shows surface overlap, but it cannot detect paraphrased or translated copying. Use it as an indicator only." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "比べたい2つのテキストを左右に入れる。",
+      "3つの指標（TF-IDF コサイン、Jaccard、レーベンシュタイン）が自動で計算される。",
+      "各指標が何を測っているかは、カード内の説明を読むこと。測るものが違うので、値が食い違うのは正常。",
+    ],
+    notes: [
+      "いずれも意味ではなく表層（単語と文字列）を測る指標で、計算はすべてブラウザ内。トークン化は、テキストの大半が CJK 文字なら文字バイグラム、そうでなければ小文字化した単語に分割する。レーベンシュタインは各テキスト最大5,000文字までを使う。言い換えられた文章同士は低く出ることがあり、意味の近さが必要ならセマンティック検索のような埋め込み系が向く。",
+    ],
+    faq: [
+      { q: "剽窃チェックに使える？", a: "表層の一致度は分かるが、言い換えや翻訳を介した盗用は検出できない。参考値としてのみ使うこと。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Introduce los dos textos que quieres comparar.",
+      "Tres métricas se calculan automáticamente: coseno TF-IDF, Jaccard y similitud de Levenshtein.",
+      "Lee la explicación en cada tarjeta: miden cosas diferentes, por lo que es normal que no coincidan.",
+    ],
+    notes: [
+      "Las tres métricas miden la superficie (palabras y caracteres), no el significado, y todo se calcula en tu navegador. La tokenización usa bigramas de caracteres cuando un texto es mayoritariamente CJK, en caso contrario palabras en minúsculas. Levenshtein usa como máximo 5.000 caracteres de cada texto. Los textos parafraseados pueden obtener puntuaciones bajas aquí; para una similitud a nivel de significado, usa un enfoque de embeddings como la herramienta de Búsqueda Semántica.",
+    ],
+    faq: [
+      { q: "¿Puedo usarlo para comprobar plagio?", a: "Muestra la coincidencia superficial, pero no puede detectar copias parafraseadas o traducidas. Úsalo solo como indicador." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Saisissez les deux textes que vous voulez comparer.",
+      "Trois métriques sont calculées automatiquement : cosinus TF-IDF, Jaccard et similarité de Levenshtein.",
+      "Lisez l'explication sur chaque carte — elles mesurent des choses différentes, il est donc normal qu'elles ne soient pas d'accord.",
+    ],
+    notes: [
+      "Les trois métriques mesurent la surface (mots et caractères), pas le sens, et tout est calculé dans votre navigateur. La tokenisation utilise des bigrammes de caractères lorsqu'un texte est majoritairement CJK, sinon des mots en minuscules. Levenshtein utilise au maximum 5 000 caractères de chaque texte. Les textes paraphrasés peuvent obtenir un score faible ici ; pour une similarité au niveau du sens, utilisez une approche par embeddings comme l'outil de Recherche Sémantique.",
+    ],
+    faq: [
+      { q: "Puis-je l'utiliser pour vérifier le plagiat ?", a: "Il montre le chevauchement de surface, mais il ne peut pas détecter les copies paraphrasées ou traduites. Utilisez-le uniquement comme indicateur." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Geben Sie die beiden Texte ein, die Sie vergleichen möchten.",
+      "Drei Metriken werden automatisch berechnet: TF-IDF-Kosinus, Jaccard und Levenshtein-Ähnlichkeit.",
+      "Lesen Sie die Erklärung auf jeder Karte — sie messen unterschiedliche Dinge, daher ist es normal, wenn sie voneinander abweichen.",
+    ],
+    notes: [
+      "Alle drei Metriken messen die Oberfläche (Wörter und Zeichen), nicht die Bedeutung, und alles wird in Ihrem Browser berechnet. Die Tokenisierung verwendet Zeichen-Bigramme, wenn ein Text überwiegend CJK ist, andernfalls kleingeschriebene Wörter. Levenshtein verwendet höchstens 5.000 Zeichen aus jedem Text. Umformulierte Texte können hier niedrig abschneiden; für Ähnlichkeit auf Bedeutungsebene verwenden Sie einen Embedding-Ansatz wie das Tool Semantische Suche.",
+    ],
+    faq: [
+      { q: "Kann ich damit Plagiate prüfen?", a: "Es zeigt die Oberflächenübereinstimmung, kann aber umformulierte oder übersetzte Kopien nicht erkennen. Verwenden Sie es nur als Anhaltspunkt." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira os dois textos que você quer comparar.",
+      "Três métricas são calculadas automaticamente: cosseno TF-IDF, Jaccard e similaridade de Levenshtein.",
+      "Leia a explicação em cada cartão — elas medem coisas diferentes, portanto é normal que discordem entre si.",
+    ],
+    notes: [
+      "Todas as três métricas medem a superfície (palavras e caracteres), não o significado, e tudo é calculado no seu navegador. A tokenização usa bigramas de caracteres quando um texto é majoritariamente CJK, caso contrário palavras em minúsculas. Levenshtein usa no máximo 5.000 caracteres de cada texto. Textos parafraseados podem ter pontuação baixa aqui; para similaridade em nível de significado, use uma abordagem de embeddings como a ferramenta de Busca Semântica.",
+    ],
+    faq: [
+      { q: "Posso usar para verificar plágio?", a: "Ele mostra a sobreposição superficial, mas não consegue detectar cópias parafraseadas ou traduzidas. Use-o apenas como indicador." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "비교하려는 두 텍스트를 입력하세요.",
+      "세 가지 지표(TF-IDF 코사인, Jaccard, 레벤슈타인 유사도)가 자동으로 계산됩니다.",
+      "각 카드의 설명을 읽어보세요 — 측정하는 대상이 다르므로 값이 서로 다른 것은 정상입니다.",
+    ],
+    notes: [
+      "세 가지 지표 모두 의미가 아닌 표면(단어와 문자)을 측정하며, 모든 계산은 브라우저에서 이루어집니다. 토큰화는 텍스트가 대부분 CJK 문자이면 문자 바이그램을 사용하고, 그렇지 않으면 소문자 단어를 사용합니다. 레벤슈타인은 각 텍스트에서 최대 5,000자까지 사용합니다. 바꿔 쓴 텍스트는 여기서 낮게 나올 수 있습니다. 의미 수준의 유사도가 필요하다면 시맨틱 검색 도구와 같은 임베딩 방식을 사용하세요.",
+    ],
+    faq: [
+      { q: "표절 검사에 사용할 수 있나요?", a: "표면적인 겹침은 보여주지만, 바꿔 쓰거나 번역한 복사는 감지할 수 없습니다. 참고 지표로만 사용하세요." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入您要比较的两个文本。",
+      "会自动计算三个指标：TF-IDF 余弦、Jaccard 和 Levenshtein 相似度。",
+      "请阅读每张卡片上的说明——它们衡量的内容不同，因此数值不一致是正常的。",
+    ],
+    notes: [
+      "这三个指标衡量的都是表面（词语和字符），而不是含义，并且所有计算都在您的浏览器中完成。当文本主要是 CJK 字符时，分词使用字符二元组，否则使用小写单词。Levenshtein 最多使用每个文本的 5,000 个字符。改述的文本在这里得分可能较低；如果需要含义层面的相似度，请使用嵌入方法，例如语义搜索工具。",
+    ],
+    faq: [
+      { q: "可以用它来检查抄袭吗？", a: "它显示表面重叠，但无法检测改述或翻译的抄袭。仅将其用作参考指标。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入您要比較的兩個文字。",
+      "會自動計算三個指標：TF-IDF 餘弦、Jaccard 和 Levenshtein 相似度。",
+      "請閱讀每張卡片上的說明——它們衡量的內容不同，因此數值不一致是正常的。",
+    ],
+    notes: [
+      "這三個指標衡量的都是表面（詞語和字元），而不是含義，並且所有計算都在您的瀏覽器中完成。當文字主要是 CJK 字元時，分詞使用字元二元組，否則使用小寫單詞。Levenshtein 最多使用每個文字的 5,000 個字元。改述的文字在這裡得分可能較低；如果需要含義層面的相似度，請使用嵌入方法，例如語義搜尋工具。",
+    ],
+    faq: [
+      { q: "可以用它來檢查抄襲嗎？", a: "它顯示表面重疊，但無法偵測改述或翻譯的抄襲。僅將其用作參考指標。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "वे दो पाठ दर्ज करें जिनकी आप तुलना करना चाहते हैं।",
+      "तीन मेट्रिक्स स्वचालित रूप से गणना किए जाते हैं: TF-IDF कोसाइन, Jaccard और Levenshtein समानता।",
+      "प्रत्येक कार्ड पर स्पष्टीकरण पढ़ें — वे अलग-अलग चीज़ें मापते हैं, इसलिए उनके बीच असहमति सामान्य है।",
+    ],
+    notes: [
+      "तीनों मेट्रिक्स अर्थ नहीं, बल्कि सतह (शब्द और वर्ण) को मापते हैं, और सब कुछ आपके ब्राउज़र में गणना किया जाता है। टोकनाइज़ेशन तब वर्ण बाइग्राम का उपयोग करता है जब कोई पाठ अधिकांशतः CJK हो, अन्यथा लोअरकेस शब्दों का उपयोग करता है। Levenshtein प्रत्येक पाठ से अधिकतम 5,000 वर्णों का उपयोग करता है। पैराफ़्रेज़ किए गए पाठ यहाँ कम स्कोर कर सकते हैं; अर्थ-स्तर की समानता के लिए Semantic Search टूल जैसी एम्बेडिंग पद्धति का उपयोग करें।",
+    ],
+    faq: [
+      { q: "क्या मैं इसका उपयोग साहित्यिक चोरी की जाँच के लिए कर सकता हूँ?", a: "यह सतही ओवरलैप दिखाता है, लेकिन यह पैराफ़्रेज़ या अनुवादित नकल का पता नहीं लगा सकता। इसे केवल एक संकेतक के रूप में उपयोग करें।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "أدخل النصين اللذين تريد مقارنتهما.",
+      "يتم حساب ثلاث مقاييس تلقائيًا: جيب تمام TF-IDF وJaccard وتشابه Levenshtein.",
+      "اقرأ الشرح على كل بطاقة — فهي تقيس أشياء مختلفة، لذا من الطبيعي أن تختلف فيما بينها.",
+    ],
+    notes: [
+      "تقيس المقاييس الثلاثة السطح (الكلمات والأحرف)، وليس المعنى، ويتم حساب كل شيء في متصفحك. يستخدم الترميز ثنائيات الأحرف عندما يكون النص في معظمه CJK، وإلا يستخدم كلمات بأحرف صغيرة. يستخدم Levenshtein 5,000 حرف كحد أقصى من كل نص. قد تحصل النصوص المعاد صياغتها على درجات منخفضة هنا؛ للتشابه على مستوى المعنى، استخدم نهج التضمين مثل أداة البحث الدلالي.",
+    ],
+    faq: [
+      { q: "هل يمكنني استخدامه للتحقق من الانتحال؟", a: "يُظهر التداخل السطحي، لكنه لا يستطيع اكتشاف النسخ المعاد صياغته أو المترجم. استخدمه كمؤشر فقط." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Masukkan dua teks yang ingin Anda bandingkan.",
+      "Tiga metrik dihitung secara otomatis: kosinus TF-IDF, Jaccard, dan kemiripan Levenshtein.",
+      "Baca penjelasan di setiap kartu — ketiganya mengukur hal yang berbeda, jadi perbedaan di antara mereka adalah hal yang normal.",
+    ],
+    notes: [
+      "Ketiga metrik mengukur permukaan (kata dan karakter), bukan makna, dan semuanya dihitung di browser Anda. Tokenisasi menggunakan bigram karakter ketika teks sebagian besar CJK, jika tidak menggunakan kata huruf kecil. Levenshtein menggunakan maksimal 5.000 karakter dari setiap teks. Teks yang diparafrasekan bisa mendapat skor rendah di sini; untuk kemiripan tingkat makna, gunakan pendekatan embedding seperti alat Pencarian Semantik.",
+    ],
+    faq: [
+      { q: "Bisakah saya menggunakannya untuk memeriksa plagiarisme?", a: "Alat ini menunjukkan tumpang tindih permukaan, tetapi tidak dapat mendeteksi penyalinan yang diparafrasekan atau diterjemahkan. Gunakan hanya sebagai indikator." },
+    ],
+  },
+} as const;
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TextSimilarityTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

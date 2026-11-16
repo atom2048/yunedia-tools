@@ -1,0 +1,203 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import HtmlEntities from "../HtmlEntities.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("html-entities")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      `Enter text, then Encode to convert it to HTML entities or Decode to turn entities back into characters. Three encode modes are available: Minimal converts only &amp; &lt; &gt; " and '; Named uses named entities such as &amp;copy; where a name exists and numeric references otherwise; Numeric converts every non-ASCII character to a decimal reference such as &amp;#169;.`,
+    ],
+    notes: [
+      `Everything runs in your browser. Decoding supports named entities from this tool's table, decimal references (&amp;#169;) and hexadecimal references (&amp;#xA9;). Unknown names are left unchanged.`,
+    ],
+    faq: [
+      { q: `Is &apos; decoded?`, a: `Yes, &amp;apos; maps to '. Note it was not part of HTML4.` },
+      { q: `Can Japanese characters become named entities?`, a: `No named entities exist for them, so Named mode falls back to numeric references.` },
+    ],
+  },
+  ja: {
+    howto: [
+      `テキストを入力し、「エンコード」でHTMLエンティティに、「デコード」で元の文字に戻します。エンコード方式は3種類あります。「最小限」は &amp; &lt; &gt; " ' の5文字だけを変換します。「名前付き」は対応表にある記号や文字を &amp;copy; のような名前付きエンティティにし、それ以外は数値参照にします。「数値」はASCII範囲外の文字をすべて &amp;#169; のような10進数の数値文字参照にします。`,
+    ],
+    notes: [
+      `処理はブラウザ内で完結します。デコードは名前付きエンティティ（このツールの対応表にあるもの）、10進数参照（&amp;#169;）、16進数参照（&amp;#xA9;）に対応します。対応表にない名前はそのまま残ります。`,
+    ],
+    faq: [
+      { q: `&apos; はデコードできますか？`, a: `はい。&amp;apos; は ' に対応します。なおHTML4では &amp;apos; は定義されていませんでした。` },
+      { q: `日本語の文字を名前付きにできますか？`, a: `日本語の文字に対応する名前付きエンティティは存在しないため、「名前付き」方式でも数値参照になります。` },
+    ],
+  },
+  es: {
+    howto: [
+      `Introduce texto y pulsa Codificar para convertirlo en entidades HTML o Decodificar para convertir las entidades de nuevo en caracteres. Hay tres modos de codificación: Mínimo convierte solo &amp; &lt; &gt; " y '; Con nombre usa entidades con nombre como &amp;copy; cuando existe un nombre y referencias numéricas en caso contrario; Numérico convierte cada carácter no ASCII en una referencia decimal como &amp;#169;.`,
+    ],
+    notes: [
+      `Todo se ejecuta en tu navegador. La decodificación admite entidades con nombre de la tabla de esta herramienta, referencias decimales (&amp;#169;) y referencias hexadecimales (&amp;#xA9;). Los nombres desconocidos se dejan sin cambios.`,
+    ],
+    faq: [
+      { q: `¿Se decodifica &apos;?`, a: `Sí, &amp;apos; corresponde a '. Ten en cuenta que no formaba parte de HTML4.` },
+      { q: `¿Pueden los caracteres japoneses convertirse en entidades con nombre?`, a: `No existen entidades con nombre para ellos, por lo que el modo Con nombre recurre a referencias numéricas.` },
+    ],
+  },
+  fr: {
+    howto: [
+      `Saisissez du texte, puis Encoder pour le convertir en entités HTML ou Décoder pour reconvertir les entités en caractères. Trois modes d'encodage sont disponibles : Minimal convertit uniquement &amp; &lt; &gt; " et ' ; Nommé utilise des entités nommées comme &amp;copy; lorsqu'un nom existe et des références numériques sinon ; Numérique convertit chaque caractère non-ASCII en une référence décimale comme &amp;#169;.`,
+    ],
+    notes: [
+      `Tout s'exécute dans votre navigateur. Le décodage prend en charge les entités nommées du tableau de cet outil, les références décimales (&amp;#169;) et les références hexadécimales (&amp;#xA9;). Les noms inconnus sont laissés inchangés.`,
+    ],
+    faq: [
+      { q: `&apos; est-il décodé ?`, a: `Oui, &amp;apos; correspond à '. Notez qu'il ne faisait pas partie de HTML4.` },
+      { q: `Les caractères japonais peuvent-ils devenir des entités nommées ?`, a: `Aucune entité nommée n'existe pour eux, le mode Nommé recourt donc aux références numériques.` },
+    ],
+  },
+  de: {
+    howto: [
+      `Geben Sie Text ein und klicken Sie dann auf Codieren, um ihn in HTML-Entitäten umzuwandeln, oder auf Decodieren, um Entitäten wieder in Zeichen umzuwandeln. Drei Codierungsmodi sind verfügbar: Minimal wandelt nur &amp; &lt; &gt; " und ' um; Benannt verwendet benannte Entitäten wie &amp;copy;, wo ein Name existiert, und sonst numerische Referenzen; Numerisch wandelt jedes Nicht-ASCII-Zeichen in eine dezimale Referenz wie &amp;#169; um.`,
+    ],
+    notes: [
+      `Alles läuft in Ihrem Browser. Die Decodierung unterstützt benannte Entitäten aus der Tabelle dieses Tools, dezimale Referenzen (&amp;#169;) und hexadezimale Referenzen (&amp;#xA9;). Unbekannte Namen bleiben unverändert.`,
+    ],
+    faq: [
+      { q: `Wird &apos; decodiert?`, a: `Ja, &amp;apos; entspricht '. Beachten Sie, dass es nicht Teil von HTML4 war.` },
+      { q: `Können japanische Zeichen zu benannten Entitäten werden?`, a: `Für sie existieren keine benannten Entitäten, daher greift der Modus Benannt auf numerische Referenzen zurück.` },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Digite um texto e pressione Codificar para convertê-lo em entidades HTML ou Decodificar para transformar as entidades de volta em caracteres. Há três modos de codificação: Mínimo converte apenas &amp; &lt; &gt; " e '; Nomeado usa entidades nomeadas como &amp;copy; quando existe um nome e referências numéricas caso contrário; Numérico converte cada caractere não ASCII em uma referência decimal como &amp;#169;.`,
+    ],
+    notes: [
+      `Tudo é executado no seu navegador. A decodificação oferece suporte a entidades nomeadas da tabela desta ferramenta, referências decimais (&amp;#169;) e referências hexadecimais (&amp;#xA9;). Nomes desconhecidos são mantidos inalterados.`,
+    ],
+    faq: [
+      { q: `&apos; é decodificado?`, a: `Sim, &amp;apos; corresponde a '. Observe que ele não fazia parte do HTML4.` },
+      { q: `Caracteres japoneses podem se tornar entidades nomeadas?`, a: `Não existem entidades nomeadas para eles, então o modo Nomeado recorre a referências numéricas.` },
+    ],
+  },
+  ko: {
+    howto: [
+      `텍스트를 입력한 뒤 인코딩을 누르면 HTML 엔터티로 변환되고, 디코딩을 누르면 엔터티가 다시 문자로 변환됩니다. 인코딩 방식은 3가지입니다. 최소는 &amp; &lt; &gt; " ' 의 5문자만 변환합니다. 이름형은 이름이 있는 경우 &amp;copy; 같은 이름 있는 엔터티를 사용하고, 그렇지 않으면 숫자 참조를 사용합니다. 숫자형은 ASCII 범위 밖의 모든 문자를 &amp;#169; 같은 10진수 참조로 변환합니다.`,
+    ],
+    notes: [
+      `모든 처리는 브라우저에서 수행됩니다. 디코딩은 이 도구의 표에 있는 이름 있는 엔터티, 10진수 참조(&amp;#169;), 16진수 참조(&amp;#xA9;)를 지원합니다. 표에 없는 이름은 그대로 유지됩니다.`,
+    ],
+    faq: [
+      { q: `&apos;를 디코딩할 수 있나요?`, a: `네. &amp;apos;는 '에 대응합니다. 참고로 HTML4에서는 &amp;apos;가 정의되어 있지 않았습니다.` },
+      { q: `일본어 문자를 이름형으로 만들 수 있나요?`, a: `일본어 문자에 대응하는 이름 있는 엔터티가 존재하지 않으므로, 이름형 방식에서도 숫자 참조가 됩니다.` },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `输入文本，然后点击编码将其转换为 HTML 实体，或点击解码将实体转换回字符。有三种编码模式：最小仅转换 &amp; &lt; &gt; " 和 '；命名在存在名称时使用命名实体（如 &amp;copy;），否则使用数值引用；数值将每个非 ASCII 字符转换为十进制引用（如 &amp;#169;）。`,
+    ],
+    notes: [
+      `所有处理都在浏览器中完成。解码支持本工具表中的命名实体、十进制引用（&amp;#169;）和十六进制引用（&amp;#xA9;）。未知名称保持不变。`,
+    ],
+    faq: [
+      { q: `&apos; 能被解码吗？`, a: `可以，&amp;apos; 对应 '。请注意，它不属于 HTML4 的一部分。` },
+      { q: `日语字符能变成命名实体吗？`, a: `它们没有对应的命名实体，因此命名模式会回退为数值引用。` },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `輸入文字，然後點擊編碼將其轉換為 HTML 實體，或點擊解碼將實體轉換回字元。有三種編碼模式：最小僅轉換 &amp; &lt; &gt; " 和 '；命名在存在名稱時使用命名實體（如 &amp;copy;），否則使用數值參照；數值將每個非 ASCII 字元轉換為十進位參照（如 &amp;#169;）。`,
+    ],
+    notes: [
+      `所有處理都在瀏覽器中完成。解碼支援本工具表中的命名實體、十進位參照（&amp;#169;）和十六進位參照（&amp;#xA9;）。未知名稱保持不變。`,
+    ],
+    faq: [
+      { q: `&apos; 能被解碼嗎？`, a: `可以，&amp;apos; 對應 '。請注意，它不屬於 HTML4 的一部分。` },
+      { q: `日語字元能變成命名實體嗎？`, a: `它們沒有對應的命名實體，因此命名模式會回退為數值參照。` },
+    ],
+  },
+  hi: {
+    howto: [
+      `टेक्स्ट दर्ज करें, फिर इसे HTML एंटिटी में बदलने के लिए एन्कोड दबाएँ या एंटिटी को वापस वर्णों में बदलने के लिए डिकोड दबाएँ। तीन एन्कोड मोड उपलब्ध हैं: न्यूनतम केवल &amp; &lt; &gt; " और ' को बदलता है; नामित, जहाँ नाम मौजूद है वहाँ &amp;copy; जैसी नामित एंटिटी का उपयोग करता है और अन्यथा संख्यात्मक संदर्भों का; संख्यात्मक प्रत्येक गैर-ASCII वर्ण को &amp;#169; जैसे दशमलव संदर्भ में बदलता है।`,
+    ],
+    notes: [
+      `सब कुछ आपके ब्राउज़र में चलता है। डिकोडिंग इस टूल की तालिका से नामित एंटिटी, दशमलव संदर्भ (&amp;#169;) और हेक्साडेसिमल संदर्भ (&amp;#xA9;) का समर्थन करती है। अज्ञात नाम अपरिवर्तित छोड़ दिए जाते हैं।`,
+    ],
+    faq: [
+      { q: `क्या &apos; डिकोड होता है?`, a: `हाँ, &amp;apos; का अर्थ ' है। ध्यान दें कि यह HTML4 का हिस्सा नहीं था।` },
+      { q: `क्या जापानी वर्ण नामित एंटिटी बन सकते हैं?`, a: `उनके लिए कोई नामित एंटिटी मौजूद नहीं है, इसलिए नामित मोड संख्यात्मक संदर्भों पर वापस आ जाता है।` },
+    ],
+  },
+  ar: {
+    howto: [
+      `أدخل نصًا، ثم اضغط على ترميز لتحويله إلى كيانات HTML أو فك الترميز لتحويل الكيانات مرة أخرى إلى أحرف. تتوفر ثلاثة أوضاع للترميز: الحد الأدنى يحوّل فقط &amp; و&lt; و&gt; و" و'؛ والمسمى يستخدم كيانات مسماة مثل &amp;copy; حيث يوجد اسم ومراجع رقمية بخلاف ذلك؛ والرقمي يحوّل كل حرف غير ASCII إلى مرجع عشري مثل &amp;#169;.`,
+    ],
+    notes: [
+      `يعمل كل شيء في متصفحك. يدعم فك الترميز الكيانات المسماة من جدول هذه الأداة، والمراجع العشرية (&amp;#169;) والمراجع الست عشرية (&amp;#xA9;). تُترك الأسماء غير المعروفة دون تغيير.`,
+    ],
+    faq: [
+      { q: `هل يتم فك ترميز &apos;؟`, a: `نعم، &amp;apos; يقابل '. لاحظ أنه لم يكن جزءًا من HTML4.` },
+      { q: `هل يمكن أن تصبح الأحرف اليابانية كيانات مسماة؟`, a: `لا توجد كيانات مسماة لها، لذا يلجأ وضع المسمى إلى المراجع الرقمية.` },
+    ],
+  },
+  id: {
+    howto: [
+      `Masukkan teks, lalu tekan Encode untuk mengubahnya menjadi entitas HTML atau Decode untuk mengubah entitas kembali menjadi karakter. Tersedia tiga mode encode: Minimal hanya mengubah &amp; &lt; &gt; " dan '; Bernama menggunakan entitas bernama seperti &amp;copy; jika ada nama dan referensi numerik jika tidak; Numerik mengubah setiap karakter non-ASCII menjadi referensi desimal seperti &amp;#169;.`,
+    ],
+    notes: [
+      `Semua proses berjalan di browser Anda. Decode mendukung entitas bernama dari tabel alat ini, referensi desimal (&amp;#169;), dan referensi heksadesimal (&amp;#xA9;). Nama yang tidak dikenal dibiarkan tidak berubah.`,
+    ],
+    faq: [
+      { q: `Apakah &apos; didekode?`, a: `Ya, &amp;apos; memetakan ke '. Perhatikan bahwa itu bukan bagian dari HTML4.` },
+      { q: `Bisakah karakter Jepang menjadi entitas bernama?`, a: `Tidak ada entitas bernama untuk karakter tersebut, jadi mode Bernama kembali ke referensi numerik.` },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <HtmlEntities client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {c.faq.map((f) => (<><h3>{f.q}</h3><p set:html={f.a} /></>))}
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

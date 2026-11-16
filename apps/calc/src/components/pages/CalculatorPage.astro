@@ -1,0 +1,294 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Calculator from "../Calculator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Click the buttons or type with your keyboard, then press \"=\" or Enter. Supported operations are + − × ÷, parentheses and %. The % key treats the preceding value as a percentage (divides it by 100): 10% of 200 is \"200×10%\" = 20.",
+      "Results are kept in the history list. Click an entry to load its expression again. Up to 50 entries are stored, only in this browser on this device.",
+    ],
+    notes: [
+      "All calculations run in your browser; nothing you type is sent to a server. Division by zero shows an error. For trigonometric or logarithmic functions, use the scientific calculator.",
+    ],
+    faq: [
+      {
+        q: "Where is the history stored?",
+        a: "Only in this browser's localStorage on your device. It is never sent to a server, and the Clear history button deletes it at any time.",
+      },
+      {
+        q: "Can I use it with only a keyboard?",
+        a: "Yes. Digits, operators, Enter (=), Backspace (delete one character) and Esc (clear) are all supported.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "ボタンを押すか、キーボードで式を入力し、「=」または Enter で計算します。対応する演算は加減乗除（+ − × ÷）、括弧、%です。%は直前の数値を100で割る百分率として扱います（例：200 の 10% は「200×10%」= 20）。",
+      "計算結果は履歴に残り、クリックすると式を再読み込みできます。履歴は最大50件までこの端末のブラウザ内にのみ保存されます。",
+    ],
+    notes: [
+      "すべての計算はブラウザ内で行われ、入力した式がサーバーへ送信されることはありません。0で割るとエラーが表示されます。三角関数や対数が必要な場合は関数電卓を使ってください。",
+    ],
+    faq: [
+      {
+        q: "履歴はどこに保存されますか？",
+        a: "この端末のブラウザの localStorage にのみ保存されます。サーバーには送信されません。「履歴を消去」ボタンでいつでも削除できます。",
+      },
+      {
+        q: "キーボードだけで使えますか？",
+        a: "はい。数字、演算子、Enter（=）、Backspace（1文字削除）、Esc（クリア）に対応しています。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pulsa los botones o escribe con el teclado y luego pulsa \"=\" o Enter. Las operaciones admitidas son + − × ÷, paréntesis y %. La tecla % trata el valor anterior como un porcentaje (lo divide entre 100): el 10% de 200 es \"200×10%\" = 20.",
+      "Los resultados se guardan en la lista del historial. Haz clic en una entrada para cargar su expresión de nuevo. Se almacenan hasta 50 entradas, solo en este navegador de este dispositivo.",
+    ],
+    notes: [
+      "Todos los cálculos se realizan en tu navegador; nada de lo que escribes se envía a un servidor. La división entre cero muestra un error. Para funciones trigonométricas o logarítmicas, usa la calculadora científica.",
+    ],
+    faq: [
+      {
+        q: "¿Dónde se guarda el historial?",
+        a: "Solo en el localStorage de este navegador en tu dispositivo. Nunca se envía a un servidor, y el botón Borrar historial lo elimina en cualquier momento.",
+      },
+      {
+        q: "¿Puedo usarla solo con el teclado?",
+        a: "Sí. Se admiten dígitos, operadores, Enter (=), Retroceso (borra un carácter) y Esc (borrar todo).",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Cliquez sur les boutons ou saisissez au clavier, puis appuyez sur « = » ou Entrée. Les opérations prises en charge sont + − × ÷, les parenthèses et %. La touche % traite la valeur précédente comme un pourcentage (la divise par 100) : 10 % de 200 correspond à « 200×10% » = 20.",
+      "Les résultats sont conservés dans la liste d'historique. Cliquez sur une entrée pour recharger son expression. Jusqu'à 50 entrées sont stockées, uniquement dans ce navigateur sur cet appareil.",
+    ],
+    notes: [
+      "Tous les calculs s'effectuent dans votre navigateur ; rien de ce que vous saisissez n'est envoyé à un serveur. La division par zéro affiche une erreur. Pour les fonctions trigonométriques ou logarithmiques, utilisez la calculatrice scientifique.",
+    ],
+    faq: [
+      {
+        q: "Où l'historique est-il stocké ?",
+        a: "Uniquement dans le localStorage de ce navigateur sur votre appareil. Il n'est jamais envoyé à un serveur, et le bouton Effacer l'historique le supprime à tout moment.",
+      },
+      {
+        q: "Puis-je l'utiliser uniquement au clavier ?",
+        a: "Oui. Les chiffres, les opérateurs, Entrée (=), Retour arrière (supprime un caractère) et Échap (effacer) sont tous pris en charge.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Klicken Sie auf die Schaltflächen oder tippen Sie mit der Tastatur und drücken Sie dann „=“ oder Enter. Unterstützte Operationen sind + − × ÷, Klammern und %. Die %-Taste behandelt den vorhergehenden Wert als Prozentsatz (teilt ihn durch 100): 10 % von 200 ist „200×10%“ = 20.",
+      "Die Ergebnisse bleiben in der Verlaufsliste. Klicken Sie auf einen Eintrag, um seinen Ausdruck erneut zu laden. Bis zu 50 Einträge werden gespeichert, nur in diesem Browser auf diesem Gerät.",
+    ],
+    notes: [
+      "Alle Berechnungen laufen in Ihrem Browser; nichts von dem, was Sie eingeben, wird an einen Server gesendet. Eine Division durch null zeigt einen Fehler. Für trigonometrische oder logarithmische Funktionen verwenden Sie den wissenschaftlichen Rechner.",
+    ],
+    faq: [
+      {
+        q: "Wo wird der Verlauf gespeichert?",
+        a: "Nur im localStorage dieses Browsers auf Ihrem Gerät. Er wird nie an einen Server gesendet, und die Schaltfläche „Verlauf löschen“ entfernt ihn jederzeit.",
+      },
+      {
+        q: "Kann ich ihn nur mit der Tastatur benutzen?",
+        a: "Ja. Ziffern, Operatoren, Enter (=), Rücktaste (ein Zeichen löschen) und Esc (löschen) werden alle unterstützt.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Clique nos botões ou digite com o teclado e pressione \"=\" ou Enter. As operações compatíveis são + − × ÷, parênteses e %. A tecla % trata o valor anterior como uma porcentagem (divide por 100): 10% de 200 é \"200×10%\" = 20.",
+      "Os resultados ficam na lista de histórico. Clique em uma entrada para carregar sua expressão novamente. Até 50 entradas são armazenadas, apenas neste navegador neste dispositivo.",
+    ],
+    notes: [
+      "Todos os cálculos são feitos no seu navegador; nada do que você digita é enviado a um servidor. A divisão por zero mostra um erro. Para funções trigonométricas ou logarítmicas, use a calculadora científica.",
+    ],
+    faq: [
+      {
+        q: "Onde o histórico é armazenado?",
+        a: "Apenas no localStorage deste navegador no seu dispositivo. Ele nunca é enviado a um servidor, e o botão Limpar histórico o exclui a qualquer momento.",
+      },
+      {
+        q: "Posso usar apenas com o teclado?",
+        a: "Sim. Dígitos, operadores, Enter (=), Backspace (apaga um caractere) e Esc (limpar) são todos compatíveis.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "버튼을 누르거나 키보드로 식을 입력한 뒤 \"=\" 또는 Enter를 누르세요. 지원하는 연산은 + − × ÷, 괄호, %입니다. % 키는 앞의 값을 백분율로 취급합니다 (100으로 나눔). 예: 200의 10%는 \"200×10%\" = 20입니다.",
+      "계산 결과는 기록 목록에 남습니다. 항목을 클릭하면 식을 다시 불러올 수 있습니다. 최대 50건까지 이 기기의 이 브라우저에만 저장됩니다.",
+    ],
+    notes: [
+      "모든 계산은 브라우저에서 이루어지며, 입력한 내용이 서버로 전송되지 않습니다. 0으로 나누면 오류가 표시됩니다. 삼각함수나 로그가 필요하면 공학용 계산기를 사용하세요.",
+    ],
+    faq: [
+      {
+        q: "기록은 어디에 저장되나요?",
+        a: "이 기기 브라우저의 localStorage에만 저장됩니다. 서버로 전송되지 않으며, '기록 지우기' 버튼으로 언제든 삭제할 수 있습니다.",
+      },
+      {
+        q: "키보드만으로 사용할 수 있나요?",
+        a: "네. 숫자, 연산자, Enter(=), Backspace(한 글자 삭제), Esc(지우기)를 모두 지원합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击按钮或用键盘输入，然后按 \"=\" 或 Enter。支持的运算有 + − × ÷、括号和 %。% 键将前面的值视为百分比 (除以 100)：200 的 10% 即 \"200×10%\" = 20。",
+      "结果会保留在历史记录列表中。点击某条记录可重新载入其表达式。最多保存 50 条，仅保存在此设备的此浏览器中。",
+    ],
+    notes: [
+      "所有计算都在浏览器中进行；您输入的内容不会发送到服务器。除以零会显示错误。如需三角函数或对数函数，请使用科学计算器。",
+    ],
+    faq: [
+      {
+        q: "历史记录保存在哪里？",
+        a: "仅保存在此设备浏览器的 localStorage 中。不会发送到服务器，使用“清除历史记录”按钮可随时删除。",
+      },
+      {
+        q: "可以只用键盘操作吗？",
+        a: "可以。支持数字、运算符、Enter (=)、Backspace (删除一个字符) 和 Esc (清除)。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "點擊按鈕或用鍵盤輸入，然後按 \"=\" 或 Enter。支援的運算有 + − × ÷、括號和 %。% 鍵將前面的值視為百分比 (除以 100)：200 的 10% 即 \"200×10%\" = 20。",
+      "結果會保留在歷史記錄清單中。點擊某條記錄可重新載入其運算式。最多保存 50 條，僅保存在此裝置的此瀏覽器中。",
+    ],
+    notes: [
+      "所有計算都在瀏覽器中進行；您輸入的內容不會傳送到伺服器。除以零會顯示錯誤。如需三角函數或對數函數，請使用科學計算器。",
+    ],
+    faq: [
+      {
+        q: "歷史記錄保存在哪裡？",
+        a: "僅保存在此裝置瀏覽器的 localStorage 中。不會傳送到伺服器，使用「清除歷史記錄」按鈕可隨時刪除。",
+      },
+      {
+        q: "可以只用鍵盤操作嗎？",
+        a: "可以。支援數字、運算子、Enter (=)、Backspace (刪除一個字元) 和 Esc (清除)。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "बटन दबाएँ या कीबोर्ड से टाइप करें, फिर \"=\" या Enter दबाएँ। समर्थित संक्रियाएँ हैं + − × ÷, कोष्ठक और %। % कुंजी पिछले मान को प्रतिशत मानती है (उसे 100 से भाग देती है): 200 का 10% \"200×10%\" = 20 है।",
+      "परिणाम इतिहास सूची में रखे जाते हैं। किसी प्रविष्टि पर क्लिक करके उसका व्यंजक फिर से लोड करें। अधिकतम 50 प्रविष्टियाँ संग्रहीत होती हैं, केवल इस डिवाइस के इस ब्राउज़र में।",
+    ],
+    notes: [
+      "सभी गणनाएँ आपके ब्राउज़र में होती हैं; आप जो कुछ भी टाइप करते हैं वह किसी सर्वर पर नहीं भेजा जाता। शून्य से भाग देने पर त्रुटि दिखाई देती है। त्रिकोणमितीय या लघुगणकीय फलनों के लिए वैज्ञानिक कैलकुलेटर का उपयोग करें।",
+    ],
+    faq: [
+      {
+        q: "इतिहास कहाँ संग्रहीत होता है?",
+        a: "केवल इस डिवाइस पर इस ब्राउज़र के localStorage में। यह कभी किसी सर्वर पर नहीं भेजा जाता, और इतिहास साफ़ करें बटन इसे किसी भी समय हटा देता है।",
+      },
+      {
+        q: "क्या मैं इसे केवल कीबोर्ड से उपयोग कर सकता हूँ?",
+        a: "हाँ। अंक, ऑपरेटर, Enter (=), Backspace (एक वर्ण हटाएँ) और Esc (साफ़ करें) सभी समर्थित हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "انقر على الأزرار أو اكتب بلوحة المفاتيح، ثم اضغط \"=\" أو Enter. العمليات المدعومة هي + − × ÷ والأقواس و%. تعامل مفتاح % القيمة السابقة كنسبة مئوية (يقسمها على 100): 10% من 200 هي \"200×10%\" = 20.",
+      "تُحفظ النتائج في قائمة السجل. انقر على إدخال لتحميل تعبيره مرة أخرى. تُحفظ حتى 50 إدخالًا، في هذا المتصفح على هذا الجهاز فقط.",
+    ],
+    notes: [
+      "تتم جميع الحسابات في متصفحك؛ ولا يُرسل أي شيء تكتبه إلى خادم. تُظهر القسمة على صفر خطأً. للدوال المثلثية أو اللوغاريتمية، استخدم الحاسبة العلمية.",
+    ],
+    faq: [
+      {
+        q: "أين يُحفظ السجل؟",
+        a: "في localStorage الخاص بهذا المتصفح على جهازك فقط. لا يُرسل أبدًا إلى خادم، وزر مسح السجل يحذفه في أي وقت.",
+      },
+      {
+        q: "هل يمكنني استخدامها بلوحة المفاتيح فقط؟",
+        a: "نعم. تُدعم الأرقام والمشغّلات وEnter (=) وBackspace (حذف حرف واحد) وEsc (المسح).",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Klik tombol atau ketik dengan keyboard, lalu tekan \"=\" atau Enter. Operasi yang didukung adalah + − × ÷, tanda kurung, dan %. Tombol % memperlakukan nilai sebelumnya sebagai persentase (membaginya dengan 100): 10% dari 200 adalah \"200×10%\" = 20.",
+      "Hasil disimpan dalam daftar riwayat. Klik entri untuk memuat ekspresinya lagi. Hingga 50 entri disimpan, hanya di browser ini pada perangkat ini.",
+    ],
+    notes: [
+      "Semua perhitungan berjalan di browser Anda; tidak ada yang Anda ketik dikirim ke server. Pembagian dengan nol menampilkan kesalahan. Untuk fungsi trigonometri atau logaritma, gunakan kalkulator ilmiah.",
+    ],
+    faq: [
+      {
+        q: "Di mana riwayat disimpan?",
+        a: "Hanya di localStorage browser ini pada perangkat Anda. Riwayat tidak pernah dikirim ke server, dan tombol Hapus riwayat menghapusnya kapan saja.",
+      },
+      {
+        q: "Bisakah saya menggunakannya hanya dengan keyboard?",
+        a: "Ya. Angka, operator, Enter (=), Backspace (hapus satu karakter), dan Esc (bersihkan) semuanya didukung.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Calculator client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

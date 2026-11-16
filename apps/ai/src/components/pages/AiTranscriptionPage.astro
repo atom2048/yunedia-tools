@@ -1,0 +1,231 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import AiTranscriptionTool from "../AiTranscription";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("ai-transcription")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT = {
+  "en": {
+    howto: [
+      "Choose a model (Tiny is fast, Base is better) and the audio language.",
+      "Pick an audio file, or record from the microphone.",
+      "Press Transcribe. The first run downloads the model.",
+    ],
+    notes: [
+      "Transcription runs a Whisper model on-device with Transformers.js. Your audio is never sent to a server; only the model files are downloaded. Audio is converted to 16 kHz mono in the browser before it reaches the model. Accuracy varies a lot with recording quality, speakers and jargon — treat the output as a draft that needs human review for anything important.",
+    ],
+    faq: [
+      { q: "Why is long audio slow?", a: "Inference runs on your device's CPU. Depending on the device, a few minutes of audio can take longer than real time. Choose the Tiny model when speed matters." },
+      { q: "Which audio formats work?", a: "Any format your browser can decode (WAV, MP3, M4A, WebM, Ogg, depending on the browser). If decoding fails, an error is shown." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "モデル（Tiny は速い、Base は高品質）と音声の言語を選ぶ。",
+      "音声ファイルを選ぶか、マイクで録音する。",
+      "「文字起こし」を押す。初回はモデルのダウンロードが入る。",
+    ],
+    notes: [
+      "文字起こしは Whisper モデルを Transformers.js で端末上実行して行う。音声がサーバーへ送信されることは一切なく、ダウンロードされるのはモデルファイルのみ。音声はブラウザ内で 16kHz モノラルに変換されてからモデルへ渡される。精度は音質、話者、専門用語で大きく変わり、会議の議事録などの正確さが要る用途では人の確認が前提。",
+    ],
+    faq: [
+      { q: "長い音声が遅いのはなぜ？", a: "端末の CPU で推論しているため。数分の音声でも端末によっては実時間以上かかる。急ぐ場合は Tiny モデルを選ぶこと。" },
+      { q: "対応形式は？", a: "ブラウザがデコードできる形式（WAV、MP3、M4A、WebM、Ogg など、ブラウザ依存）。デコードできない場合はエラーが表示される。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige un modelo (Tiny es rápido, Base es mejor) y el idioma del audio.",
+      "Elige un archivo de audio o graba desde el micrófono.",
+      "Pulsa Transcribir. La primera vez se descarga el modelo.",
+    ],
+    notes: [
+      "La transcripción ejecuta un modelo Whisper en el dispositivo con Transformers.js. Tu audio nunca se envía a un servidor; solo se descargan los archivos del modelo. El audio se convierte a 16 kHz mono en el navegador antes de llegar al modelo. La precisión varía mucho según la calidad de la grabación, los hablantes y la jerga: trata el resultado como un borrador que necesita revisión humana para cualquier cosa importante.",
+    ],
+    faq: [
+      { q: "¿Por qué el audio largo es lento?", a: "La inferencia se ejecuta en la CPU de tu dispositivo. Según el dispositivo, unos minutos de audio pueden tardar más que el tiempo real. Elige el modelo Tiny cuando la velocidad importe." },
+      { q: "¿Qué formatos de audio funcionan?", a: "Cualquier formato que tu navegador pueda decodificar (WAV, MP3, M4A, WebM, Ogg, según el navegador). Si la decodificación falla, se muestra un error." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez un modèle (Tiny est rapide, Base est meilleur) et la langue de l'audio.",
+      "Choisissez un fichier audio ou enregistrez depuis le microphone.",
+      "Appuyez sur Transcrire. Au premier lancement, le modèle est téléchargé.",
+    ],
+    notes: [
+      "La transcription exécute un modèle Whisper sur l'appareil avec Transformers.js. Votre audio n'est jamais envoyé à un serveur ; seuls les fichiers du modèle sont téléchargés. L'audio est converti en 16 kHz mono dans le navigateur avant d'atteindre le modèle. La précision varie beaucoup selon la qualité d'enregistrement, les locuteurs et le jargon — considérez le résultat comme un brouillon qui nécessite une relecture humaine pour tout ce qui est important.",
+    ],
+    faq: [
+      { q: "Pourquoi un audio long est-il lent ?", a: "L'inférence s'exécute sur le processeur de votre appareil. Selon l'appareil, quelques minutes d'audio peuvent prendre plus de temps que le temps réel. Choisissez le modèle Tiny quand la vitesse compte." },
+      { q: "Quels formats audio fonctionnent ?", a: "Tout format que votre navigateur peut décoder (WAV, MP3, M4A, WebM, Ogg, selon le navigateur). Si le décodage échoue, une erreur s'affiche." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie ein Modell (Tiny ist schnell, Base ist besser) und die Audiosprache.",
+      "Wählen Sie eine Audiodatei oder nehmen Sie über das Mikrofon auf.",
+      "Drücken Sie auf Transkribieren. Beim ersten Lauf wird das Modell heruntergeladen.",
+    ],
+    notes: [
+      "Die Transkription führt ein Whisper-Modell mit Transformers.js auf dem Gerät aus. Ihr Audio wird niemals an einen Server gesendet; nur die Modelldateien werden heruntergeladen. Das Audio wird im Browser in 16 kHz Mono umgewandelt, bevor es das Modell erreicht. Die Genauigkeit schwankt stark mit Aufnahmequalität, Sprechern und Fachjargon — behandeln Sie die Ausgabe als Entwurf, der für alles Wichtige von einem Menschen geprüft werden muss.",
+    ],
+    faq: [
+      { q: "Warum ist langes Audio langsam?", a: "Die Inferenz läuft auf der CPU Ihres Geräts. Je nach Gerät können wenige Minuten Audio länger als Echtzeit dauern. Wählen Sie das Tiny-Modell, wenn Geschwindigkeit wichtig ist." },
+      { q: "Welche Audioformate funktionieren?", a: "Jedes Format, das Ihr Browser dekodieren kann (WAV, MP3, M4A, WebM, Ogg, je nach Browser). Wenn die Dekodierung fehlschlägt, wird ein Fehler angezeigt." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um modelo (Tiny é rápido, Base é melhor) e o idioma do áudio.",
+      "Escolha um arquivo de áudio ou grave pelo microfone.",
+      "Pressione Transcrever. Na primeira execução, o modelo é baixado.",
+    ],
+    notes: [
+      "A transcrição executa um modelo Whisper no dispositivo com Transformers.js. Seu áudio nunca é enviado a um servidor; apenas os arquivos do modelo são baixados. O áudio é convertido para 16 kHz mono no navegador antes de chegar ao modelo. A precisão varia muito com a qualidade da gravação, os falantes e o jargão — trate o resultado como um rascunho que precisa de revisão humana para qualquer coisa importante.",
+    ],
+    faq: [
+      { q: "Por que áudio longo é lento?", a: "A inferência é executada na CPU do seu dispositivo. Dependendo do dispositivo, alguns minutos de áudio podem levar mais tempo que o tempo real. Escolha o modelo Tiny quando a velocidade importar." },
+      { q: "Quais formatos de áudio funcionam?", a: "Qualquer formato que seu navegador possa decodificar (WAV, MP3, M4A, WebM, Ogg, dependendo do navegador). Se a decodificação falhar, um erro é exibido." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "모델(Tiny는 빠르고, Base는 품질이 더 좋습니다)과 오디오 언어를 선택하세요.",
+      "오디오 파일을 선택하거나 마이크로 녹음하세요.",
+      "전사를 누르세요. 처음 실행할 때 모델이 다운로드됩니다.",
+    ],
+    notes: [
+      "전사는 Transformers.js로 기기에서 Whisper 모델을 실행합니다. 오디오는 서버로 전송되지 않으며, 다운로드되는 것은 모델 파일뿐입니다. 오디오는 모델에 도달하기 전에 브라우저에서 16kHz 모노로 변환됩니다. 정확도는 녹음 품질, 화자, 전문 용어에 따라 크게 달라지므로, 중요한 용도에서는 사람이 검토해야 하는 초안으로 취급하세요.",
+    ],
+    faq: [
+      { q: "긴 오디오가 느린 이유는 무엇인가요?", a: "추론이 기기의 CPU에서 실행되기 때문입니다. 기기에 따라 몇 분 분량의 오디오도 실시간보다 오래 걸릴 수 있습니다. 속도가 중요할 때는 Tiny 모델을 선택하세요." },
+      { q: "어떤 오디오 형식이 지원되나요?", a: "브라우저가 디코딩할 수 있는 모든 형식(WAV, MP3, M4A, WebM, Ogg 등, 브라우저에 따라 다름). 디코딩에 실패하면 오류가 표시됩니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择模型（Tiny 速度快，Base 质量更好）和音频语言。",
+      "选择音频文件，或通过麦克风录音。",
+      "按转录。首次运行时会下载模型。",
+    ],
+    notes: [
+      "转录使用 Transformers.js 在设备上运行 Whisper 模型。您的音频永远不会发送到服务器；只会下载模型文件。音频在到达模型之前会在浏览器中转换为 16 kHz 单声道。准确性会因录音质量、说话者和专业术语而有很大差异——请将输出视为草稿，任何重要的内容都需要人工审核。",
+    ],
+    faq: [
+      { q: "为什么长音频很慢？", a: "推理在您设备的 CPU 上运行。根据设备的不同，几分钟的音频可能需要比实时更长的时间。当速度很重要时，请选择 Tiny 模型。" },
+      { q: "支持哪些音频格式？", a: "您的浏览器可以解码的任何格式（WAV、MP3、M4A、WebM、Ogg，取决于浏览器）。如果解码失败，会显示错误。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇模型（Tiny 速度快，Base 品質更好）和音訊語言。",
+      "選擇音訊檔案，或透過麥克風錄音。",
+      "按轉錄。首次執行時會下載模型。",
+    ],
+    notes: [
+      "轉錄使用 Transformers.js 在裝置上執行 Whisper 模型。您的音訊永遠不會傳送到伺服器；只會下載模型檔案。音訊在到達模型之前會在瀏覽器中轉換為 16 kHz 單聲道。準確性會因錄音品質、說話者和專業術語而有很大差異——請將輸出視為草稿，任何重要的內容都需要人工審核。",
+    ],
+    faq: [
+      { q: "為什麼長音訊很慢？", a: "推論在您裝置的 CPU 上執行。根據裝置的不同，幾分鐘的音訊可能需要比即時更長的時間。當速度很重要時，請選擇 Tiny 模型。" },
+      { q: "支援哪些音訊格式？", a: "您的瀏覽器可以解碼的任何格式（WAV、MP3、M4A、WebM、Ogg，取決於瀏覽器）。如果解碼失敗，會顯示錯誤。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "मॉडल चुनें (Tiny तेज़ है, Base बेहतर है) और ऑडियो भाषा चुनें।",
+      "ऑडियो फ़ाइल चुनें, या माइक्रोफ़ोन से रिकॉर्ड करें।",
+      "ट्रांसक्राइब दबाएँ। पहली बार चलाने पर मॉडल डाउनलोड होता है।",
+    ],
+    notes: [
+      "ट्रांसक्रिप्शन Transformers.js के साथ डिवाइस पर Whisper मॉडल चलाता है। आपका ऑडियो कभी सर्वर पर नहीं भेजा जाता; केवल मॉडल फ़ाइलें डाउनलोड होती हैं। ऑडियो मॉडल तक पहुँचने से पहले ब्राउज़र में 16 kHz मोनो में परिवर्तित होता है। सटीकता रिकॉर्डिंग गुणवत्ता, वक्ताओं और शब्दजाल के साथ बहुत बदलती है — आउटपुट को एक ड्राफ़्ट के रूप में मानें जिसे किसी भी महत्वपूर्ण चीज़ के लिए मानवीय समीक्षा की आवश्यकता है।",
+    ],
+    faq: [
+      { q: "लंबा ऑडियो धीमा क्यों होता है?", a: "अनुमान आपके डिवाइस के CPU पर चलता है। डिवाइस के आधार पर, कुछ मिनट का ऑडियो वास्तविक समय से अधिक समय ले सकता है। जब गति महत्वपूर्ण हो तो Tiny मॉडल चुनें।" },
+      { q: "कौन से ऑडियो फ़ॉर्मेट काम करते हैं?", a: "कोई भी फ़ॉर्मेट जिसे आपका ब्राउज़र डीकोड कर सकता है (WAV, MP3, M4A, WebM, Ogg, ब्राउज़र पर निर्भर करता है)। यदि डीकोडिंग विफल होती है, तो एक त्रुटि दिखाई जाती है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر نموذجًا (Tiny سريع، Base أفضل) ولغة الصوت.",
+      "اختر ملفًا صوتيًا، أو سجّل من الميكروفون.",
+      "اضغط على نسخ. في أول تشغيل يتم تنزيل النموذج.",
+    ],
+    notes: [
+      "يعمل النسخ على تشغيل نموذج Whisper على الجهاز باستخدام Transformers.js. لا يتم إرسال الصوت الخاص بك إلى خادم أبدًا؛ يتم تنزيل ملفات النموذج فقط. يتم تحويل الصوت إلى 16 kHz أحادي في المتصفح قبل أن يصل إلى النموذج. تختلف الدقة كثيرًا حسب جودة التسجيل والمتحدثين والمصطلحات — تعامل مع الناتج كمسودة تحتاج إلى مراجعة بشرية لأي شيء مهم.",
+    ],
+    faq: [
+      { q: "لماذا الصوت الطويل بطيء؟", a: "يعمل الاستدلال على وحدة المعالجة المركزية لجهازك. حسب الجهاز، قد تستغرق بضع دقائق من الصوت وقتًا أطول من الوقت الفعلي. اختر نموذج Tiny عندما تهم السرعة." },
+      { q: "ما تنسيقات الصوت التي تعمل؟", a: "أي تنسيق يمكن لمتصفحك فك ترميزه (WAV وMP3 وM4A وWebM وOgg، حسب المتصفح). إذا فشل فك الترميز، يظهر خطأ." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih model (Tiny cepat, Base lebih baik) dan bahasa audio.",
+      "Pilih file audio, atau rekam dari mikrofon.",
+      "Tekan Transkripsi. Pada penggunaan pertama, model akan diunduh.",
+    ],
+    notes: [
+      "Transkripsi menjalankan model Whisper di perangkat dengan Transformers.js. Audio Anda tidak pernah dikirim ke server; hanya file model yang diunduh. Audio dikonversi menjadi mono 16 kHz di browser sebelum mencapai model. Akurasi sangat bervariasi tergantung kualitas rekaman, pembicara, dan jargon — anggap hasilnya sebagai draf yang perlu ditinjau manusia untuk hal penting apa pun.",
+    ],
+    faq: [
+      { q: "Mengapa audio panjang lambat?", a: "Inferensi berjalan di CPU perangkat Anda. Tergantung perangkatnya, audio beberapa menit bisa memakan waktu lebih lama dari waktu nyata. Pilih model Tiny saat kecepatan penting." },
+      { q: "Format audio apa saja yang didukung?", a: "Format apa pun yang dapat didekode browser Anda (WAV, MP3, M4A, WebM, Ogg, tergantung browser). Jika dekode gagal, kesalahan akan ditampilkan." },
+    ],
+  },
+} as const;
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <AiTranscriptionTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

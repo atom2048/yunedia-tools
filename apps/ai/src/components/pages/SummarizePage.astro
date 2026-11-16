@@ -1,0 +1,308 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SummarizeTool from "../Summarize";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("summarize")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+type PageContent = {
+  howto: string[];
+  notes: string[];
+  faq: { q: string; a: string }[];
+};
+const CONTENT: Record<string, PageContent> = {
+  en: {
+    howto: [
+      "Paste a longer text.",
+      "Choose how many sentences to keep, or a percentage.",
+      "Press Summarize: the key sentences are extracted in their original order.",
+    ],
+    notes: [
+      "This is an extractive summarizer, not generative AI rewriting. Each sentence is scored by how many of the text's frequently repeated important words it contains, with a small bonus for early sentences. Selected sentences are copied verbatim, and character counts before and after are shown. Everything runs in your browser; your text is never sent anywhere.",
+    ],
+    faq: [
+      {
+        q: "How is this different from an AI summary?",
+        a: "Generative AI writes new sentences: fluent, but it can mix in content that is not in the source. Extractive selection only returns original sentences, so it can never invent facts — but it also cannot paraphrase or merge ideas. Use extractive when fidelity matters, generative when readability matters.",
+      },
+      {
+        q: "Does it work for Japanese?",
+        a: "Yes. Japanese has no word spaces, so frequencies are counted over character bigrams — a simpler method than the word-based English path, so treat Japanese results as approximate.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "長めのテキストを貼り付ける。",
+      "残す文の数、または割合を選ぶ。",
+      "「要約する」を押すと、重要文が元の順序のまま抜き出される。",
+    ],
+    notes: [
+      "これは抽出型の要約で、生成AIによる書き換えではない。各文は「テキスト全体で繰り返し出る重要語をどれだけ含むか」で採点され、冒頭の文に小さなボーナスが付く。選ばれた文は原文そのままで、圧縮前後の文字数も表示する。すべての処理はブラウザ内で行われ、テキストは送信されない。",
+    ],
+    faq: [
+      {
+        q: "AI要約と何が違う？",
+        a: "生成AIは新しい文を作るため、流暢だが原文にない内容を混ぜることがある。抽出型は元の文しか出さない代わりに、言い換えや統合はできない。正確さが要る場面では抽出型、読みやすい要約が欲しい場面では生成型が向く。",
+      },
+      {
+        q: "日本語でも使える？",
+        a: "使える。日本語は単語区切りがないため、文字バイグラムで頻度を数える簡易方式を取っている。英語の単語ベースより粗いので、結果は目安として見ること。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pega un texto más largo.",
+      "Elige cuántas oraciones conservar, o un porcentaje.",
+      "Pulsa Resumir: las oraciones clave se extraen en su orden original.",
+    ],
+    notes: [
+      "Este es un resumidor extractivo, no una reescritura con IA generativa. Cada oración se puntúa según cuántas de las palabras importantes repetidas con frecuencia en el texto contiene, con una pequeña bonificación para las primeras oraciones. Las oraciones seleccionadas se copian textualmente, y se muestran los recuentos de caracteres antes y después. Todo se ejecuta en tu navegador; tu texto nunca se envía a ningún sitio.",
+    ],
+    faq: [
+      {
+        q: "¿En qué se diferencia de un resumen con IA?",
+        a: "La IA generativa escribe oraciones nuevas: es fluida, pero puede mezclar contenido que no está en la fuente. La selección extractiva solo devuelve oraciones originales, por lo que nunca puede inventar datos, pero tampoco puede parafrasear ni fusionar ideas. Usa la extractiva cuando importa la fidelidad y la generativa cuando importa la legibilidad.",
+      },
+      {
+        q: "¿Funciona para el japonés?",
+        a: "Sí. El japonés no tiene espacios entre palabras, por lo que las frecuencias se cuentan sobre bigramas de caracteres, un método más simple que la ruta en inglés basada en palabras, así que trata los resultados en japonés como aproximados.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Collez un texte plus long.",
+      "Choisissez le nombre de phrases à conserver, ou un pourcentage.",
+      "Appuyez sur Résumer : les phrases clés sont extraites dans leur ordre d'origine.",
+    ],
+    notes: [
+      "Il s'agit d'un résumeur extractif, et non d'une réécriture par IA générative. Chaque phrase est notée selon le nombre de mots importants fréquemment répétés dans le texte qu'elle contient, avec un petit bonus pour les premières phrases. Les phrases sélectionnées sont copiées mot pour mot, et le nombre de caractères avant et après est affiché. Tout s'exécute dans votre navigateur ; votre texte n'est jamais envoyé nulle part.",
+    ],
+    faq: [
+      {
+        q: "En quoi est-ce différent d'un résumé par IA ?",
+        a: "L'IA générative écrit de nouvelles phrases : c'est fluide, mais elle peut mélanger du contenu qui ne figure pas dans la source. La sélection extractive ne renvoie que des phrases originales, elle ne peut donc jamais inventer de faits — mais elle ne peut pas non plus paraphraser ni fusionner des idées. Utilisez l'extractif lorsque la fidélité compte, le génératif lorsque la lisibilité compte.",
+      },
+      {
+        q: "Est-ce que cela fonctionne pour le japonais ?",
+        a: "Oui. Le japonais n'a pas d'espaces entre les mots, donc les fréquences sont comptées sur des bigrammes de caractères — une méthode plus simple que la voie anglaise basée sur les mots, donc considérez les résultats en japonais comme approximatifs.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Fügen Sie einen längeren Text ein.",
+      "Wählen Sie, wie viele Sätze behalten werden sollen, oder einen Prozentsatz.",
+      "Drücken Sie auf Zusammenfassen: Die Schlüsselsätze werden in ihrer ursprünglichen Reihenfolge extrahiert.",
+    ],
+    notes: [
+      "Dies ist ein extraktiver Zusammenfasser, keine Umschreibung durch generative KI. Jeder Satz wird danach bewertet, wie viele der häufig wiederholten wichtigen Wörter des Textes er enthält, mit einem kleinen Bonus für frühe Sätze. Ausgewählte Sätze werden wörtlich übernommen, und die Zeichenanzahl vor und nach wird angezeigt. Alles läuft in Ihrem Browser; Ihr Text wird nirgendwohin gesendet.",
+    ],
+    faq: [
+      {
+        q: "Wie unterscheidet sich das von einer KI-Zusammenfassung?",
+        a: "Generative KI schreibt neue Sätze: flüssig, aber sie kann Inhalte einmischen, die nicht in der Quelle stehen. Die extraktive Auswahl gibt nur Originalsätze zurück, kann also niemals Fakten erfinden — aber sie kann auch nicht umformulieren oder Ideen zusammenführen. Verwenden Sie extraktiv, wenn Genauigkeit zählt, und generativ, wenn Lesbarkeit zählt.",
+      },
+      {
+        q: "Funktioniert es für Japanisch?",
+        a: "Ja. Japanisch hat keine Wortzwischenräume, daher werden Häufigkeiten über Zeichen-Bigramme gezählt — eine einfachere Methode als der wortbasierte englische Weg, also betrachten Sie japanische Ergebnisse als Näherung.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Cole um texto mais longo.",
+      "Escolha quantas frases manter, ou uma porcentagem.",
+      "Pressione Resumir: as frases-chave são extraídas em sua ordem original.",
+    ],
+    notes: [
+      "Este é um resumidor extrativo, não uma reescrita por IA generativa. Cada frase é pontuada pela quantidade de palavras importantes frequentemente repetidas no texto que ela contém, com um pequeno bônus para as primeiras frases. As frases selecionadas são copiadas literalmente, e as contagens de caracteres antes e depois são mostradas. Tudo roda no seu navegador; seu texto nunca é enviado para lugar nenhum.",
+    ],
+    faq: [
+      {
+        q: "Como isso difere de um resumo de IA?",
+        a: "A IA generativa escreve novas frases: é fluente, mas pode misturar conteúdo que não está na fonte. A seleção extrativa retorna apenas frases originais, portanto nunca pode inventar fatos — mas também não pode parafrasear ou fundir ideias. Use o extrativo quando a fidelidade importa e o generativo quando a legibilidade importa.",
+      },
+      {
+        q: "Funciona para japonês?",
+        a: "Sim. O japonês não tem espaços entre palavras, então as frequências são contadas em bigramas de caracteres — um método mais simples que o caminho em inglês baseado em palavras, portanto trate os resultados em japonês como aproximados.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "긴 텍스트를 붙여넣으세요.",
+      "유지할 문장 수 또는 비율을 선택하세요.",
+      "요약하기를 누르면 핵심 문장이 원래 순서대로 추출됩니다.",
+    ],
+    notes: [
+      "이것은 생성형 AI의 재작성이 아닌 추출형 요약기입니다. 각 문장은 텍스트에서 자주 반복되는 중요 단어를 얼마나 포함하고 있는지로 점수가 매겨지며, 앞부분 문장에는 작은 보너스가 부여됩니다. 선택된 문장은 원문 그대로 복사되며, 압축 전후의 문자 수도 표시됩니다. 모든 처리는 브라우저에서 이루어지며, 텍스트는 어디에도 전송되지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "AI 요약과 무엇이 다른가요?",
+        a: "생성형 AI는 새로운 문장을 작성합니다. 유창하지만 원문에 없는 내용을 섞을 수 있습니다. 추출형 선택은 원문 문장만 반환하므로 사실을 지어낼 수 없지만, 바꿔 말하거나 아이디어를 합칠 수도 없습니다. 정확성이 중요할 때는 추출형을, 가독성이 중요할 때는 생성형을 사용하세요.",
+      },
+      {
+        q: "일본어에서도 사용할 수 있나요?",
+        a: "네. 일본어는 단어 사이의 공백이 없으므로 문자 바이그램으로 빈도를 세는 간이 방식을 사용합니다. 단어 기반의 영어 방식보다 거칠기 때문에 일본어 결과는 대략적인 것으로 보세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "粘贴较长的文本。",
+      "选择要保留的句子数量，或百分比。",
+      "按“生成摘要”：关键句子将按原始顺序被抽取出来。",
+    ],
+    notes: [
+      "这是一个抽取式摘要工具，而不是生成式 AI 改写。每个句子都会根据它包含多少个在全文中频繁重复的重要词语来打分，并为靠前的句子给予少量加分。选中的句子是原样复制的原文，并会显示压缩前后的字符数。所有处理都在您的浏览器中进行；您的文本不会被发送到任何地方。",
+    ],
+    faq: [
+      {
+        q: "这与 AI 摘要有什么不同？",
+        a: "生成式 AI 会编写新句子：流畅，但可能混入原文中没有的内容。抽取式选择只返回原文句子，因此永远不会编造事实——但它也无法改述或合并想法。当准确性重要时使用抽取式，当可读性重要时使用生成式。",
+      },
+      {
+        q: "适用于日语吗？",
+        a: "适用。日语没有单词空格，因此频率是按字符二元组统计的——这是一种比基于单词的英语方法更简单的方法，因此请将日语结果视为近似值。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "貼上較長的文字。",
+      "選擇要保留的句子數量，或百分比。",
+      "按「產生摘要」：關鍵句子將按原始順序被擷取出來。",
+    ],
+    notes: [
+      "這是一個擷取式摘要工具，而不是生成式 AI 改寫。每個句子都會根據它包含多少個在全文中頻繁重複的重要詞語來評分，並為靠前的句子給予少量加分。選取的句子是原樣複製的原文，並會顯示壓縮前後的字元數。所有處理都在您的瀏覽器中進行；您的文字不會被傳送到任何地方。",
+    ],
+    faq: [
+      {
+        q: "這與 AI 摘要有什麼不同？",
+        a: "生成式 AI 會編寫新句子：流暢，但可能混入原文中沒有的內容。擷取式選擇只返回原文句子，因此永遠不會編造事實——但它也無法改述或合併想法。當準確性重要時使用擷取式，當可讀性重要時使用生成式。",
+      },
+      {
+        q: "適用於日語嗎？",
+        a: "適用。日語沒有單詞空格，因此頻率是按字元二元組統計的——這是一種比基於單詞的英語方法更簡單的方法，因此請將日語結果視為近似值。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "कोई लंबा पाठ चिपकाएँ।",
+      "चुनें कि कितने वाक्य रखने हैं, या कोई प्रतिशत चुनें।",
+      "सारांश बनाएँ दबाएँ: मुख्य वाक्य उनके मूल क्रम में निकाले जाते हैं।",
+    ],
+    notes: [
+      "यह एक निष्कर्षण-आधारित सारांशक है, जनरेटिव AI द्वारा दोबारा लिखना नहीं। प्रत्येक वाक्य को इस आधार पर अंक दिए जाते हैं कि उसमें पाठ के अक्सर दोहराए जाने वाले महत्वपूर्ण शब्दों में से कितने हैं, और शुरुआती वाक्यों को छोटा बोनस मिलता है। चुने गए वाक्य शब्दशः कॉपी किए जाते हैं, और पहले व बाद के वर्णों की संख्या दिखाई जाती है। सब कुछ आपके ब्राउज़र में चलता है; आपका पाठ कहीं नहीं भेजा जाता।",
+    ],
+    faq: [
+      {
+        q: "यह AI सारांश से कैसे अलग है?",
+        a: "जनरेटिव AI नए वाक्य लिखता है: प्रवाहपूर्ण, लेकिन वह ऐसा कंटेंट मिला सकता है जो स्रोत में नहीं है। निष्कर्षण चयन केवल मूल वाक्य लौटाता है, इसलिए वह कभी तथ्य नहीं गढ़ सकता — लेकिन वह भावार्थ भी नहीं कर सकता या विचारों को मिला भी नहीं सकता। जब सटीकता मायने रखती है तो निष्कर्षण का, और जब पठनीयता मायने रखती है तो जनरेटिव का उपयोग करें।",
+      },
+      {
+        q: "क्या यह जापानी के लिए काम करता है?",
+        a: "हाँ। जापानी में शब्दों के बीच स्थान नहीं होते, इसलिए आवृत्तियाँ वर्ण बाइग्राम पर गिनी जाती हैं — शब्द-आधारित अंग्रेज़ी पद्धति की तुलना में एक सरल विधि, इसलिए जापानी परिणामों को अनुमानित मानें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "الصق نصًا أطول.",
+      "اختر عدد الجمل التي تريد الاحتفاظ بها، أو نسبة مئوية.",
+      "اضغط على لخّص: يتم استخراج الجمل الرئيسية بترتيبها الأصلي.",
+    ],
+    notes: [
+      "هذا ملخّص استخراجي، وليس إعادة صياغة بواسطة الذكاء الاصطناعي التوليدي. تُقيَّم كل جملة وفقًا لعدد الكلمات المهمة المتكررة كثيرًا في النص التي تحتوي عليها، مع مكافأة صغيرة للجمل الأولى. تُنسخ الجمل المختارة حرفيًا، ويُعرض عدد الأحرف قبل وبعد. يعمل كل شيء في متصفحك؛ لا يُرسل نصك إلى أي مكان.",
+    ],
+    faq: [
+      {
+        q: "كيف يختلف هذا عن ملخص الذكاء الاصطناعي؟",
+        a: "يكتب الذكاء الاصطناعي التوليدي جملًا جديدة: سلسة، لكنه قد يخلط محتوى غير موجود في المصدر. الاختيار الاستخراجي يعيد الجمل الأصلية فقط، لذا لا يمكنه أبدًا اختلاق الحقائق — لكنه أيضًا لا يستطيع إعادة الصياغة أو دمج الأفكار. استخدم الاستخراجي عندما تهم الدقة، والتوليدي عندما تهم سهولة القراءة.",
+      },
+      {
+        q: "هل يعمل لليابانية؟",
+        a: "نعم. اليابانية ليس فيها مسافات بين الكلمات، لذا تُحسب التكرارات على ثنائيات الأحرف — طريقة أبسط من المسار الإنجليزي القائم على الكلمات، لذا اعتبر نتائج اليابانية تقريبية.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tempel teks yang lebih panjang.",
+      "Pilih berapa banyak kalimat yang akan dipertahankan, atau persentase.",
+      "Tekan Ringkas: kalimat-kalimat kunci diekstrak dalam urutan aslinya.",
+    ],
+    notes: [
+      "Ini adalah peringkas ekstraktif, bukan penulisan ulang oleh AI generatif. Setiap kalimat dinilai berdasarkan berapa banyak kata penting yang sering diulang dalam teks yang dikandungnya, dengan bonus kecil untuk kalimat-kalimat awal. Kalimat yang dipilih disalin persis seperti aslinya, dan jumlah karakter sebelum dan sesudah ditampilkan. Semuanya berjalan di browser Anda; teks Anda tidak pernah dikirim ke mana pun.",
+    ],
+    faq: [
+      {
+        q: "Apa bedanya dengan ringkasan AI?",
+        a: "AI generatif menulis kalimat baru: lancar, tetapi dapat mencampurkan konten yang tidak ada dalam sumber. Pemilihan ekstraktif hanya mengembalikan kalimat asli, sehingga tidak pernah dapat mengarang fakta — tetapi juga tidak dapat memparafrasekan atau menggabungkan ide. Gunakan ekstraktif ketika kesetiaan pada sumber penting, generatif ketika keterbacaan penting.",
+      },
+      {
+        q: "Apakah ini berfungsi untuk bahasa Jepang?",
+        a: "Ya. Bahasa Jepang tidak memiliki spasi antar kata, jadi frekuensi dihitung berdasarkan bigram karakter — metode yang lebih sederhana daripada jalur bahasa Inggris berbasis kata, jadi anggap hasil bahasa Jepang sebagai perkiraan.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SummarizeTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((paragraph) => <p set:html={paragraph} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,294 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ScientificCalculator from "../ScientificCalculator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("scientific-calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Type an expression directly or build it with the function buttons, then press Calculate or Enter. Functions: sin, cos, tan, asin, acos, atan (trigonometry), ln (natural logarithm), log (base-10 logarithm), sqrt (square root), cbrt (cube root), abs (absolute value) and exp (e raised to a power). Constants: pi, e and tau (2π). Operators: + − * / plus ^ (power), % (remainder) and ! (factorial).",
+      "The angle unit for trigonometric functions switches between DEG (degrees) and RAD (radians); DEG is the default. Example: in DEG mode, sin(30) = 0.5.",
+    ],
+    notes: [
+      "Expressions are evaluated by a dedicated parser in your browser; eval is never used and nothing is sent to a server. Factorials accept integers from 0 to 170 only. Undefined operations, such as division by zero or the square root of a negative number, are shown as errors.",
+    ],
+    faq: [
+      {
+        q: "What is the difference between log and ln?",
+        a: "log is the base-10 logarithm (log(1000) = 3); ln is the natural logarithm, base e.",
+      },
+      {
+        q: "Should I use DEG or RAD?",
+        a: "Use DEG when you think of angles in degrees (30°), and RAD when you work in radians. DEG is the default.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "式を直接入力するか、関数ボタンを押して式を組み立て、「計算する」または Enter で評価します。使える関数は sin, cos, tan, asin, acos, atan（三角関数）、ln（自然対数）、log（常用対数、底10）、sqrt（平方根）、cbrt（立方根）、abs（絶対値）、exp（eの累乗）です。定数は pi（円周率）、e（ネイピア数）、tau（2π）です。演算子は + − * / に加えて ^（累乗）、%（剰余）、!（階乗）が使えます。",
+      "三角関数の角度単位は DEG（度）と RAD（ラジアン）を切り替えられます。初期値は DEG です。例：DEG で sin(30) = 0.5 になります。",
+    ],
+    notes: [
+      "式の評価はブラウザ内の専用パーサーで行い、eval は使いません。入力がサーバーへ送信されることはありません。階乗は0以上170以下の整数のみ計算できます。0で割る、負の数の平方根など、定義できない計算はエラーとして表示されます。",
+    ],
+    faq: [
+      {
+        q: "logとlnの違いは何ですか？",
+        a: "logは底が10の常用対数（log(1000) = 3）、lnは底がeの自然対数です。",
+      },
+      {
+        q: "DEGとRADはどちらを使うべきですか？",
+        a: "角度を「30°」のように度で考える場合はDEG、弧度法で考える場合はRADを選んでください。初期値はDEGです。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Escribe una expresión directamente o créala con los botones de funciones y luego pulsa Calcular o Enter. Funciones: sin, cos, tan, asin, acos, atan (trigonometría), ln (logaritmo natural), log (logaritmo en base 10), sqrt (raíz cuadrada), cbrt (raíz cúbica), abs (valor absoluto) y exp (e elevado a una potencia). Constantes: pi, e y tau (2π). Operadores: + − * / más ^ (potencia), % (resto) y ! (factorial).",
+      "La unidad de ángulo para las funciones trigonométricas alterna entre DEG (grados) y RAD (radianes); DEG es el valor predeterminado. Ejemplo: en modo DEG, sin(30) = 0,5.",
+    ],
+    notes: [
+      "Las expresiones las evalúa un analizador dedicado en tu navegador; nunca se usa eval y nada se envía a un servidor. Los factoriales aceptan solo enteros de 0 a 170. Las operaciones no definidas, como la división entre cero o la raíz cuadrada de un número negativo, se muestran como errores.",
+    ],
+    faq: [
+      {
+        q: "¿Cuál es la diferencia entre log y ln?",
+        a: "log es el logaritmo en base 10 (log(1000) = 3); ln es el logaritmo natural, en base e.",
+      },
+      {
+        q: "¿Debo usar DEG o RAD?",
+        a: "Usa DEG cuando pienses en ángulos en grados (30°) y RAD cuando trabajes en radianes. DEG es el predeterminado.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez une expression directement ou composez-la avec les boutons de fonctions, puis appuyez sur Calculer ou Entrée. Fonctions : sin, cos, tan, asin, acos, atan (trigonométrie), ln (logarithme népérien), log (logarithme décimal, base 10), sqrt (racine carrée), cbrt (racine cubique), abs (valeur absolue) et exp (e élevé à une puissance). Constantes : pi, e et tau (2π). Opérateurs : + − * / plus ^ (puissance), % (reste) et ! (factorielle).",
+      "L'unité d'angle des fonctions trigonométriques bascule entre DEG (degrés) et RAD (radians) ; DEG est la valeur par défaut. Exemple : en mode DEG, sin(30) = 0,5.",
+    ],
+    notes: [
+      "Les expressions sont évaluées par un analyseur dédié dans votre navigateur ; eval n'est jamais utilisé et rien n'est envoyé à un serveur. Les factorielles acceptent uniquement les entiers de 0 à 170. Les opérations indéfinies, comme la division par zéro ou la racine carrée d'un nombre négatif, s'affichent comme des erreurs.",
+    ],
+    faq: [
+      {
+        q: "Quelle est la différence entre log et ln ?",
+        a: "log est le logarithme en base 10 (log(1000) = 3) ; ln est le logarithme népérien, en base e.",
+      },
+      {
+        q: "Dois-je utiliser DEG ou RAD ?",
+        a: "Utilisez DEG lorsque vous pensez les angles en degrés (30°), et RAD lorsque vous travaillez en radians. DEG est la valeur par défaut.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie einen Ausdruck direkt ein oder stellen Sie ihn mit den Funktionstasten zusammen und drücken Sie dann Berechnen oder Enter. Funktionen: sin, cos, tan, asin, acos, atan (Trigonometrie), ln (natürlicher Logarithmus), log (Zehnerlogarithmus, Basis 10), sqrt (Quadratwurzel), cbrt (Kubikwurzel), abs (Betrag) und exp (e hoch eine Potenz). Konstanten: pi, e und tau (2π). Operatoren: + − * / sowie ^ (Potenz), % (Rest) und ! (Fakultät).",
+      "Die Winkeleinheit für trigonometrische Funktionen wechselt zwischen DEG (Grad) und RAD (Radiant); DEG ist die Standardeinstellung. Beispiel: Im DEG-Modus ist sin(30) = 0,5.",
+    ],
+    notes: [
+      "Ausdrücke werden von einem eigenen Parser in Ihrem Browser ausgewertet; eval wird nie verwendet und nichts wird an einen Server gesendet. Fakultäten akzeptieren nur ganze Zahlen von 0 bis 170. Nicht definierte Operationen, wie die Division durch null oder die Quadratwurzel einer negativen Zahl, werden als Fehler angezeigt.",
+    ],
+    faq: [
+      {
+        q: "Was ist der Unterschied zwischen log und ln?",
+        a: "log ist der Logarithmus zur Basis 10 (log(1000) = 3); ln ist der natürliche Logarithmus zur Basis e.",
+      },
+      {
+        q: "Soll ich DEG oder RAD verwenden?",
+        a: "Verwenden Sie DEG, wenn Sie Winkel in Grad denken (30°), und RAD, wenn Sie im Bogenmaß arbeiten. DEG ist die Standardeinstellung.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Digite uma expressão diretamente ou monte-a com os botões de funções e pressione Calcular ou Enter. Funções: sin, cos, tan, asin, acos, atan (trigonometria), ln (logaritmo natural), log (logaritmo de base 10), sqrt (raiz quadrada), cbrt (raiz cúbica), abs (valor absoluto) e exp (e elevado a uma potência). Constantes: pi, e e tau (2π). Operadores: + − * / além de ^ (potência), % (resto) e ! (fatorial).",
+      "A unidade de ângulo das funções trigonométricas alterna entre DEG (graus) e RAD (radianos); DEG é o padrão. Exemplo: no modo DEG, sin(30) = 0,5.",
+    ],
+    notes: [
+      "As expressões são avaliadas por um analisador dedicado no seu navegador; eval nunca é usado e nada é enviado a um servidor. Fatoriais aceitam apenas inteiros de 0 a 170. Operações indefinidas, como divisão por zero ou raiz quadrada de um número negativo, são exibidas como erros.",
+    ],
+    faq: [
+      {
+        q: "Qual é a diferença entre log e ln?",
+        a: "log é o logaritmo de base 10 (log(1000) = 3); ln é o logaritmo natural, de base e.",
+      },
+      {
+        q: "Devo usar DEG ou RAD?",
+        a: "Use DEG quando pensar em ângulos em graus (30°) e RAD quando trabalhar em radianos. DEG é o padrão.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "식을 직접 입력하거나 함수 버튼으로 식을 만든 뒤 '계산' 또는 Enter를 누르세요. 사용할 수 있는 함수: sin, cos, tan, asin, acos, atan (삼각함수), ln (자연로그), log (상용로그, 밑 10), sqrt (제곱근), cbrt (세제곱근), abs (절댓값), exp (e의 거듭제곱). 상수: pi (원주율), e (자연상수), tau (2π). 연산자: + − * / 외에 ^ (거듭제곱), % (나머지), ! (팩토리얼).",
+      "삼각함수의 각도 단위는 DEG (도)와 RAD (라디안)를 전환할 수 있습니다. 기본값은 DEG입니다. 예: DEG에서 sin(30) = 0.5가 됩니다.",
+    ],
+    notes: [
+      "식의 평가는 브라우저 내 전용 파서로 수행하며 eval은 사용하지 않습니다. 입력이 서버로 전송되지 않습니다. 팩토리얼은 0 이상 170 이하의 정수만 계산할 수 있습니다. 0으로 나누기, 음수의 제곱근 등 정의할 수 없는 계산은 오류로 표시됩니다.",
+    ],
+    faq: [
+      {
+        q: "log와 ln의 차이는 무엇인가요?",
+        a: "log는 밑이 10인 상용로그 (log(1000) = 3)이고, ln은 밑이 e인 자연로그입니다.",
+      },
+      {
+        q: "DEG와 RAD 중 어느 것을 써야 하나요?",
+        a: "각도를 '30°'처럼 도로 생각할 때는 DEG, 호도법으로 생각할 때는 RAD를 선택하세요. 기본값은 DEG입니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "直接输入表达式，或用函数按钮组建表达式，然后按“计算”或 Enter 求值。可用函数：sin、cos、tan、asin、acos、atan (三角函数)，ln (自然对数)，log (常用对数，底数 10)，sqrt (平方根)，cbrt (立方根)，abs (绝对值)，exp (e 的幂)。常数：pi (圆周率)、e (自然常数)、tau (2π)。运算符：+ − * / 以及 ^ (幂)、% (余数) 和 ! (阶乘)。",
+      "三角函数的角度单位可在 DEG (度) 和 RAD (弧度) 之间切换；默认为 DEG。示例：在 DEG 模式下，sin(30) = 0.5。",
+    ],
+    notes: [
+      "表达式由浏览器中的专用解析器求值；从不使用 eval，也不会将任何内容发送到服务器。阶乘仅接受 0 到 170 的整数。除以零、负数的平方根等未定义的运算会显示为错误。",
+    ],
+    faq: [
+      {
+        q: "log 和 ln 有什么区别？",
+        a: "log 是以 10 为底的常用对数 (log(1000) = 3)；ln 是以 e 为底的自然对数。",
+      },
+      {
+        q: "应该用 DEG 还是 RAD？",
+        a: "当你以度 (30°) 思考角度时用 DEG，以弧度思考时用 RAD。默认为 DEG。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "直接輸入運算式，或用函數按鈕組建運算式，然後按「計算」或 Enter 求值。可用函數：sin、cos、tan、asin、acos、atan (三角函數)，ln (自然對數)，log (常用對數，底數 10)，sqrt (平方根)，cbrt (立方根)，abs (絕對值)，exp (e 的冪)。常數：pi (圓周率)、e (自然常數)、tau (2π)。運算子：+ − * / 以及 ^ (冪)、% (餘數) 和 ! (階乘)。",
+      "三角函數的角度單位可在 DEG (度) 和 RAD (弧度) 之間切換；預設為 DEG。示例：在 DEG 模式下，sin(30) = 0.5。",
+    ],
+    notes: [
+      "運算式由瀏覽器中的專用解析器求值；從不使用 eval，也不會將任何內容傳送到伺服器。階乘僅接受 0 到 170 的整數。除以零、負數的平方根等未定義的運算會顯示為錯誤。",
+    ],
+    faq: [
+      {
+        q: "log 和 ln 有什麼區別？",
+        a: "log 是以 10 為底的常用對數 (log(1000) = 3)；ln 是以 e 為底的自然對數。",
+      },
+      {
+        q: "應該用 DEG 還是 RAD？",
+        a: "當你以度 (30°) 思考角度時用 DEG，以弧度思考時用 RAD。預設為 DEG。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "व्यंजक सीधे टाइप करें या फलन बटनों से बनाएँ, फिर गणना करें या Enter दबाएँ। फलन: sin, cos, tan, asin, acos, atan (त्रिकोणमिति), ln (प्राकृतिक लघुगणक), log (आधार-10 लघुगणक), sqrt (वर्गमूल), cbrt (घनमूल), abs (निरपेक्ष मान) और exp (e की घात)। स्थिरांक: pi, e और tau (2π)। ऑपरेटर: + − * / के साथ ^ (घात), % (शेषफल) और ! (क्रमगुणित)।",
+      "त्रिकोणमितीय फलनों के लिए कोण इकाई DEG (डिग्री) और RAD (रेडियन) के बीच बदली जा सकती है; DEG डिफ़ॉल्ट है। उदाहरण: DEG मोड में, sin(30) = 0.5 होता है।",
+    ],
+    notes: [
+      "व्यंजकों का मूल्यांकन आपके ब्राउज़र में एक समर्पित पार्सर द्वारा किया जाता है; eval का कभी उपयोग नहीं होता और कुछ भी किसी सर्वर पर नहीं भेजा जाता। क्रमगुणित केवल 0 से 170 तक के पूर्णांक स्वीकार करते हैं। अपरिभाषित संक्रियाएँ, जैसे शून्य से भाग या ऋणात्मक संख्या का वर्गमूल, त्रुटियों के रूप में दिखाई जाती हैं।",
+    ],
+    faq: [
+      {
+        q: "log और ln में क्या अंतर है?",
+        a: "log आधार-10 लघुगणक है (log(1000) = 3); ln प्राकृतिक लघुगणक है, आधार e।",
+      },
+      {
+        q: "मुझे DEG उपयोग करना चाहिए या RAD?",
+        a: "जब आप कोणों को डिग्री (30°) में सोचते हैं तो DEG का उपयोग करें, और जब रेडियन में काम करते हैं तो RAD का। DEG डिफ़ॉल्ट है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اكتب تعبيرًا مباشرة أو أنشئه بأزرار الدوال، ثم اضغط «احسب» أو Enter. الدوال: sin وcos وtan وasin وacos وatan (الدوال المثلثية)، وln (اللوغاريتم الطبيعي)، وlog (اللوغاريتم العشري، الأساس 10)، وsqrt (الجذر التربيعي)، وcbrt (الجذر التكعيبي)، وabs (القيمة المطلقة)، وexp (e مرفوعًا إلى قوة). الثوابت: pi وe وtau (2π). المشغّلات: + − * / بالإضافة إلى ^ (القوة) و% (الباقي) و! (المضروب).",
+      "تتبدل وحدة الزاوية للدوال المثلثية بين DEG (الدرجات) وRAD (الراديان)؛ وDEG هي الافتراضية. مثال: في وضع DEG، يكون sin(30) = 0.5.",
+    ],
+    notes: [
+      "تُقيّم التعبيرات بمحلّل مخصص في متصفحك؛ لا يُستخدم eval أبدًا ولا يُرسل أي شيء إلى خادم. تقبل المضروبات الأعداد الصحيحة من 0 إلى 170 فقط. تُعرض العمليات غير المعرّفة، مثل القسمة على صفر أو الجذر التربيعي لعدد سالب، كأخطاء.",
+    ],
+    faq: [
+      {
+        q: "ما الفرق بين log وln؟",
+        a: "log هو اللوغاريتم ذو الأساس 10 (log(1000) = 3)؛ وln هو اللوغاريتم الطبيعي ذو الأساس e.",
+      },
+      {
+        q: "هل أستخدم DEG أم RAD؟",
+        a: "استخدم DEG عندما تفكر في الزوايا بالدرجات (30°)، وRAD عندما تعمل بالراديان. DEG هي الافتراضية.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Ketik ekspresi secara langsung atau buat dengan tombol fungsi, lalu tekan Hitung atau Enter. Fungsi: sin, cos, tan, asin, acos, atan (trigonometri), ln (logaritma natural), log (logaritma basis 10), sqrt (akar kuadrat), cbrt (akar pangkat tiga), abs (nilai mutlak), dan exp (e dipangkatkan). Konstanta: pi, e, dan tau (2π). Operator: + − * / ditambah ^ (pangkat), % (sisa), dan ! (faktorial).",
+      "Satuan sudut untuk fungsi trigonometri dapat beralih antara DEG (derajat) dan RAD (radian); DEG adalah default. Contoh: dalam mode DEG, sin(30) = 0,5.",
+    ],
+    notes: [
+      "Ekspresi dievaluasi oleh parser khusus di browser Anda; eval tidak pernah digunakan dan tidak ada yang dikirim ke server. Faktorial hanya menerima bilangan bulat dari 0 hingga 170. Operasi yang tidak terdefinisi, seperti pembagian dengan nol atau akar kuadrat dari bilangan negatif, ditampilkan sebagai kesalahan.",
+    ],
+    faq: [
+      {
+        q: "Apa perbedaan antara log dan ln?",
+        a: "log adalah logaritma basis 10 (log(1000) = 3); ln adalah logaritma natural, basis e.",
+      },
+      {
+        q: "Haruskah saya menggunakan DEG atau RAD?",
+        a: "Gunakan DEG saat Anda memikirkan sudut dalam derajat (30°), dan RAD saat bekerja dalam radian. DEG adalah default.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ScientificCalculator client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

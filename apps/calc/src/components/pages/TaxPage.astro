@@ -1,0 +1,306 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TaxCalculator from "../TaxCalculator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("tax-calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Enter an amount, choose a tax rate (10%, 8%, or a custom rate), and pick a mode. The formulas are:",
+      "Add tax (net → gross): tax = net × rate ÷ 100, and gross = net + tax. Example: a net price of 1,000 at 10% gives tax of 100 and a gross of 1,100.",
+      "Remove tax (gross → net): net = gross ÷ (1 + rate ÷ 100), and tax = gross − net. Example: a gross of 1,100 at 10% gives a net of 1,000 and tax of 100.",
+    ],
+    notes: [
+      "Amounts are computed with exact decimal arithmetic and rounded half-up to 2 decimal places for display. Official tax rounding rules (for example, Japan's consumption tax is commonly truncated per invoice) can differ by a small amount. This tool is a calculator, not tax advice. All calculations run in your browser.",
+    ],
+    faq: [
+      {
+        q: "When do I use 8% and when 10%?",
+        a: "In Japan the standard consumption tax rate is 10%, and the reduced rate of 8% applies to items such as food and beverages. Which applies depends on what is being purchased.",
+      },
+      {
+        q: "To remove 10% tax, can I just multiply by 0.9?",
+        a: "No. The correct calculation is gross ÷ 1.1. Multiplying by 0.9 is a 10% discount, which gives a different result.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "金額と税率（10%、8%、またはカスタム）を選び、計算モードを選びます。計算式は次の通りです。",
+      "税込を計算（税抜 → 税込）：税額 = 本体価格 × 税率 ÷ 100、税込 = 本体価格 + 税額。例：本体1,000円・税率10%なら税額100円、税込1,100円。",
+      "税抜を計算（税込 → 税抜）：本体価格 = 税込 ÷ (1 + 税率 ÷ 100)、税額 = 税込 − 本体価格。例：税込1,100円・税率10%なら本体1,000円、税額100円。",
+    ],
+    notes: [
+      "金額は10進数の正確な計算を行い、表示時に小数第2位へ四捨五入（半上げ）しています。日本の消費税の端数処理は事業者の方式（切り捨てが標準）により、1円単位で差が出る場合があります。このツールは税務申告の代わりにはなりません。計算はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "8%と10%はどう使い分けますか？",
+        a: "日本の消費税では、標準税率が10%、飲食料品など軽減税率の対象が8%です。対象かどうかは購入内容によって決まります。",
+      },
+      {
+        q: "税込から税抜を出すとき、税込 × 0.9 ではだめですか？",
+        a: "だめです。税率10%の場合、正しくは税込 ÷ 1.1 です。×0.9 は「10%引き」の計算であり、結果が変わります。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce un importe, elige una tasa impositiva (10%, 8% o una tasa personalizada) y selecciona un modo. Las fórmulas son:",
+      "Añadir impuesto (neto → bruto): impuesto = neto × tasa ÷ 100, y bruto = neto + impuesto. Ejemplo: un precio neto de 1.000 al 10% da un impuesto de 100 y un bruto de 1.100.",
+      "Quitar impuesto (bruto → neto): neto = bruto ÷ (1 + tasa ÷ 100), e impuesto = bruto − neto. Ejemplo: un bruto de 1.100 al 10% da un neto de 1.000 y un impuesto de 100.",
+    ],
+    notes: [
+      "Los importes se calculan con aritmética decimal exacta y se redondean al alza en los medios a 2 decimales para su visualización. Las reglas oficiales de redondeo fiscal (por ejemplo, el impuesto al consumo de Japón suele truncarse por factura) pueden diferir en una pequeña cantidad. Esta herramienta es una calculadora, no asesoramiento fiscal. Todos los cálculos se realizan en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿Cuándo uso el 8% y cuándo el 10%?",
+        a: "En Japón, la tasa estándar del impuesto al consumo es del 10%, y la tasa reducida del 8% se aplica a artículos como alimentos y bebidas. Cuál se aplica depende de lo que se compre.",
+      },
+      {
+        q: "Para quitar un impuesto del 10%, ¿puedo multiplicar por 0,9?",
+        a: "No. El cálculo correcto es bruto ÷ 1,1. Multiplicar por 0,9 es un descuento del 10%, que da un resultado diferente.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez un montant, choisissez un taux de taxe (10 %, 8 % ou un taux personnalisé) et sélectionnez un mode. Les formules sont :",
+      "Ajouter la taxe (net → brut) : taxe = net × taux ÷ 100, et brut = net + taxe. Exemple : un prix net de 1 000 à 10 % donne une taxe de 100 et un brut de 1 100.",
+      "Retirer la taxe (brut → net) : net = brut ÷ (1 + taux ÷ 100), et taxe = brut − net. Exemple : un brut de 1 100 à 10 % donne un net de 1 000 et une taxe de 100.",
+    ],
+    notes: [
+      "Les montants sont calculés avec une arithmétique décimale exacte et arrondis au demi supérieur à 2 décimales pour l'affichage. Les règles officielles d'arrondi fiscal (par exemple, la taxe à la consommation japonaise est généralement tronquée par facture) peuvent différer d'un petit montant. Cet outil est une calculatrice, pas un conseil fiscal. Tous les calculs s'effectuent dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Quand utiliser 8 % et quand 10 % ?",
+        a: "Au Japon, le taux standard de la taxe à la consommation est de 10 %, et le taux réduit de 8 % s'applique à des articles comme les aliments et les boissons. Le taux applicable dépend de ce qui est acheté.",
+      },
+      {
+        q: "Pour retirer une taxe de 10 %, puis-je simplement multiplier par 0,9 ?",
+        a: "Non. Le calcul correct est brut ÷ 1,1. Multiplier par 0,9 correspond à une remise de 10 %, ce qui donne un résultat différent.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie einen Betrag ein, wählen Sie einen Steuersatz (10 %, 8 % oder einen benutzerdefinierten Satz) und einen Modus. Die Formeln lauten:",
+      "Steuer hinzufügen (netto → brutto): Steuer = netto × Satz ÷ 100, und brutto = netto + Steuer. Beispiel: Ein Nettopreis von 1.000 bei 10 % ergibt eine Steuer von 100 und ein Brutto von 1.100.",
+      "Steuer entfernen (brutto → netto): netto = brutto ÷ (1 + Satz ÷ 100), und Steuer = brutto − netto. Beispiel: Ein Brutto von 1.100 bei 10 % ergibt ein Netto von 1.000 und eine Steuer von 100.",
+    ],
+    notes: [
+      "Beträge werden mit exakter Dezimalarithmetik berechnet und zur Anzeige kaufmännisch auf 2 Dezimalstellen gerundet. Amtliche Steuerrundungsregeln (zum Beispiel wird die japanische Verbrauchssteuer üblicherweise pro Rechnung abgeschnitten) können um einen kleinen Betrag abweichen. Dieses Tool ist ein Rechner, keine Steuerberatung. Alle Berechnungen laufen in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Wann verwende ich 8 % und wann 10 %?",
+        a: "In Japan beträgt der Standardsatz der Verbrauchssteuer 10 %, und der ermäßigte Satz von 8 % gilt für Artikel wie Lebensmittel und Getränke. Welcher Satz gilt, hängt davon ab, was gekauft wird.",
+      },
+      {
+        q: "Kann ich zum Entfernen von 10 % Steuer einfach mit 0,9 multiplizieren?",
+        a: "Nein. Die korrekte Berechnung ist brutto ÷ 1,1. Mit 0,9 zu multiplizieren ist ein Rabatt von 10 % und ergibt ein anderes Ergebnis.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira um valor, escolha uma alíquota (10%, 8% ou uma alíquota personalizada) e selecione um modo. As fórmulas são:",
+      "Adicionar imposto (líquido → bruto): imposto = líquido × alíquota ÷ 100, e bruto = líquido + imposto. Exemplo: um preço líquido de 1.000 a 10% resulta em imposto de 100 e bruto de 1.100.",
+      "Remover imposto (bruto → líquido): líquido = bruto ÷ (1 + alíquota ÷ 100), e imposto = bruto − líquido. Exemplo: um bruto de 1.100 a 10% resulta em líquido de 1.000 e imposto de 100.",
+    ],
+    notes: [
+      "Os valores são calculados com aritmética decimal exata e arredondados para cima na metade para 2 casas decimais na exibição. As regras oficiais de arredondamento fiscal (por exemplo, o imposto sobre consumo do Japão geralmente é truncado por fatura) podem diferir em um pequeno valor. Esta ferramenta é uma calculadora, não aconselhamento fiscal. Todos os cálculos são feitos no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "Quando uso 8% e quando uso 10%?",
+        a: "No Japão, a alíquota padrão do imposto sobre consumo é 10%, e a alíquota reduzida de 8% se aplica a itens como alimentos e bebidas. Qual se aplica depende do que está sendo comprado.",
+      },
+      {
+        q: "Para remover 10% de imposto, posso simplesmente multiplicar por 0,9?",
+        a: "Não. O cálculo correto é bruto ÷ 1,1. Multiplicar por 0,9 é um desconto de 10%, que dá um resultado diferente.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "금액과 세율 (10%, 8% 또는 직접 입력)을 선택하고 계산 모드를 고르세요. 계산식은 다음과 같습니다.",
+      "세금 포함 계산 (세전 → 세후): 세액 = 본체 가격 × 세율 ÷ 100, 세후 = 본체 가격 + 세액. 예: 본체 1,000·세율 10%이면 세액 100, 세후 1,100입니다.",
+      "세금 제외 계산 (세후 → 세전): 본체 가격 = 세후 ÷ (1 + 세율 ÷ 100), 세액 = 세후 − 본체 가격. 예: 세후 1,100·세율 10%이면 본체 1,000, 세액 100입니다.",
+    ],
+    notes: [
+      "금액은 10진수의 정확한 계산을 하고 표시할 때 소수점 둘째 자리로 반올림 (반올림)합니다. 일본 소비세의 단수 처리는 사업자 방식 (내림이 표준)에 따라 1단위 차이가 날 수 있습니다. 이 도구는 세무 신고를 대신하지 않습니다. 모든 계산은 브라우저에서 이루어집니다.",
+    ],
+    faq: [
+      {
+        q: "8%와 10%는 어떻게 구분해 쓰나요?",
+        a: "일본 소비세에서는 표준 세율이 10%, 음식료품 등 경감세율 대상이 8%입니다. 대상 여부는 구매 내용에 따라 정해집니다.",
+      },
+      {
+        q: "세후에서 세전을 구할 때 세후 × 0.9로는 안 되나요?",
+        a: "안 됩니다. 세율 10%인 경우 올바른 계산은 세후 ÷ 1.1입니다. ×0.9는 '10% 할인' 계산이라 결과가 달라집니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入金额，选择税率 (10%、8% 或自定义)，并选择计算模式。公式如下：",
+      "加税 (不含税 → 含税)：税额 = 本体价格 × 税率 ÷ 100，含税 = 本体价格 + 税额。示例：本体 1,000、税率 10% 时，税额为 100，含税为 1,100。",
+      "去税 (含税 → 不含税)：本体价格 = 含税 ÷ (1 + 税率 ÷ 100)，税额 = 含税 − 本体价格。示例：含税 1,100、税率 10% 时，本体为 1,000，税额为 100。",
+    ],
+    notes: [
+      "金额使用精确的十进制计算，显示时四舍五入 (五入) 到小数点后 2 位。官方的税务舍入规则 (例如日本消费税通常按发票截断) 可能相差少量金额。本工具是计算器，不是税务建议。所有计算都在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "8% 和 10% 分别什么时候用？",
+        a: "在日本，消费税的标准税率为 10%，食品饮料等适用 8% 的减税税率。适用哪种取决于购买的内容。",
+      },
+      {
+        q: "去掉 10% 的税，直接乘以 0.9 可以吗？",
+        a: "不可以。正确的计算是 含税 ÷ 1.1。乘以 0.9 是打 9 折 (10% 折扣)，结果不同。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入金額，選擇稅率 (10%、8% 或自訂)，並選擇計算模式。公式如下：",
+      "加稅 (未稅 → 含稅)：稅額 = 本體價格 × 稅率 ÷ 100，含稅 = 本體價格 + 稅額。示例：本體 1,000、稅率 10% 時，稅額為 100，含稅為 1,100。",
+      "去稅 (含稅 → 未稅)：本體價格 = 含稅 ÷ (1 + 稅率 ÷ 100)，稅額 = 含稅 − 本體價格。示例：含稅 1,100、稅率 10% 時，本體為 1,000，稅額為 100。",
+    ],
+    notes: [
+      "金額使用精確的十進制計算，顯示時四捨五入 (五入) 到小數點後 2 位。官方的稅務捨入規則 (例如日本消費稅通常按發票截斷) 可能相差少量金額。本工具是計算器，不是稅務建議。所有計算都在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "8% 和 10% 分別什麼時候用？",
+        a: "在日本，消費稅的標準稅率為 10%，食品飲料等適用 8% 的減稅稅率。適用哪種取決於購買的內容。",
+      },
+      {
+        q: "去掉 10% 的稅，直接乘以 0.9 可以嗎？",
+        a: "不可以。正確的計算是 含稅 ÷ 1.1。乘以 0.9 是打 9 折 (10% 折扣)，結果不同。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "राशि दर्ज करें, कर दर चुनें (10%, 8%, या कस्टम दर), और एक मोड चुनें। सूत्र हैं:",
+      "कर जोड़ें (शुद्ध → सकल): कर = शुद्ध × दर ÷ 100, और सकल = शुद्ध + कर। उदाहरण: 1,000 का शुद्ध मूल्य 10% पर कर 100 और सकल 1,100 देता है।",
+      "कर हटाएँ (सकल → शुद्ध): शुद्ध = सकल ÷ (1 + दर ÷ 100), और कर = सकल − शुद्ध। उदाहरण: 1,100 का सकल 10% पर शुद्ध 1,000 और कर 100 देता है।",
+    ],
+    notes: [
+      "राशियों की गणना सटीक दशमलव अंकगणित से की जाती है और प्रदर्शन के लिए आधा-ऊपर करके 2 दशमलव स्थानों तक राउंड किया जाता है। आधिकारिक कर राउंडिंग नियम (उदाहरण के लिए, जापान का उपभोग कर आमतौर पर प्रति चालान काटा जाता है) छोटी राशि से भिन्न हो सकते हैं। यह टूल एक कैलकुलेटर है, कर सलाह नहीं। सभी गणनाएँ आपके ब्राउज़र में होती हैं।",
+    ],
+    faq: [
+      {
+        q: "मैं 8% कब उपयोग करूँ और 10% कब?",
+        a: "जापान में उपभोग कर की मानक दर 10% है, और 8% की घटी हुई दर खाद्य और पेय पदार्थों जैसी वस्तुओं पर लागू होती है। कौन-सी लागू होती है यह इस पर निर्भर करता है कि क्या खरीदा जा रहा है।",
+      },
+      {
+        q: "10% कर हटाने के लिए, क्या मैं बस 0.9 से गुणा कर सकता हूँ?",
+        a: "नहीं। सही गणना है सकल ÷ 1.1। 0.9 से गुणा करना 10% की छूट है, जो अलग परिणाम देती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل مبلغًا، واختر معدل ضريبة (10% أو 8% أو معدلًا مخصصًا)، واختر وضعًا. الصيغ هي:",
+      "إضافة الضريبة (الصافي → الإجمالي): الضريبة = الصافي × المعدل ÷ 100، والإجمالي = الصافي + الضريبة. مثال: سعر صافٍ قدره 1,000 بمعدل 10% يعطي ضريبة 100 وإجمالي 1,100.",
+      "إزالة الضريبة (الإجمالي → الصافي): الصافي = الإجمالي ÷ (1 + المعدل ÷ 100)، والضريبة = الإجمالي − الصافي. مثال: إجمالي قدره 1,100 بمعدل 10% يعطي صافيًا 1,000 وضريبة 100.",
+    ],
+    notes: [
+      "تُحسب المبالغ بحساب عشري دقيق وتُقرّب للأعلى عند النصف إلى منزلتين عشريتين للعرض. قد تختلف قواعد التقريب الضريبي الرسمية (فمثلًا تُقتطع ضريبة الاستهلاك في اليابان عادةً لكل فاتورة) بمقدار صغير. هذه الأداة آلة حاسبة وليست نصيحة ضريبية. تتم جميع الحسابات في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "متى أستخدم 8% ومتى أستخدم 10%؟",
+        a: "في اليابان، المعدل القياسي لضريبة الاستهلاك هو 10%، والمعدل المخفّض 8% ينطبق على مواد مثل الأطعمة والمشروبات. أيهما ينطبق يعتمد على ما يتم شراؤه.",
+      },
+      {
+        q: "لإزالة ضريبة 10%، هل يمكنني الضرب في 0.9 فقط؟",
+        a: "لا. الحساب الصحيح هو الإجمالي ÷ 1.1. الضرب في 0.9 هو خصم بنسبة 10%، ويعطي نتيجة مختلفة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan jumlah, pilih tarif pajak (10%, 8%, atau tarif khusus), dan pilih mode. Rumusnya adalah:",
+      "Tambah pajak (bersih → kotor): pajak = bersih × tarif ÷ 100, dan kotor = bersih + pajak. Contoh: harga bersih 1.000 pada 10% menghasilkan pajak 100 dan kotor 1.100.",
+      "Hapus pajak (kotor → bersih): bersih = kotor ÷ (1 + tarif ÷ 100), dan pajak = kotor − bersih. Contoh: kotor 1.100 pada 10% menghasilkan bersih 1.000 dan pajak 100.",
+    ],
+    notes: [
+      "Jumlah dihitung dengan aritmetika desimal yang tepat dan dibulatkan setengah ke atas hingga 2 tempat desimal untuk tampilan. Aturan pembulatan pajak resmi (misalnya, pajak konsumsi Jepang umumnya dipotong per faktur) dapat berbeda dalam jumlah kecil. Alat ini adalah kalkulator, bukan nasihat pajak. Semua perhitungan berjalan di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Kapan saya menggunakan 8% dan kapan 10%?",
+        a: "Di Jepang, tarif standar pajak konsumsi adalah 10%, dan tarif yang dikurangi sebesar 8% berlaku untuk barang seperti makanan dan minuman. Mana yang berlaku tergantung pada apa yang dibeli.",
+      },
+      {
+        q: "Untuk menghapus pajak 10%, bisakah saya mengalikan dengan 0,9 saja?",
+        a: "Tidak. Perhitungan yang benar adalah kotor ÷ 1,1. Mengalikan dengan 0,9 adalah diskon 10%, yang memberikan hasil berbeda.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TaxCalculator client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

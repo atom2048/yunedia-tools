@@ -1,0 +1,306 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ImageClassificationTool from "../ImageClassification";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("image-classification")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<
+  Locale,
+  { howto: string[]; notes: string[]; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "Choose an image file (on a phone you can also take a photo).",
+      "Press Classify. The first run downloads the model.",
+      "The top 5 predictions appear with their scores.",
+    ],
+    notes: [
+      "The model is Xenova/vit-base-patch16-224 (the 1,000 ImageNet-1k classes). Only the first use downloads the model files from Hugging Face; classification itself runs on-device with Transformers.js and your image is never uploaded. Labels are English class names, and scores are the model's confidence, not a guarantee of correctness.",
+    ],
+    faq: [
+      {
+        q: "Why are some labels odd or wrong?",
+        a: "ImageNet classes are very fine-grained (dog breeds, car models, …) and a general model misses on subjects outside its strengths. Treat results as indicative.",
+      },
+      {
+        q: "The download is slow or fails",
+        a: "The model download can take a while. Retry on a good connection. Downloaded files are cached by the browser, so later visits start much faster.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "画像ファイルを選ぶ（スマホでは撮影も選べる）。",
+      "「画像を分類する」を押す。初回はモデルのダウンロードが入る。",
+      "予測トップ5がスコアつきで表示される。",
+    ],
+    notes: [
+      "モデルは Xenova/vit-base-patch16-224（ImageNet-1k の1,000クラス）。初回のみ Hugging Face からモデルファイルをダウンロードし、以降の分類は Transformers.js で端末上に閉じて行われる。画像がアップロードされることは一切ない。ラベルは英語のクラス名で、スコアはモデルの確信度であって正確さの保証ではない。",
+    ],
+    faq: [
+      {
+        q: "変なラベルが出るのはなぜ？",
+        a: "ImageNet のクラスは犬種や車種など細かい分類が多く、汎用モデルは苦手な被写体では外すこともある。あくまで目安として使うこと。",
+      },
+      {
+        q: "ダウンロードが終わらない・失敗する",
+        a: "モデルのダウンロードには時間がかかることがある。通信環境の良い場所で再試行を。ダウンロード済みファイルはブラウザにキャッシュされ、次回からは速くなる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un archivo de imagen (en el teléfono también puedes hacer una foto).",
+      "Pulsa Clasificar. La primera vez se descarga el modelo.",
+      "Aparecen las 5 mejores predicciones con sus puntuaciones.",
+    ],
+    notes: [
+      "El modelo es Xenova/vit-base-patch16-224 (las 1.000 clases de ImageNet-1k). Solo el primer uso descarga los archivos del modelo desde Hugging Face; la clasificación en sí se ejecuta en el dispositivo con Transformers.js y tu imagen nunca se sube. Las etiquetas son nombres de clase en inglés, y las puntuaciones son la confianza del modelo, no una garantía de exactitud.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué algunas etiquetas son raras o incorrectas?",
+        a: "Las clases de ImageNet son muy detalladas (razas de perros, modelos de coches, …) y un modelo general falla con temas fuera de sus puntos fuertes. Toma los resultados como orientativos.",
+      },
+      {
+        q: "La descarga es lenta o falla",
+        a: "La descarga del modelo puede tardar un rato. Inténtalo de nuevo con una buena conexión. Los archivos descargados quedan en la caché del navegador, por lo que las visitas posteriores empiezan mucho más rápido.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez un fichier image (sur un téléphone, vous pouvez aussi prendre une photo).",
+      "Appuyez sur Classifier. La première utilisation télécharge le modèle.",
+      "Les 5 meilleures prédictions s'affichent avec leurs scores.",
+    ],
+    notes: [
+      "Le modèle est Xenova/vit-base-patch16-224 (les 1 000 classes d'ImageNet-1k). Seule la première utilisation télécharge les fichiers du modèle depuis Hugging Face ; la classification elle-même s'exécute sur l'appareil avec Transformers.js et votre image n'est jamais envoyée. Les étiquettes sont des noms de classe en anglais, et les scores correspondent à la confiance du modèle, pas à une garantie d'exactitude.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi certaines étiquettes sont-elles étranges ou fausses ?",
+        a: "Les classes d'ImageNet sont très fines (races de chiens, modèles de voitures, …) et un modèle généraliste se trompe sur les sujets hors de ses points forts. Considérez les résultats comme indicatifs.",
+      },
+      {
+        q: "Le téléchargement est lent ou échoue",
+        a: "Le téléchargement du modèle peut prendre un moment. Réessayez avec une bonne connexion. Les fichiers téléchargés sont mis en cache par le navigateur, donc les visites suivantes démarrent bien plus vite.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wählen Sie eine Bilddatei (auf dem Handy können Sie auch ein Foto aufnehmen).",
+      "Drücken Sie auf „Klassifizieren“. Beim ersten Lauf wird das Modell heruntergeladen.",
+      "Die Top-5-Vorhersagen erscheinen mit ihren Werten.",
+    ],
+    notes: [
+      "Das Modell ist Xenova/vit-base-patch16-224 (die 1.000 ImageNet-1k-Klassen). Nur bei der ersten Nutzung werden die Modelldateien von Hugging Face heruntergeladen; die Klassifizierung selbst läuft mit Transformers.js auf dem Gerät und Ihr Bild wird nie hochgeladen. Die Labels sind englische Klassennamen, und die Werte geben die Sicherheit des Modells an, sind aber keine Garantie für Richtigkeit.",
+    ],
+    faq: [
+      {
+        q: "Warum sind manche Labels seltsam oder falsch?",
+        a: "Die ImageNet-Klassen sind sehr fein unterteilt (Hunderassen, Automodelle, …) und ein allgemeines Modell liegt bei Motiven außerhalb seiner Stärken daneben. Betrachten Sie die Ergebnisse als Anhaltspunkt.",
+      },
+      {
+        q: "Der Download ist langsam oder schlägt fehl",
+        a: "Der Modell-Download kann eine Weile dauern. Versuchen Sie es mit einer guten Verbindung erneut. Heruntergeladene Dateien werden vom Browser zwischengespeichert, sodass spätere Besuche deutlich schneller starten.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um arquivo de imagem (no celular, você também pode tirar uma foto).",
+      "Pressione Classificar. A primeira execução baixa o modelo.",
+      "As 5 principais previsões aparecem com suas pontuações.",
+    ],
+    notes: [
+      "O modelo é o Xenova/vit-base-patch16-224 (as 1.000 classes do ImageNet-1k). Somente o primeiro uso baixa os arquivos do modelo do Hugging Face; a classificação em si é executada no dispositivo com Transformers.js e sua imagem nunca é enviada. Os rótulos são nomes de classe em inglês, e as pontuações são a confiança do modelo, não uma garantia de exatidão.",
+    ],
+    faq: [
+      {
+        q: "Por que alguns rótulos são estranhos ou errados?",
+        a: "As classes do ImageNet são muito detalhadas (raças de cachorro, modelos de carro, …) e um modelo geral erra em assuntos fora de seus pontos fortes. Trate os resultados como indicativos.",
+      },
+      {
+        q: "O download está lento ou falha",
+        a: "O download do modelo pode demorar um pouco. Tente novamente em uma boa conexão. Os arquivos baixados ficam no cache do navegador, então as próximas visitas começam bem mais rápido.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "이미지 파일을 선택하세요(휴대폰에서는 사진을 촬영할 수도 있습니다).",
+      "'이미지 분류하기'를 누르세요. 처음 실행할 때는 모델을 다운로드합니다.",
+      "상위 5개 예측이 점수와 함께 표시됩니다.",
+    ],
+    notes: [
+      "모델은 Xenova/vit-base-patch16-224(ImageNet-1k의 1,000개 클래스)입니다. 처음 사용할 때만 Hugging Face에서 모델 파일을 다운로드하고, 분류 자체는 Transformers.js로 기기에서 수행되며 이미지가 업로드되는 일은 없습니다. 레이블은 영어 클래스 이름이며, 점수는 모델의 확신도일 뿐 정확성을 보장하지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "이상하거나 틀린 레이블이 나오는 이유는?",
+        a: "ImageNet 클래스는 견종이나 차종 등 매우 세분화되어 있고, 범용 모델은 강점이 아닌 피사체에서는 틀릴 수 있습니다. 결과는 참고용으로만 활용하세요.",
+      },
+      {
+        q: "다운로드가 끝나지 않거나 실패해요",
+        a: "모델 다운로드에는 시간이 걸릴 수 있습니다. 연결 상태가 좋은 곳에서 다시 시도하세요. 다운로드된 파일은 브라우저에 캐시되므로 다음부터는 훨씬 빠르게 시작됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择一个图片文件（在手机上也可以拍照）。",
+      "点击“分类图片”。首次运行会下载模型。",
+      "前 5 个预测结果会连同分数一起显示。",
+    ],
+    notes: [
+      "模型为 Xenova/vit-base-patch16-224（ImageNet-1k 的 1,000 个类别）。仅首次使用时会从 Hugging Face 下载模型文件；分类本身使用 Transformers.js 在设备上运行，您的图像绝不会被上传。标签是英文类别名称，分数是模型的置信度，并不保证正确。",
+    ],
+    faq: [
+      {
+        q: "为什么有些标签很奇怪或错误？",
+        a: "ImageNet 的类别非常细致（犬种、车型等），通用模型对不擅长的对象会判断错误。请将结果仅作参考。",
+      },
+      {
+        q: "下载很慢或失败",
+        a: "模型下载可能需要一些时间。请在网络良好的环境下重试。下载的文件会被浏览器缓存，之后访问会快很多。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇一個圖片檔案（在手機上也可以拍照）。",
+      "按下「分類圖片」。首次執行會下載模型。",
+      "前 5 名預測結果會連同分數一起顯示。",
+    ],
+    notes: [
+      "模型為 Xenova/vit-base-patch16-224（ImageNet-1k 的 1,000 個類別）。僅首次使用時會從 Hugging Face 下載模型檔案；分類本身使用 Transformers.js 在裝置上執行，您的影像絕不會被上傳。標籤是英文類別名稱，分數是模型的信心程度，並不保證正確。",
+    ],
+    faq: [
+      {
+        q: "為什麼有些標籤很奇怪或錯誤？",
+        a: "ImageNet 的類別非常細緻（犬種、車型等），通用模型對不擅長的對象會判斷錯誤。請將結果僅作參考。",
+      },
+      {
+        q: "下載很慢或失敗",
+        a: "模型下載可能需要一些時間。請在網路良好的環境下重試。下載的檔案會被瀏覽器快取，之後造訪會快很多。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "एक इमेज फ़ाइल चुनें (फ़ोन पर आप फ़ोटो भी ले सकते हैं)।",
+      "वर्गीकृत करें दबाएँ। पहली बार चलाने पर मॉडल डाउनलोड होता है।",
+      "शीर्ष 5 भविष्यवाणियाँ अपने स्कोर के साथ दिखाई देती हैं।",
+    ],
+    notes: [
+      "मॉडल Xenova/vit-base-patch16-224 है (ImageNet-1k की 1,000 श्रेणियाँ)। केवल पहला उपयोग Hugging Face से मॉडल फ़ाइलें डाउनलोड करता है; वर्गीकरण स्वयं Transformers.js से डिवाइस पर होता है और आपकी इमेज कभी अपलोड नहीं होती। लेबल अंग्रेज़ी श्रेणी नाम हैं, और स्कोर मॉडल का आत्मविश्वास है, शुद्धता की गारंटी नहीं।",
+    ],
+    faq: [
+      {
+        q: "कुछ लेबल अजीब या गलत क्यों होते हैं?",
+        a: "ImageNet श्रेणियाँ बहुत बारीक हैं (कुत्तों की नस्लें, कार मॉडल, …) और एक सामान्य मॉडल अपनी मज़बूतियों से बाहर के विषयों पर चूक जाता है। परिणामों को केवल संकेत के रूप में लें।",
+      },
+      {
+        q: "डाउनलोड धीमा है या विफल हो जाता है",
+        a: "मॉडल डाउनलोड में कुछ समय लग सकता है। अच्छे कनेक्शन पर फिर से कोशिश करें। डाउनलोड की गई फ़ाइलें ब्राउज़र में कैश हो जाती हैं, इसलिए बाद की विज़िट बहुत तेज़ी से शुरू होती हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر ملف صورة (على الهاتف يمكنك أيضًا التقاط صورة).",
+      "اضغط على «تصنيف الصورة». في أول تشغيل يتم تنزيل النموذج.",
+      "تظهر أفضل 5 توقعات مع درجاتها.",
+    ],
+    notes: [
+      "النموذج هو Xenova/vit-base-patch16-224 (فئات ImageNet-1k الألف). الاستخدام الأول فقط هو ما ينزّل ملفات النموذج من Hugging Face؛ أما التصنيف نفسه فيعمل على الجهاز باستخدام Transformers.js ولا تُرفع صورتك أبدًا. التسميات هي أسماء فئات باللغة الإنجليزية، والدرجات هي ثقة النموذج، وليست ضمانًا للصحة.",
+    ],
+    faq: [
+      {
+        q: "لماذا تبدو بعض التسميات غريبة أو خاطئة؟",
+        a: "فئات ImageNet دقيقة جدًا (سلالات الكلاب، طرازات السيارات، …) ونموذج عام قد يخطئ في مواضيع خارج نقاط قوته. تعامل مع النتائج كمؤشر تقريبي.",
+      },
+      {
+        q: "التنزيل بطيء أو يفشل",
+        a: "قد يستغرق تنزيل النموذج بعض الوقت. أعد المحاولة على اتصال جيد. تُحفظ الملفات المنزّلة في ذاكرة التخزين المؤقت للمتصفح، لذا تبدأ الزيارات اللاحقة بسرعة أكبر بكثير.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih file gambar (di ponsel Anda juga dapat mengambil foto).",
+      "Tekan Klasifikasikan gambar. Penggunaan pertama akan mengunduh model.",
+      "5 prediksi teratas muncul beserta skornya.",
+    ],
+    notes: [
+      "Modelnya adalah Xenova/vit-base-patch16-224 (1.000 kelas ImageNet-1k). Hanya penggunaan pertama yang mengunduh file model dari Hugging Face; klasifikasi itu sendiri berjalan di perangkat dengan Transformers.js dan gambar Anda tidak pernah diunggah. Label adalah nama kelas dalam bahasa Inggris, dan skor adalah tingkat keyakinan model, bukan jaminan kebenaran.",
+    ],
+    faq: [
+      {
+        q: "Mengapa beberapa label aneh atau salah?",
+        a: "Kelas ImageNet sangat terperinci (ras anjing, model mobil, …) dan model umum bisa meleset pada subjek di luar keunggulannya. Anggap hasil ini sebagai indikasi saja.",
+      },
+      {
+        q: "Pengunduhan lambat atau gagal",
+        a: "Pengunduhan model bisa memakan waktu. Coba lagi dengan koneksi yang baik. File yang diunduh disimpan dalam cache browser, sehingga kunjungan berikutnya dimulai jauh lebih cepat.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ImageClassificationTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

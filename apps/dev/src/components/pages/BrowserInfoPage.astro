@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import BrowserInfo from "../BrowserInfo.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("browser-info")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Just open the page: the information your browser exposes — user agent, platform, languages, screen size, viewport, time zone and more — is collected into a table. The viewport size updates as you resize the window. Copy all puts the whole table on your clipboard as tab-separated text, ready to paste into a support ticket.",
+    ],
+    notes: [
+      "All values are read on your device and never sent to a server. Some items, such as device memory, are only exposed by certain browsers and show as \"Not available\" otherwise. Modern browsers reduce the user agent string for privacy, so details may not perfectly match your actual setup.",
+    ],
+    faq: [
+      {
+        q: "Does this page identify me?",
+        a: "The page only displays the values locally — nothing is collected or sent. Still, combinations of values like these can be used for fingerprinting, so think before pasting them in public.",
+      },
+      {
+        q: "Viewport vs. screen size?",
+        a: "Screen size is the whole display; the viewport is the area the page is actually rendered in.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "ページを開くだけで、あなたのブラウザが公開している情報（ユーザーエージェント、プラットフォーム、言語、画面サイズ、ビューポート、タイムゾーンなど）が表に表示されます。ビューポートサイズはウィンドウのリサイズに追従します。「すべてコピー」で表全体をタブ区切りテキストとしてコピーでき、サポート対応のやり取りなどにそのまま貼れます。",
+    ],
+    notes: [
+      "値はすべてあなたの端末上で読み取られ、サーバーへ送信されることはありません。一部の項目（デバイスメモリなど）はブラウザによって提供されない場合があり、その場合は「取得不可」と表示されます。ユーザーエージェントはブラウザのプライバシー対策で削減されていることがあり、実際の環境と細部が異なる場合があります。",
+    ],
+    faq: [
+      {
+        q: "この情報で個人が特定されますか？",
+        a: "このページは情報を表示するだけで、収集も送信もしません。ただし、ユーザーエージェントなどの組み合わせは一般にフィンガープリントの材料になり得るため、公開の場に貼る際は注意してください。",
+      },
+      {
+        q: "ビューポートと画面サイズの違いは？",
+        a: "画面サイズはディスプレイ全体、ビューポートはページが表示されている領域（ウィンドウの内側）の大きさです。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Solo abre la página: la información que tu navegador expone —agente de usuario, plataforma, idiomas, tamaño de pantalla, ventana gráfica, zona horaria y más— se recopila en una tabla. El tamaño de la ventana gráfica se actualiza al cambiar el tamaño de la ventana. Copiar todo pone toda la tabla en tu portapapeles como texto separado por tabulaciones, listo para pegarlo en un ticket de soporte.",
+    ],
+    notes: [
+      "Todos los valores se leen en tu dispositivo y nunca se envían a un servidor. Algunos elementos, como la memoria del dispositivo, solo los exponen ciertos navegadores y en caso contrario se muestran como «No disponible». Los navegadores modernos reducen la cadena de agente de usuario por privacidad, por lo que los detalles pueden no coincidir perfectamente con tu configuración real.",
+    ],
+    faq: [
+      {
+        q: "¿Esta página me identifica?",
+        a: "La página solo muestra los valores localmente: no se recopila ni se envía nada. Aun así, combinaciones de valores como estas pueden usarse para la huella digital (fingerprinting), así que piénsalo antes de pegarlos en público.",
+      },
+      {
+        q: "¿Ventana gráfica frente a tamaño de pantalla?",
+        a: "El tamaño de pantalla es toda la pantalla; la ventana gráfica es el área en la que realmente se representa la página.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Ouvrez simplement la page : les informations que votre navigateur expose — agent utilisateur, plateforme, langues, taille d'écran, zone d'affichage, fuseau horaire et plus — sont rassemblées dans un tableau. La taille de la zone d'affichage se met à jour lorsque vous redimensionnez la fenêtre. Tout copier place l'ensemble du tableau dans votre presse-papiers sous forme de texte séparé par des tabulations, prêt à être collé dans un ticket d'assistance.",
+    ],
+    notes: [
+      "Toutes les valeurs sont lues sur votre appareil et ne sont jamais envoyées à un serveur. Certains éléments, comme la mémoire de l'appareil, ne sont exposés que par certains navigateurs et s'affichent sinon comme « Non disponible ». Les navigateurs modernes réduisent la chaîne d'agent utilisateur pour des raisons de confidentialité, donc les détails peuvent ne pas correspondre parfaitement à votre configuration réelle.",
+    ],
+    faq: [
+      {
+        q: "Cette page m'identifie-t-elle ?",
+        a: "La page affiche uniquement les valeurs localement — rien n'est collecté ni envoyé. Néanmoins, des combinaisons de valeurs comme celles-ci peuvent servir à l'empreinte numérique (fingerprinting), alors réfléchissez avant de les coller en public.",
+      },
+      {
+        q: "Zone d'affichage ou taille d'écran ?",
+        a: "La taille d'écran correspond à tout l'écran ; la zone d'affichage est la zone dans laquelle la page est réellement affichée.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Öffnen Sie einfach die Seite: Die Informationen, die Ihr Browser preisgibt – User-Agent, Plattform, Sprachen, Bildschirmgröße, Viewport, Zeitzone und mehr – werden in einer Tabelle gesammelt. Die Viewport-Größe aktualisiert sich, wenn Sie das Fenster in der Größe ändern. Mit „Alles kopieren“ wird die gesamte Tabelle als tabulatorgetrennter Text in die Zwischenablage kopiert, bereit zum Einfügen in ein Support-Ticket.",
+    ],
+    notes: [
+      "Alle Werte werden auf Ihrem Gerät ausgelesen und niemals an einen Server gesendet. Einige Angaben, etwa der Gerätespeicher, werden nur von bestimmten Browsern bereitgestellt und sonst als „Nicht verfügbar“ angezeigt. Moderne Browser kürzen die User-Agent-Zeichenfolge aus Datenschutzgründen, sodass Details möglicherweise nicht exakt Ihrer tatsächlichen Umgebung entsprechen.",
+    ],
+    faq: [
+      {
+        q: "Identifiziert mich diese Seite?",
+        a: "Die Seite zeigt die Werte nur lokal an – es wird nichts gesammelt oder gesendet. Dennoch können Kombinationen solcher Werte für Fingerprinting genutzt werden, überlegen Sie also gut, bevor Sie sie öffentlich einfügen.",
+      },
+      {
+        q: "Viewport vs. Bildschirmgröße?",
+        a: "Die Bildschirmgröße ist das gesamte Display; der Viewport ist der Bereich, in dem die Seite tatsächlich dargestellt wird.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Basta abrir a página: as informações que seu navegador expõe — user agent, plataforma, idiomas, tamanho da tela, viewport, fuso horário e mais — são reunidas em uma tabela. O tamanho da viewport é atualizado conforme você redimensiona a janela. Copiar tudo coloca a tabela inteira na sua área de transferência como texto separado por tabulações, pronto para colar em um chamado de suporte.",
+    ],
+    notes: [
+      "Todos os valores são lidos no seu dispositivo e nunca são enviados a um servidor. Alguns itens, como a memória do dispositivo, são expostos apenas por determinados navegadores e aparecem como \"Não disponível\" nos demais casos. Os navegadores modernos reduzem a string do user agent por privacidade, então os detalhes podem não corresponder perfeitamente à sua configuração real.",
+    ],
+    faq: [
+      {
+        q: "Esta página me identifica?",
+        a: "A página apenas exibe os valores localmente — nada é coletado ou enviado. Ainda assim, combinações de valores como esses podem ser usadas para fingerprinting, então pense antes de colá-los em público.",
+      },
+      {
+        q: "Viewport vs. tamanho da tela?",
+        a: "O tamanho da tela é toda a tela; a viewport é a área em que a página é realmente renderizada.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "페이지를 열기만 하면 브라우저가 공개하는 정보(사용자 에이전트, 플랫폼, 언어, 화면 크기, 뷰포트, 시간대 등)가 표로 정리되어 표시됩니다. 뷰포트 크기는 창 크기를 조절하면 함께 업데이트됩니다. '모두 복사'를 누르면 표 전체가 탭으로 구분된 텍스트로 클립보드에 복사되어 지원 문의 등에 그대로 붙여 넣을 수 있습니다.",
+    ],
+    notes: [
+      "모든 값은 사용자의 기기에서 읽히며 서버로 전송되지 않습니다. 기기 메모리 같은 일부 항목은 특정 브라우저에서만 제공되며, 그렇지 않은 경우 '사용할 수 없음'으로 표시됩니다. 최신 브라우저는 개인정보 보호를 위해 사용자 에이전트 문자열을 축소하므로 세부 정보가 실제 환경과 완전히 일치하지 않을 수 있습니다.",
+    ],
+    faq: [
+      {
+        q: "이 정보로 개인이 식별되나요?",
+        a: "이 페이지는 값을 로컬에 표시만 할 뿐, 아무것도 수집하거나 전송하지 않습니다. 다만 이러한 값들의 조합은 일반적으로 핑거프린팅에 사용될 수 있으므로 공개된 장소에 붙여 넣을 때는 주의하세요.",
+      },
+      {
+        q: "뷰포트와 화면 크기의 차이는?",
+        a: "화면 크기는 디스플레이 전체이고, 뷰포트는 페이지가 실제로 표시되는 영역(창 안쪽)입니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "只需打开页面：您的浏览器所公开的信息——用户代理、平台、语言、屏幕尺寸、视口、时区等——就会被汇总到一张表格中。视口尺寸会随着您调整窗口大小而更新。点击“全部复制”可将整张表格以制表符分隔的文本形式复制到剪贴板，可直接粘贴到支持工单中。",
+    ],
+    notes: [
+      "所有值都在您的设备上读取，绝不会发送到服务器。某些项目（例如设备内存）只有部分浏览器会提供，否则会显示为“不可用”。现代浏览器出于隐私考虑会精简用户代理字符串，因此细节可能与您的实际环境不完全一致。",
+    ],
+    faq: [
+      {
+        q: "此页面会识别我的身份吗？",
+        a: "此页面仅在本地显示这些值——不会收集或发送任何内容。不过，类似这样的值组合通常可被用于指纹识别，因此在公开场合粘贴时请谨慎。",
+      },
+      {
+        q: "视口与屏幕尺寸有什么区别？",
+        a: "屏幕尺寸是整个显示屏；视口是页面实际呈现的区域（窗口内部）。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "只需開啟頁面：您的瀏覽器所公開的資訊——使用者代理程式、平台、語言、螢幕尺寸、視口、時區等——就會彙整到一張表格中。視口尺寸會隨著您調整視窗大小而更新。按下「全部複製」可將整張表格以定位字元分隔的文字形式複製到剪貼簿，可直接貼到支援工單中。",
+    ],
+    notes: [
+      "所有值都在您的裝置上讀取，絕不會傳送到伺服器。某些項目（例如裝置記憶體）只有部分瀏覽器會提供，否則會顯示為「無法取得」。現代瀏覽器基於隱私考量會精簡使用者代理程式字串，因此細節可能與您的實際環境不完全一致。",
+    ],
+    faq: [
+      {
+        q: "此頁面會識別我的身分嗎？",
+        a: "此頁面僅在本機顯示這些值——不會收集或傳送任何內容。不過，類似這樣的數值組合通常可被用於指紋識別，因此在公開場合貼上時請謹慎。",
+      },
+      {
+        q: "視口與螢幕尺寸有什麼區別？",
+        a: "螢幕尺寸是整個顯示器；視口是頁面實際呈現的區域（視窗內側）。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "बस पेज खोलें: आपके ब्राउज़र द्वारा उजागर की गई जानकारी — यूज़र एजेंट, प्लेटफ़ॉर्म, भाषाएँ, स्क्रीन आकार, व्यूपोर्ट, समय क्षेत्र और अधिक — एक तालिका में इकट्ठा हो जाती है। विंडो का आकार बदलने पर व्यूपोर्ट आकार अपडेट होता रहता है। सब कॉपी करें से पूरी तालिका टैब से अलग किए गए टेक्स्ट के रूप में आपके क्लिपबोर्ड पर आ जाती है, जिसे सपोर्ट टिकट में चिपकाने के लिए तैयार है।",
+    ],
+    notes: [
+      "सभी मान आपके डिवाइस पर ही पढ़े जाते हैं और कभी किसी सर्वर को नहीं भेजे जाते। कुछ 항목, जैसे डिवाइस मेमोरी, केवल कुछ ब्राउज़र ही देते हैं और अन्यथा \"उपलब्ध नहीं\" के रूप में दिखते हैं। आधुनिक ब्राउज़र गोपनीयता के लिए यूज़र एजेंट स्ट्रिंग को घटा देते हैं, इसलिए विवरण आपके वास्तविक सेटअप से पूरी तरह मेल नहीं खा सकते।",
+    ],
+    faq: [
+      {
+        q: "क्या यह पेज मेरी पहचान करता है?",
+        a: "यह पेज मानों को केवल स्थानीय रूप से दिखाता है — कुछ भी इकट्ठा या भेजा नहीं जाता। फिर भी, ऐसे मानों के संयोजन का उपयोग फ़िंगरप्रिंटिंग के लिए किया जा सकता है, इसलिए उन्हें सार्वजनिक रूप से चिपकाने से पहले सोचें।",
+      },
+      {
+        q: "व्यूपोर्ट बनाम स्क्रीन आकार?",
+        a: "स्क्रीन आकार पूरा डिस्प्ले है; व्यूपोर्ट वह क्षेत्र है जिसमें पेज वास्तव में रेंडर होता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "ما عليك سوى فتح الصفحة: تُجمع المعلومات التي يكشفها متصفحك — وكيل المستخدم والمنصة واللغات وحجم الشاشة وإطار العرض والمنطقة الزمنية وغيرها — في جدول. يتحدث حجم إطار العرض أثناء تغيير حجم النافذة. يضع زر نسخ الكل الجدول بأكمله في الحافظة كنص مفصول بعلامات جدولة، جاهزًا للصق في تذكرة دعم.",
+    ],
+    notes: [
+      "تُقرأ جميع القيم على جهازك ولا تُرسل أبدًا إلى خادم. بعض العناصر، مثل ذاكرة الجهاز، لا توفرها إلا متصفحات معينة وتظهر بخلاف ذلك على أنها «غير متاح». تقلل المتصفحات الحديثة سلسلة وكيل المستخدم حفاظًا على الخصوصية، لذا قد لا تتطابق التفاصيل تمامًا مع إعدادك الفعلي.",
+    ],
+    faq: [
+      {
+        q: "هل تحدد هذه الصفحة هويتي؟",
+        a: "تعرض الصفحة القيم محليًا فقط — لا يتم جمع أي شيء أو إرساله. ومع ذلك، يمكن استخدام مجموعات من القيم كهذه في البصمة الرقمية، لذا فكّر قبل لصقها في مكان عام.",
+      },
+      {
+        q: "إطار العرض مقابل حجم الشاشة؟",
+        a: "حجم الشاشة هو الشاشة بأكملها؛ أما إطار العرض فهو المنطقة التي تُعرض فيها الصفحة فعليًا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Cukup buka halamannya: informasi yang diekspos browser Anda — user agent, platform, bahasa, ukuran layar, viewport, zona waktu, dan lainnya — dikumpulkan ke dalam sebuah tabel. Ukuran viewport diperbarui saat Anda mengubah ukuran jendela. Salin semua menempatkan seluruh tabel di papan klip Anda sebagai teks yang dipisahkan tab, siap ditempel ke tiket dukungan.",
+    ],
+    notes: [
+      "Semua nilai dibaca di perangkat Anda dan tidak pernah dikirim ke server. Beberapa item, seperti memori perangkat, hanya diekspos oleh browser tertentu dan ditampilkan sebagai \"Tidak tersedia\" jika tidak. Browser modern mengurangi string user agent demi privasi, jadi detailnya mungkin tidak sepenuhnya cocok dengan pengaturan Anda yang sebenarnya.",
+    ],
+    faq: [
+      {
+        q: "Apakah halaman ini mengidentifikasi saya?",
+        a: "Halaman ini hanya menampilkan nilai secara lokal — tidak ada yang dikumpulkan atau dikirim. Meski begitu, kombinasi nilai seperti ini dapat digunakan untuk fingerprinting, jadi pikirkan sebelum menempelkannya di tempat umum.",
+      },
+      {
+        q: "Viewport vs. ukuran layar?",
+        a: "Ukuran layar adalah seluruh tampilan; viewport adalah area tempat halaman benar-benar dirender.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <BrowserInfo client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

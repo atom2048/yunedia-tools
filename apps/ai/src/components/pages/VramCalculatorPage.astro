@@ -1,0 +1,306 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import VramCalculatorTool from "../VramCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("vram-calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const CONTENT: Record<
+  Locale,
+  { howto: string[]; notes: string[]; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "Pick a preset or enter the parameter count and architecture (layers, KV heads, head dimension) yourself.",
+      "Set the quantization, context length and batch size.",
+      "See weights, KV cache, the total with overhead, and the smallest VRAM size class it fits.",
+    ],
+    notes: [
+      "Preset architecture values are approximations from the models' public configs, and every field stays editable. The KV cache is 2 × layers × KV heads × head dim × context × batch × bytes per element, with FP16 elements (2 bytes) unless FP32 is selected. The overhead allowance (15% by default) is a rough margin for activations and fragmentation; real usage depends on the inference framework and settings. This estimates inference only — training (gradients and optimizer states) needs far more.",
+    ],
+    faq: [
+      {
+        q: "Why do KV heads matter (GQA)?",
+        a: "Recent models use grouped-query attention, with fewer KV heads than attention heads, which shrinks the KV cache proportionally. The presets use each model's real KV head count.",
+      },
+      {
+        q: "The math fits but the model still will not load — why?",
+        a: "Frameworks need workspace beyond the raw weights and KV cache: CUDA context, tokenizer and embedding extras, and temporary buffers. Raise the overhead percentage for a safer estimate.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "プリセットを選ぶか、パラメータ数とアーキテクチャ（層数、KVヘッド数、ヘッド次元）を直接入力する。",
+      "量子化、コンテキスト長、バッチサイズを設定する。",
+      "重み、KVキャッシュ、オーバーヘッド込みの合計と、収まる VRAM サイズの目安が表示される。",
+    ],
+    notes: [
+      "プリセットのアーキテクチャ値は各モデルの公開 config に基づく近似で、全項目は編集できる。KV キャッシュは 2 × 層数 × KVヘッド数 × ヘッド次元 × コンテキスト × バッチ × 要素バイト数 で計算し、要素は FP32 選択時を除き FP16（2バイト）とする。オーバーヘッド（既定15%）は活性化や断片化のための粗い余裕で、実際の使用量は推論フレームワークや設定で変わる。学習（勾配・オプティマイザ状態）は対象外で、推論専用の見積もり。",
+    ],
+    faq: [
+      {
+        q: "GQA って何で KV ヘッド数が効くの？",
+        a: "最近のモデルは Grouped-Query Attention で KV ヘッド数を注意ヘッド数より少なくしており、その分 KV キャッシュが小さくなる。プリセットの KV ヘッド数はその実際の値。",
+      },
+      {
+        q: "計算が合っているのに起動しないのはなぜ？",
+        a: "フレームワークの作業領域、CUDA コンテキスト、トークナイザーや埋め込みの追加分などで、計算以上に使うことがある。オーバーヘッド率を上げて見積もると安全側に倒せる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un preajuste o introduce tú mismo el número de parámetros y la arquitectura (capas, cabezales KV, dimensión de cabezal).",
+      "Ajusta la cuantización, la longitud de contexto y el tamaño de lote.",
+      "Consulta los pesos, la caché KV, el total con margen y la clase de tamaño de VRAM más pequeña en la que cabe.",
+    ],
+    notes: [
+      "Los valores de arquitectura de los preajustes son aproximaciones basadas en las configuraciones públicas de los modelos, y todos los campos se pueden editar. La caché KV se calcula como 2 × capas × cabezales KV × dimensión de cabezal × contexto × lote × bytes por elemento, con elementos FP16 (2 bytes) salvo que se seleccione FP32. El margen adicional (15 % por defecto) es un margen aproximado para activaciones y fragmentación; el uso real depende del framework de inferencia y de los ajustes. Esto estima solo la inferencia: el entrenamiento (gradientes y estados del optimizador) necesita mucho más.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué importan los cabezales KV (GQA)?",
+        a: "Los modelos recientes usan atención de consultas agrupadas (grouped-query attention), con menos cabezales KV que cabezales de atención, lo que reduce la caché KV proporcionalmente. Los preajustes usan el número real de cabezales KV de cada modelo.",
+      },
+      {
+        q: "Las cuentas cuadran pero el modelo no carga, ¿por qué?",
+        a: "Los frameworks necesitan espacio de trabajo más allá de los pesos brutos y la caché KV: contexto CUDA, extras del tokenizador y las incrustaciones, y búferes temporales. Aumenta el porcentaje de margen para una estimación más segura.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez un préréglage ou saisissez vous-même le nombre de paramètres et l'architecture (couches, têtes KV, dimension de tête).",
+      "Réglez la quantification, la longueur de contexte et la taille de lot.",
+      "Affichez les poids, le cache KV, le total avec marge, et la plus petite classe de taille de VRAM dans laquelle il tient.",
+    ],
+    notes: [
+      "Les valeurs d'architecture des préréglages sont des approximations tirées des configurations publiques des modèles, et chaque champ reste modifiable. Le cache KV est calculé comme 2 × couches × têtes KV × dimension de tête × contexte × lot × octets par élément, avec des éléments FP16 (2 octets) sauf si FP32 est sélectionné. La marge supplémentaire (15 % par défaut) est une marge approximative pour les activations et la fragmentation ; l'utilisation réelle dépend du framework d'inférence et des réglages. Ceci estime uniquement l'inférence — l'entraînement (gradients et états de l'optimiseur) en demande bien plus.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi les têtes KV comptent-elles (GQA) ?",
+        a: "Les modèles récents utilisent l'attention à requêtes groupées (grouped-query attention), avec moins de têtes KV que de têtes d'attention, ce qui réduit le cache KV proportionnellement. Les préréglages utilisent le nombre réel de têtes KV de chaque modèle.",
+      },
+      {
+        q: "Le calcul tient, mais le modèle ne se charge toujours pas — pourquoi ?",
+        a: "Les frameworks ont besoin d'un espace de travail au-delà des poids bruts et du cache KV : contexte CUDA, suppléments du tokenizer et des embeddings, et tampons temporaires. Augmentez le pourcentage de marge pour une estimation plus sûre.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle eine Voreinstellung oder gib Parameterzahl und Architektur (Schichten, KV-Heads, Head-Dimension) selbst ein.",
+      "Stelle Quantisierung, Kontextlänge und Batch-Größe ein.",
+      "Sieh dir Gewichte, KV-Cache, die Summe mit Overhead und die kleinste passende VRAM-Größenklasse an.",
+    ],
+    notes: [
+      "Die Architekturwerte der Voreinstellungen sind Näherungen aus den öffentlichen Konfigurationen der Modelle, und jedes Feld bleibt bearbeitbar. Der KV-Cache wird als 2 × Schichten × KV-Heads × Head-Dimension × Kontext × Batch × Bytes pro Element berechnet, mit FP16-Elementen (2 Byte), sofern nicht FP32 ausgewählt ist. Der Overhead-Spielraum (standardmäßig 15 %) ist ein grober Spielraum für Aktivierungen und Fragmentierung; der tatsächliche Verbrauch hängt vom Inferenz-Framework und den Einstellungen ab. Dies schätzt nur die Inferenz — Training (Gradienten und Optimizer-Zustände) benötigt deutlich mehr.",
+    ],
+    faq: [
+      {
+        q: "Warum sind KV-Heads wichtig (GQA)?",
+        a: "Neuere Modelle verwenden Grouped-Query Attention mit weniger KV-Heads als Attention-Heads, wodurch der KV-Cache proportional kleiner wird. Die Voreinstellungen verwenden die tatsächliche KV-Head-Anzahl jedes Modells.",
+      },
+      {
+        q: "Die Rechnung passt, aber das Modell lädt trotzdem nicht — warum?",
+        a: "Frameworks benötigen Arbeitsbereich über die reinen Gewichte und den KV-Cache hinaus: CUDA-Kontext, Tokenizer- und Embedding-Zusätze sowie temporäre Puffer. Erhöhe den Overhead-Prozentsatz für eine sicherere Schätzung.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma predefinição ou insira você mesmo o número de parâmetros e a arquitetura (camadas, cabeças KV, dimensão da cabeça).",
+      "Defina a quantização, o comprimento de contexto e o tamanho do lote.",
+      "Veja os pesos, o cache KV, o total com margem e a menor classe de tamanho de VRAM em que ele cabe.",
+    ],
+    notes: [
+      "Os valores de arquitetura das predefinições são aproximações baseadas nas configurações públicas dos modelos, e todos os campos continuam editáveis. O cache KV é calculado como 2 × camadas × cabeças KV × dimensão da cabeça × contexto × lote × bytes por elemento, com elementos FP16 (2 bytes), a menos que FP32 seja selecionado. A margem adicional (15% por padrão) é uma margem aproximada para ativações e fragmentação; o uso real depende do framework de inferência e das configurações. Isso estima apenas a inferência — o treinamento (gradientes e estados do otimizador) precisa de muito mais.",
+    ],
+    faq: [
+      {
+        q: "Por que as cabeças KV importam (GQA)?",
+        a: "Modelos recentes usam atenção de consultas agrupadas (grouped-query attention), com menos cabeças KV do que cabeças de atenção, o que reduz o cache KV proporcionalmente. As predefinições usam o número real de cabeças KV de cada modelo.",
+      },
+      {
+        q: "As contas cabem, mas o modelo ainda não carrega — por quê?",
+        a: "Os frameworks precisam de espaço de trabalho além dos pesos brutos e do cache KV: contexto CUDA, extras do tokenizador e dos embeddings e buffers temporários. Aumente a porcentagem de margem para uma estimativa mais segura.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "프리셋을 선택하거나 파라미터 수와 아키텍처(레이어, KV 헤드, 헤드 차원)를 직접 입력하세요.",
+      "양자화, 컨텍스트 길이, 배치 크기를 설정하세요.",
+      "가중치, KV 캐시, 오버헤드를 포함한 합계와 들어가는 가장 작은 VRAM 크기 등급을 확인하세요.",
+    ],
+    notes: [
+      "프리셋 아키텍처 값은 각 모델의 공개 설정을 바탕으로 한 근사치이며, 모든 필드는 편집할 수 있습니다. KV 캐시는 2 × 레이어 × KV 헤드 × 헤드 차원 × 컨텍스트 × 배치 × 요소당 바이트로 계산하며, FP32를 선택하지 않는 한 요소는 FP16(2바이트)입니다. 오버헤드 여유(기본값 15%)는 활성화와 단편화를 위한 대략적인 여유이며, 실제 사용량은 추론 프레임워크와 설정에 따라 달라집니다. 이는 추론 전용 추정치로, 학습(그래디언트와 옵티마이저 상태)에는 훨씬 더 많이 필요합니다.",
+    ],
+    faq: [
+      {
+        q: "KV 헤드가 왜 중요한가요 (GQA)?",
+        a: "최근 모델은 어텐션 헤드보다 KV 헤드가 적은 그룹 쿼리 어텐션(grouped-query attention)을 사용하므로 KV 캐시가 그만큼 작아집니다. 프리셋은 각 모델의 실제 KV 헤드 수를 사용합니다.",
+      },
+      {
+        q: "계산상으로는 들어가는데 모델이 로드되지 않는 이유는 무엇인가요?",
+        a: "프레임워크는 원시 가중치와 KV 캐시 외에도 작업 공간이 필요합니다: CUDA 컨텍스트, 토크나이저와 임베딩 추가분, 임시 버퍼 등입니다. 더 안전한 추정을 위해 오버헤드 비율을 높이세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择预设，或自行输入参数量和架构（层数、KV 头数、头维度）。",
+      "设置量化、上下文长度和批大小。",
+      "查看权重、KV 缓存、含余量的总计，以及它能放入的最小 VRAM 容量等级。",
+    ],
+    notes: [
+      "预设的架构值是根据各模型公开配置得出的近似值，所有字段均可编辑。KV 缓存按 2 × 层数 × KV 头数 × 头维度 × 上下文 × 批大小 × 每元素字节数计算，除非选择 FP32，元素均为 FP16（2 字节）。额外开销余量（默认 15%）是为激活和碎片预留的粗略余量；实际用量取决于推理框架和设置。本工具仅估算推理——训练（梯度和优化器状态）需要多得多。",
+    ],
+    faq: [
+      {
+        q: "为什么 KV 头数重要（GQA）？",
+        a: "近期模型采用分组查询注意力（grouped-query attention），KV 头数少于注意力头数，因此 KV 缓存按比例缩小。预设使用每个模型真实的 KV 头数。",
+      },
+      {
+        q: "计算能放得下，但模型还是无法加载，为什么？",
+        a: "框架在原始权重和 KV 缓存之外还需要工作空间：CUDA 上下文、tokenizer 和嵌入的额外部分以及临时缓冲区。提高额外开销百分比可得到更安全的估算。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇預設，或自行輸入參數量和架構（層數、KV 頭數、頭維度）。",
+      "設定量化、上下文長度和批次大小。",
+      "查看權重、KV 快取、含餘量的總計，以及它能放入的最小 VRAM 容量等級。",
+    ],
+    notes: [
+      "預設的架構值是根據各模型公開設定得出的近似值，所有欄位均可編輯。KV 快取按 2 × 層數 × KV 頭數 × 頭維度 × 上下文 × 批次 × 每元素位元組數計算，除非選擇 FP32，元素均為 FP16（2 位元組）。額外開銷餘量（預設 15%）是為啟用和碎片預留的粗略餘量；實際用量取決於推論框架和設定。本工具僅估算推論——訓練（梯度和最佳化器狀態）需要多得多。",
+    ],
+    faq: [
+      {
+        q: "為什麼 KV 頭數重要（GQA）？",
+        a: "近期模型採用分組查詢注意力（grouped-query attention），KV 頭數少於注意力頭數，因此 KV 快取按比例縮小。預設使用每個模型真實的 KV 頭數。",
+      },
+      {
+        q: "計算能放得下，但模型還是無法載入，為什麼？",
+        a: "框架在原始權重和 KV 快取之外還需要工作空間：CUDA 上下文、tokenizer 和嵌入的額外部分以及暫時緩衝區。提高額外開銷百分比可得到更安全的估算。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "प्रीसेट चुनें या पैरामीटर संख्या और आर्किटेक्चर (परतें, KV हेड, हेड आयाम) स्वयं दर्ज करें।",
+      "क्वांटाइज़ेशन, संदर्भ लंबाई और बैच आकार सेट करें।",
+      "वज़न, KV कैश, ओवरहेड सहित कुल और सबसे छोटा VRAM आकार वर्ग देखें जिसमें यह फिट होता है।",
+    ],
+    notes: [
+      "प्रीसेट आर्किटेक्चर मान मॉडल के सार्वजनिक कॉन्फ़िग पर आधारित अनुमान हैं, और प्रत्येक फ़ील्ड संपादन योग्य रहता है। KV कैश की गणना 2 × परतें × KV हेड × हेड आयाम × संदर्भ × बैच × प्रति तत्व बाइट के रूप में की जाती है, जिसमें FP32 चुने जाने तक तत्व FP16 (2 बाइट) होते हैं। ओवरहेड छूट (डिफ़ॉल्ट 15%) एक्टिवेशन और फ़्रैगमेंटेशन के लिए एक मोटा मार्जिन है; वास्तविक उपयोग अनुमान फ़्रेमवर्क और सेटिंग्स पर निर्भर करता है। यह केवल अनुमान (इन्फ़रेंस) का अनुमान लगाता है — प्रशिक्षण (ग्रेडिएंट और ऑप्टिमाइज़र अवस्थाएँ) को इससे कहीं अधिक चाहिए।",
+    ],
+    faq: [
+      {
+        q: "KV हेड क्यों मायने रखते हैं (GQA)?",
+        a: "हाल के मॉडल ग्रुप्ड-क्वेरी अटेंशन का उपयोग करते हैं, जिसमें अटेंशन हेड की तुलना में KV हेड कम होते हैं, जिससे KV कैश आनुपातिक रूप से छोटा हो जाता है। प्रीसेट प्रत्येक मॉडल की वास्तविक KV हेड संख्या का उपयोग करते हैं।",
+      },
+      {
+        q: "गणना फिट होती है फिर भी मॉडल लोड नहीं होता — क्यों?",
+        a: "फ़्रेमवर्क को कच्चे वज़न और KV कैश से परे कार्यक्षेत्र चाहिए: CUDA संदर्भ, टोकनाइज़र और एम्बेडिंग अतिरिक्त, और अस्थायी बफ़र। सुरक्षित अनुमान के लिए ओवरहेड प्रतिशत बढ़ाएँ।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر إعدادًا مسبقًا أو أدخل عدد المعلمات والبنية (الطبقات، رؤوس KV، بُعد الرأس) بنفسك.",
+      "عيّن التكميم وطول السياق وحجم الدفعة.",
+      "اطّلع على الأوزان وذاكرة KV المؤقتة والمجموع مع الهامش وأصغر فئة حجم VRAM يناسبها.",
+    ],
+    notes: [
+      "قيم بنية الإعدادات المسبقة هي تقديرات تقريبية من التكوينات العامة للنماذج، وتبقى جميع الحقول قابلة للتحرير. تُحسب ذاكرة KV المؤقتة على أنها 2 × الطبقات × رؤوس KV × بُعد الرأس × السياق × الدفعة × البايت لكل عنصر، بعناصر FP16 (2 بايت) ما لم يتم اختيار FP32. الهامش الإضافي (15٪ افتراضيًا) هو هامش تقريبي للتنشيطات والتجزئة؛ ويعتمد الاستخدام الفعلي على إطار الاستدلال والإعدادات. هذا يقدّر الاستدلال فقط — أما التدريب (التدرجات وحالات المحسّن) فيحتاج إلى أكثر من ذلك بكثير.",
+    ],
+    faq: [
+      {
+        q: "لماذا تهم رؤوس KV (GQA)؟",
+        a: "تستخدم النماذج الحديثة انتباه الاستعلام المجمّع (grouped-query attention)، بعدد رؤوس KV أقل من رؤوس الانتباه، مما يقلّص ذاكرة KV المؤقتة تناسبيًا. تستخدم الإعدادات المسبقة عدد رؤوس KV الحقيقي لكل نموذج.",
+      },
+      {
+        q: "الحساب يناسب لكن النموذج لا يزال لا يُحمَّل — لماذا؟",
+        a: "تحتاج أطر العمل إلى مساحة عمل تتجاوز الأوزان الخام وذاكرة KV المؤقتة: سياق CUDA، وإضافات المرمّز والتضمينات، والمخازن المؤقتة. ارفع نسبة الهامش الإضافي للحصول على تقدير أكثر أمانًا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih preset atau masukkan sendiri jumlah parameter dan arsitektur (lapisan, head KV, dimensi head).",
+      "Atur kuantisasi, panjang konteks, dan ukuran batch.",
+      "Lihat bobot, cache KV, total dengan overhead, dan kelas ukuran VRAM terkecil yang memuatnya.",
+    ],
+    notes: [
+      "Nilai arsitektur preset adalah perkiraan dari konfigurasi publik model, dan setiap kolom tetap dapat diedit. Cache KV dihitung sebagai 2 × lapisan × head KV × dimensi head × konteks × batch × byte per elemen, dengan elemen FP16 (2 byte) kecuali FP32 dipilih. Cadangan overhead (default 15%) adalah margin kasar untuk aktivasi dan fragmentasi; penggunaan sebenarnya bergantung pada framework inferensi dan pengaturan. Ini hanya memperkirakan inferensi — pelatihan (gradien dan status optimizer) membutuhkan jauh lebih banyak.",
+    ],
+    faq: [
+      {
+        q: "Mengapa head KV penting (GQA)?",
+        a: "Model terbaru menggunakan grouped-query attention, dengan head KV lebih sedikit daripada head atensi, sehingga cache KV menyusut secara proporsional. Preset menggunakan jumlah head KV sebenarnya dari setiap model.",
+      },
+      {
+        q: "Hitungannya muat tetapi model tetap tidak dapat dimuat — mengapa?",
+        a: "Framework memerlukan ruang kerja di luar bobot mentah dan cache KV: konteks CUDA, tambahan tokenizer dan embedding, serta buffer sementara. Naikkan persentase overhead untuk perkiraan yang lebih aman.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <VramCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li set:html={step} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((paragraph) => <p set:html={paragraph} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt set:html={item.q} />
+              <dd set:html={item.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

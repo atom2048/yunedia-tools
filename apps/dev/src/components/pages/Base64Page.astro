@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Base64Tool from "../Base64Tool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("base64")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      `Text is encoded as UTF-8, so non-ASCII text works as-is. The URL-safe option replaces + and / with - and _ and drops the = padding. To encode a file, just pick one (10 MB cap) — you also get a ready-made data URL. To turn Base64 back into a file, paste it into the input, set the MIME type and use the download button.`,
+    ],
+    notes: [
+      `Everything is processed in your browser; files are never uploaded. Decoding to text validates the result as UTF-8, so arbitrary binary data may fail with an error — use the download button for binary content instead.`,
+    ],
+    faq: [
+      {
+        q: `How much larger is Base64 output?`,
+        a: `About 33%: every 3 bytes become 4 characters.`,
+      },
+      {
+        q: `Can it decode Base64 with line breaks?`,
+        a: `Yes, whitespace is ignored when decoding.`,
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      `テキストのエンコードはUTF-8として処理するので、日本語もそのまま扱えます。「URLセーフ」を有効にすると + と / の代わりに - と _ を使い、パディング（=）を除きます。ファイルをエンコードする場合はファイルを選ぶだけです（上限10MB）。Base64文字列をバイナリに戻したい場合は、入力欄にBase64を入れ、MIMEタイプを指定して「デコードしたバイト列をダウンロード」を押します。`,
+    ],
+    notes: [
+      `処理はすべてブラウザ内で行われ、ファイルがアップロードされることはありません。テキストへのデコードはUTF-8として厳密に検証するため、バイナリデータをテキストとしてデコードするとエラーになることがあります。その場合はダウンロード機能を使ってください。`,
+    ],
+    faq: [
+      {
+        q: `Base64にするとサイズはどれくらい増えますか？`,
+        a: `3バイトを4文字で表すため、約33%大きくなります。`,
+      },
+      {
+        q: `改行入りのBase64をデコードできますか？`,
+        a: `はい。デコード時に空白文字は無視されます。`,
+      },
+    ],
+  },
+  es: {
+    howto: [
+      `El texto se codifica como UTF-8, por lo que el texto no ASCII funciona tal cual. La opción segura para URL sustituye + y / por - y _ y elimina el relleno =. Para codificar un archivo, solo tienes que elegir uno (límite de 10 MB): también obtienes una URL de datos lista para usar. Para convertir Base64 de nuevo en un archivo, pégalo en la entrada, define el tipo MIME y usa el botón de descarga.`,
+    ],
+    notes: [
+      `Todo se procesa en tu navegador; los archivos nunca se suben. Al decodificar a texto, el resultado se valida como UTF-8, por lo que los datos binarios arbitrarios pueden producir un error: usa el botón de descarga para el contenido binario.`,
+    ],
+    faq: [
+      {
+        q: `¿Cuánto más grande es la salida en Base64?`,
+        a: `Alrededor de un 33 %: cada 3 bytes se convierten en 4 caracteres.`,
+      },
+      {
+        q: `¿Puede decodificar Base64 con saltos de línea?`,
+        a: `Sí, los espacios en blanco se ignoran al decodificar.`,
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      `Le texte est encodé en UTF-8, donc le texte non ASCII fonctionne tel quel. L'option compatible URL remplace + et / par - et _ et supprime le remplissage =. Pour encoder un fichier, il suffit d'en choisir un (limite de 10 Mo) — vous obtenez aussi une URL de données prête à l'emploi. Pour reconvertir du Base64 en fichier, collez-le dans le champ de saisie, définissez le type MIME et utilisez le bouton de téléchargement.`,
+    ],
+    notes: [
+      `Tout est traité dans votre navigateur ; les fichiers ne sont jamais envoyés. Le décodage en texte valide le résultat comme UTF-8, donc des données binaires arbitraires peuvent échouer avec une erreur — utilisez plutôt le bouton de téléchargement pour le contenu binaire.`,
+    ],
+    faq: [
+      {
+        q: `De combien la sortie Base64 est-elle plus grande ?`,
+        a: `Environ 33 % : chaque groupe de 3 octets devient 4 caractères.`,
+      },
+      {
+        q: `Peut-il décoder du Base64 avec des sauts de ligne ?`,
+        a: `Oui, les espaces sont ignorés lors du décodage.`,
+      },
+    ],
+  },
+  de: {
+    howto: [
+      `Text wird als UTF-8 codiert, daher funktioniert auch Nicht-ASCII-Text unverändert. Die URL-sichere Option ersetzt + und / durch - und _ und entfernt das =-Padding. Um eine Datei zu codieren, wähle einfach eine aus (max. 10 MB) — du erhältst außerdem eine fertige Data-URL. Um Base64 wieder in eine Datei zu verwandeln, füge es in die Eingabe ein, stelle den MIME-Typ ein und nutze die Download-Schaltfläche.`,
+    ],
+    notes: [
+      `Alles wird in deinem Browser verarbeitet; Dateien werden niemals hochgeladen. Beim Decodieren zu Text wird das Ergebnis strikt als UTF-8 validiert, daher können beliebige Binärdaten mit einem Fehler fehlschlagen — verwende für binäre Inhalte stattdessen die Download-Schaltfläche.`,
+    ],
+    faq: [
+      {
+        q: `Um wie viel größer ist die Base64-Ausgabe?`,
+        a: `Etwa 33 %: Je 3 Bytes werden zu 4 Zeichen.`,
+      },
+      {
+        q: `Kann es Base64 mit Zeilenumbrüchen decodieren?`,
+        a: `Ja, Leerzeichen werden beim Decodieren ignoriert.`,
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `O texto é codificado como UTF-8, portanto texto não ASCII funciona como está. A opção segura para URL substitui + e / por - e _ e remove o preenchimento =. Para codificar um arquivo, basta escolher um (limite de 10 MB) — você também recebe uma URL de dados pronta. Para transformar Base64 de volta em arquivo, cole-o na entrada, defina o tipo MIME e use o botão de download.`,
+    ],
+    notes: [
+      `Tudo é processado no seu navegador; os arquivos nunca são enviados. A decodificação para texto valida o resultado como UTF-8, portanto dados binários arbitrários podem falhar com um erro — use o botão de download para conteúdo binário.`,
+    ],
+    faq: [
+      {
+        q: `Quanto maior fica a saída em Base64?`,
+        a: `Cerca de 33%: cada 3 bytes se tornam 4 caracteres.`,
+      },
+      {
+        q: `Ele decodifica Base64 com quebras de linha?`,
+        a: `Sim, os espaços em branco são ignorados na decodificação.`,
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      `텍스트 인코딩은 UTF-8로 처리하므로 일본어를 비롯한 비ASCII 텍스트도 그대로 다룰 수 있습니다. 「URL 세이프」를 활성화하면 +와 / 대신 -와 _를 사용하고 패딩(=)을 제거합니다. 파일을 인코딩하려면 파일을 선택하기만 하면 됩니다(상한 10MB). 완성된 데이터 URL도 함께 제공됩니다. Base64 문자열을 바이너리로 되돌리려면 입력란에 Base64를 넣고 MIME 유형을 지정한 뒤 「디코딩된 바이트 다운로드」를 누르세요.`,
+    ],
+    notes: [
+      `모든 처리는 브라우저 안에서 이루어지며, 파일이 업로드되는 일은 없습니다. 텍스트로 디코딩할 때는 결과를 UTF-8로 엄격히 검증하므로, 바이너리 데이터를 텍스트로 디코딩하면 오류가 발생할 수 있습니다. 그 경우에는 다운로드 기능을 사용하세요.`,
+    ],
+    faq: [
+      {
+        q: `Base64로 변환하면 크기가 얼마나 늘어나나요?`,
+        a: `3바이트를 4문자로 표현하므로 약 33% 커집니다.`,
+      },
+      {
+        q: `줄바꿈이 포함된 Base64를 디코딩할 수 있나요?`,
+        a: `네. 디코딩할 때 공백 문자는 무시됩니다.`,
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `文本按 UTF-8 编码，因此非 ASCII 文本可以直接使用。URL 安全选项会用 - 和 _ 替换 + 和 /，并去掉 = 填充。要编码文件，只需选择一个文件（上限 10 MB）——你还会得到一个现成的数据 URL。要将 Base64 还原为文件，将其粘贴到输入框中，设置 MIME 类型，然后使用下载按钮。`,
+    ],
+    notes: [
+      `所有处理都在浏览器中完成；文件绝不会被上传。解码为文本时会严格按 UTF-8 验证结果，因此将任意二进制数据解码为文本可能会报错——二进制内容请改用下载按钮。`,
+    ],
+    faq: [
+      {
+        q: `Base64 输出会大多少？`,
+        a: `大约大 33%：每 3 个字节变成 4 个字符。`,
+      },
+      {
+        q: `能解码带换行符的 Base64 吗？`,
+        a: `可以，解码时会忽略空白字符。`,
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `文字按 UTF-8 編碼，因此非 ASCII 文字可以直接使用。URL 安全選項會用 - 和 _ 取代 + 和 /，並去掉 = 填補。要編碼檔案，只需選擇一個檔案（上限 10 MB）——你還會得到一個現成的資料 URL。要將 Base64 還原為檔案，將其貼到輸入框中，設定 MIME 類型，然後使用下載按鈕。`,
+    ],
+    notes: [
+      `所有處理都在瀏覽器中完成；檔案絕不會被上傳。解碼為文字時會嚴格按 UTF-8 驗證結果，因此將任意二進位資料解碼為文字可能會出錯——二進位內容請改用下載按鈕。`,
+    ],
+    faq: [
+      {
+        q: `Base64 輸出會大多少？`,
+        a: `大約大 33%：每 3 個位元組變成 4 個字元。`,
+      },
+      {
+        q: `能解碼帶換行符的 Base64 嗎？`,
+        a: `可以，解碼時會忽略空白字元。`,
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      `टेक्स्ट को UTF-8 के रूप में एन्कोड किया जाता है, इसलिए गैर-ASCII टेक्स्ट जैसा है वैसा ही काम करता है। URL-सुरक्षित विकल्प + और / को - और _ से बदल देता है और = पैडिंग हटा देता है। फ़ाइल एन्कोड करने के लिए बस एक फ़ाइल चुनें (10 MB सीमा) — आपको तैयार डेटा URL भी मिलता है। Base64 को वापस फ़ाइल में बदलने के लिए उसे इनपुट में पेस्ट करें, MIME प्रकार सेट करें और डाउनलोड बटन का उपयोग करें।`,
+    ],
+    notes: [
+      `सब कुछ आपके ब्राउज़र में संसाधित होता है; फ़ाइलें कभी अपलोड नहीं होतीं। टेक्स्ट में डीकोड करते समय परिणाम को UTF-8 के रूप में कड़ाई से सत्यापित किया जाता है, इसलिए मनमाना बाइनरी डेटा त्रुटि दे सकता है — बाइनरी कंटेंट के लिए इसके बजाय डाउनलोड बटन का उपयोग करें।`,
+    ],
+    faq: [
+      {
+        q: `Base64 आउटपुट कितना बड़ा होता है?`,
+        a: `लगभग 33% बड़ा: हर 3 बाइट 4 वर्ण बन जाते हैं।`,
+      },
+      {
+        q: `क्या यह लाइन ब्रेक वाले Base64 को डीकोड कर सकता है?`,
+        a: `हाँ, डीकोड करते समय रिक्त स्थानों को अनदेखा किया जाता है।`,
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      `يُرمَّز النص بصيغة UTF-8، لذا يعمل النص غير ASCII كما هو. يستبدل خيار الأمان للروابط + و / بـ - و _ ويحذف حشو =. لترميز ملف، ما عليك سوى اختيار ملف (بحد أقصى 10 MB) — وستحصل أيضًا على رابط بيانات جاهز. لتحويل Base64 مرة أخرى إلى ملف، الصقه في حقل الإدخال وحدد نوع MIME واستخدم زر التنزيل.`,
+    ],
+    notes: [
+      `تتم معالجة كل شيء في متصفحك؛ ولا تُرفع الملفات أبدًا. عند فك الترميز إلى نص، يتم التحقق من النتيجة بدقة بصيغة UTF-8، لذا قد تفشل البيانات الثنائية العشوائية مع ظهور خطأ — استخدم زر التنزيل للمحتوى الثنائي بدلاً من ذلك.`,
+    ],
+    faq: [
+      {
+        q: `ما مقدار الزيادة في حجم مخرجات Base64؟`,
+        a: `حوالي 33%: كل 3 بايتات تصبح 4 أحرف.`,
+      },
+      {
+        q: `هل يمكنه فك ترميز Base64 الذي يحتوي على فواصل أسطر؟`,
+        a: `نعم، يتم تجاهل المسافات البيضاء عند فك الترميز.`,
+      },
+    ],
+  },
+  id: {
+    howto: [
+      `Teks dienkode sebagai UTF-8, jadi teks non-ASCII dapat digunakan apa adanya. Opsi aman URL mengganti + dan / dengan - dan _ serta menghilangkan padding =. Untuk mengenkode berkas, cukup pilih satu berkas (batas 10 MB) — Anda juga akan mendapatkan URL data yang siap pakai. Untuk mengubah Base64 kembali menjadi berkas, tempelkan ke kolom masukan, atur jenis MIME, dan gunakan tombol unduh.`,
+    ],
+    notes: [
+      `Semuanya diproses di browser Anda; berkas tidak pernah diunggah. Dekode ke teks memvalidasi hasil secara ketat sebagai UTF-8, jadi data biner sembarang dapat gagal dengan kesalahan — gunakan tombol unduh untuk konten biner sebagai gantinya.`,
+    ],
+    faq: [
+      {
+        q: `Seberapa besar keluaran Base64?`,
+        a: `Sekitar 33% lebih besar: setiap 3 byte menjadi 4 karakter.`,
+      },
+      {
+        q: `Bisakah mendekode Base64 dengan jeda baris?`,
+        a: `Ya, spasi putih diabaikan saat mendekode.`,
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Base64Tool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

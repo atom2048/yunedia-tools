@@ -1,0 +1,294 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import UnitConverter from "../UnitConverter.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("unit-converter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Choose a category (length, weight, temperature, area, volume, speed, time or data), enter a value, and pick the from and to units. Conversion goes through the category base unit: result = value × from-factor ÷ to-factor. The factor is shown under the result.",
+      "Factors are exact definitions where they exist: 1 inch = 25.4 mm exactly, 1 mile = 1.609344 km, 1 pound = 0.45359237 kg. Temperature is the exception and uses formulas instead: °F = °C × 9/5 + 32 and K = °C + 273.15.",
+    ],
+    notes: [
+      "One tsubo is converted as 3.305785 m² and one tatami as 1.62 m² (the Chūkyō-ma size). Real tatami sizes differ by region, so treat real-estate figures as approximate. Kilobytes (KB, 1,000 bytes) and kibibytes (KiB, 1,024 bytes) are kept as separate units. All conversions run entirely in your browser.",
+    ],
+    faq: [
+      {
+        q: "What is the difference between KB and KiB?",
+        a: "A kilobyte (KB) is 1,000 bytes; a kibibyte (KiB) is 1,024 bytes. Storage products are usually labeled in KB units while operating systems often report KiB units, which is why the same capacity can appear as different numbers.",
+      },
+      {
+        q: "How fast is a knot?",
+        a: "One knot is one nautical mile per hour, about 0.514444 m/s or 1.852 km/h.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "カテゴリー（長さ、重さ、温度、面積、体積・容量、速さ、時間、データ量）を選び、値と変換元・変換先の単位を指定します。変換は基準単位を経由して「結果 = 値 × 変換元の係数 ÷ 変換先の係数」で計算し、換算係数を結果の下に表示します。",
+      "係数は定義値を使います。例：1インチ = 25.4mm（正確な定義）、1マイル = 1.609344km、1ポンド = 0.45359237kg。温度だけは係数ではなく公式で変換します：°F = °C × 9/5 + 32、K = °C + 273.15。",
+    ],
+    notes: [
+      "坪は 3.305785 m²、畳は 1.62 m²（中京間）として換算します。畳の実寸は地域によって異なるため、不動産表示などでは目安として使ってください。キロバイト（KB、1,000バイト）とキビバイト（KiB、1,024バイト）は別単位として区別しています。すべての変換はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "KBとKiBは何が違いますか？",
+        a: "KB（キロバイト）は1,000バイト、KiB（キビバイト）は1,024バイトです。ストレージ製品の容量表示は主にKB系、OSの表示はKiB系を使うことが多いため、同じ容量でも数値が違って見えます。",
+      },
+      {
+        q: "ノットはどのくらいの速さですか？",
+        a: "1ノットは1海里毎時で、約0.514444 m/s、約1.852 km/h です。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige una categoría (longitud, peso, temperatura, superficie, volumen, velocidad, tiempo o datos), introduce un valor y selecciona las unidades de origen y destino. La conversión pasa por la unidad base de la categoría: resultado = valor × factor de origen ÷ factor de destino. El factor se muestra debajo del resultado.",
+      "Los factores son definiciones exactas cuando existen: 1 pulgada = 25,4 mm exactamente, 1 milla = 1,609344 km, 1 libra = 0,45359237 kg. La temperatura es la excepción y usa fórmulas en su lugar: °F = °C × 9/5 + 32 y K = °C + 273,15.",
+    ],
+    notes: [
+      "Un tsubo se convierte como 3,305785 m² y un tatami como 1,62 m² (el tamaño Chūkyō-ma). Los tamaños reales de tatami difieren según la región, así que trata las cifras inmobiliarias como aproximadas. Los kilobytes (KB, 1.000 bytes) y los kibibytes (KiB, 1.024 bytes) se mantienen como unidades separadas. Todas las conversiones se realizan íntegramente en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿Cuál es la diferencia entre KB y KiB?",
+        a: "Un kilobyte (KB) son 1.000 bytes; un kibibyte (KiB) son 1.024 bytes. Los productos de almacenamiento suelen etiquetarse en unidades KB, mientras que los sistemas operativos suelen informar en unidades KiB, por eso la misma capacidad puede aparecer con números diferentes.",
+      },
+      {
+        q: "¿Qué velocidad es un nudo?",
+        a: "Un nudo es una milla náutica por hora, unos 0,514444 m/s o 1,852 km/h.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une catégorie (longueur, poids, température, surface, volume, vitesse, temps ou données), saisissez une valeur et sélectionnez les unités de départ et d'arrivée. La conversion passe par l'unité de base de la catégorie : résultat = valeur × facteur de départ ÷ facteur d'arrivée. Le facteur s'affiche sous le résultat.",
+      "Les facteurs sont des définitions exactes lorsqu'elles existent : 1 pouce = 25,4 mm exactement, 1 mile = 1,609344 km, 1 livre = 0,45359237 kg. La température fait exception et utilise des formules : °F = °C × 9/5 + 32 et K = °C + 273,15.",
+    ],
+    notes: [
+      "Un tsubo est converti comme 3,305785 m² et un tatami comme 1,62 m² (la taille Chūkyō-ma). Les tailles réelles des tatamis diffèrent selon les régions ; considérez donc les chiffres immobiliers comme approximatifs. Les kilooctets (KB, 1 000 octets) et les kibioctets (KiB, 1 024 octets) sont conservés comme unités distinctes. Toutes les conversions s'effectuent entièrement dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Quelle est la différence entre KB et KiB ?",
+        a: "Un kilooctet (KB) vaut 1 000 octets ; un kibioctet (KiB) vaut 1 024 octets. Les produits de stockage sont généralement étiquetés en unités KB, tandis que les systèmes d'exploitation affichent souvent des unités KiB, ce qui explique pourquoi une même capacité peut apparaître sous des nombres différents.",
+      },
+      {
+        q: "Quelle vitesse représente un nœud ?",
+        a: "Un nœud vaut un mile nautique par heure, soit environ 0,514444 m/s ou 1,852 km/h.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wählen Sie eine Kategorie (Länge, Gewicht, Temperatur, Fläche, Volumen, Geschwindigkeit, Zeit oder Daten), geben Sie einen Wert ein und wählen Sie die Ausgangs- und Zieleinheit. Die Umrechnung erfolgt über die Basiseinheit der Kategorie: Ergebnis = Wert × Ausgangsfaktor ÷ Zielfaktor. Der Faktor wird unter dem Ergebnis angezeigt.",
+      "Die Faktoren sind, wo vorhanden, exakte Definitionen: 1 Zoll = exakt 25,4 mm, 1 Meile = 1,609344 km, 1 Pfund = 0,45359237 kg. Die Temperatur ist die Ausnahme und verwendet stattdessen Formeln: °F = °C × 9/5 + 32 und K = °C + 273,15.",
+    ],
+    notes: [
+      "Ein Tsubo wird als 3,305785 m² und ein Tatami als 1,62 m² (die Chūkyō-ma-Größe) umgerechnet. Echte Tatami-Größen unterscheiden sich je nach Region, behandeln Sie Immobilienangaben daher als Näherungswerte. Kilobytes (KB, 1.000 Byte) und Kibibytes (KiB, 1.024 Byte) werden als getrennte Einheiten geführt. Alle Umrechnungen laufen vollständig in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Was ist der Unterschied zwischen KB und KiB?",
+        a: "Ein Kilobyte (KB) sind 1.000 Byte; ein Kibibyte (KiB) sind 1.024 Byte. Speicherprodukte werden üblicherweise in KB-Einheiten beschriftet, während Betriebssysteme oft KiB-Einheiten anzeigen, weshalb dieselbe Kapazität als unterschiedliche Zahl erscheinen kann.",
+      },
+      {
+        q: "Wie schnell ist ein Knoten?",
+        a: "Ein Knoten ist eine Seemeile pro Stunde, etwa 0,514444 m/s oder 1,852 km/h.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma categoria (comprimento, peso, temperatura, área, volume, velocidade, tempo ou dados), insira um valor e selecione as unidades de origem e destino. A conversão passa pela unidade base da categoria: resultado = valor × fator de origem ÷ fator de destino. O fator é mostrado abaixo do resultado.",
+      "Os fatores são definições exatas quando existem: 1 polegada = 25,4 mm exatamente, 1 milha = 1,609344 km, 1 libra = 0,45359237 kg. A temperatura é a exceção e usa fórmulas: °F = °C × 9/5 + 32 e K = °C + 273,15.",
+    ],
+    notes: [
+      "Um tsubo é convertido como 3,305785 m² e um tatami como 1,62 m² (o tamanho Chūkyō-ma). Os tamanhos reais de tatami diferem por região, portanto trate os valores imobiliários como aproximados. Kilobytes (KB, 1.000 bytes) e kibibytes (KiB, 1.024 bytes) são mantidos como unidades separadas. Todas as conversões são feitas inteiramente no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "Qual é a diferença entre KB e KiB?",
+        a: "Um kilobyte (KB) tem 1.000 bytes; um kibibyte (KiB) tem 1.024 bytes. Produtos de armazenamento geralmente são rotulados em unidades KB, enquanto sistemas operacionais costumam exibir unidades KiB, por isso a mesma capacidade pode aparecer com números diferentes.",
+      },
+      {
+        q: "Qual é a velocidade de um nó?",
+        a: "Um nó é uma milha náutica por hora, cerca de 0,514444 m/s ou 1,852 km/h.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "카테고리 (길이, 무게, 온도, 면적, 부피·용량, 속도, 시간, 데이터 양)를 선택하고 값과 변환 전·후 단위를 지정하세요. 변환은 기준 단위를 거쳐 '결과 = 값 × 변환 전 계수 ÷ 변환 후 계수'로 계산하며, 환산 계수를 결과 아래에 표시합니다.",
+      "계수는 정의값을 사용합니다. 예: 1인치 = 25.4mm (정확한 정의), 1마일 = 1.609344km, 1파운드 = 0.45359237kg. 온도만은 계수가 아닌 공식으로 변환합니다: °F = °C × 9/5 + 32, K = °C + 273.15.",
+    ],
+    notes: [
+      "쓰보 (坪)는 3.305785 m², 다다미 (畳)는 1.62 m² (주쿄마)로 환산합니다. 다다미의 실제 크기는 지역에 따라 다르므로 부동산 표시 등에서는 기준으로만 사용하세요. 킬로바이트 (KB, 1,000바이트)와 키비바이트 (KiB, 1,024바이트)는 별도 단위로 구분합니다. 모든 변환은 브라우저에서 이루어집니다.",
+    ],
+    faq: [
+      {
+        q: "KB와 KiB는 무엇이 다른가요?",
+        a: "KB (킬로바이트)는 1,000바이트, KiB (키비바이트)는 1,024바이트입니다. 스토리지 제품의 용량 표시는 주로 KB계, OS 표시는 KiB계를 사용하는 경우가 많아 같은 용량이라도 수치가 다르게 보입니다.",
+      },
+      {
+        q: "노트는 어느 정도의 속도인가요?",
+        a: "1노트는 시간당 1해리로, 약 0.514444 m/s, 약 1.852 km/h입니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择类别 (长度、重量、温度、面积、体积/容量、速度、时间或数据)，输入数值，并选择源单位和目标单位。转换通过类别的基准单位进行：结果 = 数值 × 源单位系数 ÷ 目标单位系数。系数会显示在结果下方。",
+      "系数在有定义时使用精确定义值：1 英寸 = 恰好 25.4 毫米，1 英里 = 1.609344 千米，1 磅 = 0.45359237 千克。温度是例外，使用公式转换：°F = °C × 9/5 + 32，K = °C + 273.15。",
+    ],
+    notes: [
+      "1 坪按 3.305785 m² 换算，1 畳按 1.62 m² (中京间) 换算。榻榻米的实际尺寸因地区而异，因此房地产数据请作为近似值看待。千字节 (KB，1,000 字节) 和千比字节 (KiB，1,024 字节) 作为独立单位区分。所有转换完全在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "KB 和 KiB 有什么区别？",
+        a: "千字节 (KB) 是 1,000 字节；千比字节 (KiB) 是 1,024 字节。存储产品的容量标注主要使用 KB 单位，而操作系统显示多使用 KiB 单位，因此相同容量看起来数值不同。",
+      },
+      {
+        q: "一节有多快？",
+        a: "1 节是每小时 1 海里，约 0.514444 米/秒，约 1.852 千米/小时。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇類別 (長度、重量、溫度、面積、體積/容量、速度、時間或資料)，輸入數值，並選擇來源單位和目標單位。轉換通過類別的基準單位進行：結果 = 數值 × 來源單位係數 ÷ 目標單位係數。係數會顯示在結果下方。",
+      "係數在有定義時使用精確定義值：1 英寸 = 恰好 25.4 毫米，1 英里 = 1.609344 千米，1 磅 = 0.45359237 千克。溫度是例外，使用公式轉換：°F = °C × 9/5 + 32，K = °C + 273.15。",
+    ],
+    notes: [
+      "1 坪按 3.305785 m² 換算，1 疊按 1.62 m² (中京間) 換算。榻榻米的實際尺寸因地區而異，因此房地產數據請作為近似值看待。千位元組 (KB，1,000 位元組) 和 Kibibyte (KiB，1,024 位元組) 作為獨立單位區分。所有轉換完全在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "KB 和 KiB 有什麼區別？",
+        a: "千位元組 (KB) 是 1,000 位元組；Kibibyte (KiB) 是 1,024 位元組。儲存產品的容量標註主要使用 KB 單位，而作業系統顯示多使用 KiB 單位，因此相同容量看起來數值不同。",
+      },
+      {
+        q: "一節有多快？",
+        a: "1 節是每小時 1 海里，約 0.514444 米/秒，約 1.852 千米/小時。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "एक श्रेणी चुनें (लंबाई, वज़न, तापमान, क्षेत्रफल, आयतन, गति, समय या डेटा), एक मान दर्ज करें, और से व तक इकाइयाँ चुनें। रूपांतरण श्रेणी की आधार इकाई से होकर जाता है: परिणाम = मान × से-गुणक ÷ तक-गुणक। गुणक परिणाम के नीचे दिखाया जाता है।",
+      "जहाँ वे मौजूद हैं, गुणक सटीक परिभाषाएँ हैं: 1 इंच = ठीक 25.4 मिमी, 1 मील = 1.609344 किमी, 1 पाउंड = 0.45359237 किग्रा। तापमान अपवाद है और इसके बजाय सूत्रों का उपयोग करता है: °F = °C × 9/5 + 32 और K = °C + 273.15।",
+    ],
+    notes: [
+      "एक त्सुबो को 3.305785 m² और एक तातामी को 1.62 m² (चूक्यो-मा आकार) के रूप में रूपांतरित किया जाता है। वास्तविक तातामी आकार क्षेत्र के अनुसार भिन्न होते हैं, इसलिए रियल-एस्टेट आंकड़ों को अनुमानित मानें। किलोबाइट (KB, 1,000 बाइट) और किबिबाइट (KiB, 1,024 बाइट) को अलग इकाइयों के रूप में रखा गया है। सभी रूपांतरण पूरी तरह आपके ब्राउज़र में होते हैं।",
+    ],
+    faq: [
+      {
+        q: "KB और KiB में क्या अंतर है?",
+        a: "एक किलोबाइट (KB) 1,000 बाइट होता है; एक किबिबाइट (KiB) 1,024 बाइट होता है। स्टोरेज उत्पाद आमतौर पर KB इकाइयों में लेबल किए जाते हैं जबकि ऑपरेटिंग सिस्टम अक्सर KiB इकाइयाँ रिपोर्ट करते हैं, यही कारण है कि समान क्षमता अलग-अलग संख्याओं के रूप में दिखाई दे सकती है।",
+      },
+      {
+        q: "एक नॉट कितनी तेज़ है?",
+        a: "एक नॉट एक समुद्री मील प्रति घंटा है, लगभग 0.514444 m/s या 1.852 km/h।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر فئة (الطول أو الوزن أو درجة الحرارة أو المساحة أو الحجم أو السرعة أو الوقت أو البيانات)، وأدخل قيمة، واختر وحدتَي من وإلى. يمر التحويل عبر الوحدة الأساسية للفئة: النتيجة = القيمة × عامل «من» ÷ عامل «إلى». يظهر العامل أسفل النتيجة.",
+      "العوامل تعريفات دقيقة حيثما وجدت: 1 بوصة = 25.4 مم بالضبط، و1 ميل = 1.609344 كم، و1 رطل = 0.45359237 كغ. درجة الحرارة هي الاستثناء وتستخدم الصيغ بدلًا من ذلك: °F = °C × 9/5 + 32 وK = °C + 273.15.",
+    ],
+    notes: [
+      "يُحوّل التسوبو الواحد كـ 3.305785 م² والتاتامي الواحد كـ 1.62 م² (حجم تشوكيو-ما). تختلف أحجام التاتامي الحقيقية حسب المنطقة، لذا تعامل مع أرقام العقارات على أنها تقريبية. تُبقى الكيلوبايتات (KB،‏ 1,000 بايت) والكيبيبايتات (KiB،‏ 1,024 بايت) كوحدات منفصلة. تتم جميع التحويلات بالكامل في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "ما الفرق بين KB وKiB؟",
+        a: "الكيلوبايت (KB) يساوي 1,000 بايت؛ والكيبيبايت (KiB) يساوي 1,024 بايت. عادةً ما تُوسم منتجات التخزين بوحدات KB بينما غالبًا ما تُبلغ أنظمة التشغيل بوحدات KiB، ولهذا قد تظهر السعة نفسها بأرقام مختلفة.",
+      },
+      {
+        q: "ما سرعة العقدة؟",
+        a: "العقدة الواحدة هي ميل بحري واحد في الساعة، نحو 0.514444 م/ث أو 1.852 كم/س.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih kategori (panjang, berat, suhu, luas, volume, kecepatan, waktu, atau data), masukkan nilai, dan pilih unit dari dan ke. Konversi melalui unit dasar kategori: hasil = nilai × faktor-dari ÷ faktor-ke. Faktor ditampilkan di bawah hasil.",
+      "Faktor adalah definisi eksak jika ada: 1 inci = tepat 25,4 mm, 1 mil = 1,609344 km, 1 pon = 0,45359237 kg. Suhu adalah pengecualian dan menggunakan rumus sebagai gantinya: °F = °C × 9/5 + 32 dan K = °C + 273,15.",
+    ],
+    notes: [
+      "Satu tsubo dikonversi sebagai 3,305785 m² dan satu tatami sebagai 1,62 m² (ukuran Chūkyō-ma). Ukuran tatami sebenarnya berbeda menurut wilayah, jadi perlakukan angka properti sebagai perkiraan. Kilobyte (KB, 1.000 byte) dan kibibyte (KiB, 1.024 byte) dipertahankan sebagai unit terpisah. Semua konversi berjalan sepenuhnya di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Apa perbedaan antara KB dan KiB?",
+        a: "Satu kilobyte (KB) adalah 1.000 byte; satu kibibyte (KiB) adalah 1.024 byte. Produk penyimpanan biasanya dilabeli dalam unit KB sementara sistem operasi sering menampilkan unit KiB, itulah sebabnya kapasitas yang sama dapat muncul sebagai angka yang berbeda.",
+      },
+      {
+        q: "Seberapa cepat satu knot?",
+        a: "Satu knot adalah satu mil laut per jam, sekitar 0,514444 m/s atau 1,852 km/jam.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <UnitConverter client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

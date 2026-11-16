@@ -1,0 +1,938 @@
+{
+  "gpa-calculator": {
+    "name": {
+      "es": "Calculadora de GPA",
+      "fr": "Calculateur de GPA",
+      "de": "GPA-Rechner",
+      "pt-BR": "Calculadora de GPA",
+      "ko": "GPA 계산기",
+      "zh-Hans": "GPA 计算器",
+      "zh-Hant": "GPA 計算器",
+      "hi": "GPA कैलकुलेटर",
+      "ar": "حاسبة المعدل التراكمي (GPA)",
+      "id": "Kalkulator IPK"
+    },
+    "description": {
+      "es": "Calcula tu GPA a partir de las calificaciones y créditos de tus cursos, con compatibilidad con las escalas de letras más comunes. Tus datos permanecen en tu navegador.",
+      "fr": "Calculez votre GPA à partir des notes et des crédits de vos cours, avec la prise en charge des barèmes de notes en lettres les plus courants. Vos saisies restent dans votre navigateur.",
+      "de": "Berechne deinen GPA aus Kursnoten und Credits, mit Unterstützung gängiger Buchstaben-Notenskalen. Deine Eingaben bleiben in deinem Browser.",
+      "pt-BR": "Calcule seu GPA a partir das notas e créditos das disciplinas, com suporte às escalas de letras mais comuns. Suas informações permanecem no seu navegador.",
+      "ko": "과목 성적과 학점으로 GPA를 계산합니다. 일반적인 문자 등급 척도를 지원하며, 입력한 내용은 브라우저에만 저장됩니다.",
+      "zh-Hans": "根据课程成绩和学分计算 GPA，支持常见的字母等级评分标准。您输入的内容只保存在浏览器中。",
+      "zh-Hant": "根據課程成績和學分計算 GPA，支援常見的字母等級評分標準。您輸入的內容只保存在瀏覽器中。",
+      "hi": "अपने पाठ्यक्रम के ग्रेड और क्रेडिट से GPA की गणना करें, सामान्य अक्षर-ग्रेड पैमानों के समर्थन के साथ। आपकी प्रविष्टियाँ आपके ब्राउज़र में ही रहती हैं।",
+      "ar": "احسب معدلك التراكمي (GPA) من درجات المقررات والساعات المعتمدة، مع دعم مقاييس الدرجات بالحروف الشائعة. تبقى بياناتك في متصفحك.",
+      "id": "Hitung IPK Anda dari nilai dan SKS mata kuliah, dengan dukungan skala nilai huruf yang umum. Data yang Anda masukkan tetap tersimpan di browser Anda."
+    }
+  },
+  "credit-manager": {
+    "name": {
+      "es": "Gestor de créditos",
+      "fr": "Gestionnaire de crédits",
+      "de": "Kreditpunkte-Verwaltung",
+      "pt-BR": "Gerenciador de créditos",
+      "ko": "학점 관리",
+      "zh-Hans": "学分管理",
+      "zh-Hant": "學分管理",
+      "hi": "क्रेडिट मैनेजर",
+      "ar": "مدير الساعات المعتمدة",
+      "id": "Pengelola SKS"
+    },
+    "description": {
+      "es": "Lleva un control de los créditos obtenidos y planificados por categoría según tus requisitos de graduación. Los datos se guardan solo en tu dispositivo.",
+      "fr": "Suivez vos crédits obtenus et prévus par catégorie par rapport à vos exigences de diplôme. Les données sont stockées uniquement sur votre appareil.",
+      "de": "Verfolge erworbene und geplante Credits nach Kategorie im Vergleich zu deinen Abschlussanforderungen. Die Daten werden nur auf deinem Gerät gespeichert.",
+      "pt-BR": "Acompanhe os créditos concluídos e planejados por categoria em relação aos requisitos de formatura. Os dados ficam armazenados apenas no seu dispositivo.",
+      "ko": "졸업 요건에 맞춰 이수한 학점과 이수 예정 학점을 구분별로 관리합니다. 데이터는 사용자의 기기에만 저장됩니다.",
+      "zh-Hans": "按类别对照毕业要求跟踪已修和计划修读的学分。数据仅保存在您的设备上。",
+      "zh-Hant": "按類別對照畢業要求追蹤已修和計劃修讀的學分。資料僅保存在您的裝置上。",
+      "hi": "अपनी स्नातक आवश्यकताओं के अनुसार श्रेणी별로 अर्जित और नियोजित क्रेडिट का हिसाब रखें। डेटा केवल आपके डिवाइस पर ही संग्रहीत होता है।",
+      "ar": "تتبّع الساعات المعتمدة التي حصلت عليها والمخطط لها حسب الفئة مقارنة بمتطلبات التخرج. تُحفظ البيانات على جهازك فقط.",
+      "id": "Pantau SKS yang sudah diperoleh dan yang direncanakan per kategori berdasarkan persyaratan kelulusan Anda. Data hanya disimpan di perangkat Anda."
+    }
+  },
+  "latex-editor": {
+    "name": {
+      "es": "Editor de ecuaciones LaTeX",
+      "fr": "Éditeur d'équations LaTeX",
+      "de": "LaTeX-Gleichungseditor",
+      "pt-BR": "Editor de equações LaTeX",
+      "ko": "LaTeX 수식 편집기",
+      "zh-Hans": "LaTeX 公式编辑器",
+      "zh-Hant": "LaTeX 公式編輯器",
+      "hi": "LaTeX समीकरण संपादक",
+      "ar": "محرر معادلات LaTeX",
+      "id": "Editor Persamaan LaTeX"
+    },
+    "description": {
+      "es": "Escribe fórmulas matemáticas en LaTeX y míralas renderizadas en vivo con KaTeX. El renderizado se realiza por completo en tu navegador.",
+      "fr": "Écrivez des formules mathématiques en LaTeX et voyez-les s'afficher en direct avec KaTeX. Le rendu se fait entièrement dans votre navigateur.",
+      "de": "Schreibe mathematische Formeln in LaTeX und sieh sie live mit KaTeX gerendert. Das Rendering erfolgt vollständig in deinem Browser.",
+      "pt-BR": "Escreva fórmulas matemáticas em LaTeX e veja a renderização ao vivo com o KaTeX. A renderização acontece inteiramente no seu navegador.",
+      "ko": "LaTeX 수식을 작성하면 KaTeX로 실시간 렌더링됩니다. 렌더링은 전적으로 브라우저에서 이루어집니다.",
+      "zh-Hans": "编写 LaTeX 数学公式，并使用 KaTeX 实时渲染。渲染完全在浏览器中进行。",
+      "zh-Hant": "撰寫 LaTeX 數學公式，並使用 KaTeX 即時渲染。渲染完全在瀏覽器中進行。",
+      "hi": "LaTeX में गणित के समीकरण लिखें और KaTeX के साथ उन्हें लाइव रेंडर होते देखें। रेंडरिंग पूरी तरह आपके ब्राउज़र में होती है।",
+      "ar": "اكتب صيغًا رياضية بـ LaTeX وشاهدها تُعرَض مباشرة باستخدام KaTeX. يتم العرض بالكامل داخل متصفحك.",
+      "id": "Tulis rumus matematika LaTeX dan lihat hasil render-nya secara langsung dengan KaTeX. Rendering sepenuhnya dilakukan di browser Anda."
+    }
+  },
+  "flashcards": {
+    "name": {
+      "es": "Tarjetas de memoria",
+      "fr": "Cartes mémoire",
+      "de": "Lernkarten",
+      "pt-BR": "Cartões de memorização",
+      "ko": "암기 카드",
+      "zh-Hans": "记忆卡片",
+      "zh-Hant": "記憶卡片",
+      "hi": "फ्लैशकार्ड",
+      "ar": "بطاقات تعليمية",
+      "id": "Kartu Hafalan"
+    },
+    "description": {
+      "es": "Crea mazos de tarjetas de memoria y estudia con tarjetas giratorias y modo aleatorio. Los mazos se guardan solo en tu dispositivo.",
+      "fr": "Créez des paquets de cartes mémoire et révisez avec des cartes à retourner et le mode aléatoire. Les paquets sont stockés uniquement sur votre appareil.",
+      "de": "Erstelle Lernkarten-Stapel und lerne mit Umblättern und Mischen. Die Stapel werden nur auf deinem Gerät gespeichert.",
+      "pt-BR": "Crie baralhos de cartões de memorização e estude virando os cartões e embaralhando. Os baralhos ficam armazenados apenas no seu dispositivo.",
+      "ko": "암기 카드 덱을 만들고 뒤집기와 섞기 기능으로 학습하세요. 덱은 사용자의 기기에만 저장됩니다.",
+      "zh-Hans": "创建记忆卡片组，通过翻卡和洗牌进行学习。卡片组仅保存在您的设备上。",
+      "zh-Hant": "建立記憶卡片組，透過翻卡和洗牌進行學習。卡片組僅保存在您的裝置上。",
+      "hi": "फ्लैशकार्ड डेक बनाएं और कार्ड पलटकर व शफल करके अध्ययन करें। डेक केवल आपके डिवाइस पर ही संग्रहीत होते हैं।",
+      "ar": "أنشئ مجموعات بطاقات تعليمية وذاكر بقلب البطاقات وخلطها. تُحفظ المجموعات على جهازك فقط.",
+      "id": "Buat dek kartu hafalan dan belajar dengan membalik kartu serta mengacaknya. Dek hanya disimpan di perangkat Anda."
+    }
+  },
+  "math-problems": {
+    "name": {
+      "es": "Generador de problemas de matemáticas",
+      "fr": "Générateur de problèmes de maths",
+      "de": "Matheaufgaben-Generator",
+      "pt-BR": "Gerador de problemas de matemática",
+      "ko": "수학 문제 생성기",
+      "zh-Hans": "数学题生成器",
+      "zh-Hant": "數學題產生器",
+      "hi": "गणित प्रश्न जनरेटर",
+      "ar": "منشئ مسائل الرياضيات",
+      "id": "Pembuat Soal Matematika"
+    },
+    "description": {
+      "es": "Genera conjuntos de problemas de matemáticas listos para imprimir (fracciones, ecuaciones, cuadráticas y más) con las soluciones.",
+      "fr": "Générez des séries de problèmes de mathématiques à imprimer (fractions, équations, quadratiques et plus) avec le corrigé.",
+      "de": "Erzeuge druckfertige Matheaufgaben (Brüche, Gleichungen, quadratische Funktionen und mehr) mit Lösungsblatt.",
+      "pt-BR": "Gere conjuntos de problemas de matemática prontos para imprimir (frações, equações, funções quadráticas e mais) com gabarito.",
+      "ko": "분수, 방정식, 이차함수 등 인쇄용 수학 문제 세트를 정답지와 함께 생성합니다.",
+      "zh-Hans": "生成可打印的数学题集（分数、方程、二次函数等），并附带答案。",
+      "zh-Hant": "產生可列印的數學題集（分數、方程式、二次函數等），並附帶答案。",
+      "hi": "उत्तर कुंजी के साथ प्रिंट करने योग्य गणित प्रश्न सेट (भिन्न, समीकरण, द्विघात और बहुत कुछ) बनाएं।",
+      "ar": "أنشئ مجموعات مسائل رياضيات قابلة للطباعة (كسور ومعادلات ودوال تربيعية وغيرها) مع مفتاح الإجابات.",
+      "id": "Buat set soal matematika siap cetak (pecahan, persamaan, fungsi kuadrat, dan lainnya) lengkap dengan kunci jawaban."
+    }
+  },
+  "arithmetic-practice": {
+    "name": {
+      "es": "Práctica de aritmética",
+      "fr": "Exercices de calcul",
+      "de": "Rechentraining",
+      "pt-BR": "Prática de aritmética",
+      "ko": "사칙연산 연습",
+      "zh-Hans": "四则运算练习",
+      "zh-Hant": "四則運算練習",
+      "hi": "अंकगणित अभ्यास",
+      "ar": "تدريب على العمليات الحسابية",
+      "id": "Latihan Aritmatika"
+    },
+    "description": {
+      "es": "Ejercicios cronometrados de suma, resta, multiplicación y división, con registro de puntuación de la sesión.",
+      "fr": "Exercices chronométrés d'addition, de soustraction, de multiplication et de division, avec suivi du score de la session.",
+      "de": "Zeitlich begrenzte Rechenübungen für Addition, Subtraktion, Multiplikation und Division, mit Punktestand für die Sitzung.",
+      "pt-BR": "Exercícios cronometrados de adição, subtração, multiplicação e divisão, com acompanhamento da pontuação da sessão.",
+      "ko": "덧셈, 뺄셈, 곱셈, 나눗셈의 시간 제한 연산 연습과 세션 점수 기록 기능을 제공합니다.",
+      "zh-Hans": "加、减、乘、除的计时运算练习，并记录本次练习的得分。",
+      "zh-Hant": "加、減、乘、除的計時運算練習，並記錄本次練習的得分。",
+      "hi": "समयबद्ध जोड़, घटाव, गुणा और भाग के अभ्यास, सत्र के स्कोर की ट्रैकिंग के साथ।",
+      "ar": "تدريبات حسابية مؤقّتة على الجمع والطرح والضرب والقسمة، مع تتبع نقاط الجلسة.",
+      "id": "Latihan berhitung berwaktu untuk penjumlahan, pengurangan, perkalian, dan pembagian, dengan pelacakan skor sesi."
+    }
+  },
+  "bibliography": {
+    "name": {
+      "es": "Generador de bibliografía",
+      "fr": "Générateur de bibliographie",
+      "de": "Literaturverzeichnis-Generator",
+      "pt-BR": "Gerador de bibliografia",
+      "ko": "참고문헌 생성기",
+      "zh-Hans": "参考文献生成器",
+      "zh-Hant": "參考文獻產生器",
+      "hi": "ग्रंथ सूची जनरेटर",
+      "ar": "منشئ المراجع",
+      "id": "Pembuat Daftar Pustaka"
+    },
+    "description": {
+      "es": "Da formato a referencias en los estilos APA, MLA y Chicago a partir de los datos de libros, revistas y sitios web que ingreses.",
+      "fr": "Formatez des références aux styles APA, MLA et Chicago à partir des informations sur les livres, revues et sites web que vous saisissez.",
+      "de": "Formatiere Quellenangaben in den Stilen APA, MLA und Chicago aus den von dir eingegebenen Buch-, Zeitschriften- und Website-Daten.",
+      "pt-BR": "Formate referências nos estilos APA, MLA e Chicago a partir dos dados de livros, periódicos e sites que você informar.",
+      "ko": "입력한 도서, 학술지, 웹사이트 정보를 APA, MLA, 시카고 스타일의 참고문헌 형식으로 정리합니다.",
+      "zh-Hans": "根据您输入的书籍、期刊和网站信息，生成 APA、MLA 和芝加哥格式的参考文献。",
+      "zh-Hant": "根據您輸入的書籍、期刊和網站資訊，產生 APA、MLA 和芝加哥格式的參考文獻。",
+      "hi": "आपके द्वारा दर्ज की गई पुस्तक, पत्रिका और वेबसाइट की जानकारी से APA, MLA और शिकागो शैली में संदर्भ तैयार करें।",
+      "ar": "نسّق المراجع بأنماط APA وMLA وشيكاغو من بيانات الكتب والمجلات والمواقع التي تُدخلها.",
+      "id": "Susun referensi dalam gaya APA, MLA, dan Chicago dari data buku, jurnal, dan situs web yang Anda masukkan."
+    }
+  },
+  "doi-lookup": {
+    "name": {
+      "es": "Buscador de DOI",
+      "fr": "Recherche DOI",
+      "de": "DOI-Suche",
+      "pt-BR": "Consulta de DOI",
+      "ko": "DOI 조회",
+      "zh-Hans": "DOI 查询",
+      "zh-Hant": "DOI 查詢",
+      "hi": "DOI खोज",
+      "ar": "البحث عن DOI",
+      "id": "Pencarian DOI"
+    },
+    "description": {
+      "es": "Busca un DOI en la base de datos pública de Crossref y obtén el título, los autores, la revista y una cita con formato.",
+      "fr": "Recherchez un DOI dans la base de données publique Crossref et obtenez le titre, les auteurs, la revue et une citation formatée.",
+      "de": "Schlage eine DOI in der öffentlichen Crossref-Datenbank nach und erhalte Titel, Autoren, Zeitschrift und ein formatiertes Zitat.",
+      "pt-BR": "Pesquise um DOI no banco de dados público da Crossref e obtenha o título, os autores, o periódico e uma citação formatada.",
+      "ko": "공개 Crossref 데이터베이스에서 DOI를 조회해 제목, 저자, 학술지와 서식이 적용된 인용 정보를 확인합니다.",
+      "zh-Hans": "在公开的 Crossref 数据库中查询 DOI，获取标题、作者、期刊以及格式化后的引文。",
+      "zh-Hant": "在公開的 Crossref 資料庫中查詢 DOI，取得標題、作者、期刊以及格式化後的引文。",
+      "hi": "सार्वजनिक Crossref डेटाबेस में DOI खोजें और शीर्षक, लेखक, पत्रिका तथा स्वरूपित उद्धरण प्राप्त करें।",
+      "ar": "ابحث عن DOI في قاعدة بيانات Crossref العامة واحصل على العنوان والمؤلفين والمجلة واقتباس منسّق.",
+      "id": "Cari DOI di basis data publik Crossref dan dapatkan judul, penulis, jurnal, serta sitasi yang sudah diformat."
+    }
+  },
+  "circuit-calculator": {
+    "name": {
+      "es": "Calculadora de circuitos (ley de Ohm)",
+      "fr": "Calculateur de circuits (loi d'Ohm)",
+      "de": "Schaltungsrechner (Ohmsches Gesetz)",
+      "pt-BR": "Calculadora de circuitos (Lei de Ohm)",
+      "ko": "회로 계산기(옴의 법칙)",
+      "zh-Hans": "电路计算器（欧姆定律）",
+      "zh-Hant": "電路計算器（歐姆定律）",
+      "hi": "सर्किट कैलकुलेटर (ओम का नियम)",
+      "ar": "حاسبة الدوائر (قانون أوم)",
+      "id": "Kalkulator Rangkaian (Hukum Ohm)"
+    },
+    "description": {
+      "es": "Ley de Ohm, resistencias en serie/paralelo, divisores de voltaje, constantes de tiempo RC y cálculo de resistencias para LED para trabajos de electrónica.",
+      "fr": "Loi d'Ohm, résistances en série/parallèle, diviseurs de tension, constantes de temps RC et calculs de résistances pour LED pour l'électronique.",
+      "de": "Ohmsches Gesetz, Reihen-/Parallelschaltung von Widerständen, Spannungsteiler, RC-Zeitkonstanten und LED-Vorwiderstände für Elektronikarbeiten.",
+      "pt-BR": "Lei de Ohm, resistores em série/paralelo, divisores de tensão, constantes de tempo RC e cálculos de resistor para LED para trabalhos de eletrônica.",
+      "ko": "전자 작업용 옴의 법칙, 저항 직렬/병렬, 전압 분배, RC 시정수, LED 저항 계산을 제공합니다.",
+      "zh-Hans": "欧姆定律、电阻串并联、分压器、RC 时间常数和 LED 电阻计算，适用于电子制作。",
+      "zh-Hant": "歐姆定律、電阻串並聯、分壓器、RC 時間常數和 LED 電阻計算，適用於電子製作。",
+      "hi": "इलेक्ट्रॉनिक्स कार्य के लिए ओम का नियम, प्रतिरोधक श्रेणी/समांतर, वोल्टेज विभाजक, RC समय स्थिरांक और LED प्रतिरोधक की गणना।",
+      "ar": "قانون أوم، والمقاومات على التوالي/التوازي، ومقسمات الجهد، وثوابت الزمن RC، وحسابات مقاومات LED لأعمال الإلكترونيات.",
+      "id": "Hukum Ohm, resistor seri/paralel, pembagi tegangan, konstanta waktu RC, dan perhitungan resistor LED untuk pekerjaan elektronika."
+    }
+  },
+  "statistics": {
+    "name": {
+      "es": "Calculadora de estadística",
+      "fr": "Calculateur de statistiques",
+      "de": "Statistikrechner",
+      "pt-BR": "Calculadora de estatística",
+      "ko": "통계 계산기",
+      "zh-Hans": "统计计算器",
+      "zh-Hant": "統計計算器",
+      "hi": "सांख्यिकी कैलकुलेटर",
+      "ar": "حاسبة الإحصاء",
+      "id": "Kalkulator Statistik"
+    },
+    "description": {
+      "es": "Estadística descriptiva (media, mediana, varianza, cuartiles) y regresión lineal con correlación, calculados en tu navegador.",
+      "fr": "Statistiques descriptives (moyenne, médiane, variance, quartiles) et régression linéaire avec corrélation, calculées dans votre navigateur.",
+      "de": "Deskriptive Statistik (Mittelwert, Median, Varianz, Quartile) und lineare Regression mit Korrelation, berechnet in deinem Browser.",
+      "pt-BR": "Estatística descritiva (média, mediana, variância, quartis) e regressão linear com correlação, calculados no seu navegador.",
+      "ko": "기술 통계(평균, 중앙값, 분산, 사분위수)와 상관관계가 포함된 선형 회귀를 브라우저에서 계산합니다.",
+      "zh-Hans": "在浏览器中计算描述统计（平均值、中位数、方差、四分位数）以及带相关性的线性回归。",
+      "zh-Hant": "在瀏覽器中計算描述統計（平均值、中位數、變異數、四分位數）以及帶相關性的線性迴歸。",
+      "hi": "वर्णनात्मक सांख्यिकी (माध्य, माध्यिका, प्रसरण, चतुर्थक) और सहसंबंध के साथ रैखिक प्रतिगमन, आपके ब्राउज़र में गणना की जाती है।",
+      "ar": "إحصاء وصفي (المتوسط والوسيط والتباين والربيعيات) وانحدار خطي مع الارتباط، تُحسب كلها في متصفحك.",
+      "id": "Statistik deskriptif (rata-rata, median, varians, kuartil) dan regresi linear dengan korelasi, dihitung di browser Anda."
+    }
+  },
+  "matrix": {
+    "name": {
+      "es": "Calculadora de matrices",
+      "fr": "Calculateur de matrices",
+      "de": "Matrizenrechner",
+      "pt-BR": "Calculadora de matrizes",
+      "ko": "행렬 계산기",
+      "zh-Hans": "矩阵计算器",
+      "zh-Hant": "矩陣計算器",
+      "hi": "मैट्रिक्स कैलकुलेटर",
+      "ar": "حاسبة المصفوفات",
+      "id": "Kalkulator Matriks"
+    },
+    "description": {
+      "es": "Suma, multiplicación, transpuesta, determinante e inversa de matrices de hasta 5 por 5.",
+      "fr": "Addition, multiplication, transposée, déterminant et inverse de matrices jusqu'à 5 par 5.",
+      "de": "Addition, Multiplikation, Transponierte, Determinante und Inverse für Matrizen bis 5 mal 5.",
+      "pt-BR": "Adição, multiplicação, transposta, determinante e inversa de matrizes de até 5 por 5.",
+      "ko": "최대 5×5 행렬의 덧셈, 곱셈, 전치, 행렬식, 역행렬을 계산합니다.",
+      "zh-Hans": "计算最高 5×5 矩阵的加法、乘法、转置、行列式和逆矩阵。",
+      "zh-Hant": "計算最高 5×5 矩陣的加法、乘法、轉置、行列式和逆矩陣。",
+      "hi": "5 बाय 5 तक के मैट्रिक्स के लिए जोड़, गुणा, ट्रांसपोज़, सारणिक और व्युत्क्रम।",
+      "ar": "جمع المصفوفات وضربها وتبديلها ومحددها ومعكوسها لمصفوفات تصل إلى 5 في 5.",
+      "id": "Penjumlahan, perkalian, transpos, determinan, dan invers matriks hingga ukuran 5 kali 5."
+    }
+  },
+  "base-converter": {
+    "name": {
+      "es": "Conversor de bases numéricas",
+      "fr": "Convertisseur de bases numériques",
+      "de": "Zahlensystem-Umrechner",
+      "pt-BR": "Conversor de bases numéricas",
+      "ko": "진법 변환기",
+      "zh-Hans": "进制转换器",
+      "zh-Hant": "進制轉換器",
+      "hi": "संख्या आधार परिवर्तक",
+      "ar": "محوّل أنظمة الأعداد",
+      "id": "Konverter Basis Bilangan"
+    },
+    "description": {
+      "es": "Convierte enteros entre las bases 2 y 36 con precisión total, incluidos valores demasiado grandes para el punto flotante.",
+      "fr": "Convertissez des entiers entre les bases 2 et 36 avec une précision totale, y compris des valeurs trop grandes pour la virgule flottante.",
+      "de": "Wandle ganze Zahlen zwischen den Basen 2 und 36 mit voller Genauigkeit um, auch Werte, die für Gleitkommazahlen zu groß sind.",
+      "pt-BR": "Converta inteiros entre as bases 2 e 36 com precisão total, incluindo valores grandes demais para ponto flutuante.",
+      "ko": "2진법부터 36진법까지 정수를 완전한 정밀도로 변환합니다. 부동소수점으로 다루기 어려운 큰 값도 변환할 수 있습니다.",
+      "zh-Hans": "在 2 到 36 进制之间以完整精度转换整数，包括超出浮点数范围的大数值。",
+      "zh-Hant": "在 2 到 36 進制之間以完整精度轉換整數，包括超出浮點數範圍的大數值。",
+      "hi": "पूर्ण सटीकता के साथ आधार 2 और 36 के बीच पूर्णांकों को बदलें, जिसमें फ़्लोटिंग पॉइंट के लिए बहुत बड़े मान भी शामिल हैं।",
+      "ar": "حوّل الأعداد الصحيحة بين الأساسين 2 و36 بدقة كاملة، بما في ذلك القيم الأكبر من أن تتحملها الأعداد العشرية العائمة.",
+      "id": "Konversi bilangan bulat antar basis 2 hingga 36 dengan presisi penuh, termasuk nilai yang terlalu besar untuk floating point."
+    }
+  },
+  "truth-table": {
+    "name": {
+      "es": "Generador de tablas de verdad",
+      "fr": "Générateur de tables de vérité",
+      "de": "Wahrheitstabellen-Generator",
+      "pt-BR": "Gerador de tabela-verdade",
+      "ko": "진리표 생성기",
+      "zh-Hans": "真值表生成器",
+      "zh-Hant": "真值表產生器",
+      "hi": "सत्य सारणी जनरेटर",
+      "ar": "منشئ جداول الحقيقة",
+      "id": "Pembuat Tabel Kebenaran"
+    },
+    "description": {
+      "es": "Genera una tabla de verdad para cualquier fórmula proposicional con AND, OR, NOT, XOR, implicación y equivalencia.",
+      "fr": "Générez une table de vérité pour toute formule propositionnelle avec ET, OU, NON, XOR, implication et équivalence.",
+      "de": "Erzeuge eine Wahrheitstabelle für jede aussagenlogische Formel mit AND, OR, NOT, XOR, Implikation und Äquivalenz.",
+      "pt-BR": "Gere uma tabela-verdade para qualquer fórmula proposicional com AND, OR, NOT, XOR, implicação e equivalência.",
+      "ko": "AND, OR, NOT, XOR, 함의, 동치를 포함한 모든 명제식의 진리표를 생성합니다.",
+      "zh-Hans": "为包含 AND、OR、NOT、XOR、蕴含和等价的任意命题公式生成真值表。",
+      "zh-Hant": "為包含 AND、OR、NOT、XOR、蘊含和等價的任意命題公式產生真值表。",
+      "hi": "AND, OR, NOT, XOR, निहितार्थ और समतुल्यता वाले किसी भी प्रस्तावनात्मक सूत्र के लिए सत्य सारणी बनाएं।",
+      "ar": "أنشئ جدول حقيقة لأي صيغة قضوية تتضمن AND وOR وNOT وXOR والتضمين والتكافؤ.",
+      "id": "Buat tabel kebenaran untuk rumus proposisi apa pun dengan AND, OR, NOT, XOR, implikasi, dan ekuivalensi."
+    }
+  },
+  "set-operations": {
+    "name": {
+      "es": "Operaciones con conjuntos",
+      "fr": "Opérations sur les ensembles",
+      "de": "Mengenoperationen",
+      "pt-BR": "Operações com conjuntos",
+      "ko": "집합 연산",
+      "zh-Hans": "集合运算",
+      "zh-Hant": "集合運算",
+      "hi": "समुच्चय संक्रियाएँ",
+      "ar": "عمليات المجموعات",
+      "id": "Operasi Himpunan"
+    },
+    "description": {
+      "es": "Calcula la unión, intersección, diferencia y diferencia simétrica de dos conjuntos, con comprobación de subconjuntos.",
+      "fr": "Calculez l'union, l'intersection, la différence et la différence symétrique de deux ensembles, avec vérification des sous-ensembles.",
+      "de": "Berechne Vereinigung, Schnitt, Differenz und symmetrische Differenz zweier Mengen, mit Teilmengenprüfung.",
+      "pt-BR": "Calcule união, interseção, diferença e diferença simétrica de dois conjuntos, com verificação de subconjuntos.",
+      "ko": "두 집합의 합집합, 교집합, 차집합, 대칭차집합을 계산하고 부분집합 여부도 확인합니다.",
+      "zh-Hans": "计算两个集合的并集、交集、差集和对称差，并可检查子集关系。",
+      "zh-Hant": "計算兩個集合的聯集、交集、差集和對稱差，並可檢查子集關係。",
+      "hi": "दो समुच्चयों के सम्मिलन, प्रतिच्छेदन, अंतर और सममित अंतर की गणना करें, उपसमुच्चय जांच के साथ।",
+      "ar": "احسب الاتحاد والتقاطع والفرق والفرق المتماثل لمجموعتين، مع فحص المجموعات الجزئية.",
+      "id": "Hitung gabungan, irisan, selisih, dan beda setangkup dari dua himpunan, lengkap dengan pemeriksaan himpunan bagian."
+    }
+  },
+  "probability": {
+    "name": {
+      "es": "Calculadora de probabilidad",
+      "fr": "Calculateur de probabilités",
+      "de": "Wahrscheinlichkeitsrechner",
+      "pt-BR": "Calculadora de probabilidade",
+      "ko": "확률 계산기",
+      "zh-Hans": "概率计算器",
+      "zh-Hant": "機率計算器",
+      "hi": "प्रायिकता कैलकुलेटर",
+      "ar": "حاسبة الاحتمالات",
+      "id": "Kalkulator Probabilitas"
+    },
+    "description": {
+      "es": "Permutaciones, combinaciones, probabilidades binomiales, valores de la distribución normal y distribuciones de sumas de dados.",
+      "fr": "Permutations, combinaisons, probabilités binomiales, valeurs de la distribution normale et distributions des sommes de dés.",
+      "de": "Permutationen, Kombinationen, Binomialwahrscheinlichkeiten, Werte der Normalverteilung und Verteilungen von Würfelsummen.",
+      "pt-BR": "Permutações, combinações, probabilidades binomiais, valores da distribuição normal e distribuições de somas de dados.",
+      "ko": "순열, 조합, 이항 확률, 정규분포 값, 주사위 합 분포를 계산합니다.",
+      "zh-Hans": "排列、组合、二项概率、正态分布数值以及骰子点数和的分布。",
+      "zh-Hant": "排列、組合、二項機率、常態分布數值以及骰子點數和的分布。",
+      "hi": "क्रमचय, संयोजन, द्विपद प्रायिकताएँ, सामान्य वितरण मान और पासा-योग वितरण।",
+      "ar": "التباديل والتوافيق والاحتمالات ذات الحدين وقيم التوزيع الطبيعي وتوزيعات مجموع النرد.",
+      "id": "Permutasi, kombinasi, probabilitas binomial, nilai distribusi normal, dan distribusi jumlah dadu."
+    }
+  },
+  "function-graph": {
+    "name": {
+      "es": "Gráfica de funciones",
+      "fr": "Graphique de fonctions",
+      "de": "Funktionsgraph",
+      "pt-BR": "Gráfico de funções",
+      "ko": "함수 그래프",
+      "zh-Hans": "函数图像",
+      "zh-Hant": "函數圖像",
+      "hi": "फ़ंक्शन ग्राफ़",
+      "ar": "رسم الدوال",
+      "id": "Grafik Fungsi"
+    },
+    "description": {
+      "es": "Traza hasta tres funciones matemáticas en un solo gráfico con zoom y una tabla de valores. Se dibuja localmente en un lienzo.",
+      "fr": "Tracez jusqu'à trois fonctions mathématiques sur un même graphique avec zoom et tableau de valeurs. Dessiné localement sur un canevas.",
+      "de": "Zeichne bis zu drei mathematische Funktionen in einem Graphen mit Zoom und Wertetabelle. Wird lokal auf einer Canvas gezeichnet.",
+      "pt-BR": "Desenhe até três funções matemáticas em um único gráfico com zoom e tabela de valores. Desenhado localmente em um canvas.",
+      "ko": "최대 세 개의 수학 함수를 확대 기능과 값 표와 함께 하나의 그래프에 그립니다. 캔버스에 로컬로 그려집니다.",
+      "zh-Hans": "在一张图上绘制最多三个数学函数，支持缩放并附带数值表。在本地画布上绘制。",
+      "zh-Hant": "在一張圖上繪製最多三個數學函數，支援縮放並附帶數值表。在本地畫布上繪製。",
+      "hi": "ज़ूम और मान सारणी के साथ एक ग्राफ़ पर तीन गणितीय फ़ंक्शन तक बनाएं। स्थानीय रूप से कैनवास पर बनाया जाता है।",
+      "ar": "ارسم حتى ثلاث دوال رياضية على رسم بياني واحد مع التكبير وجدول القيم. يُرسم محليًا على لوحة رسم.",
+      "id": "Gambar hingga tiga fungsi matematika dalam satu grafik dengan zoom dan tabel nilai. Digambar secara lokal di kanvas."
+    }
+  },
+  "random-number": {
+    "name": {
+      "es": "Generador de números aleatorios",
+      "fr": "Générateur de nombres aléatoires",
+      "de": "Zufallszahlen-Generator",
+      "pt-BR": "Gerador de números aleatórios",
+      "ko": "난수 생성기",
+      "zh-Hans": "随机数生成器",
+      "zh-Hant": "隨機數產生器",
+      "hi": "यादृच्छिक संख्या जनरेटर",
+      "ar": "منشئ الأرقام العشوائية",
+      "id": "Pembuat Angka Acak"
+    },
+    "description": {
+      "es": "Genera enteros o decimales aleatorios en cualquier rango usando la API Web Crypto, con opciones de sin duplicados y ordenación.",
+      "fr": "Générez des entiers ou des décimaux aléatoires dans n'importe quel intervalle avec l'API Web Crypto, avec options sans doublons et de tri.",
+      "de": "Erzeuge zufällige ganze Zahlen oder Dezimalzahlen in beliebigem Bereich mit der Web Crypto API, mit Optionen für keine Duplikate und Sortieren.",
+      "pt-BR": "Gere inteiros ou decimais aleatórios em qualquer intervalo usando a API Web Crypto, com opções de sem duplicados e ordenação.",
+      "ko": "Web Crypto API를 사용해 원하는 범위의 정수 또는 소수 난수를 생성합니다. 중복 없음 및 정렬 옵션을 제공합니다.",
+      "zh-Hans": "使用 Web Crypto API 在任意范围内生成随机整数或小数，提供不重复和排序选项。",
+      "zh-Hant": "使用 Web Crypto API 在任意範圍內產生隨機整數或小數，提供不重複和排序選項。",
+      "hi": "Web Crypto API का उपयोग करके किसी भी सीमा में यादृच्छिक पूर्णांक या दशमलव उत्पन्न करें, बिना-दोहराव और क्रमबद्ध करने के विकल्पों के साथ।",
+      "ar": "أنشئ أعدادًا صحيحة أو عشرية عشوائية في أي نطاق باستخدام Web Crypto API، مع خياري عدم التكرار والفرز.",
+      "id": "Buat bilangan bulat atau desimal acak dalam rentang apa pun menggunakan Web Crypto API, dengan opsi tanpa duplikat dan pengurutan."
+    }
+  },
+  "dice": {
+    "name": {
+      "es": "Lanzador de dados",
+      "fr": "Lanceur de dés",
+      "de": "Würfel-Simulator",
+      "pt-BR": "Rolador de dados",
+      "ko": "주사위 굴리기",
+      "zh-Hans": "掷骰子",
+      "zh-Hant": "擲骰子",
+      "hi": "पासा रोलर",
+      "ar": "رمي النرد",
+      "id": "Pelempar Dadu"
+    },
+    "description": {
+      "es": "Lanza hasta diez dados con cualquier número de caras y mira cada dado más el total. Utiliza aleatoriedad criptográfica.",
+      "fr": "Lancez jusqu'à dix dés avec n'importe quel nombre de faces et voyez chaque dé ainsi que le total. Utilise un aléa cryptographique.",
+      "de": "Wirf bis zu zehn Würfel mit beliebiger Seitenzahl und sieh jeden Würfel plus die Summe. Nutzt kryptografische Zufälligkeit.",
+      "pt-BR": "Role até dez dados com qualquer número de lados e veja cada dado mais o total. Usa aleatoriedade criptográfica.",
+      "ko": "원하는 면 수의 주사위를 최대 열 개까지 굴려 각 눈과 합계를 확인합니다. 암호학적 난수를 사용합니다.",
+      "zh-Hans": "掷最多十个任意面数的骰子，查看每个骰子的点数和总和。使用密码学随机数。",
+      "zh-Hant": "擲最多十個任意面數的骰子，查看每個骰子的點數和總和。使用密碼學隨機數。",
+      "hi": "किसी भी संख्या के पहलुओं वाले दस पासे तक रोल करें और प्रत्येक पासा तथा कुल देखें। क्रिप्टोग्राफ़िक यादृच्छिकता का उपयोग करता है।",
+      "ar": "ارمِ حتى عشرة أحجار نرد بأي عدد من الأوجه وشاهد كل حجر والمجموع. يستخدم عشوائية مشفّرة.",
+      "id": "Lempar hingga sepuluh dadu dengan jumlah sisi berapa pun dan lihat setiap dadu beserta totalnya. Menggunakan keacakan kriptografis."
+    }
+  },
+  "coin-flip": {
+    "name": {
+      "es": "Lanzamiento de moneda",
+      "fr": "Pile ou face",
+      "de": "Münzwurf",
+      "pt-BR": "Cara ou coroa",
+      "ko": "동전 던지기",
+      "zh-Hans": "抛硬币",
+      "zh-Hant": "拋硬幣",
+      "hi": "सिक्का उछाल",
+      "ar": "رمي العملة",
+      "id": "Lempar Koin"
+    },
+    "description": {
+      "es": "Lanza una moneda con un conteo acumulado de caras y cruces de la sesión. Utiliza aleatoriedad criptográfica.",
+      "fr": "Lancez une pièce avec un décompte des piles et des faces de la session. Utilise un aléa cryptographique.",
+      "de": "Wirf eine Münze mit laufender Zählung von Kopf/Zahl für die Sitzung. Nutzt kryptografische Zufälligkeit.",
+      "pt-BR": "Jogue uma moeda com uma contagem contínua de caras e coroas da sessão. Usa aleatoriedade criptográfica.",
+      "ko": "동전을 던지고 세션 동안의 앞면/뒷면 횟수를 누적해 보여줍니다. 암호학적 난수를 사용합니다.",
+      "zh-Hans": "抛硬币并累计本次会话的正反面次数。使用密码学随机数。",
+      "zh-Hant": "拋硬幣並累計本次工作階段的正反面次數。使用密碼學隨機數。",
+      "hi": "सत्र के लिए हेड/टेल की चलती गिनती के साथ सिक्का उछालें। क्रिप्टोग्राफ़िक यादृच्छिकता का उपयोग करता है।",
+      "ar": "ارمِ عملة معدنية مع عدّاد مستمر للصورة والكتابة خلال الجلسة. يستخدم عشوائية مشفّرة.",
+      "id": "Lempar koin dengan hitungan angka/gambar yang berjalan selama sesi. Menggunakan keacakan kriptografis."
+    }
+  },
+  "roulette": {
+    "name": {
+      "es": "Ruleta",
+      "fr": "Roulette",
+      "de": "Glücksrad",
+      "pt-BR": "Roleta",
+      "ko": "룰렛",
+      "zh-Hans": "轮盘抽选",
+      "zh-Hant": "輪盤抽選",
+      "hi": "रूलेट",
+      "ar": "عجلة الحظ",
+      "id": "Roulette"
+    },
+    "description": {
+      "es": "Gira una rueda con tus propias opciones para elegir una al azar. Las opciones las editas tú y permanecen en el navegador.",
+      "fr": "Faites tourner une roue de vos propres entrées pour en choisir une au hasard. Vos entrées sont modifiables et restent dans le navigateur.",
+      "de": "Drehe ein Rad mit deinen eigenen Einträgen, um zufällig einen auszuwählen. Die Einträge kannst du bearbeiten und sie bleiben im Browser.",
+      "pt-BR": "Gire uma roda com suas próprias opções para escolher uma aleatoriamente. As opções são editáveis por você e ficam no navegador.",
+      "ko": "직접 입력한 항목들로 룰렛을 돌려 하나를 무작위로 선택합니다. 항목은 직접 편집할 수 있으며 브라우저에 저장됩니다.",
+      "zh-Hans": "转动装有您自填选项的轮盘，随机选出一个。选项可由您编辑，并保存在浏览器中。",
+      "zh-Hant": "轉動裝有您自填選項的輪盤，隨機選出一個。選項可由您編輯，並保存在瀏覽器中。",
+      "hi": "अपनी प्रविष्टियों के पहिये को घुमाकर यादृच्छिक रूप से एक चुनें। प्रविष्टियाँ आप संपादित कर सकते हैं और वे ब्राउज़र में रहती हैं।",
+      "ar": "أدر عجلة بخياراتك الخاصة لاختيار واحد عشوائيًا. يمكنك تعديل الخيارات وتبقى في المتصفح.",
+      "id": "Putar roda berisi entri Anda sendiri untuk memilih satu secara acak. Entri dapat Anda edit dan tetap tersimpan di browser."
+    }
+  },
+  "lunch-picker": {
+    "name": {
+      "es": "Selector de almuerzo",
+      "fr": "Choix du déjeuner",
+      "de": "Mittagessen-Auswahl",
+      "pt-BR": "Escolha do almoço",
+      "ko": "점심 뽑기",
+      "zh-Hans": "午餐抽选",
+      "zh-Hant": "午餐抽選",
+      "hi": "लंच पिकर",
+      "ar": "اختيار الغداء",
+      "id": "Pemilih Makan Siang"
+    },
+    "description": {
+      "es": "Guarda tus opciones de almuerzo y deja que la rueda del azar elija el almuerzo de hoy por ti.",
+      "fr": "Enregistrez vos idées de déjeuner et laissez la roue du hasard choisir le déjeuner d'aujourd'hui pour vous.",
+      "de": "Speichere deine Mittagessen-Kandidaten und lass das Glücksrad das heutige Mittagessen für dich wählen.",
+      "pt-BR": "Salve suas opções de almoço e deixe a roda da sorte escolher o almoço de hoje para você.",
+      "ko": "점심 후보를 저장해 두고 무작위 룰렛이 오늘의 점심을 대신 정해 줍니다.",
+      "zh-Hans": "保存您的午餐候选，让随机轮盘替您决定今天的午餐。",
+      "zh-Hant": "保存您的午餐候選，讓隨機輪盤替您決定今天的午餐。",
+      "hi": "अपने लंच विकल्पों को सहेजें और यादृच्छिकता के पहिये को आज का लंच चुनने दें।",
+      "ar": "احفظ خيارات غدائك ودَع عجلة العشوائية تختار غداء اليوم نيابة عنك.",
+      "id": "Simpan kandidat makan siang Anda dan biarkan roda keberuntungan memilih makan siang hari ini untuk Anda."
+    }
+  },
+  "team-splitter": {
+    "name": {
+      "es": "Divisor de equipos",
+      "fr": "Répartiteur d'équipes",
+      "de": "Team-Einteilung",
+      "pt-BR": "Divisor de equipes",
+      "ko": "팀 나누기",
+      "zh-Hans": "分组工具",
+      "zh-Hant": "分組工具",
+      "hi": "टीम विभाजक",
+      "ar": "تقسيم الفرق",
+      "id": "Pembagi Tim"
+    },
+    "description": {
+      "es": "Divide una lista de nombres en equipos aleatorios equilibrados. Utiliza aleatoriedad criptográfica.",
+      "fr": "Répartissez une liste de noms en équipes aléatoires équilibrées. Utilise un aléa cryptographique.",
+      "de": "Teile eine Namensliste in ausgewogene Zufallsteams ein. Nutzt kryptografische Zufälligkeit.",
+      "pt-BR": "Divida uma lista de nomes em equipes aleatórias equilibradas. Usa aleatoriedade criptográfica.",
+      "ko": "이름 목록을 균형 잡힌 무작위 팀으로 나눕니다. 암호학적 난수를 사용합니다.",
+      "zh-Hans": "将名单随机分成人数均衡的队伍。使用密码学随机数。",
+      "zh-Hant": "將名單隨機分成均衡的隊伍。使用密碼學隨機數。",
+      "hi": "नामों की सूची को संतुलित यादृच्छिक टीमों में विभाजित करें। क्रिप्टोग्राफ़िक यादृच्छिकता का उपयोग करता है।",
+      "ar": "قسّم قائمة أسماء إلى فرق عشوائية متوازنة. يستخدم عشوائية مشفّرة.",
+      "id": "Bagi daftar nama menjadi tim acak yang seimbang. Menggunakan keacakan kriptografis."
+    }
+  },
+  "order-picker": {
+    "name": {
+      "es": "Selector de orden",
+      "fr": "Ordre aléatoire",
+      "de": "Reihenfolgen-Auswahl",
+      "pt-BR": "Sorteador de ordem",
+      "ko": "순서 정하기",
+      "zh-Hans": "顺序抽选",
+      "zh-Hant": "順序抽選",
+      "hi": "क्रम चयनकर्ता",
+      "ar": "محدد الترتيب",
+      "id": "Penentu Urutan"
+    },
+    "description": {
+      "es": "Mezcla una lista en un orden aleatorio para presentaciones, asientos u orden de juego.",
+      "fr": "Mélangez une liste dans un ordre aléatoire pour les présentations, les places assises ou l'ordre de jeu.",
+      "de": "Mische eine Liste in eine zufällige Reihenfolge für Präsentationen, Sitzordnung oder Spielreihenfolge.",
+      "pt-BR": "Embaralhe uma lista em uma ordem aleatória para apresentações, lugares ou ordem de jogo.",
+      "ko": "발표 순서, 자리 순서, 게임 순서를 정할 수 있도록 목록을 무작위 순서로 섞습니다.",
+      "zh-Hans": "将列表随机打乱，用于决定演讲顺序、座位或游戏顺序。",
+      "zh-Hant": "將列表隨機打亂，用於決定演講順序、座位或遊戲順序。",
+      "hi": "प्रस्तुतियों, बैठने या खेल के क्रम के लिए सूची को यादृच्छिक क्रम में फेरबदल करें।",
+      "ar": "اخلط قائمة بترتيب عشوائي للعروض التقديمية أو ترتيب الجلوس أو ترتيب اللعب.",
+      "id": "Acak daftar menjadi urutan acak untuk presentasi, tempat duduk, atau urutan bermain."
+    }
+  },
+  "math-game": {
+    "name": {
+      "es": "Juego de matemáticas",
+      "fr": "Jeu de maths",
+      "de": "Mathespiel",
+      "pt-BR": "Jogo de matemática",
+      "ko": "수학 게임",
+      "zh-Hans": "数学游戏",
+      "zh-Hant": "數學遊戲",
+      "hi": "गणित खेल",
+      "ar": "لعبة الرياضيات",
+      "id": "Permainan Matematika"
+    },
+    "description": {
+      "es": "Un desafío de aritmética de 60 segundos: resuelve tantos problemas como puedas y supera tu mejor puntuación.",
+      "fr": "Un défi de calcul de 60 secondes : résolvez autant de problèmes que possible et battez votre meilleur score.",
+      "de": "Eine 60-Sekunden-Rechenherausforderung: Löse so viele Aufgaben wie möglich und knacke deinen Rekord.",
+      "pt-BR": "Um desafio de aritmética de 60 segundos: resolva o máximo de problemas que puder e supere seu recorde.",
+      "ko": "60초 연산 챌린지: 최대한 많은 문제를 풀고 최고 기록을 경신해 보세요.",
+      "zh-Hans": "60 秒运算挑战：尽可能多地解题，刷新您的最佳成绩。",
+      "zh-Hant": "60 秒運算挑戰：盡可能多地解題，刷新您的最佳成績。",
+      "hi": "60-सेकंड की अंकगणित चुनौती: जितने हो सकें उतने प्रश्न हल करें और अपना सर्वश्रेष्ठ स्कोर तोड़ें।",
+      "ar": "تحدي حسابي لمدة 60 ثانية: حل أكبر عدد ممكن من المسائل وحطّم أفضل نتيجة لك.",
+      "id": "Tantangan aritmatika 60 detik: selesaikan soal sebanyak mungkin dan kalahkan skor terbaik Anda."
+    }
+  },
+  "memory-game": {
+    "name": {
+      "es": "Juego de memoria",
+      "fr": "Jeu de mémoire",
+      "de": "Memory-Spiel",
+      "pt-BR": "Jogo da memória",
+      "ko": "기억력 게임",
+      "zh-Hans": "记忆游戏",
+      "zh-Hant": "記憶遊戲",
+      "hi": "मेमोरी गेम",
+      "ar": "لعبة الذاكرة",
+      "id": "Permainan Memori"
+    },
+    "description": {
+      "es": "El clásico juego de memoria de emparejar cartas, con registro de movimientos y tiempo y niveles de dificultad.",
+      "fr": "Le jeu de mémoire classique d'appariement de cartes, avec suivi des coups et du temps et des niveaux de difficulté.",
+      "de": "Das klassische Memory-Kartenspiel mit Züge- und Zeitmessung und Schwierigkeitsstufen.",
+      "pt-BR": "O clássico jogo da memória de combinar cartas, com contagem de jogadas e tempo e níveis de dificuldade.",
+      "ko": "이동 횟수와 시간 기록, 난이도 선택이 있는 고전적인 카드 짝 맞추기 기억력 게임입니다.",
+      "zh-Hans": "经典的卡片配对记忆游戏，带步数和用时记录以及难度等级。",
+      "zh-Hant": "經典的卡片配對記憶遊戲，帶步數和用時記錄以及難度等級。",
+      "hi": "चाल और समय ट्रैकिंग तथा कठिनाई स्तरों के साथ क्लासिक कार्ड-मिलान मेमोरी गेम।",
+      "ar": "لعبة الذاكرة الكلاسيكية لمطابقة البطاقات مع تتبع الحركات والوقت ومستويات صعوبة.",
+      "id": "Permainan memori mencocokkan kartu klasik dengan pelacakan langkah dan waktu serta tingkat kesulitan."
+    }
+  },
+  "puzzle-game": {
+    "name": {
+      "es": "Juego de rompecabezas",
+      "fr": "Jeu de puzzle",
+      "de": "Puzzlespiel",
+      "pt-BR": "Jogo de quebra-cabeça",
+      "ko": "퍼즐 게임",
+      "zh-Hans": "拼图游戏",
+      "zh-Hant": "拼圖遊戲",
+      "hi": "पहेली खेल",
+      "ar": "لعبة الألغاز",
+      "id": "Permainan Puzzle"
+    },
+    "description": {
+      "es": "Un rompecabezas deslizante (de 3x3 a 5x5) con contador de movimientos. Mezclas garantizadas como resolubles.",
+      "fr": "Un puzzle coulissant (de 3x3 à 5x5) avec compteur de coups. Mélanges garantis solubles.",
+      "de": "Ein Schiebepuzzle (3x3 bis 5x5) mit Zügezähler. Garantiert lösbare Mischungen.",
+      "pt-BR": "Um quebra-cabeça deslizante (de 3x3 a 5x5) com contador de jogadas. Embaralhamentos garantidamente solucionáveis.",
+      "ko": "이동 횟수 표시가 있는 슬라이딩 타일 퍼즐(3x3~5x5)입니다. 반드시 풀 수 있는 배치로 시작합니다.",
+      "zh-Hans": "带步数计数器的滑块拼图（3x3 到 5x5）。打乱后的布局保证可解。",
+      "zh-Hant": "帶步數計數器的滑塊拼圖（3x3 到 5x5）。打亂後的布局保證可解。",
+      "hi": "चाल काउंटर के साथ एक स्लाइडिंग टाइल पहेली (3x3 से 5x5)। हल होने की गारंटी वाली फेरबदल।",
+      "ar": "لغز بلاط منزلق (من 3×3 إلى 5×5) مع عدّاد للحركات. خلطات مضمونة القابلية للحل.",
+      "id": "Puzzle geser (3x3 hingga 5x5) dengan penghitung langkah. Acakan yang dijamin bisa diselesaikan."
+    }
+  },
+  "card-game": {
+    "name": {
+      "es": "Juego de cartas original",
+      "fr": "Jeu de cartes original",
+      "de": "Originales Kartenspiel",
+      "pt-BR": "Jogo de cartas original",
+      "ko": "오리지널 카드 게임",
+      "zh-Hans": "原创纸牌游戏",
+      "zh-Hant": "原創紙牌遊戲",
+      "hi": "ओरिजिनल कार्ड गेम",
+      "ar": "لعبة ورق أصلية",
+      "id": "Permainan Kartu Orisinal"
+    },
+    "description": {
+      "es": "Juega a Mayor o Menor contra el mazo: adivina si la siguiente carta supera a la actual y acumula una racha.",
+      "fr": "Jouez à Plus haut ou Plus bas contre le paquet : devinez si la carte suivante bat la carte actuelle et enchaînez les bonnes réponses.",
+      "de": "Spiele Höher oder Niedriger gegen den Stapel: Rate, ob die nächste Karte die aktuelle schlägt, und baue eine Serie auf.",
+      "pt-BR": "Jogue Maior ou Menor contra o baralho: adivinhe se a próxima carta vence a atual e monte uma sequência.",
+      "ko": "덱을 상대로 하이 앤 로우를 플레이하세요. 다음 카드가 현재 카드보다 큰지 맞히고 연속 정답 기록을 세워 보세요.",
+      "zh-Hans": "与牌堆对玩“比大小”：猜下一张牌是否大过当前牌，连胜下去。",
+      "zh-Hant": "與牌堆對玩「比大小」：猜下一張牌是否大過目前牌，連勝下去。",
+      "hi": "डेक के खिलाफ़ हायर या लोअर खेलें: अनुमान लगाएं कि अगला कार्ड वर्तमान कार्ड को मात देता है या नहीं और सिलसिला बनाएं।",
+      "ar": "العب «أعلى أم أقل» ضد مجموعة الورق: خمّن ما إذا كانت الورقة التالية تتفوق على الحالية وابنِ سلسلة انتصارات.",
+      "id": "Mainkan Higher or Lower melawan dek: tebak apakah kartu berikutnya mengalahkan kartu saat ini dan bangun rekor beruntun."
+    }
+  },
+  "fortune": {
+    "name": {
+      "es": "Fortuna (entretenimiento)",
+      "fr": "Fortune (divertissement)",
+      "de": "Tageshoroskop (Unterhaltung)",
+      "pt-BR": "Sorte (entretenimento)",
+      "ko": "운세 (엔터테인먼트)",
+      "zh-Hans": "占卜（娱乐）",
+      "zh-Hant": "占卜（娛樂）",
+      "hi": "भाग्य (मनोरंजन)",
+      "ar": "الحظ (ترفيه)",
+      "id": "Ramalan (Hiburan)"
+    },
+    "description": {
+      "es": "Una fortuna diaria en la tradición del omikuji: una tirada por día, el mismo resultado todo el día, con color y objeto de la suerte.",
+      "fr": "Une fortune quotidienne dans la tradition de l'omikuji : un tirage par jour, le même résultat toute la journée, avec couleur et objet porte-bonheur.",
+      "de": "Ein Tagesorakel in der Omikuji-Tradition: ein Zug pro Tag, das gleiche Ergebnis den ganzen Tag, mit Glücksfarbe und Glücksgegenstand.",
+      "pt-BR": "Uma sorte diária na tradição do omikuji: uma tirada por dia, o mesmo resultado o dia todo, com cor e item da sorte.",
+      "ko": "오미쿠지 전통의 오늘의 운세입니다. 하루에 한 번만 뽑을 수 있고 하루 종일 같은 결과가 나오며, 행운의 색상과 아이템이 함께 표시됩니다.",
+      "zh-Hans": "采用御神签传统的每日运势：每天抽一次，全天结果相同，并附带幸运颜色和幸运物。",
+      "zh-Hant": "採用御神籤傳統的每日運勢：每天抽一次，全天結果相同，並附帶幸運顏色和幸運物。",
+      "hi": "ओमिकुजी परंपरा में दैनिक भाग्य: दिन में एक बार निकालें, पूरे दिन एक ही परिणाम, भाग्यशाली रंग और वस्तु के साथ।",
+      "ar": "حظ يومي على تقليد الأوميكوجي: سحبة واحدة في اليوم، والنتيجة نفسها طوال اليوم، مع لون وغرض جالبي الحظ.",
+      "id": "Ramalan harian ala tradisi omikuji: satu kali tarik per hari, hasil yang sama sepanjang hari, lengkap dengan warna dan benda keberuntungan."
+    }
+  },
+  "file-share": {
+    "name": {
+      "es": "Transferencia de archivos (WebRTC)",
+      "fr": "Transfert de fichiers (WebRTC)",
+      "de": "Dateiübertragung (WebRTC)",
+      "pt-BR": "Transferência de arquivos (WebRTC)",
+      "ko": "파일 전송 (WebRTC)",
+      "zh-Hans": "文件传输（WebRTC）",
+      "zh-Hant": "檔案傳輸（WebRTC）",
+      "hi": "फ़ाइल स्थानांतरण (WebRTC)",
+      "ar": "نقل الملفات (WebRTC)",
+      "id": "Transfer File (WebRTC)"
+    },
+    "description": {
+      "es": "Envía un archivo directamente entre dos navegadores mediante WebRTC con un código de sala de un solo uso. El archivo nunca pasa por un servidor ni se almacena en él.",
+      "fr": "Envoyez un fichier directement entre deux navigateurs via WebRTC avec un code de salle à usage unique. Le fichier ne transite jamais par un serveur et n'y est jamais stocké.",
+      "de": "Sende eine Datei direkt zwischen zwei Browsern über WebRTC mit einem einmaligen Raumcode. Die Datei läuft nie über einen Server und wird dort nie gespeichert.",
+      "pt-BR": "Envie um arquivo diretamente entre dois navegadores via WebRTC com um código de sala de uso único. O arquivo nunca passa por um servidor nem é armazenado nele.",
+      "ko": "일회용 룸 코드를 사용해 두 브라우저 간에 WebRTC로 파일을 직접 전송합니다. 파일이 서버를 거치거나 서버에 저장되는 일은 없습니다.",
+      "zh-Hans": "使用一次性房间代码，通过 WebRTC 在两个浏览器之间直接发送文件。文件从不经过服务器，也不会存储在服务器上。",
+      "zh-Hant": "使用一次性房間代碼，透過 WebRTC 在兩個瀏覽器之間直接傳送檔案。檔案從不經過伺服器，也不會儲存在伺服器上。",
+      "hi": "एक बार के रूम कोड के साथ WebRTC पर दो ब्राउज़रों के बीच सीधे फ़ाइल भेजें। फ़ाइल कभी सर्वर से नहीं गुज़रती और न ही उस पर संग्रहीत होती है।",
+      "ar": "أرسل ملفًا مباشرة بين متصفحين عبر WebRTC برمز غرفة يُستخدم مرة واحدة. لا يمر الملف أبدًا عبر خادم ولا يُخزَّن عليه.",
+      "id": "Kirim file langsung antar dua browser melalui WebRTC dengan kode ruangan sekali pakai. File tidak pernah melewati atau disimpan di server."
+    }
+  },
+  "chat": {
+    "name": {
+      "es": "Chat con invitación",
+      "fr": "Chat sur invitation",
+      "de": "Einladungs-Chat",
+      "pt-BR": "Chat por convite",
+      "ko": "초대 채팅",
+      "zh-Hans": "邀请聊天",
+      "zh-Hant": "邀請聊天",
+      "hi": "आमंत्रण चैट",
+      "ar": "محادثة بالدعوة",
+      "id": "Chat Undangan"
+    },
+    "description": {
+      "es": "Una sala de chat temporal solo con invitación. No necesitas cuenta; los mensajes son retransmitidos por el servidor y se eliminan cuando la sala caduca (24 horas como máximo).",
+      "fr": "Un salon de discussion temporaire sur invitation uniquement. Aucun compte requis ; les messages sont relayés par le serveur et supprimés à l'expiration du salon (24 heures au maximum).",
+      "de": "Ein temporärer Chatraum nur mit Einladung. Kein Konto nötig; Nachrichten werden vom Server weitergeleitet und gelöscht, wenn der Raum abläuft (nach spätestens 24 Stunden).",
+      "pt-BR": "Uma sala de chat temporária apenas para convidados. Não é preciso conta; as mensagens são retransmitidas pelo servidor e excluídas quando a sala expira (no máximo 24 horas).",
+      "ko": "임시 초대 전용 채팅방입니다. 계정이 필요 없으며, 메시지는 서버가 중계하고 방이 만료되면 삭제됩니다(최장 24시간).",
+      "zh-Hans": "临时邀请制聊天室。无需账户；消息由服务器中继，并在房间到期时删除（最长 24 小时）。",
+      "zh-Hant": "臨時邀請制聊天室。無需帳戶；訊息由伺服器中繼，並在房間到期時刪除（最長 24 小時）。",
+      "hi": "एक अस्थायी केवल-आमंत्रण चैट रूम। किसी खाते की आवश्यकता नहीं; संदेश सर्वर द्वारा रिले किए जाते हैं और रूम की समय-सीमा समाप्त होने पर हटा दिए जाते हैं (अधिकतम 24 घंटे)।",
+      "ar": "غرفة محادثة مؤقتة بالدعوة فقط. لا حاجة إلى حساب؛ تُمرَّر الرسائل عبر الخادم وتُحذف عند انتهاء الغرفة (24 ساعة كحد أقصى).",
+      "id": "Ruang chat sementara khusus undangan. Tidak perlu akun; pesan diteruskan oleh server dan dihapus saat ruangan kedaluwarsa (maksimal 24 jam)."
+    }
+  },
+  "camera-share": {
+    "name": {
+      "es": "Compartir cámara (con límite de tiempo)",
+      "fr": "Partage de caméra (limité dans le temps)",
+      "de": "Kamera teilen (zeitlich begrenzt)",
+      "pt-BR": "Compartilhamento de câmera (por tempo limitado)",
+      "ko": "카메라 공유 (시간 제한)",
+      "zh-Hans": "摄像头共享（限时）",
+      "zh-Hant": "攝影機共享（限時）",
+      "hi": "कैमरा साझाकरण (समय-सीमित)",
+      "ar": "مشاركة الكاميرا (محدودة الوقت)",
+      "id": "Berbagi Kamera (Batas Waktu)"
+    },
+    "description": {
+      "es": "Comparte tu cámara con unos pocos espectadores invitados mediante un enlace con límite de tiempo. El video fluye de igual a igual; el servidor solo presenta los dispositivos entre sí.",
+      "fr": "Partagez votre caméra avec quelques spectateurs invités via un lien à durée limitée. La vidéo circule en pair à pair ; le serveur ne fait que mettre les appareils en relation.",
+      "de": "Teile deine Kamera über einen zeitlich begrenzten Link mit wenigen eingeladenen Zuschauern. Das Video fließt Peer-to-Peer; der Server verbindet nur die Geräte miteinander.",
+      "pt-BR": "Compartilhe sua câmera com alguns espectadores convidados por um link com tempo limitado. O vídeo flui ponto a ponto; o servidor apenas apresenta os dispositivos um ao outro.",
+      "ko": "시간 제한 링크로 초대된 소수의 시청자와 카메라를 공유합니다. 영상은 피어 투 피어로 전송되며, 서버는 기기들을 서로 연결해 줄 뿐입니다.",
+      "zh-Hans": "通过限时链接与少数受邀观众共享您的摄像头。视频以点对点方式传输；服务器只负责让设备互相建立连接。",
+      "zh-Hant": "透過限時連結與少數受邀觀眾共享您的攝影機。視訊以點對點方式傳輸；伺服器只負責讓裝置互相建立連線。",
+      "hi": "समय-सीमित लिंक पर कुछ आमंत्रित दर्शकों के साथ अपना कैमरा साझा करें। वीडियो पीयर-टू-पीयर प्रवाहित होता है; सर्वर केवल डिवाइसों को आपस में जोड़ता है।",
+      "ar": "شارك كاميرتك مع عدد قليل من المشاهدين المدعوين عبر رابط محدود الوقت. يتدفق الفيديو من نظير إلى نظير؛ والخادم يكتفي بتعريف الأجهزة ببعضها.",
+      "id": "Bagikan kamera Anda kepada beberapa penonton undangan melalui tautan berbatas waktu. Video mengalir secara peer-to-peer; server hanya mempertemukan perangkat."
+    }
+  },
+  "location-share": {
+    "name": {
+      "es": "Compartir ubicación (con límite de tiempo)",
+      "fr": "Partage de position (limité dans le temps)",
+      "de": "Standort teilen (zeitlich begrenzt)",
+      "pt-BR": "Compartilhamento de localização (por tempo limitado)",
+      "ko": "위치 공유 (시간 제한)",
+      "zh-Hans": "位置共享（限时）",
+      "zh-Hant": "位置共享（限時）",
+      "hi": "स्थान साझाकरण (समय-सीमित)",
+      "ar": "مشاركة الموقع (محدودة الوقت)",
+      "id": "Berbagi Lokasi (Batas Waktu)"
+    },
+    "description": {
+      "es": "Comparte tu ubicación en vivo con espectadores invitados mediante un enlace con límite de tiempo. Las actualizaciones de ubicación fluyen de igual a igual; puedes detenerlo en cualquier momento y el uso compartido caduca automáticamente.",
+      "fr": "Partagez votre position en direct avec des spectateurs invités via un lien à durée limitée. Les mises à jour de position circulent en pair à pair ; vous pouvez arrêter à tout moment, et le partage expire automatiquement.",
+      "de": "Teile deinen Live-Standort über einen zeitlich begrenzten Link mit eingeladenen Zuschauern. Standortaktualisierungen fließen Peer-to-Peer; du kannst jederzeit stoppen, und die Freigabe läuft automatisch ab.",
+      "pt-BR": "Compartilhe sua localização ao vivo com espectadores convidados por um link com tempo limitado. As atualizações de localização fluem ponto a ponto; pare a qualquer momento, e o compartilhamento expira automaticamente.",
+      "ko": "시간 제한 링크로 초대된 시청자와 실시간 위치를 공유합니다. 위치 업데이트는 피어 투 피어로 전송되며, 언제든 중단할 수 있고 공유는 자동으로 만료됩니다.",
+      "zh-Hans": "通过限时链接与受邀观众共享您的实时位置。位置更新以点对点方式传输；您可以随时停止，共享也会自动到期。",
+      "zh-Hant": "透過限時連結與受邀觀眾共享您的即時位置。位置更新以點對點方式傳輸；您可以隨時停止，共享也會自動到期。",
+      "hi": "समय-सीमित लिंक पर आमंत्रित दर्शकों के साथ अपना लाइव स्थान साझा करें। स्थान अपडेट पीयर-टू-पीयर प्रवाहित होते हैं; आप कभी भी रोक सकते हैं, और साझाकरण स्वतः समाप्त हो जाता है।",
+      "ar": "شارك موقعك المباشر مع مشاهدين مدعوين عبر رابط محدود الوقت. تتدفق تحديثات الموقع من نظير إلى نظير؛ ويمكنك الإيقاف في أي وقت، وتنتهي المشاركة تلقائيًا.",
+      "id": "Bagikan lokasi langsung Anda kepada penonton undangan melalui tautan berbatas waktu. Pembaruan lokasi mengalir secara peer-to-peer; Anda bisa berhenti kapan saja, dan berbagi kedaluwarsa secara otomatis."
+    }
+  },
+  "map": {
+    "name": {
+      "es": "Mapa y lugares guardados",
+      "fr": "Carte et lieux enregistrés",
+      "de": "Karte & gespeicherte Orte",
+      "pt-BR": "Mapa e lugares salvos",
+      "ko": "지도 및 저장한 장소",
+      "zh-Hans": "地图与保存的地点",
+      "zh-Hant": "地圖與保存的地點",
+      "hi": "मानचित्र और सहेजे गए स्थान",
+      "ar": "الخريطة والأماكن المحفوظة",
+      "id": "Peta & Tempat Tersimpan"
+    },
+    "description": {
+      "es": "Un mapa con búsqueda de lugares y tus lugares guardados. Los lugares guardados permanecen en tu navegador; la búsqueda utiliza datos de OpenStreetMap.",
+      "fr": "Une carte avec recherche de lieux et vos lieux enregistrés. Les lieux enregistrés restent dans votre navigateur ; la recherche utilise les données d'OpenStreetMap.",
+      "de": "Eine Karte mit Ortssuche und deinen gespeicherten Orten. Gespeicherte Orte bleiben in deinem Browser; die Suche nutzt OpenStreetMap-Daten.",
+      "pt-BR": "Um mapa com busca de lugares e seus lugares salvos. Os lugares salvos ficam no seu navegador; a busca usa dados do OpenStreetMap.",
+      "ko": "장소 검색과 저장한 장소를 이용할 수 있는 지도입니다. 저장한 장소는 브라우저에 남으며, 검색은 OpenStreetMap 데이터를 사용합니다.",
+      "zh-Hans": "带有地点搜索和已保存地点的地图。保存的地点保留在您的浏览器中；搜索使用 OpenStreetMap 数据。",
+      "zh-Hant": "帶有地點搜尋和已保存地點的地圖。保存的地點保留在您的瀏覽器中；搜尋使用 OpenStreetMap 資料。",
+      "hi": "स्थान खोज और आपके सहेजे गए स्थानों के साथ एक मानचित्र। सहेजे गए स्थान आपके ब्राउज़र में रहते हैं; खोज OpenStreetMap डेटा का उपयोग करती है।",
+      "ar": "خريطة مع البحث عن الأماكن وأماكنك المحفوظة. تبقى الأماكن المحفوظة في متصفحك؛ ويستخدم البحث بيانات OpenStreetMap.",
+      "id": "Peta dengan pencarian tempat dan tempat tersimpan Anda. Tempat tersimpan tetap di browser Anda; pencarian menggunakan data OpenStreetMap."
+    }
+  },
+  "live-directory": {
+    "name": {
+      "es": "Directorio de transmisiones en vivo",
+      "fr": "Annuaire des diffusions en direct",
+      "de": "Live-Stream-Verzeichnis",
+      "pt-BR": "Diretório de transmissões ao vivo",
+      "ko": "라이브 스트림 디렉터리",
+      "zh-Hans": "直播目录",
+      "zh-Hant": "直播目錄",
+      "hi": "लाइव स्ट्रीम निर्देशिका",
+      "ar": "دليل البث المباشر",
+      "id": "Direktori Live Streaming"
+    },
+    "description": {
+      "es": "Directorio de transmisiones en vivo en Yunedia Tools. Gratis, sin registro, y procesado localmente en tu navegador siempre que sea posible.",
+      "fr": "Annuaire des diffusions en direct sur Yunedia Tools. Gratuit, sans inscription, et traité localement dans votre navigateur chaque fois que possible.",
+      "de": "Live-Stream-Verzeichnis auf Yunedia Tools. Kostenlos, ohne Anmeldung, und wann immer möglich lokal in deinem Browser verarbeitet.",
+      "pt-BR": "Diretório de transmissões ao vivo no Yunedia Tools. Grátis, sem cadastro, e processado localmente no seu navegador sempre que possível.",
+      "ko": "Yunedia Tools의 라이브 스트림 디렉터리. 무료이며 가입이 필요 없고, 가능한 경우 브라우저에서 로컬로 처리됩니다.",
+      "zh-Hans": "Yunedia Tools 上的直播目录。免费、无需注册，并尽可能在您的浏览器中本地处理。",
+      "zh-Hant": "Yunedia Tools 上的直播目錄。免費、無需註冊，並盡可能在您的瀏覽器中本地處理。",
+      "hi": "Yunedia Tools पर लाइव स्ट्रीम निर्देशिका। मुफ़्त, साइन-अप की आवश्यकता नहीं, और जब भी संभव हो आपके ब्राउज़र में स्थानीय रूप से संसाधित।",
+      "ar": "دليل البث المباشر على Yunedia Tools. مجاني، وبدون تسجيل، ويُعالَج محليًا في متصفحك كلما أمكن.",
+      "id": "Direktori Live Streaming di Yunedia Tools. Gratis, tanpa pendaftaran, dan diproses secara lokal di browser Anda kapan pun memungkinkan."
+    }
+  },
+  "trend": {
+    "name": {
+      "es": "Información de tendencias",
+      "fr": "Informations sur les tendances",
+      "de": "Trendinformationen",
+      "pt-BR": "Informações de tendências",
+      "ko": "트렌드 정보",
+      "zh-Hans": "趋势信息",
+      "zh-Hant": "趨勢資訊",
+      "hi": "ट्रेंड जानकारी",
+      "ar": "معلومات الترند",
+      "id": "Informasi Tren"
+    },
+    "description": {
+      "es": "Información de tendencias en Yunedia Tools. Gratis, sin registro, y procesado localmente en tu navegador siempre que sea posible.",
+      "fr": "Informations sur les tendances sur Yunedia Tools. Gratuit, sans inscription, et traité localement dans votre navigateur chaque fois que possible.",
+      "de": "Trendinformationen auf Yunedia Tools. Kostenlos, ohne Anmeldung, und wann immer möglich lokal in deinem Browser verarbeitet.",
+      "pt-BR": "Informações de tendências no Yunedia Tools. Grátis, sem cadastro, e processado localmente no seu navegador sempre que possível.",
+      "ko": "Yunedia Tools의 트렌드 정보. 무료이며 가입이 필요 없고, 가능한 경우 브라우저에서 로컬로 처리됩니다.",
+      "zh-Hans": "Yunedia Tools 上的趋势信息。免费、无需注册，并尽可能在您的浏览器中本地处理。",
+      "zh-Hant": "Yunedia Tools 上的趨勢資訊。免費、無需註冊，並盡可能在您的瀏覽器中本地處理。",
+      "hi": "Yunedia Tools पर ट्रेंड जानकारी। मुफ़्त, साइन-अप की आवश्यकता नहीं, और जब भी संभव हो आपके ब्राउज़र में स्थानीय रूप से संसाधित।",
+      "ar": "معلومات الترند على Yunedia Tools. مجانية، وبدون تسجيل، وتُعالَج محليًا في متصفحك كلما أمكن.",
+      "id": "Informasi Tren di Yunedia Tools. Gratis, tanpa pendaftaran, dan diproses secara lokal di browser Anda kapan pun memungkinkan."
+    }
+  },
+  "workspace": {
+    "name": {
+      "es": "Espacio de trabajo",
+      "fr": "Espace de travail",
+      "de": "Arbeitsbereich",
+      "pt-BR": "Área de trabalho",
+      "ko": "워크스페이스",
+      "zh-Hans": "工作区",
+      "zh-Hant": "工作區",
+      "hi": "कार्यक्षेत्र",
+      "ar": "مساحة العمل",
+      "id": "Ruang Kerja"
+    },
+    "description": {
+      "es": "Tu panel personal en Yunedia Tools: herramientas favoritas, herramientas recientes, una nota rápida y una lista de tareas, todo guardado en este navegador.",
+      "fr": "Votre tableau de bord personnel sur Yunedia Tools : outils favoris, outils récents, un mémo rapide et une liste de tâches, le tout stocké dans ce navigateur.",
+      "de": "Dein persönliches Dashboard auf Yunedia Tools: Lieblings-Tools, zuletzt verwendete Tools, eine Kurznotiz und eine To-do-Liste, alles in diesem Browser gespeichert.",
+      "pt-BR": "Seu painel pessoal no Yunedia Tools: ferramentas favoritas, ferramentas recentes, uma nota rápida e uma lista de tarefas, tudo armazenado neste navegador.",
+      "ko": "Yunedia Tools의 개인 대시보드입니다. 즐겨찾기 도구, 최근 사용한 도구, 빠른 메모, 할 일 목록이 모두 이 브라우저에 저장됩니다.",
+      "zh-Hans": "您在 Yunedia Tools 上的个人面板：收藏的工具、最近使用的工具、快速备忘录和待办事项列表，全部存储在此浏览器中。",
+      "zh-Hant": "您在 Yunedia Tools 上的個人面板：收藏的工具、最近使用的工具、快速備忘錄和待辦事項清單，全部儲存在此瀏覽器中。",
+      "hi": "Yunedia Tools पर आपका व्यक्तिगत डैशबोर्ड: पसंदीदा टूल, हाल में उपयोग किए गए टूल, एक त्वरित मेमो और एक कार्य सूची, सब कुछ इस ब्राउज़र में संग्रहीत।",
+      "ar": "لوحة التحكم الشخصية الخاصة بك على Yunedia Tools: الأدوات المفضلة، والأدوات المستخدمة مؤخرًا، ومذكرة سريعة وقائمة مهام، وكلها محفوظة في هذا المتصفح.",
+      "id": "Dasbor pribadi Anda di Yunedia Tools: alat favorit, alat yang baru digunakan, memo cepat, dan daftar tugas, semuanya tersimpan di browser ini."
+    }
+  }
+}

@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import HttpCheck from "../HttpCheck.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("http-check")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter a URL, choose GET or HEAD, and press Send request. Your browser fetches the URL and the page shows the status, the final URL after redirects, the elapsed time and every response header the browser is allowed to read. A missing scheme is filled in as https://. Requests time out after 20 seconds.",
+    ],
+    notes: [
+      "This tool runs entirely in your browser and uses no proxy. If a site does not allow CORS (Access-Control-Allow-Origin), the browser blocks reading the response even when the server answered fine, and the check reports a failure. That is browser security working as designed, not a bug. To inspect arbitrary servers reliably, use a command-line tool such as curl -I.",
+    ],
+    faq: [
+      {
+        q: "Why does example.com work but my site fails?",
+        a: "Usually CORS: unless the target returns Access-Control-Allow-Origin, the browser refuses to expose the response. It says nothing about whether the server is up.",
+      },
+      {
+        q: "Why do I only see a few headers?",
+        a: "Cross-origin responses only expose a small standard set of headers unless the server opts in with Access-Control-Expose-Headers.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "URLとメソッド（GET / HEAD）を指定して「リクエスト送信」を押すと、あなたのブラウザからそのURLへfetchリクエストを送り、ステータス、リダイレクト後の最終URL、所要時間、読み取れたレスポンスヘッダーを表示します。スキームを省略した場合は https:// が補われます。タイムアウトは20秒です。",
+    ],
+    notes: [
+      "このツールはブラウザ内で完結し、プロキシは使いません。そのため、CORS（Access-Control-Allow-Origin）を許可していないサイトでは、サーバーが正常に応答していてもブラウザが読み取りをブロックし、「失敗」と表示されます。これはツールの不具合ではなくブラウザのセキュリティ仕様です。任意のサーバーのヘッダーを確実に調べたい場合は curl -I のようなサーバー側・コマンドラインのツールを使ってください。",
+    ],
+    faq: [
+      {
+        q: "example.comでは成功するのに自社サイトでは失敗します",
+        a: "多くの場合CORSが原因です。対象サーバーが Access-Control-Allow-Origin を返していないと、ブラウザはレスポンスを読ませません。サーバーの稼働自体とは無関係です。",
+      },
+      {
+        q: "ヘッダーの一部しか表示されません",
+        a: "クロスオリジンでは、ブラウザが公開するヘッダーは標準の数種類に限られます。サーバーが Access-Control-Expose-Headers を返した場合のみ追加のヘッダーが読めます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce una URL, elige GET o HEAD y pulsa Enviar solicitud. Tu navegador obtiene la URL y la página muestra el estado, la URL final tras las redirecciones, el tiempo transcurrido y cada encabezado de respuesta que el navegador puede leer. Si falta el esquema, se completa como https://. Las solicitudes agotan el tiempo de espera a los 20 segundos.",
+    ],
+    notes: [
+      "Esta herramienta se ejecuta por completo en tu navegador y no usa ningún proxy. Si un sitio no permite CORS (Access-Control-Allow-Origin), el navegador bloquea la lectura de la respuesta aunque el servidor haya respondido correctamente, y la comprobación informa de un fallo. Eso es la seguridad del navegador funcionando como está diseñada, no un error. Para inspeccionar servidores arbitrarios de forma fiable, usa una herramienta de línea de comandos como curl -I.",
+    ],
+    faq: [
+      {
+        q: "¿Por qué example.com funciona pero mi sitio falla?",
+        a: "Normalmente es CORS: a menos que el destino devuelva Access-Control-Allow-Origin, el navegador se niega a exponer la respuesta. No dice nada sobre si el servidor está activo.",
+      },
+      {
+        q: "¿Por qué solo veo unos pocos encabezados?",
+        a: "Las respuestas de origen cruzado solo exponen un pequeño conjunto estándar de encabezados, a menos que el servidor acepte mostrar más con Access-Control-Expose-Headers.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez une URL, choisissez GET ou HEAD, puis cliquez sur Envoyer la requête. Votre navigateur récupère l'URL et la page affiche le statut, l'URL finale après redirections, le temps écoulé et chaque en-tête de réponse que le navigateur est autorisé à lire. Un schéma manquant est complété par https://. Les requêtes expirent après 20 secondes.",
+    ],
+    notes: [
+      "Cet outil s'exécute entièrement dans votre navigateur et n'utilise aucun proxy. Si un site n'autorise pas CORS (Access-Control-Allow-Origin), le navigateur bloque la lecture de la réponse même lorsque le serveur a répondu correctement, et la vérification signale un échec. C'est la sécurité du navigateur qui fonctionne comme prévu, pas un bug. Pour inspecter des serveurs arbitraires de manière fiable, utilisez un outil en ligne de commande tel que curl -I.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi example.com fonctionne mais pas mon site ?",
+        a: "C'est généralement CORS : tant que la cible ne renvoie pas Access-Control-Allow-Origin, le navigateur refuse d'exposer la réponse. Cela ne dit rien sur le fait que le serveur soit en ligne ou non.",
+      },
+      {
+        q: "Pourquoi ne vois-je que quelques en-têtes ?",
+        a: "Les réponses cross-origin n'exposent qu'un petit ensemble standard d'en-têtes, sauf si le serveur accepte d'en exposer davantage avec Access-Control-Expose-Headers.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie eine URL ein, wählen Sie GET oder HEAD und klicken Sie auf „Anfrage senden“. Ihr Browser ruft die URL ab und die Seite zeigt den Status, die endgültige URL nach Weiterleitungen, die Dauer und jeden Antwort-Header, den der Browser lesen darf. Ein fehlendes Schema wird als https:// ergänzt. Anfragen laufen nach 20 Sekunden in ein Timeout.",
+    ],
+    notes: [
+      "Dieses Tool läuft vollständig in Ihrem Browser und verwendet keinen Proxy. Wenn eine Website CORS (Access-Control-Allow-Origin) nicht erlaubt, blockiert der Browser das Lesen der Antwort, selbst wenn der Server korrekt geantwortet hat, und die Prüfung meldet einen Fehler. Das ist Browser-Sicherheit wie vorgesehen, kein Bug. Um beliebige Server zuverlässig zu untersuchen, verwenden Sie ein Kommandozeilen-Tool wie curl -I.",
+    ],
+    faq: [
+      {
+        q: "Warum funktioniert example.com, aber meine Website schlägt fehl?",
+        a: "Meist liegt es an CORS: Solange das Ziel kein Access-Control-Allow-Origin zurückgibt, verweigert der Browser den Zugriff auf die Antwort. Das sagt nichts darüber aus, ob der Server läuft.",
+      },
+      {
+        q: "Warum sehe ich nur wenige Header?",
+        a: "Cross-Origin-Antworten geben nur einen kleinen Standardsatz von Headern frei, sofern der Server nicht per Access-Control-Expose-Headers mehr freigibt.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira uma URL, escolha GET ou HEAD e pressione Enviar solicitação. Seu navegador busca a URL e a página mostra o status, a URL final após os redirecionamentos, o tempo decorrido e todos os cabeçalhos de resposta que o navegador tem permissão para ler. Se o esquema estiver ausente, ele é preenchido como https://. As solicitações expiram após 20 segundos.",
+    ],
+    notes: [
+      "Esta ferramenta é executada inteiramente no seu navegador e não usa proxy. Se um site não permite CORS (Access-Control-Allow-Origin), o navegador bloqueia a leitura da resposta mesmo quando o servidor respondeu corretamente, e a verificação relata uma falha. Isso é a segurança do navegador funcionando como projetado, não um bug. Para inspecionar servidores arbitrários de forma confiável, use uma ferramenta de linha de comando como curl -I.",
+    ],
+    faq: [
+      {
+        q: "Por que example.com funciona, mas meu site falha?",
+        a: "Geralmente é o CORS: a menos que o destino retorne Access-Control-Allow-Origin, o navegador se recusa a expor a resposta. Isso não diz nada sobre se o servidor está ativo.",
+      },
+      {
+        q: "Por que vejo apenas alguns cabeçalhos?",
+        a: "Respostas de origem cruzada expõem apenas um pequeno conjunto padrão de cabeçalhos, a menos que o servidor opte por expor mais com Access-Control-Expose-Headers.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "URL을 입력하고 GET 또는 HEAD를 선택한 뒤 '요청 보내기'를 누르세요. 브라우저가 해당 URL로 fetch 요청을 보내고, 페이지에 상태, 리다이렉트 후 최종 URL, 소요 시간, 브라우저가 읽을 수 있는 모든 응답 헤더가 표시됩니다. 스킴을 생략하면 https://가 자동으로 채워집니다. 요청 제한 시간은 20초입니다.",
+    ],
+    notes: [
+      "이 도구는 브라우저 안에서만 동작하며 프록시를 사용하지 않습니다. 따라서 CORS(Access-Control-Allow-Origin)를 허용하지 않는 사이트에서는 서버가 정상적으로 응답했더라도 브라우저가 응답 읽기를 차단해 '실패'로 표시됩니다. 이는 도구의 결함이 아니라 설계대로 동작하는 브라우저 보안입니다. 임의의 서버를 확실히 조사하려면 curl -I 같은 서버 측·명령줄 도구를 사용하세요.",
+    ],
+    faq: [
+      {
+        q: "example.com은 되는데 내 사이트는 왜 실패하나요?",
+        a: "대부분 CORS가 원인입니다. 대상 서버가 Access-Control-Allow-Origin을 반환하지 않으면 브라우저는 응답을 노출하지 않습니다. 이는 서버가 가동 중인지와는 무관합니다.",
+      },
+      {
+        q: "왜 헤더가 몇 개만 보이나요?",
+        a: "교차 출처 응답은 서버가 Access-Control-Expose-Headers로 추가 공개를 선택하지 않는 한 표준 헤더 몇 종류만 노출합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入 URL，选择 GET 或 HEAD，然后点击“发送请求”。您的浏览器会获取该 URL，页面会显示状态、重定向后的最终 URL、耗时以及浏览器有权读取的每个响应头。如果省略了协议，会自动补全为 https://。请求在 20 秒后超时。",
+    ],
+    notes: [
+      "此工具完全在您的浏览器中运行，不使用任何代理。如果某个站点不允许 CORS（Access-Control-Allow-Origin），即使服务器已正常响应，浏览器也会阻止读取响应，检查会报告失败。这是浏览器安全机制在按设计工作，而不是错误。要可靠地检查任意服务器，请使用 curl -I 等命令行工具。",
+    ],
+    faq: [
+      {
+        q: "为什么 example.com 可以，但我的网站失败？",
+        a: "通常是 CORS 的原因：除非目标返回 Access-Control-Allow-Origin，否则浏览器会拒绝公开响应。这与服务器是否在线无关。",
+      },
+      {
+        q: "为什么我只看到几个响应头？",
+        a: "跨源响应只会公开一小部分标准响应头，除非服务器通过 Access-Control-Expose-Headers 选择公开更多。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入 URL，選擇 GET 或 HEAD，然後按下「傳送請求」。您的瀏覽器會取得該 URL，頁面會顯示狀態、重新導向後的最終 URL、耗時以及瀏覽器有權讀取的每個回應標頭。如果省略了通訊協定，會自動補為 https://。請求在 20 秒後逾時。",
+    ],
+    notes: [
+      "此工具完全在您的瀏覽器中執行，不使用任何代理。如果某個網站不允許 CORS（Access-Control-Allow-Origin），即使伺服器已正常回應，瀏覽器也會阻止讀取回應，檢查會報告失敗。這是瀏覽器安全性按設計運作，而不是錯誤。若要可靠地檢查任意伺服器，請使用 curl -I 等命令列工具。",
+    ],
+    faq: [
+      {
+        q: "為什麼 example.com 可以，但我的網站失敗？",
+        a: "通常是 CORS 的原因：除非目標傳回 Access-Control-Allow-Origin，否則瀏覽器會拒絕公開回應。這與伺服器是否在線無關。",
+      },
+      {
+        q: "為什麼我只看到幾個標頭？",
+        a: "跨來源回應只會公開一小部分標準標頭，除非伺服器透過 Access-Control-Expose-Headers 選擇公開更多。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "एक URL डालें, GET या HEAD चुनें, और अनुरोध भेजें दबाएँ। आपका ब्राउज़र URL को फ़ेच करता है और पेज स्थिति, रीडायरेक्ट के बाद अंतिम URL, लगा समय और हर वह प्रतिक्रिया हेडर दिखाता है जिसे ब्राउज़र को पढ़ने की अनुमति है। गुम हुई स्कीम https:// के रूप में भर दी जाती है। अनुरोध 20 सेकंड के बाद टाइम आउट हो जाते हैं।",
+    ],
+    notes: [
+      "यह टूल पूरी तरह आपके ब्राउज़र में चलता है और कोई प्रॉक्सी उपयोग नहीं करता। यदि कोई साइट CORS (Access-Control-Allow-Origin) की अनुमति नहीं देती, तो सर्वर के ठीक से जवाब देने पर भी ब्राउज़र प्रतिक्रिया पढ़ने से रोकता है, और जाँच विफलता दिखाती है। यह ब्राउज़र सुरक्षा का डिज़ाइन के अनुसार काम करना है, कोई बग नहीं। किसी भी सर्वर की विश्वसनीय जाँच के लिए, curl -I जैसे कमांड-लाइन टूल का उपयोग करें।",
+    ],
+    faq: [
+      {
+        q: "example.com काम करता है लेकिन मेरी साइट क्यों विफल होती है?",
+        a: "आमतौर पर CORS: जब तक लक्षित सर्वर Access-Control-Allow-Origin नहीं लौटाता, ब्राउज़र प्रतिक्रिया उजागर करने से इनकार करता है। यह इस बारे में कुछ नहीं कहता कि सर्वर चालू है या नहीं।",
+      },
+      {
+        q: "मुझे केवल कुछ हेडर क्यों दिखते हैं?",
+        a: "क्रॉस-ऑरिजिन प्रतिक्रियाएँ केवल एक छोटा मानक हेडर सेट उजागर करती हैं, जब तक कि सर्वर Access-Control-Expose-Headers के साथ और दिखाने का विकल्प न चुने।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل URL، واختر GET أو HEAD، واضغط إرسال الطلب. يجلب متصفحك URL وتعرض الصفحة الحالة وURL النهائي بعد إعادة التوجيه والوقت المستغرق وكل ترويسة استجابة يُسمح للمتصفح بقراءتها. يُستكمل المخطط المفقود على أنه https://. تنتهي مهلة الطلبات بعد 20 ثانية.",
+    ],
+    notes: [
+      "تعمل هذه الأداة بالكامل داخل متصفحك ولا تستخدم أي وكيل. إذا لم يسمح موقع ما بـ CORS (Access-Control-Allow-Origin)، يحظر المتصفح قراءة الاستجابة حتى عندما يكون الخادم قد ردّ بشكل سليم، وتُبلغ الجلسة عن فشل. هذا هو أمان المتصفح يعمل كما هو مصمم، وليس خللًا. لفحص خوادم عشوائية بشكل موثوق، استخدم أداة سطر أوامر مثل curl -I.",
+    ],
+    faq: [
+      {
+        q: "لماذا يعمل example.com بينما يفشل موقعي؟",
+        a: "عادةً ما يكون السبب هو CORS: ما لم يُرجع الهدف Access-Control-Allow-Origin، يرفض المتصفح كشف الاستجابة. ولا يقول هذا شيئًا عن كون الخادم يعمل أم لا.",
+      },
+      {
+        q: "لماذا لا أرى سوى بضع ترويسات؟",
+        a: "لا تكشف الاستجابات عبر المصادر إلا عن مجموعة قياسية صغيرة من الترويسات ما لم يختر الخادم كشف المزيد باستخدام Access-Control-Expose-Headers.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan URL, pilih GET atau HEAD, lalu tekan Kirim permintaan. Browser Anda mengambil URL tersebut dan halaman menampilkan status, URL akhir setelah pengalihan, waktu yang dihabiskan, dan setiap header respons yang diizinkan untuk dibaca oleh browser. Skema yang hilang akan diisi sebagai https://. Permintaan akan kehabisan waktu setelah 20 detik.",
+    ],
+    notes: [
+      "Alat ini berjalan sepenuhnya di browser Anda dan tidak menggunakan proxy. Jika sebuah situs tidak mengizinkan CORS (Access-Control-Allow-Origin), browser akan memblokir pembacaan respons meskipun server menjawab dengan baik, dan pemeriksaan akan melaporkan kegagalan. Itu adalah keamanan browser yang bekerja sebagaimana dirancang, bukan bug. Untuk memeriksa server sembarang secara andal, gunakan alat baris perintah seperti curl -I.",
+    ],
+    faq: [
+      {
+        q: "Mengapa example.com berhasil tetapi situs saya gagal?",
+        a: "Biasanya karena CORS: kecuali target mengembalikan Access-Control-Allow-Origin, browser menolak menampilkan respons. Ini tidak mengatakan apa pun tentang apakah server aktif.",
+      },
+      {
+        q: "Mengapa saya hanya melihat beberapa header?",
+        a: "Respons lintas asal hanya menampilkan sekumpulan kecil header standar, kecuali jika server memilih untuk menampilkan lebih banyak dengan Access-Control-Expose-Headers.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <HttpCheck client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

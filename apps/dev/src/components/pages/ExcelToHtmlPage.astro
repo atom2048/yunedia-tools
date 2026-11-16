@@ -1,0 +1,280 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ExcelToHtml from "../ExcelToHtml.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("excel-to-html")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Choose an .xlsx, .xls or .csv file and it is parsed in your browser and shown as a table. Workbooks with several sheets get a sheet selector. Copy HTML puts the same content on your clipboard as a plain HTML table (table, tr and td only). The preview — and the copied HTML — are capped at the first 500 rows.",
+    ],
+    notes: [
+      "The file is read only in your browser and is never uploaded. Cell contents are escaped before display, so text inside cells is never interpreted as HTML. Cell formatting (colors, fonts, borders) is not reproduced, formulas are shown as their computed values, and merged cells are treated as regular cells.",
+    ],
+    faq: [
+      {
+        q: "What happens with more than 500 rows?",
+        a: "The total row count is shown and only the first 500 rows are previewed and copied, with an explicit note that the rest was truncated.",
+      },
+      {
+        q: "How are date cells shown?",
+        a: "As the string representation returned by the spreadsheet library, which may differ from the formatted display in Excel.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      ".xlsx、.xls、.csvファイルを選ぶと、ブラウザ内で読み込んで表として表示します。複数のシートがあるファイルではシートを切り替えられます。「HTMLをコピー」を押すと、同じ内容のHTMLテーブル（table、tr、tdのみ）をクリップボードにコピーできます。プレビューとコピー対象は先頭500行までです。",
+    ],
+    notes: [
+      "ファイルはブラウザ内でのみ読み込まれ、どこにもアップロードされません。セルの内容はエスケープして表示するため、セル内の文字列がHTMLとして解釈されることはありません。セルの書式（色、フォント、罫線）や数式そのものは再現されず、数式は計算結果の値が表示されます。結合セルは通常のセルとして扱われます。",
+    ],
+    faq: [
+      {
+        q: "500行を超えるファイルはどうなりますか？",
+        a: "全体の行数を表示したうえで、先頭500行だけをプレビューとコピーの対象にします。切り捨てた場合はその旨が明示されます。",
+      },
+      {
+        q: "日付のセルはどう表示されますか？",
+        a: "表計算ライブラリが返す文字列表現で表示されます。元の表示形式と異なる場合があります。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un archivo .xlsx, .xls o .csv y se analizará en tu navegador y se mostrará como una tabla. Los libros con varias hojas incluyen un selector de hojas. Copiar HTML pone el mismo contenido en tu portapapeles como una tabla HTML simple (solo table, tr y td). La vista previa —y el HTML copiado— están limitados a las primeras 500 filas.",
+    ],
+    notes: [
+      "El archivo se lee solo en tu navegador y nunca se sube a ningún sitio. El contenido de las celdas se escapa antes de mostrarse, por lo que el texto dentro de las celdas nunca se interpreta como HTML. El formato de las celdas (colores, fuentes, bordes) no se reproduce, las fórmulas se muestran con sus valores calculados y las celdas combinadas se tratan como celdas normales.",
+    ],
+    faq: [
+      {
+        q: "¿Qué pasa con más de 500 filas?",
+        a: "Se muestra el número total de filas y solo las primeras 500 se previsualizan y se copian, con una nota explícita de que el resto se truncó.",
+      },
+      {
+        q: "¿Cómo se muestran las celdas de fecha?",
+        a: "Como la representación en texto que devuelve la biblioteca de hojas de cálculo, que puede diferir del formato mostrado en Excel.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez un fichier .xlsx, .xls ou .csv : il est analysé dans votre navigateur et affiché sous forme de tableau. Les classeurs comportant plusieurs feuilles disposent d'un sélecteur de feuille. Copier le HTML place le même contenu dans votre presse-papiers sous forme de tableau HTML simple (table, tr et td uniquement). L'aperçu — et le HTML copié — sont limités aux 500 premières lignes.",
+    ],
+    notes: [
+      "Le fichier est lu uniquement dans votre navigateur et n'est jamais téléversé. Le contenu des cellules est échappé avant l'affichage, donc le texte des cellules n'est jamais interprété comme du HTML. La mise en forme des cellules (couleurs, polices, bordures) n'est pas reproduite, les formules sont affichées avec leurs valeurs calculées et les cellules fusionnées sont traitées comme des cellules ordinaires.",
+    ],
+    faq: [
+      {
+        q: "Que se passe-t-il avec plus de 500 lignes ?",
+        a: "Le nombre total de lignes est affiché et seules les 500 premières lignes sont prévisualisées et copiées, avec une note explicite indiquant que le reste a été tronqué.",
+      },
+      {
+        q: "Comment les cellules de date sont-elles affichées ?",
+        a: "Sous forme de la représentation textuelle renvoyée par la bibliothèque de tableur, qui peut différer de l'affichage formaté dans Excel.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wählen Sie eine .xlsx-, .xls- oder .csv-Datei; sie wird in Ihrem Browser eingelesen und als Tabelle angezeigt. Arbeitsmappen mit mehreren Blättern erhalten eine Blattauswahl. Mit „HTML kopieren“ wird derselbe Inhalt als einfache HTML-Tabelle (nur table, tr und td) in die Zwischenablage kopiert. Die Vorschau – und das kopierte HTML – sind auf die ersten 500 Zeilen begrenzt.",
+    ],
+    notes: [
+      "Die Datei wird nur in Ihrem Browser gelesen und nirgendwo hochgeladen. Zellinhalte werden vor der Anzeige escaped, sodass Text in Zellen niemals als HTML interpretiert wird. Zellformatierungen (Farben, Schriftarten, Rahmen) werden nicht nachgebildet, Formeln werden mit ihren berechneten Werten angezeigt und verbundene Zellen werden wie normale Zellen behandelt.",
+    ],
+    faq: [
+      {
+        q: "Was passiert bei mehr als 500 Zeilen?",
+        a: "Die Gesamtzahl der Zeilen wird angezeigt, und nur die ersten 500 Zeilen werden in der Vorschau gezeigt und kopiert, mit einem ausdrücklichen Hinweis, dass der Rest abgeschnitten wurde.",
+      },
+      {
+        q: "Wie werden Datumszellen angezeigt?",
+        a: "Als die von der Tabellenkalkulationsbibliothek zurückgegebene Textdarstellung, die von der formatierten Anzeige in Excel abweichen kann.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um arquivo .xlsx, .xls ou .csv e ele será lido no seu navegador e exibido como uma tabela. Pastas de trabalho com várias planilhas têm um seletor de planilhas. Copiar HTML coloca o mesmo conteúdo na sua área de transferência como uma tabela HTML simples (apenas table, tr e td). A visualização — e o HTML copiado — são limitados às primeiras 500 linhas.",
+    ],
+    notes: [
+      "O arquivo é lido apenas no seu navegador e nunca é enviado para lugar nenhum. O conteúdo das células é escapado antes da exibição, então o texto dentro das células nunca é interpretado como HTML. A formatação das células (cores, fontes, bordas) não é reproduzida, as fórmulas são exibidas com seus valores calculados e as células mescladas são tratadas como células comuns.",
+    ],
+    faq: [
+      {
+        q: "O que acontece com mais de 500 linhas?",
+        a: "O total de linhas é exibido e apenas as primeiras 500 linhas são visualizadas e copiadas, com um aviso explícito de que o restante foi truncado.",
+      },
+      {
+        q: "Como as células de data são exibidas?",
+        a: "Como a representação em texto retornada pela biblioteca de planilhas, que pode diferir da exibição formatada no Excel.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      ".xlsx, .xls 또는 .csv 파일을 선택하면 브라우저에서 읽어 표로 표시합니다. 시트가 여러 개인 통합 문서에서는 시트를 전환할 수 있습니다. 'HTML 복사'를 누르면 같은 내용이 일반 HTML 표(table, tr, td만 사용)로 클립보드에 복사됩니다. 미리 보기와 복사되는 HTML은 모두 처음 500행까지로 제한됩니다.",
+    ],
+    notes: [
+      "파일은 브라우저 안에서만 읽히며 어디에도 업로드되지 않습니다. 셀 내용은 표시 전에 이스케이프되므로 셀 안의 텍스트가 HTML로 해석되는 일은 없습니다. 셀 서식(색상, 글꼴, 테두리)은 재현되지 않고, 수식은 계산된 값으로 표시되며, 병합된 셀은 일반 셀처럼 취급됩니다.",
+    ],
+    faq: [
+      {
+        q: "500행이 넘는 파일은 어떻게 되나요?",
+        a: "전체 행 수가 표시되고 처음 500행만 미리 보기와 복사 대상이 되며, 나머지가 잘렸다는 사실이 명시됩니다.",
+      },
+      {
+        q: "날짜 셀은 어떻게 표시되나요?",
+        a: "스프레드시트 라이브러리가 반환하는 문자열 표현으로 표시되며, Excel의 서식이 적용된 표시와 다를 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择一个 .xlsx、.xls 或 .csv 文件，它会在您的浏览器中被解析并显示为表格。包含多个工作表的工作簿会提供工作表选择器。点击“复制 HTML”可将相同内容以纯 HTML 表格（仅使用 table、tr 和 td）的形式复制到剪贴板。预览以及复制的 HTML 都只限于前 500 行。",
+    ],
+    notes: [
+      "文件仅在您的浏览器中读取，绝不会上传到任何地方。单元格内容在显示前会进行转义，因此单元格内的文本永远不会被解释为 HTML。单元格格式（颜色、字体、边框）不会被还原，公式会显示为其计算结果值，合并单元格会被当作普通单元格处理。",
+    ],
+    faq: [
+      {
+        q: "超过 500 行会怎样？",
+        a: "页面会显示总行数，并且只预览和复制前 500 行，同时会明确注明其余部分已被截断。",
+      },
+      {
+        q: "日期单元格如何显示？",
+        a: "以电子表格库返回的字符串形式显示，可能与 Excel 中的格式化显示不同。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇一個 .xlsx、.xls 或 .csv 檔案，它會在您的瀏覽器中被解析並顯示為表格。包含多個工作表的工作簿會提供工作表選擇器。按下「複製 HTML」可將相同內容以純 HTML 表格（僅使用 table、tr 和 td）的形式複製到剪貼簿。預覽以及複製的 HTML 都只限於前 500 行。",
+    ],
+    notes: [
+      "檔案僅在您的瀏覽器中讀取，絕不會上傳到任何地方。儲存格內容在顯示前會進行逸出處理，因此儲存格內的文字永遠不會被解讀為 HTML。儲存格格式（顏色、字型、框線）不會被重現，公式會顯示為其計算結果值，合併儲存格會被當作一般儲存格處理。",
+    ],
+    faq: [
+      {
+        q: "超過 500 行會怎樣？",
+        a: "頁面會顯示總列數，並且只預覽和複製前 500 列，同時會明確註明其餘部分已被截斷。",
+      },
+      {
+        q: "日期儲存格如何顯示？",
+        a: "以試算表程式庫傳回的字串形式顯示，可能與 Excel 中的格式化顯示不同。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "कोई .xlsx, .xls या .csv फ़ाइल चुनें और वह आपके ब्राउज़र में पार्स होकर तालिका के रूप में दिखाई देगी। कई शीट वाली वर्कबुक के लिए शीट चयनकर्ता मिलता है। HTML कॉपी करें दबाने से वही सामग्री एक सादी HTML तालिका (केवल table, tr और td) के रूप में आपके क्लिपबोर्ड पर आ जाती है। पूर्वावलोकन — और कॉपी किया गया HTML — पहली 500 पंक्तियों तक सीमित है।",
+    ],
+    notes: [
+      "फ़ाइल केवल आपके ब्राउज़र में पढ़ी जाती है और कहीं अपलोड नहीं होती। सेल की सामग्री दिखाने से पहले एस्केप की जाती है, इसलिए सेल के अंदर का टेक्स्ट कभी HTML के रूप में नहीं पढ़ा जाता। सेल फ़ॉर्मेटिंग (रंग, फ़ॉन्ट, बॉर्डर) दोबारा नहीं बनाई जाती, फ़ॉर्मूले उनके परिकलित मानों के रूप में दिखते हैं, और मर्ज किए गए सेल सामान्य सेल की तरह माने जाते हैं।",
+    ],
+    faq: [
+      {
+        q: "500 से अधिक पंक्तियों पर क्या होता है?",
+        a: "कुल पंक्ति संख्या दिखाई जाती है और केवल पहली 500 पंक्तियों का पूर्वावलोकन और कॉपी होती है, साथ में स्पष्ट नोट होता है कि बाकी काट दी गई हैं।",
+      },
+      {
+        q: "दिनांक वाले सेल कैसे दिखते हैं?",
+        a: "स्प्रेडशीट लाइब्रेरी द्वारा लौटाए गए स्ट्रिंग रूप में, जो Excel में फ़ॉर्मेट की गई दिखावट से अलग हो सकता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر ملفًا بصيغة .xlsx أو .xls أو .csv وسيتم تحليله في متصفحك وعرضه كجدول. تحصل المصنفات التي تحتوي على عدة أوراق على محدد للأوراق. يضع زر نسخ HTML المحتوى نفسه في الحافظة كجدول HTML عادي (باستخدام table وtr وtd فقط). تقتصر المعاينة — وHTML المنسوخ — على أول 500 صف.",
+    ],
+    notes: [
+      "يُقرأ الملف داخل متصفحك فقط ولا يُرفع إلى أي مكان. يتم تخطي محتوى الخلايا قبل العرض، لذا لا يُفسَّر النص داخل الخلايا أبدًا على أنه HTML. لا يتم إعادة إنتاج تنسيق الخلايا (الألوان والخطوط والحدود)، وتظهر الصيغ بقيمها المحسوبة، وتُعامل الخلايا المدمجة كخلايا عادية.",
+    ],
+    faq: [
+      {
+        q: "ماذا يحدث مع أكثر من 500 صف؟",
+        a: "يتم عرض العدد الإجمالي للصفوف ولا تتم معاينة ونسخ سوى أول 500 صف، مع ملاحظة صريحة بأن الباقي تم اقتطاعه.",
+      },
+      {
+        q: "كيف تظهر خلايا التاريخ؟",
+        a: "بالتمثيل النصي الذي تعيده مكتبة جداول البيانات، والذي قد يختلف عن العرض المنسق في Excel.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih file .xlsx, .xls, atau .csv dan file tersebut akan diuraikan di browser Anda dan ditampilkan sebagai tabel. Buku kerja dengan beberapa lembar mendapatkan pemilih lembar. Salin HTML menempatkan konten yang sama di papan klip Anda sebagai tabel HTML biasa (hanya table, tr, dan td). Pratinjau — dan HTML yang disalin — dibatasi hingga 500 baris pertama.",
+    ],
+    notes: [
+      "File hanya dibaca di browser Anda dan tidak pernah diunggah ke mana pun. Isi sel di-escape sebelum ditampilkan, jadi teks di dalam sel tidak pernah ditafsirkan sebagai HTML. Pemformatan sel (warna, font, batas) tidak direproduksi, rumus ditampilkan sebagai nilai hasil hitungannya, dan sel gabungan diperlakukan sebagai sel biasa.",
+    ],
+    faq: [
+      {
+        q: "Apa yang terjadi dengan lebih dari 500 baris?",
+        a: "Jumlah total baris ditampilkan dan hanya 500 baris pertama yang dipratinjau dan disalin, dengan catatan eksplisit bahwa sisanya dipotong.",
+      },
+      {
+        q: "Bagaimana sel tanggal ditampilkan?",
+        a: "Sebagai representasi string yang dikembalikan oleh pustaka spreadsheet, yang mungkin berbeda dari tampilan terformat di Excel.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ExcelToHtml client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

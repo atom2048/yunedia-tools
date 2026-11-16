@@ -1,0 +1,219 @@
+{
+ "paint": {
+  "category": "pdf-image",
+  "name_en": "Paint",
+  "name_ja": "ペイント",
+  "desc_en": "A simple drawing app with pen, shapes and an eraser. Your drawings stay on your device and can be saved as PNG.",
+  "desc_ja": "ペン・図形・消しゴムを備えたシンプルなお絵描きツール。描いた絵は端末内にあり、PNGで保存できる。"
+ },
+ "pdf-tools": {
+  "category": "pdf-image",
+  "name_en": "PDF Tools",
+  "name_ja": "PDFツール",
+  "desc_en": "Merge, split, rotate and extract PDF pages, convert PDFs to images and images to PDF. Files are processed locally in your browser and never uploaded.",
+  "desc_ja": "PDFの結合・分割・回転・ページ抽出、PDFから画像への変換、画像からPDFへの変換ができる。ファイルはブラウザ内で処理され、アップロードされない。"
+ },
+ "image-tools": {
+  "category": "pdf-image",
+  "name_en": "Image Tools",
+  "name_ja": "画像ツール",
+  "desc_en": "Resize, rotate, flip, filter and convert images (PNG, JPEG, WebP) with quality control. Processing happens entirely in your browser.",
+  "desc_ja": "画像のリサイズ、回転、反転、フィルター、形式変換（PNG・JPEG・WebP）が画質調整つきでできる。処理はすべてブラウザ内で完結する。"
+ },
+ "image-ocr": {
+  "category": "pdf-image",
+  "name_en": "Image OCR",
+  "name_ja": "画像OCR",
+  "desc_en": "Extract text from images with on-device OCR (English and Japanese). The image never leaves your device; only the OCR engine is downloaded on first use.",
+  "desc_ja": "端末上のOCRで画像からテキストを抽出する（英語・日本語対応）。画像が端末外に出ることはなく、初回のみOCRエンジンをダウンロードする。"
+ },
+ "background-remove": {
+  "category": "pdf-image",
+  "name_en": "Background Remover",
+  "name_ja": "背景除去",
+  "desc_en": "Remove the background from a photo with an on-device AI model and download a transparent PNG. The image is processed locally and never uploaded.",
+  "desc_ja": "端末上のAIモデルで写真の背景を取り除き、透明PNGで保存できる。画像はローカルで処理され、アップロードされない。"
+ },
+ "color-picker": {
+  "category": "pdf-image",
+  "name_en": "Color Picker & Converter",
+  "name_ja": "カラーピッカー・変換",
+  "desc_en": "Pick a color and convert between HEX, RGB, HSL and HSV, with a history of your recent colors kept on your device.",
+  "desc_ja": "色を選んでHEX・RGB・HSL・HSVの間で変換できる。最近使った色の履歴は端末内に保存される。"
+ },
+ "palette-generator": {
+  "category": "pdf-image",
+  "name_en": "Palette Generator",
+  "name_ja": "パレット生成",
+  "desc_en": "Generate harmonious color palettes (complementary, analogous, triadic, shades and more) from any base color, with CSS export.",
+  "desc_ja": "ベースカラーから調和する配色（補色・類似色・三色配色・明暗展開など）を生成する。CSS形式で書き出せる。"
+ },
+ "gradient-generator": {
+  "category": "pdf-image",
+  "name_en": "Gradient Generator",
+  "name_ja": "グラデーション生成",
+  "desc_en": "Design linear and radial CSS gradients with up to four color stops, preview them live and copy the CSS.",
+  "desc_ja": "最大4色のカラーストップで線形・円形のCSSグラデーションを作り、プレビューしてCSSをコピーできる。"
+ },
+ "contrast-checker": {
+  "category": "pdf-image",
+  "name_en": "Contrast Checker",
+  "name_ja": "コントラスト比計算",
+  "desc_en": "Check text/background color contrast against WCAG AA and AAA, and automatically adjust a color until it passes.",
+  "desc_ja": "文字色と背景色のコントラスト比をWCAGのAA・AAA基準で判定し、合格する色へ自動調整もできる。"
+ },
+ "closet": {
+  "category": "pdf-image",
+  "name_en": "Closet Manager",
+  "name_ja": "クローゼット管理",
+  "desc_en": "Manage your wardrobe on your device: item photos, categories, seasons and outfit sets. Photos are stored only in your browser.",
+  "desc_ja": "服の写真・カテゴリ・季節・アウトフィットのセットを端末で管理する。写真はブラウザ内にのみ保存される。"
+ },
+ "json-formatter": {
+  "category": "dev",
+  "name_en": "JSON Formatter & Validator",
+  "name_ja": "JSON整形・検証",
+  "desc_en": "Format, minify, sort and validate JSON in your browser, with precise parse error reporting. Nothing is sent to a server.",
+  "desc_ja": "JSONの整形・圧縮・キー並べ替え・検証をブラウザで行う。構文エラーの位置も表示され、サーバーへは送信されない。"
+ },
+ "json-schema": {
+  "category": "dev",
+  "name_en": "JSON Schema Validator",
+  "name_ja": "JSONスキーマ検証",
+  "desc_en": "Validate JSON data against a JSON Schema with Ajv, listing every violation with its path. Runs entirely in your browser.",
+  "desc_ja": "JSON SchemaでJSONデータを検証し、違反箇所をパスつきで一覧表示する（Ajv使用）。ブラウザ内で完結する。"
+ },
+ "data-convert": {
+  "category": "dev",
+  "name_en": "JSON / CSV / YAML Converter",
+  "name_ja": "JSON/CSV/YAML変換",
+  "desc_en": "Convert between JSON, CSV and YAML formats in both directions, entirely in your browser.",
+  "desc_ja": "JSON・CSV・YAMLの形式変換を双方向に行う。ブラウザ内で完結する。"
+ },
+ "url-encode": {
+  "category": "dev",
+  "name_en": "URL Encoder / Decoder",
+  "name_ja": "URLエンコード",
+  "desc_en": "URL-encode and decode text with encodeURIComponent or encodeURI semantics, with clear errors for malformed input.",
+  "desc_ja": "encodeURIComponent / encodeURI の方式でURLエンコードとデコードを行う。不正な入力には分かりやすいエラーを表示する。"
+ },
+ "html-entities": {
+  "category": "dev",
+  "name_en": "HTML Entities Converter",
+  "name_ja": "HTMLエンティティ変換",
+  "desc_en": "Encode text as HTML entities (minimal, named or numeric) and decode entities back to text.",
+  "desc_ja": "テキストをHTMLエンティティに変換（最小・名前付き・数値の3方式）と、エンティティからテキストへの復元を行う。"
+ },
+ "minify": {
+  "category": "dev",
+  "name_en": "JavaScript / CSS Minifier",
+  "name_ja": "JS/CSS圧縮",
+  "desc_en": "Minify JavaScript, CSS, HTML and JSON in your browser and see exactly how much space you save.",
+  "desc_ja": "JavaScript・CSS・HTML・JSONをブラウザで圧縮し、削減量を表示する。"
+ },
+ "excel-to-html": {
+  "category": "dev",
+  "name_en": "Excel to HTML",
+  "name_ja": "Excel→HTML変換",
+  "desc_en": "Open an Excel or CSV file and convert a sheet to an HTML table. The file is read locally and never uploaded.",
+  "desc_ja": "ExcelやCSVファイルを開き、シートをHTMLテーブルに変換する。ファイルはローカルで読み込まれ、アップロードされない。"
+ },
+ "unicode": {
+  "category": "dev",
+  "name_en": "Unicode Converter",
+  "name_ja": "Unicode変換",
+  "desc_en": "Escape and unescape Unicode sequences and inspect every character's code point, UTF-8 bytes and UTF-16 units.",
+  "desc_ja": "Unicodeエスケープの変換と、各文字のコードポイント・UTF-8バイト・UTF-16ユニットの確認ができる。"
+ },
+ "base64": {
+  "category": "dev",
+  "name_en": "Base64 Encoder / Decoder",
+  "name_ja": "Base64変換",
+  "desc_en": "Encode and decode Base64 for text (UTF-8 safe) and files, with URL-safe output. Everything runs locally.",
+  "desc_ja": "テキスト（UTF-8対応）とファイルのBase64変換を行う。URL-safe出力にも対応し、すべてローカルで処理する。"
+ },
+ "uuid": {
+  "category": "dev",
+  "name_en": "UUID Generator",
+  "name_ja": "UUID生成",
+  "desc_en": "Generate UUID v4 and v7 values in bulk, and validate existing UUIDs to see their version and variant.",
+  "desc_ja": "UUID v4・v7をまとめて生成できる。既存UUIDの検証（バージョンとバリアント表示）も可能。"
+ },
+ "hash": {
+  "category": "dev",
+  "name_en": "Hash Calculator",
+  "name_ja": "ハッシュ計算",
+  "desc_en": "Compute SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text or files with the Web Crypto API. Data never leaves your device.",
+  "desc_ja": "Web Crypto APIでテキストやファイルのSHA-1・SHA-256・SHA-384・SHA-512ハッシュを計算する。データは端末外に出ない。"
+ },
+ "jwt": {
+  "category": "dev",
+  "name_en": "JWT Decoder",
+  "name_ja": "JWTデコード",
+  "desc_en": "Decode a JSON Web Token to inspect its header and claims. Decoding is not verification: the signature is not checked.",
+  "desc_ja": "JWTをデコードしてヘッダーとクレームを表示する。デコードは検証ではなく、署名は確認されない。"
+ },
+ "regex-tester": {
+  "category": "dev",
+  "name_en": "Regex Tester",
+  "name_ja": "正規表現テスター",
+  "desc_en": "Test regular expressions with live match highlighting and capture group details, with input limits for safety.",
+  "desc_ja": "正規表現をリアルタイムにテストし、マッチのハイライトとキャプチャグループを表示する。安全のため入力上限がある。"
+ },
+ "cron-parser": {
+  "category": "dev",
+  "name_en": "Cron Expression Parser",
+  "name_ja": "Cron式解析",
+  "desc_en": "Parse a cron expression, see each field explained and preview the next run times in your local time zone.",
+  "desc_ja": "cron式を解析し、各フィールドの意味と次回実行時刻（ローカル時間）を表示する。"
+ },
+ "markdown-preview": {
+  "category": "dev",
+  "name_en": "Markdown Preview",
+  "name_ja": "Markdownプレビュー",
+  "desc_en": "Write Markdown and preview the sanitized HTML side by side, then copy the HTML. Runs entirely in your browser.",
+  "desc_ja": "Markdownを書きながらサニタイズ済みHTMLを横にプレビューし、HTMLをコピーできる。ブラウザ内で完結する。"
+ },
+ "mermaid-editor": {
+  "category": "dev",
+  "name_en": "Mermaid Editor",
+  "name_ja": "Mermaidエディター",
+  "desc_en": "Write Mermaid diagrams and render them live as SVG, with error messages that point at the problem.",
+  "desc_ja": "Mermaid記法で図を書くとSVGとしてリアルタイムに描画される。エラー箇所も表示される。"
+ },
+ "browser-info": {
+  "category": "dev",
+  "name_en": "Browser Information",
+  "name_ja": "ブラウザ情報",
+  "desc_en": "See what your browser reports about itself: user agent, platform, screen, language, time zone and more. Read locally, never sent anywhere.",
+  "desc_ja": "ブラウザが報告する情報（ユーザーエージェント、画面、言語、タイムゾーンなど）を表示する。ローカルで読み取るだけで送信されない。"
+ },
+ "http-check": {
+  "category": "dev",
+  "name_en": "HTTP Request Checker",
+  "name_ja": "HTTPリクエスト確認",
+  "desc_en": "Fetch a URL from your browser and inspect the status and headers. Subject to CORS: targets that do not allow cross-origin reads cannot be inspected.",
+  "desc_ja": "ブラウザからURLへアクセスし、ステータスとヘッダーを確認する。CORSの制約を受け、許可されていないサイトは確認できない。"
+ },
+ "ui-reference": {
+  "category": "dev",
+  "name_en": "HTML / CSS / React UI Reference",
+  "name_ja": "UIリファレンス",
+  "desc_en": "A searchable reference of common HTML elements and CSS properties with short, accurate descriptions in English and Japanese.",
+  "desc_ja": "よく使うHTML要素とCSSプロパティを検索できるリファレンス。英日両言語の簡潔で正確な説明つき。"
+ },
+ "speed-test": {
+  "category": "dev",
+  "name_en": "Internet Speed Test",
+  "name_ja": "通信速度測定",
+  "desc_en": "Measure your connection to this site: latency, jitter, download and upload speed. Results are approximate and depend on your route to Cloudflare.",
+  "desc_ja": "このサイトへの接続で、遅延・ジッター・ダウンロード・アップロード速度を測る。結果はCloudflareまでの経路に依存する概算。"
+ },
+ "seo-tools": {
+  "category": "dev",
+  "name_en": "SEO Tools",
+  "name_ja": "SEOツール",
+  "desc_en": "Check a page's title, description, Open Graph tags and keyword density from its HTML, plus a search-result preview. Analysis runs locally.",
+  "desc_ja": "HTMLからタイトル・説明文・OGタグ・キーワード密度をチェックし、検索結果プレビューも表示する。解析はローカルで行う。"
+ }
+}

@@ -1,0 +1,305 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TokenCounterTool from "../TokenCounter";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("token-counter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const CONTENT = {
+  en: {
+    howto: [
+      "Paste the text you want to count.",
+      "Pick a model. GPT-4o family and GPT-4/3.5 are counted exactly with the real tokenizer.",
+      "Claude, Gemini, Llama and Mistral show an estimate, always labeled as one, with the heuristic stated.",
+    ],
+    notes: [
+      "Exact counts run entirely in your browser with gpt-tokenizer (o200k_base / cl100k_base); your text is never sent to a server. Other providers do not publish a browser tokenizer, so this page offers only a character-based estimate for them and never presents it as exact.",
+    ],
+    faq: [
+      {
+        q: "How far off can the estimates be?",
+        a: "For English prose, often within 10–20%, but code, long numbers and CJK text can be far off. Keep a margin when budgeting from an estimate.",
+      },
+      {
+        q: "Why does Japanese cost more tokens?",
+        a: "BPE tokenizers are trained mostly on English, so a Japanese character typically becomes about one token (sometimes more). You can verify this with the exact GPT counters on this page.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "数えたいテキストを貼り付ける。",
+      "モデルを選ぶ。GPT-4o 系と GPT-4/3.5 系は実際のトークナイザーで正確に数える。",
+      "Claude、Gemini、Llama、Mistral は推定値で、「推定値」のラベルと計算方法が常時表示される。",
+    ],
+    notes: [
+      "正確なカウントは gpt-tokenizer（o200k_base / cl100k_base）でブラウザ内に閉じて行われ、テキストがサーバーへ送信されることはない。他プロバイダーはブラウザ用トークナイザーを公開していないため、文字数ベースの推定のみを提供し、正確な値であるかのようには表示しない。",
+    ],
+    faq: [
+      {
+        q: "推定値はどれくらいずれる？",
+        a: "英語の散文では1〜2割程度のことが多いが、コード、数字の羅列、日本語など CJK テキストでは大きくずれることがある。課金の見積もりには余裕を持つこと。",
+      },
+      {
+        q: "日本語はなぜトークンが多い？",
+        a: "BPE トークナイザーは主に英語で学習されており、日本語は1文字がほぼ1トークン（場合によっては複数トークン）になるため。GPT 向けの正確カウンターで実際に確かめられる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pega el texto que quieres contar.",
+      "Elige un modelo. La familia GPT-4o y GPT-4/3.5 se cuentan con exactitud con el tokenizador real.",
+      "Claude, Gemini, Llama y Mistral muestran una estimación, siempre etiquetada como tal, con la heurística indicada.",
+    ],
+    notes: [
+      "Los recuentos exactos se realizan íntegramente en tu navegador con gpt-tokenizer (o200k_base / cl100k_base); tu texto nunca se envía a un servidor. Otros proveedores no publican un tokenizador para navegador, por lo que esta página solo ofrece para ellos una estimación basada en caracteres y nunca la presenta como exacta.",
+    ],
+    faq: [
+      {
+        q: "¿Cuánto pueden desviarse las estimaciones?",
+        a: "En prosa en inglés, a menudo dentro de un 10–20%, pero el código, los números largos y el texto CJK pueden desviarse mucho. Deja un margen al presupuestar a partir de una estimación.",
+      },
+      {
+        q: "¿Por qué el japonés cuesta más tokens?",
+        a: "Los tokenizadores BPE se entrenan principalmente con inglés, por lo que un carácter japonés suele convertirse en aproximadamente un token (a veces más). Puedes comprobarlo con los contadores exactos de GPT de esta página.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Collez le texte à compter.",
+      "Choisissez un modèle. La famille GPT-4o et GPT-4/3.5 sont comptés exactement avec le vrai tokenizer.",
+      "Claude, Gemini, Llama et Mistral affichent une estimation, toujours signalée comme telle, avec l’heuristique indiquée.",
+    ],
+    notes: [
+      "Les comptages exacts s’effectuent entièrement dans votre navigateur avec gpt-tokenizer (o200k_base / cl100k_base) ; votre texte n’est jamais envoyé à un serveur. Les autres fournisseurs ne publient pas de tokenizer pour navigateur, donc cette page ne propose pour eux qu’une estimation basée sur les caractères et ne la présente jamais comme exacte.",
+    ],
+    faq: [
+      {
+        q: "De combien les estimations peuvent-elles s’écarter ?",
+        a: "Pour la prose anglaise, souvent de 10 à 20 %, mais le code, les longs nombres et les textes CJK peuvent s’en écarter beaucoup plus. Gardez une marge lorsque vous budgétez à partir d’une estimation.",
+      },
+      {
+        q: "Pourquoi le japonais coûte-t-il plus de tokens ?",
+        a: "Les tokenizers BPE sont entraînés principalement sur l’anglais, donc un caractère japonais devient généralement environ un token (parfois plus). Vous pouvez le vérifier avec les compteurs GPT exacts de cette page.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Füge den Text ein, den du zählen möchtest.",
+      "Wähle ein Modell. Die GPT-4o-Familie und GPT-4/3.5 werden mit dem echten Tokenizer exakt gezählt.",
+      "Claude, Gemini, Llama und Mistral zeigen eine Schätzung, die immer als solche gekennzeichnet ist, mit angegebener Heuristik.",
+    ],
+    notes: [
+      "Exakte Zählungen laufen vollständig in deinem Browser mit gpt-tokenizer (o200k_base / cl100k_base); dein Text wird nie an einen Server gesendet. Andere Anbieter veröffentlichen keinen Browser-Tokenizer, daher bietet diese Seite für sie nur eine zeichenbasierte Schätzung und stellt sie nie als exakt dar.",
+    ],
+    faq: [
+      {
+        q: "Wie weit können die Schätzungen abweichen?",
+        a: "Bei englischer Prosa oft innerhalb von 10–20 %, aber Code, lange Zahlen und CJK-Text können stark abweichen. Plane bei Budgets auf Basis einer Schätzung einen Puffer ein.",
+      },
+      {
+        q: "Warum kostet Japanisch mehr Tokens?",
+        a: "BPE-Tokenizer werden hauptsächlich mit Englisch trainiert, sodass ein japanisches Zeichen typischerweise etwa ein Token (manchmal mehr) wird. Das kannst du mit den exakten GPT-Zählern auf dieser Seite überprüfen.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Cole o texto que você quer contar.",
+      "Escolha um modelo. A família GPT-4o e o GPT-4/3.5 são contados com exatidão usando o tokenizador real.",
+      "Claude, Gemini, Llama e Mistral mostram uma estimativa, sempre rotulada como estimativa, com a heurística indicada.",
+    ],
+    notes: [
+      "As contagens exatas são feitas inteiramente no seu navegador com gpt-tokenizer (o200k_base / cl100k_base); seu texto nunca é enviado a um servidor. Outros provedores não publicam um tokenizador para navegador, então esta página oferece para eles apenas uma estimativa baseada em caracteres e nunca a apresenta como exata.",
+    ],
+    faq: [
+      {
+        q: "Quanto as estimativas podem errar?",
+        a: "Em prosa em inglês, geralmente dentro de 10–20%, mas código, números longos e texto CJK podem ficar bem distantes. Mantenha uma margem ao orçar a partir de uma estimativa.",
+      },
+      {
+        q: "Por que o japonês custa mais tokens?",
+        a: "Os tokenizadores BPE são treinados principalmente em inglês, então um caractere japonês normalmente se torna cerca de um token (às vezes mais). Você pode verificar isso com os contadores exatos de GPT nesta página.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "세려는 텍스트를 붙여넣으세요.",
+      "모델을 선택하세요. GPT-4o 계열과 GPT-4/3.5는 실제 토크나이저로 정확히 셉니다.",
+      "Claude, Gemini, Llama, Mistral은 추정값을 표시하며, 항상 추정값이라는 표시와 계산 방법이 함께 표시됩니다.",
+    ],
+    notes: [
+      "정확한 개수는 gpt-tokenizer(o200k_base / cl100k_base)로 브라우저 안에서만 계산되며, 텍스트가 서버로 전송되는 일은 없습니다. 다른 제공업체는 브라우저용 토크나이저를 공개하지 않으므로, 이 페이지에서는 문자 수 기반 추정값만 제공하며 이를 정확한 값처럼 표시하지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "추정값은 얼마나 차이 날 수 있나요?",
+        a: "영어 산문에서는 10–20% 이내인 경우가 많지만, 코드, 긴 숫자, 일본어 등 CJK 텍스트에서는 크게 차이 날 수 있습니다. 추정값으로 예산을 잡을 때는 여유를 두세요.",
+      },
+      {
+        q: "일본어는 왜 토큰이 더 많이 드나요?",
+        a: "BPE 토크나이저는 주로 영어로 학습되어, 일본어 1문자가 대략 1토큰(경우에 따라 그 이상)이 되기 때문입니다. 이 페이지의 GPT용 정확한 카운터로 직접 확인할 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "粘贴要计数的文本。",
+      "选择模型。GPT-4o 系列和 GPT-4/3.5 使用真实分词器精确计数。",
+      "Claude、Gemini、Llama 和 Mistral 显示的是估算值，始终标注为估算，并注明所用的估算方法。",
+    ],
+    notes: [
+      "精确计数完全在浏览器中通过 gpt-tokenizer（o200k_base / cl100k_base）完成；您的文本绝不会发送到服务器。其他提供商未发布浏览器分词器，因此本页对它们仅提供基于字符数的估算，且绝不会将其呈现为精确值。",
+    ],
+    faq: [
+      {
+        q: "估算值可能差多少？",
+        a: "对于英文散文，通常在 10–20% 以内，但代码、长串数字和 CJK 文本可能相差很大。根据估算值做预算时请留出余量。",
+      },
+      {
+        q: "为什么日语消耗更多 token？",
+        a: "BPE 分词器主要用英语训练，因此一个日语字符通常约等于一个 token（有时更多）。您可以用本页的 GPT 精确计数器亲自验证。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "貼上要計數的文字。",
+      "選擇模型。GPT-4o 系列和 GPT-4/3.5 使用真實分詞器精確計數。",
+      "Claude、Gemini、Llama 和 Mistral 顯示的是估算值，始終標註為估算，並註明所用的估算方法。",
+    ],
+    notes: [
+      "精確計數完全在瀏覽器中透過 gpt-tokenizer（o200k_base / cl100k_base）完成；您的文字絕不會傳送到伺服器。其他提供者未發布瀏覽器分詞器，因此本頁對它們僅提供基於字元數的估算，且絕不會將其呈現為精確值。",
+    ],
+    faq: [
+      {
+        q: "估算值可能差多少？",
+        a: "對於英文散文，通常在 10–20% 以內，但程式碼、長串數字和 CJK 文字可能相差很大。根據估算值做預算時請留出餘量。",
+      },
+      {
+        q: "為什麼日語消耗更多 token？",
+        a: "BPE 分詞器主要用英語訓練，因此一個日語字元通常約等於一個 token（有時更多）。您可以用本頁的 GPT 精確計數器親自驗證。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "जो टेक्स्ट गिनना है उसे पेस्ट करें।",
+      "मॉडल चुनें। GPT-4o परिवार और GPT-4/3.5 असली टोकनाइज़र से सटीक गिने जाते हैं।",
+      "Claude, Gemini, Llama और Mistral एक अनुमान दिखाते हैं, हमेशा अनुमान के रूप में लेबल किया हुआ, और उपयोग की गई विधि भी बताई जाती है।",
+    ],
+    notes: [
+      "सटीक गिनती पूरी तरह आपके ब्राउज़र में gpt-tokenizer (o200k_base / cl100k_base) से होती है; आपका टेक्स्ट कभी किसी सर्वर पर नहीं भेजा जाता। अन्य प्रदाता ब्राउज़र टोकनाइज़र प्रकाशित नहीं करते, इसलिए यह पृष्ठ उनके लिए केवल वर्ण-आधारित अनुमान देता है और उसे कभी सटीक के रूप में प्रस्तुत नहीं करता।",
+    ],
+    faq: [
+      {
+        q: "अनुमान कितना अलग हो सकता है?",
+        a: "अंग्रेज़ी गद्य के लिए अक्सर 10–20% के भीतर, लेकिन कोड, लंबी संख्याएँ और CJK टेक्स्ट बहुत अलग हो सकते हैं। अनुमान से बजट बनाते समय मार्जिन रखें।",
+      },
+      {
+        q: "जापानी में अधिक टोकन क्यों लगते हैं?",
+        a: "BPE टोकनाइज़र मुख्य रूप से अंग्रेज़ी पर प्रशिक्षित होते हैं, इसलिए एक जापानी वर्ण आमतौर पर लगभग एक टोकन (कभी-कभी अधिक) बन जाता है। आप इस पृष्ठ के सटीक GPT काउंटरों से इसे स्वयं जाँच सकते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "الصق النص الذي تريد عدّه.",
+      "اختر نموذجًا. تُعدّ عائلة GPT-4o وGPT-4/3.5 بدقة باستخدام أداة الترميز الحقيقية.",
+      "تعرض Claude وGemini وLlama وMistral قيمة تقديرية، موسومة دائمًا بأنها تقديرية، مع ذكر الطريقة المستخدمة.",
+    ],
+    notes: [
+      "تتم عمليات العد الدقيقة بالكامل داخل متصفحك باستخدام gpt-tokenizer (o200k_base / cl100k_base)؛ ولا يُرسل نصك أبدًا إلى خادم. لا ينشر المزوّدون الآخرون أداة ترميز للمتصفح، لذا تقدّم هذه الصفحة لهم تقديرًا يعتمد على عدد الأحرف فقط، ولا تعرضه أبدًا على أنه دقيق.",
+    ],
+    faq: [
+      {
+        q: "إلى أي مدى قد تختلف التقديرات؟",
+        a: "بالنسبة للنثر الإنجليزي، غالبًا في حدود 10–20%، لكن الشيفرات والأرقام الطويلة ونصوص CJK قد تختلف كثيرًا. احتفظ بهامش عند إعداد الميزانية بناءً على تقدير.",
+      },
+      {
+        q: "لماذا تستهلك اليابانية رموزًا أكثر؟",
+        a: "تُدرَّب أدوات ترميز BPE في الغالب على الإنجليزية، لذا يصبح الحرف الياباني عادةً رمزًا واحدًا تقريبًا (وأحيانًا أكثر). يمكنك التحقق من ذلك باستخدام عدّادات GPT الدقيقة في هذه الصفحة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tempel teks yang ingin Anda hitung.",
+      "Pilih model. Keluarga GPT-4o dan GPT-4/3.5 dihitung secara tepat dengan tokenizer sungguhan.",
+      "Claude, Gemini, Llama, dan Mistral menampilkan perkiraan, selalu diberi label sebagai perkiraan, beserta heuristik yang digunakan.",
+    ],
+    notes: [
+      "Penghitungan tepat berjalan sepenuhnya di browser Anda dengan gpt-tokenizer (o200k_base / cl100k_base); teks Anda tidak pernah dikirim ke server. Penyedia lain tidak menerbitkan tokenizer browser, jadi halaman ini hanya menawarkan perkiraan berbasis karakter untuk mereka dan tidak pernah menyajikannya sebagai nilai tepat.",
+    ],
+    faq: [
+      {
+        q: "Seberapa jauh perkiraan bisa meleset?",
+        a: "Untuk prosa bahasa Inggris, sering kali dalam kisaran 10–20%, tetapi kode, angka panjang, dan teks CJK bisa jauh meleset. Sisakan margin saat membuat anggaran dari perkiraan.",
+      },
+      {
+        q: "Mengapa bahasa Jepang membutuhkan lebih banyak token?",
+        a: "Tokenizer BPE sebagian besar dilatih pada bahasa Inggris, sehingga satu karakter Jepang biasanya menjadi sekitar satu token (terkadang lebih). Anda dapat memverifikasinya dengan penghitung GPT yang tepat di halaman ini.",
+      },
+    ],
+  },
+} as const;
+
+const c = CONTENT[locale] ?? CONTENT.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TokenCounterTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt set:html={item.q} />
+              <dd set:html={item.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

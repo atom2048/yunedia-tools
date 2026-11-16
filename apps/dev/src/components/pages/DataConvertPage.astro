@@ -1,0 +1,125 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import DataConvert from "../DataConvert.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("data-convert")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: ["Choose the input and output formats (JSON, CSV or YAML), paste your data and press Convert. CSV input treats the first row as headers and produces an array of objects. CSV output expects an array of objects (or a single object); the columns are the union of keys across rows. Swap formats moves the current output into the input and reverses the direction."],
+    notes: ["Conversion happens entirely in your browser. Values read from CSV are always strings — no automatic number conversion is done. Objects and arrays placed into CSV cells are JSON-encoded. Advanced YAML features such as anchors and custom tags are out of scope."],
+    faq: [{ q: "What happens to values containing commas or quotes?", a: "Cells containing commas, quotes or newlines are quoted and escaped on output, and quoted cells are parsed correctly on input." }, { q: "How is the CSV column order decided?", a: "By first appearance: rows are scanned in order and new keys are appended." }],
+  },
+  ja: {
+    howto: ["入力形式と出力形式（JSON / CSV / YAML）を選び、データを貼り付けて「変換」を押します。CSVの入力は1行目をヘッダーとして読み、オブジェクトの配列に変換します。CSVへの出力はオブジェクトの配列（または単一オブジェクト）が対象で、行ごとにキーの和集合が列になります。「形式を入れ替え」は出力欄の内容を入力に移して変換方向を逆にします。"],
+    notes: ["処理はすべてブラウザ内で完結します。CSVから読み込んだ値はすべて文字列になります（数値への自動変換はしません）。オブジェクトや配列がCSVのセルに入る場合はJSON文字列としてエンコードされます。YAMLのアンカーやカスタムタグなど高度な機能は対象外です。"],
+    faq: [{ q: "CSVに日本語やカンマを含む値があります。壊れませんか？", a: "カンマ、引用符、改行を含むセルは自動で引用符囲みとエスケープを行います。読み込み側も引用符付きセルに対応します。" }, { q: "JSON→CSVで列の順序はどう決まりますか？", a: "最初に現れたキーの順序で、行を走査しながら新しいキーを末尾に追加します。" }],
+  },
+  es: {
+    howto: ["Elige los formatos de entrada y salida (JSON, CSV o YAML), pega tus datos y pulsa Convertir. La entrada CSV trata la primera fila como encabezados y produce una matriz de objetos. La salida CSV espera una matriz de objetos (o un solo objeto); las columnas son la unión de claves de todas las filas. Intercambiar formatos mueve la salida actual a la entrada e invierte la dirección."],
+    notes: ["La conversión se realiza por completo en tu navegador. Los valores leídos desde CSV son siempre cadenas: no se hace ninguna conversión automática a números. Los objetos y matrices colocados en celdas CSV se codifican en JSON. Las funciones avanzadas de YAML, como los anclajes y las etiquetas personalizadas, quedan fuera del alcance."],
+    faq: [{ q: "¿Qué ocurre con los valores que contienen comas o comillas?", a: "Las celdas que contienen comas, comillas o saltos de línea se entrecomillan y se escapan al generar la salida, y las celdas entrecomilladas se analizan correctamente al leerlas." }, { q: "¿Cómo se decide el orden de las columnas CSV?", a: "Por orden de primera aparición: las filas se recorren en orden y las claves nuevas se añaden al final." }],
+  },
+  fr: {
+    howto: ["Choisissez les formats d'entrée et de sortie (JSON, CSV ou YAML), collez vos données et cliquez sur Convertir. En entrée CSV, la première ligne est traitée comme des en-têtes et produit un tableau d'objets. La sortie CSV attend un tableau d'objets (ou un seul objet) ; les colonnes sont l'union des clés de toutes les lignes. Inverser les formats déplace la sortie actuelle vers l'entrée et inverse le sens."],
+    notes: ["La conversion s'effectue entièrement dans votre navigateur. Les valeurs lues depuis un CSV sont toujours des chaînes — aucune conversion automatique en nombres n'est effectuée. Les objets et tableaux placés dans des cellules CSV sont encodés en JSON. Les fonctions avancées de YAML, comme les ancres et les balises personnalisées, sont hors de portée."],
+    faq: [{ q: "Qu'arrive-t-il aux valeurs contenant des virgules ou des guillemets ?", a: "Les cellules contenant des virgules, des guillemets ou des sauts de ligne sont mises entre guillemets et échappées en sortie, et les cellules entre guillemets sont analysées correctement en entrée." }, { q: "Comment l'ordre des colonnes CSV est-il décidé ?", a: "Par ordre de première apparition : les lignes sont parcourues dans l'ordre et les nouvelles clés sont ajoutées à la fin." }],
+  },
+  de: {
+    howto: ["Wähle die Eingabe- und Ausgabeformate (JSON, CSV oder YAML), füge deine Daten ein und klicke auf „Konvertieren“. CSV-Eingaben behandeln die erste Zeile als Kopfzeile und erzeugen ein Array von Objekten. Die CSV-Ausgabe erwartet ein Array von Objekten (oder ein einzelnes Objekt); die Spalten sind die Vereinigung der Schlüssel aller Zeilen. „Formate tauschen“ verschiebt die aktuelle Ausgabe in die Eingabe und kehrt die Richtung um."],
+    notes: ["Die Konvertierung erfolgt vollständig in deinem Browser. Aus CSV gelesene Werte sind immer Zeichenketten — es findet keine automatische Zahlenumwandlung statt. Objekte und Arrays in CSV-Zellen werden als JSON kodiert. Erweiterte YAML-Funktionen wie Anker und benutzerdefinierte Tags werden nicht unterstützt."],
+    faq: [{ q: "Was passiert mit Werten, die Kommas oder Anführungszeichen enthalten?", a: "Zellen mit Kommas, Anführungszeichen oder Zeilenumbrüchen werden bei der Ausgabe in Anführungszeichen gesetzt und maskiert, und Zellen in Anführungszeichen werden bei der Eingabe korrekt eingelesen." }, { q: "Wie wird die Reihenfolge der CSV-Spalten bestimmt?", a: "Nach dem ersten Auftreten: Die Zeilen werden der Reihe nach durchsucht und neue Schlüssel werden angehängt." }],
+  },
+  "pt-BR": {
+    howto: ["Escolha os formatos de entrada e saída (JSON, CSV ou YAML), cole seus dados e pressione Converter. A entrada CSV trata a primeira linha como cabeçalhos e produz uma matriz de objetos. A saída CSV espera uma matriz de objetos (ou um único objeto); as colunas são a união das chaves de todas as linhas. Trocar formatos move a saída atual para a entrada e inverte a direção."],
+    notes: ["A conversão acontece inteiramente no seu navegador. Os valores lidos de CSV são sempre strings — nenhuma conversão automática para números é feita. Objetos e matrizes colocados em células CSV são codificados em JSON. Recursos avançados de YAML, como âncoras e tags personalizadas, estão fora do escopo."],
+    faq: [{ q: "O que acontece com valores que contêm vírgulas ou aspas?", a: "Células que contêm vírgulas, aspas ou quebras de linha são colocadas entre aspas e escapadas na saída, e células entre aspas são analisadas corretamente na entrada." }, { q: "Como a ordem das colunas CSV é decidida?", a: "Pela primeira aparição: as linhas são percorridas em ordem e novas chaves são acrescentadas ao final." }],
+  },
+  ko: {
+    howto: ["입력 형식과 출력 형식(JSON, CSV 또는 YAML)을 선택하고 데이터를 붙여넣은 뒤 '변환'을 누르세요. CSV 입력은 첫 행을 헤더로 취급하여 객체 배열을 만듭니다. CSV 출력은 객체 배열(또는 단일 객체)을 대상으로 하며, 열은 모든 행에 걸친 키의 합집합이 됩니다. '형식 바꾸기'는 현재 출력을 입력으로 옮기고 방향을 뒤집습니다."],
+    notes: ["변환은 전적으로 브라우저 안에서 이루어집니다. CSV에서 읽은 값은 항상 문자열이며, 숫자로 자동 변환하지 않습니다. CSV 셀에 들어가는 객체와 배열은 JSON 문자열로 인코딩됩니다. YAML의 앵커나 사용자 지정 태그 같은 고급 기능은 지원하지 않습니다."],
+    faq: [{ q: "쉼표나 따옴표가 포함된 값은 어떻게 되나요?", a: "쉼표, 따옴표, 줄바꿈을 포함하는 셀은 출력 시 자동으로 따옴표로 감싸고 이스케이프합니다. 읽을 때도 따옴표로 감싼 셀을 올바르게 처리합니다." }, { q: "CSV 열 순서는 어떻게 정해지나요?", a: "처음 등장한 순서대로 정해집니다. 행을 순서대로 스캔하면서 새 키를 끝에 추가합니다." }],
+  },
+  "zh-Hans": {
+    howto: ["选择输入和输出格式（JSON、CSV 或 YAML），粘贴数据并点击“转换”。CSV 输入会将第一行视为表头，并生成对象数组。CSV 输出需要对象数组（或单个对象）；列是所有行键的并集。“交换格式”会将当前输出移入输入并反转方向。"],
+    notes: ["转换完全在浏览器中进行。从 CSV 读取的值始终是字符串，不会自动转换为数字。放入 CSV 单元格的对象和数组会以 JSON 编码。YAML 的锚点和自定义标签等高级功能不在支持范围内。"],
+    faq: [{ q: "包含逗号或引号的值会怎样？", a: "包含逗号、引号或换行符的单元格在输出时会自动加引号并转义，读取时也能正确解析带引号的单元格。" }, { q: "CSV 列顺序如何决定？", a: "按首次出现的顺序：按顺序扫描各行，并将新键追加到末尾。" }],
+  },
+  "zh-Hant": {
+    howto: ["選擇輸入和輸出格式（JSON、CSV 或 YAML），貼上資料並按下「轉換」。CSV 輸入會將第一列視為標頭，並產生物件陣列。CSV 輸出需要物件陣列（或單一物件）；欄位是所有列鍵的聯集。「交換格式」會將目前輸出移入輸入並反轉方向。"],
+    notes: ["轉換完全在瀏覽器中進行。從 CSV 讀取的值始終是字串，不會自動轉換為數字。放入 CSV 儲存格的物件和陣列會以 JSON 編碼。YAML 的錨點和自訂標籤等進階功能不在支援範圍內。"],
+    faq: [{ q: "包含逗號或引號的值會怎樣？", a: "包含逗號、引號或換行符的儲存格在輸出時會自動加引號並跳脫，讀取時也能正確剖析帶引號的儲存格。" }, { q: "CSV 欄位順序如何決定？", a: "依首次出現的順序：依序掃描各列，並將新鍵附加到結尾。" }],
+  },
+  hi: {
+    howto: ["इनपुट और आउटपुट प्रारूप (JSON, CSV या YAML) चुनें, अपना डेटा चिपकाएँ और 'रूपांतरित करें' दबाएँ। CSV इनपुट पहली पंक्ति को हेडर मानता है और ऑब्जेक्ट्स की सरणी बनाता है। CSV आउटपुट ऑब्जेक्ट्स की सरणी (या एकल ऑब्जेक्ट) की अपेक्षा करता है; कॉलम सभी पंक्तियों की कुंजियों का संघ होते हैं। 'प्रारूप बदलें' वर्तमान आउटपुट को इनपुट में ले जाता है और दिशा उलट देता है।"],
+    notes: ["रूपांतरण पूरी तरह आपके ब्राउज़र में होता है। CSV से पढ़े गए मान हमेशा स्ट्रिंग होते हैं — कोई स्वचालित संख्या रूपांतरण नहीं किया जाता। CSV सेल में रखे गए ऑब्जेक्ट और सरणियाँ JSON में एन्कोड की जाती हैं। YAML की उन्नत सुविधाएँ, जैसे एंकर और कस्टम टैग, दायरे से बाहर हैं।"],
+    faq: [{ q: "अल्पविराम या उद्धरण चिह्न वाले मानों का क्या होता है?", a: "अल्पविराम, उद्धरण चिह्न या नई पंक्ति वाले सेल आउटपुट पर उद्धृत और एस्केप किए जाते हैं, और उद्धृत सेल इनपुट पर सही ढंग से पार्स किए जाते हैं।" }, { q: "CSV कॉलम क्रम कैसे तय होता है?", a: "पहली उपस्थिति के अनुसार: पंक्तियों को क्रम से स्कैन किया जाता है और नई कुंजियाँ अंत में जोड़ी जाती हैं।" }],
+  },
+  ar: {
+    howto: ["اختر تنسيقي الإدخال والإخراج (JSON أو CSV أو YAML)، والصق بياناتك واضغط 'تحويل'. يتعامل إدخال CSV مع الصف الأول كعناوين وينتج مصفوفة من الكائنات. يتوقع إخراج CSV مصفوفة من الكائنات (أو كائنًا واحدًا)؛ والأعمدة هي اتحاد المفاتيح عبر الصفوف. ينقل 'تبديل التنسيقات' الإخراج الحالي إلى الإدخال ويعكس الاتجاه."],
+    notes: ["يتم التحويل بالكامل داخل متصفحك. القيم المقروءة من CSV هي دائمًا سلاسل — لا يتم أي تحويل تلقائي إلى أرقام. تُرمَّز الكائنات والمصفوفات الموضوعة في خلايا CSV بصيغة JSON. ميزات YAML المتقدمة مثل المراسي والوسوم المخصصة خارج النطاق."],
+    faq: [{ q: "ماذا يحدث للقيم التي تحتوي على فواصل أو علامات اقتباس؟", a: "الخلايا التي تحتوي على فواصل أو علامات اقتباس أو أسطر جديدة تُقتبس وتُهرَّب عند الإخراج، وتُحلَّل الخلايا المقتبسة بشكل صحيح عند الإدخال." }, { q: "كيف يُحدَّد ترتيب أعمدة CSV؟", a: "حسب الظهور الأول: تُمسح الصفوف بالترتيب وتُلحق المفاتيح الجديدة في النهاية." }],
+  },
+  id: {
+    howto: ["Pilih format masukan dan keluaran (JSON, CSV, atau YAML), tempel data Anda, lalu tekan Konversi. Masukan CSV memperlakukan baris pertama sebagai header dan menghasilkan larik objek. Keluaran CSV mengharapkan larik objek (atau satu objek); kolomnya adalah gabungan kunci dari semua baris. Tukar format memindahkan keluaran saat ini ke masukan dan membalik arahnya."],
+    notes: ["Konversi berlangsung sepenuhnya di browser Anda. Nilai yang dibaca dari CSV selalu berupa string — tidak ada konversi angka otomatis. Objek dan larik yang ditempatkan ke dalam sel CSV dikodekan sebagai JSON. Fitur YAML lanjutan seperti anchor dan tag kustom berada di luar cakupan."],
+    faq: [{ q: "Apa yang terjadi pada nilai yang mengandung koma atau tanda kutip?", a: "Sel yang mengandung koma, tanda kutip, atau baris baru akan dikutip dan di-escape saat keluaran, dan sel yang dikutip diurai dengan benar saat masukan." }, { q: "Bagaimana urutan kolom CSV ditentukan?", a: "Berdasarkan kemunculan pertama: baris dipindai secara berurutan dan kunci baru ditambahkan di akhir." }],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <DataConvert client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((f) => (
+          <>
+            <h3>{f.q}</h3>
+            <p set:html={f.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,306 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import FireSimulator from "../FireSimulator.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("fire-simulator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "First the target — your FIRE number — is computed as annual spending × multiplier. A multiplier of 25 is the inverse of the \"4% rule\" of thumb (the idea that withdrawing about 4% of assets per year is historically sustainable).",
+      "Assets are then projected year by year as: assets × (1 + annual return ÷ 100) + monthly contribution × 12, and the tool counts the years until the target is reached (up to 60 years).",
+      "Example: annual spending of 40,000 with a multiplier of 25 gives a target of 1,000,000. Starting from 10,000 with 500 per month at a 5% return, the projection reaches it in year 45.",
+    ],
+    notes: [
+      "This is a plain arithmetic projection, not financial advice. It assumes the same return every year; real returns vary widely from year to year. Inflation, taxes and fees are not modeled, and spending is assumed constant. Amounts are rounded to whole units for display. All calculations run in your browser.",
+    ],
+    faq: [
+      {
+        q: "Does the multiplier have to be 25?",
+        a: "No. A multiplier of 25 corresponds to a 4% withdrawal rate. A larger multiplier is more conservative (33 corresponds to about 3%). This tool allows 10 to 40.",
+      },
+      {
+        q: "It says \"Not reached within 60 years\". What does that mean?",
+        a: "With the current inputs, projected assets stay below the target for the full 60-year window. Increasing contributions, assuming a higher return, or lowering annual spending (which lowers the target) would change the result — whether a higher assumed return is realistic is a separate question.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "まず目標額（FIREナンバー）を「年間支出 × 倍率」で求めます。倍率25は、いわゆる「4%ルール」（資産の4%を毎年取り崩しても枯渇しにくいという経験則）の逆数です。",
+      "そのうえで、資産が毎年「資産 × (1 + 年間リターン ÷ 100) + 毎月の積立額 × 12」で増えると仮定し、目標額に届くまでの年数を数えます（最長60年）。",
+      "例：年間支出40,000・倍率25なら目標は1,000,000。現在の資産10,000、毎月500、リターン5%では、到達は45年目になります。",
+    ],
+    notes: [
+      "これは単純な算術による試算であり、金融アドバイスではありません。毎年同じリターンが続くと仮定していますが、実際のリターンは年によって大きく変動します。インフレ・税金・手数料は考慮しておらず、支出も一定と仮定しています。金額の表示は整数へ丸めています。計算はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "倍率は25以外ではだめですか？",
+        a: "だめではありません。倍率25は取り崩し率4%に相当します。より保守的に見積もるなら倍率を大きく（例：33なら取り崩し率約3%）してください。このツールでは10から40まで変更できます。",
+      },
+      {
+        q: "「60年以内には到達しません」と出ました。",
+        a: "現在の入力では、60年後でも資産が目標額に届かないという意味です。積立額を増やす、想定リターンを上げる、年間支出（＝目標額）を下げる、のいずれかで結果は変わります。リターンの想定を上げることが現実的かどうかは別問題です。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Primero, el objetivo —tu número FIRE— se calcula como gasto anual × multiplicador. Un multiplicador de 25 es el inverso de la «regla del 4%» (la idea de que retirar alrededor del 4% de los activos al año ha sido históricamente sostenible).",
+      "Luego, los activos se proyectan año a año como: activos × (1 + rendimiento anual ÷ 100) + aportación mensual × 12, y la herramienta cuenta los años hasta alcanzar el objetivo (hasta 60 años).",
+      "Ejemplo: un gasto anual de 40.000 con un multiplicador de 25 da un objetivo de 1.000.000. Empezando con 10.000, 500 al mes y un rendimiento del 5%, la proyección lo alcanza en el año 45.",
+    ],
+    notes: [
+      "Es una proyección aritmética simple, no asesoramiento financiero. Supone el mismo rendimiento cada año; los rendimientos reales varían mucho de un año a otro. No se modelan la inflación, los impuestos ni las comisiones, y se supone un gasto constante. Los importes se redondean a unidades enteras para su visualización. Todos los cálculos se realizan en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿El multiplicador tiene que ser 25?",
+        a: "No. Un multiplicador de 25 corresponde a una tasa de retiro del 4%. Un multiplicador mayor es más conservador (33 corresponde a aproximadamente un 3%). Esta herramienta permite de 10 a 40.",
+      },
+      {
+        q: "Dice «No alcanzado en 60 años». ¿Qué significa?",
+        a: "Con los datos actuales, los activos proyectados se mantienen por debajo del objetivo durante todo el período de 60 años. Aumentar las aportaciones, suponer un rendimiento mayor o reducir el gasto anual (lo que reduce el objetivo) cambiaría el resultado; si un rendimiento supuesto mayor es realista es otra cuestión.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "D'abord, l'objectif — votre nombre FIRE — est calculé comme dépenses annuelles × multiplicateur. Un multiplicateur de 25 est l'inverse de la « règle des 4 % » (l'idée que retirer environ 4 % des actifs par an est historiquement soutenable).",
+      "Les actifs sont ensuite projetés année par année comme suit : actifs × (1 + rendement annuel ÷ 100) + versement mensuel × 12, et l'outil compte les années jusqu'à l'atteinte de l'objectif (jusqu'à 60 ans).",
+      "Exemple : des dépenses annuelles de 40 000 avec un multiplicateur de 25 donnent un objectif de 1 000 000. En partant de 10 000 avec 500 par mois et un rendement de 5 %, la projection l'atteint en 45e année.",
+    ],
+    notes: [
+      "Il s'agit d'une projection arithmétique simple, pas d'un conseil financier. Elle suppose le même rendement chaque année ; les rendements réels varient fortement d'une année à l'autre. L'inflation, les impôts et les frais ne sont pas modélisés, et les dépenses sont supposées constantes. Les montants sont arrondis à l'unité pour l'affichage. Tous les calculs s'effectuent dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Le multiplicateur doit-il obligatoirement être 25 ?",
+        a: "Non. Un multiplicateur de 25 correspond à un taux de retrait de 4 %. Un multiplicateur plus grand est plus prudent (33 correspond à environ 3 %). Cet outil permet de 10 à 40.",
+      },
+      {
+        q: "Il est indiqué « Non atteint en 60 ans ». Qu'est-ce que cela signifie ?",
+        a: "Avec les valeurs actuelles, les actifs projetés restent sous l'objectif pendant toute la fenêtre de 60 ans. Augmenter les versements, supposer un rendement plus élevé ou réduire les dépenses annuelles (ce qui abaisse l'objectif) changerait le résultat — la question de savoir si un rendement supposé plus élevé est réaliste est distincte.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Zuerst wird das Ziel — Ihre FIRE-Zahl — als jährliche Ausgaben × Multiplikator berechnet. Ein Multiplikator von 25 ist der Kehrwert der „4-%-Regel“ (der Faustregel, dass eine Entnahme von etwa 4 % des Vermögens pro Jahr historisch tragfähig ist).",
+      "Das Vermögen wird dann Jahr für Jahr projiziert als: Vermögen × (1 + jährliche Rendite ÷ 100) + monatlicher Beitrag × 12, und das Tool zählt die Jahre bis zum Erreichen des Ziels (bis zu 60 Jahre).",
+      "Beispiel: Jährliche Ausgaben von 40.000 mit einem Multiplikator von 25 ergeben ein Ziel von 1.000.000. Ausgehend von 10.000 mit 500 pro Monat und 5 % Rendite erreicht die Projektion es im Jahr 45.",
+    ],
+    notes: [
+      "Dies ist eine einfache arithmetische Projektion, keine Finanzberatung. Sie setzt jedes Jahr dieselbe Rendite voraus; tatsächliche Renditen schwanken von Jahr zu Jahr stark. Inflation, Steuern und Gebühren werden nicht modelliert, und die Ausgaben werden als konstant angenommen. Beträge werden zur Anzeige auf ganze Einheiten gerundet. Alle Berechnungen laufen in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Muss der Multiplikator 25 sein?",
+        a: "Nein. Ein Multiplikator von 25 entspricht einer Entnahmerate von 4 %. Ein größerer Multiplikator ist konservativer (33 entspricht etwa 3 %). Dieses Tool erlaubt 10 bis 40.",
+      },
+      {
+        q: "Es heißt „Innerhalb von 60 Jahren nicht erreicht“. Was bedeutet das?",
+        a: "Mit den aktuellen Eingaben bleibt das projizierte Vermögen über den gesamten Zeitraum von 60 Jahren unter dem Ziel. Höhere Beiträge, eine höhere angenommene Rendite oder niedrigere jährliche Ausgaben (was das Ziel senkt) würden das Ergebnis ändern — ob eine höhere angenommene Rendite realistisch ist, ist eine andere Frage.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Primeiro, a meta — seu número FIRE — é calculada como gastos anuais × multiplicador. Um multiplicador de 25 é o inverso da \"regra dos 4%\" (a ideia de que retirar cerca de 4% dos ativos por ano é historicamente sustentável).",
+      "Os ativos são então projetados ano a ano como: ativos × (1 + retorno anual ÷ 100) + contribuição mensal × 12, e a ferramenta conta os anos até a meta ser atingida (até 60 anos).",
+      "Exemplo: gastos anuais de 40.000 com um multiplicador de 25 geram uma meta de 1.000.000. Começando com 10.000, 500 por mês e um retorno de 5%, a projeção a atinge no ano 45.",
+    ],
+    notes: [
+      "É uma projeção aritmética simples, não aconselhamento financeiro. Ela pressupõe o mesmo retorno todos os anos; os retornos reais variam muito de ano para ano. Inflação, impostos e taxas não são modelados, e os gastos são considerados constantes. Os valores são arredondados para unidades inteiras na exibição. Todos os cálculos são feitos no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "O multiplicador precisa ser 25?",
+        a: "Não. Um multiplicador de 25 corresponde a uma taxa de retirada de 4%. Um multiplicador maior é mais conservador (33 corresponde a cerca de 3%). Esta ferramenta permite de 10 a 40.",
+      },
+      {
+        q: "Diz \"Não atingido em 60 anos\". O que isso significa?",
+        a: "Com os valores atuais, os ativos projetados permanecem abaixo da meta durante toda a janela de 60 anos. Aumentar as contribuições, supor um retorno maior ou reduzir os gastos anuais (o que reduz a meta) mudaria o resultado — se um retorno suposto maior é realista é outra questão.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "먼저 목표액 (FIRE 넘버)을 '연간 지출 × 배율'로 구합니다. 배율 25는 이른바 '4% 룰' (자산의 4%를 매년 인출해도 고갈되지 않기 쉽다는 경험칙)의 역수입니다.",
+      "그다음 자산이 매년 '자산 × (1 + 연간 수익률 ÷ 100) + 월 적립액 × 12'로 늘어난다고 가정하고 목표액에 도달할 때까지의 연수를 셉니다 (최대 60년).",
+      "예: 연간 지출 40,000·배율 25이면 목표는 1,000,000입니다. 현재 자산 10,000, 매월 500, 수익률 5%이면 도달은 45년째가 됩니다.",
+    ],
+    notes: [
+      "이것은 단순 산술에 의한 전망이며 금융 조언이 아닙니다. 매년 같은 수익률이 계속된다고 가정하지만 실제 수익률은 해마다 크게 변동합니다. 인플레이션·세금·수수료는 고려하지 않으며 지출도 일정하다고 가정합니다. 금액은 표시할 때 정수로 반올림합니다. 모든 계산은 브라우저에서 이루어집니다.",
+    ],
+    faq: [
+      {
+        q: "배율은 꼭 25여야 하나요?",
+        a: "아닙니다. 배율 25는 인출률 4%에 해당합니다. 더 보수적으로 보려면 배율을 크게 하세요 (예: 33이면 인출률 약 3%). 이 도구에서는 10부터 40까지 변경할 수 있습니다.",
+      },
+      {
+        q: "'60년 이내에 도달하지 않음'이라고 나왔습니다.",
+        a: "현재 입력으로는 60년이 지나도 자산이 목표액에 닿지 않는다는 뜻입니다. 적립액을 늘리거나, 가정 수익률을 올리거나, 연간 지출 (=목표액)을 낮추면 결과가 달라집니다. 수익률 가정을 올리는 것이 현실적인지는 별개의 문제입니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "首先，目标金额 (FIRE 数字) 按“年支出 × 倍数”计算。倍数 25 是所谓“4% 法则” (每年提取约 4% 的资产在历史上可持续的经验法则) 的倒数。",
+      "然后假设资产每年按“资产 × (1 + 年收益率 ÷ 100) + 每月定投额 × 12”增长，并计算达到目标所需的年数 (最长 60 年)。",
+      "示例：年支出 40,000、倍数 25 时目标为 1,000,000。当前资产 10,000、每月 500、收益率 5% 时，将在第 45 年达到。",
+    ],
+    notes: [
+      "这是简单的算术预测，不是财务建议。它假设每年的收益率相同；实际收益率逐年差异很大。不考虑通货膨胀、税费和手续费，并假设支出恒定。金额显示时四舍五入为整数。所有计算都在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "倍数必须是 25 吗？",
+        a: "不是。倍数 25 对应 4% 的提取率。倍数越大越保守 (例如 33 对应约 3%)。本工具可在 10 到 40 之间调整。",
+      },
+      {
+        q: "显示“60 年内未达到”是什么意思？",
+        a: "意味着按当前输入，60 年内预测资产都达不到目标。增加定投额、提高假设收益率或降低年支出 (即降低目标) 都会改变结果；提高收益率假设是否现实是另一个问题。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "首先，目標金額 (FIRE 數字) 按「年支出 × 倍數」計算。倍數 25 是所謂「4% 法則」 (每年提取約 4% 的資產在歷史上可持續的經驗法則) 的倒數。",
+      "然後假設資產每年按「資產 × (1 + 年收益率 ÷ 100) + 每月定投額 × 12」增長，並計算達到目標所需的年數 (最長 60 年)。",
+      "示例：年支出 40,000、倍數 25 時目標為 1,000,000。目前資產 10,000、每月 500、收益率 5% 時，將在第 45 年達到。",
+    ],
+    notes: [
+      "這是簡單的算術預測，不是財務建議。它假設每年的收益率相同；實際收益率逐年差異很大。不考慮通貨膨脹、稅費和手續費，並假設支出恆定。金額顯示時四捨五入為整數。所有計算都在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "倍數必須是 25 嗎？",
+        a: "不是。倍數 25 對應 4% 的提取率。倍數越大越保守 (例如 33 對應約 3%)。本工具可在 10 到 40 之間調整。",
+      },
+      {
+        q: "顯示「60 年內未達到」是什麼意思？",
+        a: "意味著按目前輸入，60 年內預測資產都達不到目標。增加定投額、提高假設收益率或降低年支出 (即降低目標) 都會改變結果；提高收益率假設是否現實是另一個問題。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "पहले लक्ष्य — आपका FIRE नंबर — वार्षिक खर्च × गुणक के रूप में गणना किया जाता है। गुणक 25 तथाकथित «4% नियम» (यह अनुभवजन्य नियम कि हर साल संपत्ति का लगभग 4% निकालना ऐतिहासिक रूप से टिकाऊ रहा है) का व्युत्क्रम है।",
+      "फिर संपत्ति को हर साल इस प्रकार प्रक्षेपित किया जाता है: संपत्ति × (1 + वार्षिक रिटर्न ÷ 100) + मासिक योगदान × 12, और टूल लक्ष्य तक पहुँचने के वर्षों को गिनता है (अधिकतम 60 वर्ष)।",
+      "उदाहरण: 40,000 के वार्षिक खर्च और 25 के गुणक से लक्ष्य 1,000,000 बनता है। 10,000 से शुरू करके, 500 प्रति माह और 5% रिटर्न के साथ, प्रक्षेपण 45वें वर्ष में वहाँ पहुँचता है।",
+    ],
+    notes: [
+      "यह एक साधारण अंकगणितीय प्रक्षेपण है, वित्तीय सलाह नहीं। यह हर साल एक ही रिटर्न मानता है; वास्तविक रिटर्न साल-दर-साल बहुत बदलते हैं। मुद्रास्फीति, कर और शुल्क मॉडल नहीं किए गए हैं, और खर्च को स्थिर माना गया है। राशियाँ प्रदर्शन के लिए पूर्ण इकाइयों में राउंड की जाती हैं। सभी गणनाएँ आपके ब्राउज़र में होती हैं।",
+    ],
+    faq: [
+      {
+        q: "क्या गुणक 25 ही होना चाहिए?",
+        a: "नहीं। 25 का गुणक 4% निकासी दर के बराबर है। बड़ा गुणक अधिक रूढ़िवादी है (33 लगभग 3% के बराबर है)। यह टूल 10 से 40 तक की अनुमति देता है।",
+      },
+      {
+        q: "इसमें «60 वर्षों के भीतर नहीं पहुँचा» लिखा है। इसका क्या मतलब है?",
+        a: "मौजूदा इनपुट के साथ, प्रक्षेपित संपत्ति पूरे 60-वर्ष की अवधि में लक्ष्य से नीचे रहती है। योगदान बढ़ाने, अधिक रिटर्न मानने, या वार्षिक खर्च घटाने (जिससे लक्ष्य घटता है) से परिणाम बदल जाएगा — यह अलग सवाल है कि अधिक माना गया रिटर्न यथार्थवादी है या नहीं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أولًا يُحسب الهدف — رقم FIRE الخاص بك — كـ نفقات سنوية × مضاعف. المضاعف 25 هو مقلوب «قاعدة 4%» (الفكرة القائلة إن سحب نحو 4% من الأصول سنويًا كان مستدامًا تاريخيًا).",
+      "ثم تُسقَط الأصول سنة بعد سنة على النحو التالي: الأصول × (1 + العائد السنوي ÷ 100) + المساهمة الشهرية × 12، وتعدّ الأداة السنوات حتى بلوغ الهدف (حتى 60 عامًا).",
+      "مثال: نفقات سنوية قدرها 40,000 بمضاعف 25 تعطي هدفًا قدره 1,000,000. وبدءًا من 10,000 مع 500 شهريًا وعائد 5%، يصل الإسقاط إليه في العام 45.",
+    ],
+    notes: [
+      "هذا إسقاط حسابي بسيط، وليس نصيحة مالية. يفترض العائد نفسه كل عام؛ أما العوائد الحقيقية فتتفاوت كثيرًا من عام لآخر. لا تُنمذج التضخم والضرائب والرسوم، ويُفترض ثبات الإنفاق. تُقرّب المبالغ إلى وحدات كاملة للعرض. تتم جميع الحسابات في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "هل يجب أن يكون المضاعف 25؟",
+        a: "لا. المضاعف 25 يقابل معدل سحب 4%. المضاعف الأكبر أكثر تحفظًا (33 يقابل نحو 3%). تتيح هذه الأداة من 10 إلى 40.",
+      },
+      {
+        q: "تقول «لم يُبلَغ خلال 60 عامًا». ماذا يعني ذلك؟",
+        a: "مع المدخلات الحالية، تبقى الأصول المسقَطة دون الهدف طوال فترة الستين عامًا كاملة. زيادة المساهمات أو افتراض عائد أعلى أو خفض الإنفاق السنوي (مما يخفض الهدف) سيغيّر النتيجة — وما إذا كان افتراض عائد أعلى واقعيًا فهو سؤال منفصل.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pertama, target — angka FIRE Anda — dihitung sebagai pengeluaran tahunan × pengali. Pengali 25 adalah kebalikan dari \"aturan 4%\" (gagasan bahwa menarik sekitar 4% aset per tahun secara historis berkelanjutan).",
+      "Aset kemudian diproyeksikan tahun demi tahun sebagai: aset × (1 + imbal hasil tahunan ÷ 100) + kontribusi bulanan × 12, dan alat ini menghitung tahun hingga target tercapai (hingga 60 tahun).",
+      "Contoh: pengeluaran tahunan 40.000 dengan pengali 25 menghasilkan target 1.000.000. Mulai dari 10.000 dengan 500 per bulan dan imbal hasil 5%, proyeksi mencapainya pada tahun ke-45.",
+    ],
+    notes: [
+      "Ini adalah proyeksi aritmetika sederhana, bukan nasihat keuangan. Proyeksi ini mengasumsikan imbal hasil yang sama setiap tahun; imbal hasil nyata sangat bervariasi dari tahun ke tahun. Inflasi, pajak, dan biaya tidak dimodelkan, dan pengeluaran diasumsikan konstan. Jumlah dibulatkan ke satuan bulat untuk tampilan. Semua perhitungan berjalan di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Apakah pengali harus 25?",
+        a: "Tidak. Pengali 25 setara dengan tingkat penarikan 4%. Pengali yang lebih besar lebih konservatif (33 setara dengan sekitar 3%). Alat ini memungkinkan 10 hingga 40.",
+      },
+      {
+        q: "Tertulis \"Tidak tercapai dalam 60 tahun\". Apa artinya?",
+        a: "Dengan input saat ini, aset yang diproyeksikan tetap di bawah target selama seluruh jendela 60 tahun. Meningkatkan kontribusi, mengasumsikan imbal hasil yang lebih tinggi, atau menurunkan pengeluaran tahunan (yang menurunkan target) akan mengubah hasilnya — apakah imbal hasil yang diasumsikan lebih tinggi itu realistis adalah pertanyaan terpisah.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <FireSimulator client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

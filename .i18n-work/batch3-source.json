@@ -1,0 +1,170 @@
+{
+ "token-counter": {
+  "category": "ai",
+  "name_en": "LLM Token Counter",
+  "name_ja": "LLMトークン計算",
+  "desc_en": "Count tokens with the real BPE tokenizer for OpenAI models (exact), plus clearly labeled estimates for Claude, Gemini and other models.",
+  "desc_ja": "OpenAIモデルは実際のBPEトークナイザで正確に数え、Claude・Gemini等は推定であることを明示して表示する。"
+ },
+ "api-cost": {
+  "category": "ai",
+  "name_en": "API Cost Calculator",
+  "name_ja": "API料金計算",
+  "desc_en": "Estimate LLM API costs from input and output token counts, using a dated price table taken from official pricing pages.",
+  "desc_ja": "入出力トークン数からLLM APIの費用を試算する。価格表は公式料金ページから取得した日付入りのデータを使う。"
+ },
+ "model-compare": {
+  "category": "ai",
+  "name_en": "AI Model Comparison",
+  "name_ja": "モデル比較",
+  "desc_en": "Compare major LLM API models by provider, input/output price and cached-input price, with sources and the date the data was checked.",
+  "desc_ja": "主要LLMのAPI価格（入力・出力・キャッシュ）を出典と確認日つきで比較する。"
+ },
+ "vram-calculator": {
+  "category": "ai",
+  "name_en": "VRAM Calculator",
+  "name_ja": "VRAM計算",
+  "desc_en": "Estimate the VRAM needed to run an LLM: model weights by quantization plus KV cache for your context length and batch size.",
+  "desc_ja": "LLMの実行に必要なVRAMを、量子化別の重みと、文脈長・バッチサイズに応じたKVキャッシュから見積もる。"
+ },
+ "prompt-diff": {
+  "category": "ai",
+  "name_en": "Prompt Diff",
+  "name_ja": "プロンプト差分比較",
+  "desc_en": "Compare two prompts or texts and see word-level and character-level differences highlighted, entirely in your browser.",
+  "desc_ja": "2つのプロンプトやテキストを比較し、単語・文字レベルの差分をハイライト表示する。ブラウザ内で完結する。"
+ },
+ "image-classification": {
+  "category": "ai",
+  "name_en": "Image Classification",
+  "name_ja": "画像分類",
+  "desc_en": "Classify an image with an on-device vision model (top-5 labels with scores). The image never leaves your device; the model downloads on first use.",
+  "desc_ja": "端末上の画像認識モデルで画像を分類する（上位5ラベルとスコア）。画像は端末外に出ず、初回のみモデルをダウンロードする。"
+ },
+ "summarize": {
+  "category": "ai",
+  "name_en": "Text Summarizer",
+  "name_ja": "文章要約",
+  "desc_en": "An extractive summarizer: it scores sentences by word frequency and position, then picks the key ones. No AI model, no upload, works offline.",
+  "desc_ja": "抽出型の要約ツール。単語の頻度と位置で文を採点し、重要文を抜き出す。AIモデルもアップロードもなく、オフラインで動く。"
+ },
+ "ai-transcription": {
+  "category": "ai",
+  "name_en": "Speech to Text (On-device)",
+  "name_ja": "音声文字起こし",
+  "desc_en": "Transcribe speech from a file or microphone with an on-device Whisper model. Audio never leaves your device; the model downloads on first use.",
+  "desc_ja": "端末上のWhisperモデルで、ファイルやマイクの音声を文字起こしする。音声は端末外に出ず、初回のみモデルをダウンロードする。"
+ },
+ "text-similarity": {
+  "category": "ai",
+  "name_en": "Text Similarity",
+  "name_ja": "文章類似度",
+  "desc_en": "Measure how similar two texts are with TF-IDF cosine similarity, Jaccard similarity and edit distance, computed locally.",
+  "desc_ja": "TF-IDFコサイン類似度、Jaccard類似度、編集距離で2つのテキストの近さを測る。ローカルで計算する。"
+ },
+ "semantic-search": {
+  "category": "ai",
+  "name_en": "Semantic Search (On-device)",
+  "name_ja": "端末内セマンティック検索",
+  "desc_en": "Search your own documents by meaning with on-device embeddings: paste several texts, ask a question, get them ranked.",
+  "desc_ja": "端末上の埋め込みモデルで、貼った文書群を意味で検索する。質問に近い順に並べ替える。"
+ },
+ "audio-recorder": {
+  "category": "audio-sensors",
+  "name_en": "Audio Recorder",
+  "name_ja": "録音",
+  "desc_en": "Record audio from your microphone and save it on your device. Recordings never leave your browser unless you download them.",
+  "desc_ja": "マイクから音声を録音し、端末に保存する。録音がブラウザ外に出ることはない（ダウンロード時を除く）。"
+ },
+ "text-to-speech": {
+  "category": "audio-sensors",
+  "name_en": "Text to Speech",
+  "name_ja": "読み上げ",
+  "desc_en": "Read text aloud with your browser's built-in voices, with speed and pitch control. No text is sent to a server.",
+  "desc_ja": "ブラウザ内蔵の音声でテキストを読み上げる。速度とピッチの調整ができ、テキストはサーバーに送信されない。"
+ },
+ "audio-transcription": {
+  "category": "audio-sensors",
+  "name_en": "Audio Transcription",
+  "name_ja": "音声文字起こし",
+  "desc_en": "Transcribe speech from your microphone with the browser's speech recognition where supported. Support varies by browser.",
+  "desc_ja": "対応ブラウザでは、マイクの音声をブラウザの音声認識で文字起こしする。対応状況はブラウザにより異なる。"
+ },
+ "volume-meter": {
+  "category": "audio-sensors",
+  "name_en": "Volume Meter (Relative)",
+  "name_ja": "相対音量測定",
+  "desc_en": "A live microphone level meter in decibels relative to full scale (dBFS). This is not a calibrated sound-pressure (dB SPL) measurement.",
+  "desc_ja": "マイク入力の音量をフルスケール比のデシベル（dBFS）で表示する。音圧レベル（dB SPL）の校正済み測定ではない。"
+ },
+ "frequency-analyzer": {
+  "category": "audio-sensors",
+  "name_en": "Frequency Analyzer",
+  "name_ja": "周波数分析",
+  "desc_en": "See the frequency spectrum of microphone input or an audio file, with the dominant frequency and nearest musical note.",
+  "desc_ja": "マイク入力や音声ファイルの周波数スペクトルを表示し、主成分の周波数と最も近い音名を示す。"
+ },
+ "tone-generator": {
+  "category": "audio-sensors",
+  "name_en": "Tone Generator",
+  "name_ja": "トーン生成",
+  "desc_en": "Generate tones from 20 Hz to 20 kHz with sine, square, triangle and sawtooth waveforms. Watch your hearing: start quietly.",
+  "desc_ja": "20Hzから20kHzのトーンを、サイン・矩形・三角・のこぎり波で再生する。聴覚保護のため小さい音量から始めること。"
+ },
+ "metronome": {
+  "category": "audio-sensors",
+  "name_en": "Metronome",
+  "name_ja": "メトロノーム",
+  "desc_en": "An accurate Web Audio metronome with tempo, beats per bar and subdivision settings. Your settings are remembered.",
+  "desc_ja": "Web Audioで正確に刻むメトロノーム。テンポ・拍子・分割の設定を保存する。"
+ },
+ "sound-effects": {
+  "category": "audio-sensors",
+  "name_en": "Sound Effects",
+  "name_ja": "効果音",
+  "desc_en": "Play synthesized sound effects (beeps, chimes, alarms and more) generated live with Web Audio. No audio files needed.",
+  "desc_ja": "Web Audioでその場で合成する効果音集（ビープ・チャイム・アラームなど）。音声ファイルは不要。"
+ },
+ "compass": {
+  "category": "audio-sensors",
+  "name_en": "Compass",
+  "name_ja": "コンパス",
+  "desc_en": "A compass using your device's orientation sensor, with degrees and cardinal direction. Phones may need a permission tap and calibration.",
+  "desc_ja": "端末の方位センサーを使うコンパス。度数と方位を表示し、端末によっては許可とキャリブレーションが必要。"
+ },
+ "measure": {
+  "category": "audio-sensors",
+  "name_en": "Screen Ruler & Measure",
+  "name_ja": "画面定規・計測",
+  "desc_en": "An on-screen ruler you can calibrate with a real card, plus a pixel ruler for measuring anything on the page.",
+  "desc_ja": "実物のカードで校正できる画面上の定規と、ページ上の長さを測るピクセル定規。"
+ },
+ "step-counter": {
+  "category": "audio-sensors",
+  "name_en": "Step Counter (Estimate)",
+  "name_ja": "歩数推定",
+  "desc_en": "Count steps with your phone's motion sensor while this page is open. Counting stops when the page closes.",
+  "desc_ja": "このページを開いている間、端末のモーションセンサーで歩数を数える。ページを閉じると停止する。"
+ },
+ "scoreboard": {
+  "category": "audio-sensors",
+  "name_en": "Scoreboard",
+  "name_ja": "スコアボード",
+  "desc_en": "A scoreboard for games and matches: add players, tap to add points, and keep totals on your device.",
+  "desc_ja": "ゲームや試合用のスコアボード。プレイヤーを追加し、タップで得点を加える。記録は端末内に保存される。"
+ },
+ "vision-check": {
+  "category": "audio-sensors",
+  "name_en": "Vision Check (Reference Only)",
+  "name_ja": "視覚チェック（参考用）",
+  "desc_en": "Reference-only vision checks: a color-vision plate test and a visual acuity chart. These are not a medical diagnosis.",
+  "desc_ja": "参考用の視覚チェック（色覚プレートと視力表）。医学的診断ではない。"
+ },
+ "health-calculators": {
+  "category": "audio-sensors",
+  "name_en": "Health Calculators (Adults)",
+  "name_ja": "健康計算（成人向け）",
+  "desc_en": "General health calculators for adults: BMI, basal metabolic rate, daily calorie needs and estimated body fat. General information only, not medical advice.",
+  "desc_ja": "成人向けの一般的な健康計算（BMI・基礎代謝・必要カロリー・推定体脂肪率）。一般情報であり、医療アドバイスではない。"
+ }
+}

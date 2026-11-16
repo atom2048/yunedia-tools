@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.turbo/
+.env*
+*.log
+
+# generated speed-test payload (regenerate: dd if=/dev/urandom of=apps/dev/public/speed-payload.bin bs=1M count=5)
+apps/dev/public/speed-payload.bin
+
+test-results/
+playwright-report/

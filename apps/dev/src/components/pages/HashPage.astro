@@ -1,0 +1,275 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import HashTool from "../HashTool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("hash")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      `Type text or pick a file, then press Compute hashes. Digests for SHA-1, SHA-256, SHA-384 and SHA-512 are shown in hexadecimal, each with its own copy button. When a file is selected it takes precedence over the text box; editing the text switches back to text input.`,
+    ],
+    notes: [
+      `Hashing uses the browser's Web Crypto API; your input never leaves the device. MD5 is not offered: Web Crypto does not provide it, and MD5 is collision-broken. SHA-1 is shown for compatibility, but collisions have been demonstrated for it too — use SHA-256 or stronger for new security-sensitive work.`,
+    ],
+    faq: [
+      {
+        q: `Can I use this to store passwords?`,
+        a: `Not directly. Password storage needs a dedicated password hashing function such as bcrypt or Argon2 with a salt. This tool computes general-purpose digests.`,
+      },
+      {
+        q: `Which encoding is used for text?`,
+        a: `UTF-8. If another tool gives a different digest, an encoding difference is the usual cause.`,
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      `テキストを入力するかファイルを選んで、「ハッシュを計算」を押します。SHA-1、SHA-256、SHA-384、SHA-512の4種類のダイジェストが16進数で表示され、個別にコピーできます。ファイルを選んだ場合はテキスト欄よりファイルが優先されます。テキストに戻したいときはテキスト欄を編集してください。`,
+    ],
+    notes: [
+      `計算はブラウザのWeb Crypto APIで行われ、入力がサーバーへ送信されることはありません。MD5は提供していません。Web Crypto APIが対応していないうえ、MD5は衝突攻撃が実証されておりセキュリティ用途には安全ではありません。SHA-1も衝突が実証されているため、新規のセキュリティ用途にはSHA-256以上を使ってください。`,
+    ],
+    faq: [
+      {
+        q: `パスワードの保存に使えますか？`,
+        a: `そのままでは使えません。パスワード保存にはbcryptやArgon2のような専用のパスワードハッシュ関数とソルトが必要です。このツールは一般的なダイジェスト計算用です。`,
+      },
+      {
+        q: `テキストはどの文字コードで計算されますか？`,
+        a: `UTF-8です。他のツールと結果が違う場合は、文字コードの違いを疑ってください。`,
+      },
+    ],
+  },
+  es: {
+    howto: [
+      `Escribe texto o elige un archivo y pulsa Calcular hashes. Los resúmenes de SHA-1, SHA-256, SHA-384 y SHA-512 se muestran en hexadecimal, cada uno con su propio botón de copia. Cuando se selecciona un archivo, este tiene prioridad sobre el cuadro de texto; al editar el texto se vuelve a la entrada de texto.`,
+    ],
+    notes: [
+      `El cálculo usa la Web Crypto API del navegador; tu entrada nunca sale del dispositivo. MD5 no se ofrece: Web Crypto no lo proporciona y MD5 tiene colisiones demostradas. SHA-1 se muestra por compatibilidad, pero también se han demostrado colisiones para él: usa SHA-256 o superior para trabajos nuevos sensibles a la seguridad.`,
+    ],
+    faq: [
+      {
+        q: `¿Puedo usar esto para almacenar contraseñas?`,
+        a: `No directamente. El almacenamiento de contraseñas necesita una función de hash de contraseñas dedicada, como bcrypt o Argon2, con un salt. Esta herramienta calcula resúmenes de propósito general.`,
+      },
+      {
+        q: `¿Qué codificación se usa para el texto?`,
+        a: `UTF-8. Si otra herramienta da un resumen diferente, la causa habitual es una diferencia de codificación.`,
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      `Saisissez du texte ou choisissez un fichier, puis appuyez sur Calculer les hachages. Les empreintes SHA-1, SHA-256, SHA-384 et SHA-512 sont affichées en hexadécimal, chacune avec son propre bouton de copie. Lorsqu'un fichier est sélectionné, il a priorité sur la zone de texte ; modifier le texte revient à la saisie de texte.`,
+    ],
+    notes: [
+      `Le hachage utilise la Web Crypto API du navigateur ; votre entrée ne quitte jamais l'appareil. MD5 n'est pas proposé : Web Crypto ne le fournit pas, et MD5 est cassé par collisions. SHA-1 est affiché pour la compatibilité, mais des collisions ont aussi été démontrées pour lui — utilisez SHA-256 ou plus fort pour tout nouveau travail sensible à la sécurité.`,
+    ],
+    faq: [
+      {
+        q: `Puis-je utiliser ceci pour stocker des mots de passe ?`,
+        a: `Pas directement. Le stockage des mots de passe nécessite une fonction de hachage de mots de passe dédiée, comme bcrypt ou Argon2, avec un sel. Cet outil calcule des empreintes à usage général.`,
+      },
+      {
+        q: `Quel encodage est utilisé pour le texte ?`,
+        a: `UTF-8. Si un autre outil donne une empreinte différente, une différence d'encodage en est la cause habituelle.`,
+      },
+    ],
+  },
+  de: {
+    howto: [
+      `Geben Sie Text ein oder wählen Sie eine Datei und drücken Sie dann auf Hashes berechnen. Die Digests für SHA-1, SHA-256, SHA-384 und SHA-512 werden hexadezimal angezeigt, jeder mit eigener Kopierschaltfläche. Wenn eine Datei ausgewählt ist, hat sie Vorrang vor dem Textfeld; durch Bearbeiten des Textes wechseln Sie zurück zur Texteingabe.`,
+    ],
+    notes: [
+      `Das Hashen erfolgt über die Web Crypto API des Browsers; Ihre Eingabe verlässt das Gerät nie. MD5 wird nicht angeboten: Web Crypto stellt es nicht bereit, und MD5 ist durch Kollisionen gebrochen. SHA-1 wird aus Kompatibilitätsgründen angezeigt, aber auch dafür wurden Kollisionen nachgewiesen — verwenden Sie für neue sicherheitsrelevante Arbeiten SHA-256 oder stärker.`,
+    ],
+    faq: [
+      {
+        q: `Kann ich damit Passwörter speichern?`,
+        a: `Nicht direkt. Zum Speichern von Passwörtern ist eine dedizierte Passwort-Hashfunktion wie bcrypt oder Argon2 mit einem Salt erforderlich. Dieses Tool berechnet Allzweck-Digests.`,
+      },
+      {
+        q: `Welche Codierung wird für Text verwendet?`,
+        a: `UTF-8. Wenn ein anderes Tool einen anderen Digest liefert, ist meist ein Codierungsunterschied die Ursache.`,
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Digite um texto ou escolha um arquivo e pressione Calcular hashes. Os resumos de SHA-1, SHA-256, SHA-384 e SHA-512 são exibidos em hexadecimal, cada um com seu próprio botão de cópia. Quando um arquivo é selecionado, ele tem prioridade sobre a caixa de texto; editar o texto volta para a entrada de texto.`,
+    ],
+    notes: [
+      `O hash usa a Web Crypto API do navegador; sua entrada nunca sai do dispositivo. O MD5 não é oferecido: o Web Crypto não o fornece, e o MD5 está quebrado por colisões. O SHA-1 é exibido para compatibilidade, mas colisões também foram demonstradas para ele — use SHA-256 ou superior para novos trabalhos sensíveis à segurança.`,
+    ],
+    faq: [
+      {
+        q: `Posso usar isto para armazenar senhas?`,
+        a: `Não diretamente. O armazenamento de senhas precisa de uma função de hash de senhas dedicada, como bcrypt ou Argon2, com um salt. Esta ferramenta calcula resumos de uso geral.`,
+      },
+      {
+        q: `Qual codificação é usada para o texto?`,
+        a: `UTF-8. Se outra ferramenta gerar um resumo diferente, a causa usual é uma diferença de codificação.`,
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      `텍스트를 입력하거나 파일을 선택한 뒤 해시 계산을 누릅니다. SHA-1, SHA-256, SHA-384, SHA-512의 다이제스트가 16진수로 표시되며 각각 복사 버튼이 있습니다. 파일을 선택하면 텍스트 상자보다 파일이 우선합니다. 텍스트를 편집하면 텍스트 입력으로 돌아갑니다.`,
+    ],
+    notes: [
+      `해시는 브라우저의 Web Crypto API로 수행되며 입력이 기기를 벗어나지 않습니다. MD5는 제공하지 않습니다. Web Crypto가 지원하지 않으며 MD5는 충돌이 입증되었습니다. SHA-1은 호환성을 위해 표시하지만 역시 충돌이 입증되었으므로, 새로운 보안 관련 작업에는 SHA-256 이상을 사용하세요.`,
+    ],
+    faq: [
+      {
+        q: `비밀번호 저장에 사용할 수 있나요?`,
+        a: `그대로는 사용할 수 없습니다. 비밀번호 저장에는 bcrypt나 Argon2 같은 전용 비밀번호 해시 함수와 솔트가 필요합니다. 이 도구는 범용 다이제스트 계산용입니다.`,
+      },
+      {
+        q: `텍스트는 어떤 인코딩으로 계산되나요?`,
+        a: `UTF-8입니다. 다른 도구와 결과가 다르면 인코딩 차이가 원인인 경우가 많습니다.`,
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `输入文本或选择文件，然后点击计算哈希。SHA-1、SHA-256、SHA-384 和 SHA-512 的摘要以十六进制显示，每个都有自己的复制按钮。选择文件后，文件优先于文本框；编辑文本即可切回文本输入。`,
+    ],
+    notes: [
+      `哈希计算使用浏览器的 Web Crypto API；您的输入永远不会离开设备。不提供 MD5：Web Crypto 不支持它，且 MD5 已被证明存在碰撞。SHA-1 仅为兼容性而显示，但它也已被证明存在碰撞——对于新的安全敏感工作，请使用 SHA-256 或更强的算法。`,
+    ],
+    faq: [
+      {
+        q: `可以用它来存储密码吗？`,
+        a: `不能直接使用。密码存储需要专用的密码哈希函数（如 bcrypt 或 Argon2）并配合盐值。此工具计算的是通用摘要。`,
+      },
+      {
+        q: `文本使用哪种编码？`,
+        a: `UTF-8。如果其他工具给出不同的摘要，通常是编码差异导致的。`,
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `輸入文字或選擇檔案，然後按下計算雜湊。SHA-1、SHA-256、SHA-384 和 SHA-512 的摘要以十六進位顯示，每個都有自己的複製按鈕。選擇檔案後，檔案優先於文字框；編輯文字即可切回文字輸入。`,
+    ],
+    notes: [
+      `雜湊計算使用瀏覽器的 Web Crypto API；您的輸入永遠不會離開裝置。不提供 MD5：Web Crypto 不支援它，且 MD5 已被證明存在碰撞。SHA-1 僅為相容性而顯示，但它也已被證明存在碰撞——對於新的安全敏感工作，請使用 SHA-256 或更強的演算法。`,
+    ],
+    faq: [
+      {
+        q: `可以用它來儲存密碼嗎？`,
+        a: `不能直接使用。密碼儲存需要專用的密碼雜湊函式（如 bcrypt 或 Argon2）並配合鹽值。此工具計算的是通用摘要。`,
+      },
+      {
+        q: `文字使用哪種編碼？`,
+        a: `UTF-8。如果其他工具給出不同的摘要，通常是編碼差異造成的。`,
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      `टेक्स्ट लिखें या फ़ाइल चुनें, फिर हैश की गणना करें दबाएँ। SHA-1, SHA-256, SHA-384 और SHA-512 के डाइजेस्ट हेक्साडेसिमल में दिखाए जाते हैं, प्रत्येक के साथ अपना कॉपी बटन होता है। जब कोई फ़ाइल चुनी जाती है तो वह टेक्स्ट बॉक्स पर प्राथमिकता लेती है; टेक्स्ट संपादित करने से टेक्स्ट इनपुट पर वापस आ जाते हैं।`,
+    ],
+    notes: [
+      `हैशिंग ब्राउज़र की Web Crypto API का उपयोग करती है; आपका इनपुट कभी डिवाइस से बाहर नहीं जाता। MD5 उपलब्ध नहीं है: Web Crypto इसे प्रदान नहीं करता है, और MD5 टकराव के कारण टूट चुका है। SHA-1 संगतता के लिए दिखाया गया है, लेकिन इसके लिए भी टकराव प्रदर्शित किए गए हैं — नए सुरक्षा-संवेदनशील कार्य के लिए SHA-256 या उससे मज़बूत का उपयोग करें।`,
+    ],
+    faq: [
+      {
+        q: `क्या मैं इसका उपयोग पासवर्ड संग्रहीत करने के लिए कर सकता हूँ?`,
+        a: `सीधे तौर पर नहीं। पासवर्ड संग्रहण के लिए bcrypt या Argon2 जैसी समर्पित पासवर्ड हैशिंग फ़ंक्शन और सॉल्ट की आवश्यकता होती है। यह टूल सामान्य-उद्देश्य डाइजेस्ट की गणना करता है।`,
+      },
+      {
+        q: `टेक्स्ट के लिए कौन सी एन्कोडिंग उपयोग की जाती है?`,
+        a: `UTF-8। यदि कोई अन्य टूल अलग डाइजेस्ट देता है, तो आमतौर पर एन्कोडिंग का अंतर ही कारण होता है।`,
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      `اكتب نصًا أو اختر ملفًا، ثم اضغط على حساب التجزئات. تُعرض ملخصات SHA-1 وSHA-256 وSHA-384 وSHA-512 بصيغة ست عشرية، ولكل منها زر نسخ خاص بها. عند اختيار ملف، تكون له الأولوية على مربع النص؛ ويؤدي تحرير النص إلى العودة إلى إدخال النص.`,
+    ],
+    notes: [
+      `تستخدم التجزئة واجهة Web Crypto API في المتصفح؛ ولا يغادر إدخالك الجهاز أبدًا. لا يتم تقديم MD5: واجهة Web Crypto لا توفره، كما أن MD5 مكسور بسبب التصادمات. يُعرض SHA-1 للتوافق، ولكن تم إثبات التصادمات له أيضًا — استخدم SHA-256 أو أقوى للأعمال الجديدة الحساسة للأمان.`,
+    ],
+    faq: [
+      {
+        q: `هل يمكنني استخدام هذا لتخزين كلمات المرور؟`,
+        a: `ليس مباشرة. يتطلب تخزين كلمات المرور دالة تجزئة مخصصة لكلمات المرور مثل bcrypt أو Argon2 مع ملح. تحسب هذه الأداة ملخصات للأغراض العامة.`,
+      },
+      {
+        q: `ما الترميز المستخدم للنص؟`,
+        a: `UTF-8. إذا أعطت أداة أخرى ملخصًا مختلفًا، فعادة ما يكون السبب اختلاف الترميز.`,
+      },
+    ],
+  },
+  id: {
+    howto: [
+      `Ketik teks atau pilih berkas, lalu tekan Hitung hash. Digest untuk SHA-1, SHA-256, SHA-384, dan SHA-512 ditampilkan dalam heksadesimal, masing-masing dengan tombol salin sendiri. Saat berkas dipilih, berkas tersebut diprioritaskan di atas kotak teks; mengedit teks akan kembali ke input teks.`,
+    ],
+    notes: [
+      `Hashing menggunakan Web Crypto API browser; input Anda tidak pernah meninggalkan perangkat. MD5 tidak ditawarkan: Web Crypto tidak menyediakannya, dan MD5 sudah terbukti rentan tabrakan. SHA-1 ditampilkan untuk kompatibilitas, tetapi tabrakan juga telah dibuktikan untuknya — gunakan SHA-256 atau yang lebih kuat untuk pekerjaan baru yang sensitif terhadap keamanan.`,
+    ],
+    faq: [
+      {
+        q: `Bisakah saya menggunakan ini untuk menyimpan kata sandi?`,
+        a: `Tidak secara langsung. Penyimpanan kata sandi memerlukan fungsi hashing kata sandi khusus seperti bcrypt atau Argon2 dengan salt. Alat ini menghitung digest untuk keperluan umum.`,
+      },
+      {
+        q: `Encoding apa yang digunakan untuk teks?`,
+        a: `UTF-8. Jika alat lain memberikan digest yang berbeda, perbedaan encoding biasanya menjadi penyebabnya.`,
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <HashTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {c.faq.map((f) => (<><h3>{f.q}</h3><p set:html={f.a} /></>))}
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

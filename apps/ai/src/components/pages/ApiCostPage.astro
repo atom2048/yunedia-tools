@@ -1,0 +1,305 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ApiCostTool from "../ApiCost";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("api-cost")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const CONTENT = {
+  en: {
+    howto: [
+      "Choose a model.",
+      "Enter input and output token counts (and cached input tokens if you know them), or paste text to estimate.",
+      "Set requests per day to see the daily and monthly (×30) totals.",
+    ],
+    notes: [
+      "Prices are the list prices verified on the providers' official pricing pages on 2026-11-16 (USD per 1M tokens). Discounts, free tiers, batch pricing and exchange rates are not included. Text mode estimates tokens as characters ÷ 4, which is not an exact count. The data date and sources are always shown inside the tool.",
+    ],
+    faq: [
+      {
+        q: "What are cached input tokens?",
+        a: "The part of your input that a prompt cache reuses. Many models bill reused input at a lower rate. Here you can mark part of the input as cached; it is billed at the model's cached rate, or at the normal input rate when the model has no cached price.",
+      },
+      {
+        q: "Will this match my actual bill?",
+        a: "It is a list-price estimate. Actual bills vary with your plan, discounts, minimums and how tokens are metered. Always confirm on the provider's pricing page and your billing console.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "モデルを選ぶ。",
+      "入力・出力トークン数（分かる場合はキャッシュ済み入力も）を入れるか、テキストを貼って推定する。",
+      "1日のリクエスト数を入れると、日額と月額（×30）も表示される。",
+    ],
+    notes: [
+      "料金は各プロバイダーの公式料金ページで 2026-11-16 に確認した定価（100万トークンあたり USD）。割引、無料枠、バッチ価格、為替は反映していない。テキストモードのトークン数は「文字数 ÷ 4」の推定で、正確な値ではない。データの日付と出典はツール内に常時表示している。",
+    ],
+    faq: [
+      {
+        q: "キャッシュ済み入力トークンとは？",
+        a: "プロンプトキャッシュで再利用された入力部分。再利用分は通常より安い単価が適用されるモデルが多い。この計算では、入力トークンのうちキャッシュ分を指定でき、モデルのキャッシュ価格（ない場合は通常の入力価格）で計算する。",
+      },
+      {
+        q: "実際の請求と一致する？",
+        a: "定価ベースの試算なので目安。実際の請求は利用形態、割引、最低料金、トークンの実測方法で変わる。最終確認は各プロバイダーの料金ページと請求画面で行うこと。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige un modelo.",
+      "Introduce los números de tokens de entrada y salida (y los tokens de entrada en caché si los conoces), o pega texto para estimarlos.",
+      "Indica las solicitudes por día para ver los totales diarios y mensuales (×30).",
+    ],
+    notes: [
+      "Los precios son los precios de lista verificados en las páginas oficiales de precios de los proveedores el 2026-11-16 (USD por 1M de tokens). No se incluyen descuentos, niveles gratuitos, precios por lotes ni tipos de cambio. El modo texto estima los tokens como caracteres ÷ 4, lo que no es un recuento exacto. La fecha de los datos y las fuentes se muestran siempre dentro de la herramienta.",
+    ],
+    faq: [
+      {
+        q: "¿Qué son los tokens de entrada en caché?",
+        a: "La parte de tu entrada que reutiliza una caché de prompts. Muchos modelos facturan la entrada reutilizada a una tarifa menor. Aquí puedes marcar parte de la entrada como almacenada en caché; se factura a la tarifa de caché del modelo, o a la tarifa de entrada normal cuando el modelo no tiene precio de caché.",
+      },
+      {
+        q: "¿Coincidirá con mi factura real?",
+        a: "Es una estimación a precio de lista. Las facturas reales varían según tu plan, descuentos, mínimos y cómo se miden los tokens. Confírmalo siempre en la página de precios del proveedor y en tu consola de facturación.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez un modèle.",
+      "Saisissez le nombre de tokens en entrée et en sortie (et les tokens d’entrée en cache si vous les connaissez), ou collez du texte pour les estimer.",
+      "Indiquez le nombre de requêtes par jour pour voir les totaux quotidiens et mensuels (×30).",
+    ],
+    notes: [
+      "Les tarifs sont les prix catalogue vérifiés sur les pages de tarification officielles des fournisseurs le 2026-11-16 (USD par 1M de tokens). Les remises, les offres gratuites, les tarifs par lots et les taux de change ne sont pas inclus. Le mode texte estime les tokens comme caractères ÷ 4, ce qui n’est pas un comptage exact. La date des données et les sources sont toujours affichées dans l’outil.",
+    ],
+    faq: [
+      {
+        q: "Que sont les tokens d’entrée en cache ?",
+        a: "La partie de votre entrée qu’un cache de prompt réutilise. De nombreux modèles facturent l’entrée réutilisée à un tarif réduit. Ici, vous pouvez marquer une partie de l’entrée comme étant en cache ; elle est facturée au tarif de cache du modèle, ou au tarif d’entrée normal lorsque le modèle n’a pas de prix de cache.",
+      },
+      {
+        q: "Cela correspondra-t-il à ma facture réelle ?",
+        a: "Il s’agit d’une estimation au prix catalogue. Les factures réelles varient selon votre formule, les remises, les minimums et la façon dont les tokens sont mesurés. Vérifiez toujours sur la page de tarification du fournisseur et dans votre console de facturation.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle ein Modell.",
+      "Gib die Anzahlen der Eingabe- und Ausgabe-Tokens ein (und falls bekannt die zwischengespeicherten Eingabe-Tokens), oder füge Text ein, um sie zu schätzen.",
+      "Lege die Anfragen pro Tag fest, um die Tages- und Monatssummen (×30) zu sehen.",
+    ],
+    notes: [
+      "Die Preise sind die Listenpreise, die am 2026-11-16 auf den offiziellen Preisseiten der Anbieter überprüft wurden (USD pro 1M Tokens). Rabatte, kostenlose Kontingente, Batch-Preise und Wechselkurse sind nicht enthalten. Der Textmodus schätzt Tokens als Zeichen ÷ 4, was keine exakte Zählung ist. Das Datum der Daten und die Quellen werden immer im Tool angezeigt.",
+    ],
+    faq: [
+      {
+        q: "Was sind zwischengespeicherte Eingabe-Tokens?",
+        a: "Der Teil deiner Eingabe, den ein Prompt-Cache wiederverwendet. Viele Modelle berechnen wiederverwendete Eingaben zu einem günstigeren Tarif. Hier kannst du einen Teil der Eingabe als zwischengespeichert markieren; er wird zum Cache-Tarif des Modells abgerechnet, oder zum normalen Eingabetarif, wenn das Modell keinen Cache-Preis hat.",
+      },
+      {
+        q: "Stimmt das mit meiner tatsächlichen Rechnung überein?",
+        a: "Es ist eine Schätzung auf Listenpreisbasis. Tatsächliche Rechnungen variieren je nach Tarif, Rabatten, Mindestbeträgen und der Art der Token-Messung. Prüfe die Angaben immer auf der Preisseite des Anbieters und in deiner Abrechnungskonsole.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um modelo.",
+      "Insira as contagens de tokens de entrada e saída (e os tokens de entrada em cache, se você os conhecer), ou cole um texto para estimar.",
+      "Defina as solicitações por dia para ver os totais diários e mensais (×30).",
+    ],
+    notes: [
+      "Os preços são os preços de tabela verificados nas páginas oficiais de preços dos provedores em 2026-11-16 (USD por 1M de tokens). Descontos, níveis gratuitos, preços em lote e taxas de câmbio não estão incluídos. O modo texto estima os tokens como caracteres ÷ 4, o que não é uma contagem exata. A data dos dados e as fontes são sempre exibidas dentro da ferramenta.",
+    ],
+    faq: [
+      {
+        q: "O que são tokens de entrada em cache?",
+        a: "A parte da sua entrada que um cache de prompt reutiliza. Muitos modelos cobram a entrada reutilizada a uma tarifa menor. Aqui você pode marcar parte da entrada como em cache; ela é cobrada pela tarifa de cache do modelo, ou pela tarifa normal de entrada quando o modelo não tem preço de cache.",
+      },
+      {
+        q: "Isso vai corresponder à minha fatura real?",
+        a: "É uma estimativa com base no preço de tabela. As faturas reais variam conforme seu plano, descontos, valores mínimos e como os tokens são medidos. Confirme sempre na página de preços do provedor e no seu console de faturamento.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "모델을 선택하세요.",
+      "입력·출력 토큰 수(알고 있다면 캐시된 입력 토큰도)를 입력하거나, 텍스트를 붙여넣어 추정하세요.",
+      "하루 요청 수를 설정하면 하루 합계와 한 달 합계(×30)도 표시됩니다.",
+    ],
+    notes: [
+      "가격은 2026-11-16에 각 제공업체의 공식 가격 페이지에서 확인한 정가입니다(100만 토큰당 USD). 할인, 무료 등급, 배치 가격, 환율은 반영되지 않았습니다. 텍스트 모드는 토큰을 문자 수 ÷ 4로 추정하며, 이는 정확한 개수가 아닙니다. 데이터 기준일과 출처는 도구 안에 항상 표시됩니다.",
+    ],
+    faq: [
+      {
+        q: "캐시된 입력 토큰이란 무엇인가요?",
+        a: "프롬프트 캐시가 재사용하는 입력 부분입니다. 많은 모델이 재사용된 입력에 더 낮은 요금을 적용합니다. 여기서는 입력 토큰 중 일부를 캐시된 것으로 지정할 수 있으며, 모델의 캐시 가격(없으면 일반 입력 가격)으로 계산됩니다.",
+      },
+      {
+        q: "실제 청구 금액과 일치하나요?",
+        a: "정가 기준 추정치이므로 참고용입니다. 실제 청구 금액은 요금제, 할인, 최소 요금, 토큰 측정 방식에 따라 달라집니다. 최종 확인은 각 제공업체의 가격 페이지와 청구 콘솔에서 하세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择模型。",
+      "输入输入和输出 token 数量（如果知道，也可输入缓存的输入 token），或粘贴文本进行估算。",
+      "设置每天的请求数，即可查看每日和每月（×30）总计。",
+    ],
+    notes: [
+      "价格为 2026-11-16 在各提供商官方定价页面核实的标价（每 1M token 的 USD 价格）。不包括折扣、免费额度、批量价格和汇率。文本模式按字符数 ÷ 4 估算 token，这不是精确计数。数据日期和来源始终显示在工具内。",
+    ],
+    faq: [
+      {
+        q: "什么是缓存的输入 token？",
+        a: "即提示词缓存所复用的输入部分。许多模型对复用的输入按较低费率计费。在这里，您可以将部分输入标记为已缓存；它将按模型的缓存价格计费，若模型没有缓存价格，则按正常输入价格计费。",
+      },
+      {
+        q: "这会与我的实际账单一致吗？",
+        a: "这是基于标价的估算。实际账单会因您的套餐、折扣、最低消费以及 token 的计量方式而有所不同。请务必在提供商的定价页面和您的账单控制台中确认。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇模型。",
+      "輸入輸入和輸出 token 數量（如果知道，也可輸入快取的輸入 token），或貼上文字進行估算。",
+      "設定每天的請求數，即可查看每日和每月（×30）總計。",
+    ],
+    notes: [
+      "價格為 2026-11-16 在各提供者官方定價頁面核實的標價（每 1M token 的 USD 價格）。不包括折扣、免費額度、批次價格和匯率。文字模式按字元數 ÷ 4 估算 token，這不是精確計數。資料日期和來源始終顯示在工具內。",
+    ],
+    faq: [
+      {
+        q: "什麼是快取的輸入 token？",
+        a: "即提示詞快取所重複使用的輸入部分。許多模型對重複使用的輸入按較低費率計費。在這裡，您可以將部分輸入標記為已快取；它將按模型的快取價格計費，若模型沒有快取價格，則按正常輸入價格計費。",
+      },
+      {
+        q: "這會與我的實際帳單一致嗎？",
+        a: "這是基於標價的估算。實際帳單會因您的方案、折扣、最低消費以及 token 的計量方式而有所不同。請務必在提供者的定價頁面和您的帳單主控台中確認。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "एक मॉडल चुनें।",
+      "इनपुट और आउटपुट टोकन संख्याएँ दर्ज करें (और यदि जानते हों तो कैश किए गए इनपुट टोकन भी), या अनुमान के लिए टेक्स्ट पेस्ट करें।",
+      "प्रति दिन अनुरोध सेट करें ताकि दैनिक और मासिक (×30) कुल भी दिखें।",
+    ],
+    notes: [
+      "कीमतें प्रदाताओं के आधिकारिक मूल्य पृष्ठों पर 2026-11-16 को सत्यापित सूची कीमतें हैं (प्रति 1M टोकन USD)। छूट, मुफ़्त स्तर, बैच मूल्य और विनिमय दरें शामिल नहीं हैं। टेक्स्ट मोड टोकन का अनुमान वर्ण ÷ 4 से लगाता है, जो सटीक गिनती नहीं है। डेटा की तिथि और स्रोत हमेशा टूल के अंदर दिखाए जाते हैं।",
+    ],
+    faq: [
+      {
+        q: "कैश किए गए इनपुट टोकन क्या होते हैं?",
+        a: "आपके इनपुट का वह हिस्सा जिसे प्रॉम्प्ट कैश पुनः उपयोग करता है। कई मॉडल पुनः उपयोग किए गए इनपुट पर कम दर लगाते हैं। यहाँ आप इनपुट के एक हिस्से को कैश किया हुआ चिह्नित कर सकते हैं; इसका शुल्क मॉडल की कैश दर पर, या जब मॉडल के पास कैश मूल्य न हो तो सामान्य इनपुट दर पर लिया जाता है।",
+      },
+      {
+        q: "क्या यह मेरे वास्तविक बिल से मेल खाएगा?",
+        a: "यह सूची-मूल्य आधारित अनुमान है। वास्तविक बिल आपकी योजना, छूट, न्यूनतम शुल्क और टोकन मापने के तरीके के अनुसार बदलते हैं। हमेशा प्रदाता के मूल्य पृष्ठ और अपने बिलिंग कंसोल पर पुष्टि करें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر نموذجًا.",
+      "أدخل أعداد رموز الإدخال والإخراج (ورموز الإدخال المخزّنة مؤقتًا إن كنت تعرفها)، أو الصق نصًا للتقدير.",
+      "عيّن عدد الطلبات في اليوم لعرض المجاميع اليومية والشهرية (×30).",
+    ],
+    notes: [
+      "الأسعار هي أسعار القائمة التي تم التحقق منها في صفحات التسعير الرسمية للمزوّدين بتاريخ 2026-11-16 (بالدولار الأمريكي لكل 1M رمز). لا تشمل الخصومات ولا المستويات المجانية ولا أسعار الدفعات ولا أسعار الصرف. يقدّر وضع النص الرموز على أساس الأحرف ÷ 4، وهذا ليس عددًا دقيقًا. يُعرض تاريخ البيانات ومصادرها دائمًا داخل الأداة.",
+    ],
+    faq: [
+      {
+        q: "ما هي رموز الإدخال المخزّنة مؤقتًا؟",
+        a: "هي الجزء من إدخالك الذي تعيد ذاكرة التخزين المؤقت للموجّهات استخدامه. تحاسب العديد من النماذج الإدخال المعاد استخدامه بسعر أقل. هنا يمكنك تحديد جزء من الإدخال كمخزّن مؤقتًا؛ يُحاسَب بسعر التخزين المؤقت للنموذج، أو بسعر الإدخال العادي عندما لا يتوفر للنموذج سعر تخزين مؤقت.",
+      },
+      {
+        q: "هل سيطابق هذا فاتورتي الفعلية؟",
+        a: "هذا تقدير مبني على أسعار القائمة. تختلف الفواتير الفعلية بحسب خطتك والخصومات والحدود الدنيا وطريقة قياس الرموز. تحقق دائمًا في صفحة تسعير المزوّد ووحدة تحكم الفوترة الخاصة بك.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih model.",
+      "Masukkan jumlah token input dan output (dan token input dalam cache jika Anda mengetahuinya), atau tempel teks untuk memperkirakan.",
+      "Atur permintaan per hari untuk melihat total harian dan bulanan (×30).",
+    ],
+    notes: [
+      "Harga adalah harga daftar yang diverifikasi di halaman harga resmi para penyedia pada 2026-11-16 (USD per 1M token). Diskon, tingkat gratis, harga batch, dan nilai tukar tidak termasuk. Mode teks memperkirakan token sebagai karakter ÷ 4, yang bukan jumlah yang tepat. Tanggal data dan sumber selalu ditampilkan di dalam alat.",
+    ],
+    faq: [
+      {
+        q: "Apa itu token input dalam cache?",
+        a: "Bagian dari input Anda yang digunakan kembali oleh cache prompt. Banyak model menagih input yang digunakan kembali dengan tarif lebih rendah. Di sini Anda dapat menandai sebagian input sebagai tersimpan dalam cache; bagian itu ditagih dengan tarif cache model, atau dengan tarif input normal bila model tidak memiliki harga cache.",
+      },
+      {
+        q: "Apakah ini akan sama dengan tagihan saya yang sebenarnya?",
+        a: "Ini adalah perkiraan berdasarkan harga daftar. Tagihan sebenarnya berbeda-beda tergantung paket Anda, diskon, biaya minimum, dan cara token diukur. Selalu periksa di halaman harga penyedia dan konsol penagihan Anda.",
+      },
+    ],
+  },
+} as const;
+
+const c = CONTENT[locale] ?? CONTENT.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ApiCostTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt set:html={item.q} />
+              <dd set:html={item.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

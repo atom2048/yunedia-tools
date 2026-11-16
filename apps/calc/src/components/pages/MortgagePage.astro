@@ -1,0 +1,318 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Mortgage from "../Mortgage.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("mortgage")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Enter the loan amount, the annual interest rate and the term. The tool computes the level (equal) monthly payment and a full amortization schedule. The payment formula is:",
+      "payment = principal × r ÷ (1 − (1 + r)^(−months)), where r is the monthly rate (annual rate ÷ 100 ÷ 12). At a 0% rate the payment is simply principal ÷ months.",
+      "Example: a loan of 200,000 at 3.5% over 30 years gives a monthly payment of about 898.",
+      "If you enter an extra monthly payment above 0, that amount is added to the principal portion every month, and the tool also shows how many months and how much interest that saves.",
+    ],
+    notes: [
+      "Calculation only — this tool does not recommend any loan product. Taxes, fees, insurance, guarantee charges and other closing costs are excluded. The rate is assumed fixed for the whole term with level payments; variable rates and lump-sum bonus payments are not modeled. Amounts are rounded to whole units for display. All calculations run in your browser.",
+    ],
+    faq: [
+      {
+        q: "Does an extra payment change the monthly payment amount?",
+        a: "The base payment stays the same. The extra amount is treated as additional principal every month, which shortens the loan and reduces total interest. The page also shows the combined monthly outlay.",
+      },
+      {
+        q: "Why might a bank's actual payment differ slightly?",
+        a: "Banks may use daily interest, their own rounding rules, or a first-payment date adjustment, which can shift each payment by a small amount. This tool uses a simple monthly model.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "借入額、年利、返済期間を入力すると、元利均等の毎月返済額と返済予定表を計算します。毎月返済額の式は次の通りです。",
+      "毎月返済額 = 借入額 × 月利 ÷ (1 − (1 + 月利)^(−返済月数))。月利は年利 ÷ 100 ÷ 12 です。金利0%の場合は、借入額 ÷ 返済月数 になります。",
+      "例：借入額200,000、年利3.5%、30年の場合、毎月返済額は約898になります。",
+      "「毎月の繰上返済額」に0より大きい金額を入れると、その分を毎月の元本返済に上乗せした試算になり、短縮される期間と減る利息も表示します。",
+    ],
+    notes: [
+      "これは計算のみを行うツールで、特定のローン商品を推奨するものではありません。税金・手数料・保険料・保証料などの諸費用は含まれておらず、金利は全期間固定（元利均等）と仮定しています。変動金利やボーナス返済には対応していません。金額の表示は整数へ丸めています。計算はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "繰上返済額を入れると毎月の返済額は変わりますか？",
+        a: "基本の毎月返済額は変わりません。繰上分は元本返済への上乗せとして扱われ、その分だけ完済が早くなり、利息総額が減ります。ページ上では「繰上分を含む毎月の返済額」も別に表示します。",
+      },
+      {
+        q: "実際の銀行の返済額と少し違うのはなぜですか？",
+        a: "銀行は日割り利息や円未満の端数処理、初回返済日の調整などを行うため、1回あたり数円から数十円の差が出ることがあります。このツールは月単位の単純なモデルで計算しています。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce el importe del préstamo, la tasa de interés anual y el plazo. La herramienta calcula la cuota mensual constante (equivalente) y un cuadro de amortización completo. La fórmula de la cuota es:",
+      "cuota = capital × r ÷ (1 − (1 + r)^(−meses)), donde r es la tasa mensual (tasa anual ÷ 100 ÷ 12). Con una tasa del 0%, la cuota es simplemente capital ÷ meses.",
+      "Ejemplo: un préstamo de 200.000 al 3,5% a 30 años da una cuota mensual de unos 898.",
+      "Si introduces un pago mensual extra superior a 0, ese importe se suma cada mes a la parte de capital, y la herramienta también muestra cuántos meses y cuántos intereses ahorra eso.",
+    ],
+    notes: [
+      "Solo cálculo: esta herramienta no recomienda ningún producto de préstamo. Se excluyen impuestos, comisiones, seguros, gastos de garantía y otros gastos de cierre. Se supone que la tasa es fija durante todo el plazo con cuotas constantes; no se modelan tasas variables ni pagos extraordinarios únicos. Los importes se redondean a unidades enteras para su visualización. Todos los cálculos se realizan en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿Un pago extra cambia el importe de la cuota mensual?",
+        a: "La cuota base se mantiene igual. El importe extra se trata como capital adicional cada mes, lo que acorta el préstamo y reduce los intereses totales. La página también muestra el desembolso mensual combinado.",
+      },
+      {
+        q: "¿Por qué puede diferir ligeramente la cuota real de un banco?",
+        a: "Los bancos pueden usar interés diario, sus propias reglas de redondeo o un ajuste de la fecha del primer pago, lo que puede desplazar cada cuota en una pequeña cantidad. Esta herramienta usa un modelo mensual sencillo.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez le montant du prêt, le taux d'intérêt annuel et la durée. L'outil calcule la mensualité constante (à paiements égaux) et un tableau d'amortissement complet. La formule de la mensualité est :",
+      "mensualité = capital × r ÷ (1 − (1 + r)^(−mois)), où r est le taux mensuel (taux annuel ÷ 100 ÷ 12). À un taux de 0 %, la mensualité est simplement capital ÷ mois.",
+      "Exemple : un prêt de 200 000 à 3,5 % sur 30 ans donne une mensualité d'environ 898.",
+      "Si vous saisissez un versement mensuel supplémentaire supérieur à 0, ce montant s'ajoute chaque mois à la part de capital, et l'outil indique aussi combien de mois et d'intérêts cela permet d'économiser.",
+    ],
+    notes: [
+      "Calcul uniquement : cet outil ne recommande aucun produit de prêt. Les impôts, frais, assurances, frais de garantie et autres frais de dossier sont exclus. Le taux est supposé fixe pendant toute la durée avec des mensualités constantes ; les taux variables et les remboursements exceptionnels uniques ne sont pas modélisés. Les montants sont arrondis à l'unité pour l'affichage. Tous les calculs s'effectuent dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Un versement supplémentaire modifie-t-il le montant de la mensualité ?",
+        a: "La mensualité de base reste la même. Le montant supplémentaire est traité comme du capital additionnel chaque mois, ce qui raccourcit le prêt et réduit les intérêts totaux. La page affiche aussi le débours mensuel combiné.",
+      },
+      {
+        q: "Pourquoi la mensualité réelle d'une banque peut-elle différer légèrement ?",
+        a: "Les banques peuvent utiliser des intérêts journaliers, leurs propres règles d'arrondi ou un ajustement de la date du premier paiement, ce qui peut décaler chaque mensualité d'un petit montant. Cet outil utilise un modèle mensuel simple.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie den Darlehensbetrag, den Jahreszins und die Laufzeit ein. Das Tool berechnet die gleichbleibende monatliche Rate (Annuität) und einen vollständigen Tilgungsplan. Die Formel für die Rate lautet:",
+      "Rate = Darlehensbetrag × r ÷ (1 − (1 + r)^(−Monate)), wobei r der Monatszins ist (Jahreszins ÷ 100 ÷ 12). Bei einem Zinssatz von 0 % ist die Rate einfach Darlehensbetrag ÷ Monate.",
+      "Beispiel: Ein Darlehen von 200.000 mit 3,5 % über 30 Jahre ergibt eine monatliche Rate von etwa 898.",
+      "Wenn Sie eine monatliche Sondertilgung größer als 0 eingeben, wird dieser Betrag jeden Monat zusätzlich auf das Kapital gezahlt, und das Tool zeigt auch, wie viele Monate und wie viel Zinsen das spart.",
+    ],
+    notes: [
+      "Nur Berechnung — dieses Tool empfiehlt kein Darlehensprodukt. Steuern, Gebühren, Versicherungen, Bürgschaftskosten und andere Abschlusskosten sind ausgeschlossen. Der Zinssatz wird für die gesamte Laufzeit als fest mit gleichbleibenden Raten angenommen; variable Zinsen und einmalige Sonderzahlungen werden nicht modelliert. Beträge werden zur Anzeige auf ganze Einheiten gerundet. Alle Berechnungen laufen in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Ändert eine Sondertilgung die Höhe der monatlichen Rate?",
+        a: "Die Basisrate bleibt gleich. Der zusätzliche Betrag wird jeden Monat als zusätzliche Tilgung des Kapitals behandelt, was das Darlehen verkürzt und die Gesamtzinsen senkt. Die Seite zeigt auch die kombinierte monatliche Belastung.",
+      },
+      {
+        q: "Warum kann die tatsächliche Rate einer Bank leicht abweichen?",
+        a: "Banken können Tageszinsen, eigene Rundungsregeln oder eine Anpassung des ersten Zahlungstermins verwenden, was jede Rate um einen kleinen Betrag verschieben kann. Dieses Tool verwendet ein einfaches Monatsmodell.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira o valor do empréstimo, a taxa de juros anual e o prazo. A ferramenta calcula a prestação mensal constante (equivalente) e uma tabela de amortização completa. A fórmula da prestação é:",
+      "prestação = principal × r ÷ (1 − (1 + r)^(−meses)), em que r é a taxa mensal (taxa anual ÷ 100 ÷ 12). Com taxa de 0%, a prestação é simplesmente principal ÷ meses.",
+      "Exemplo: um empréstimo de 200.000 a 3,5% por 30 anos resulta em uma prestação mensal de cerca de 898.",
+      "Se você inserir um pagamento mensal extra acima de 0, esse valor é adicionado à parte do principal todos os meses, e a ferramenta também mostra quantos meses e quantos juros isso economiza.",
+    ],
+    notes: [
+      "Apenas cálculo — esta ferramenta não recomenda nenhum produto de empréstimo. Impostos, taxas, seguros, custos de garantia e outros custos de fechamento estão excluídos. A taxa é considerada fixa durante todo o prazo, com prestações constantes; taxas variáveis e pagamentos únicos extras não são modelados. Os valores são arredondados para unidades inteiras na exibição. Todos os cálculos são feitos no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "Um pagamento extra altera o valor da prestação mensal?",
+        a: "A prestação base permanece a mesma. O valor extra é tratado como principal adicional a cada mês, o que encurta o empréstimo e reduz os juros totais. A página também mostra o desembolso mensal combinado.",
+      },
+      {
+        q: "Por que a prestação real de um banco pode diferir um pouco?",
+        a: "Os bancos podem usar juros diários, suas próprias regras de arredondamento ou um ajuste na data da primeira prestação, o que pode deslocar cada prestação em um pequeno valor. Esta ferramenta usa um modelo mensal simples.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "대출 금액, 연이율, 기간을 입력하세요. 이 도구는 원리금 균등 월 상환액과 전체 상환 일정을 계산합니다. 상환액 공식은 다음과 같습니다.",
+      "상환액 = 원금 × r ÷ (1 − (1 + r)^(−개월 수)). 여기서 r은 월 이율(연이율 ÷ 100 ÷ 12)입니다. 금리가 0%인 경우 상환액은 단순히 원금 ÷ 개월 수입니다.",
+      "예: 200,000을 3.5%로 30년 빌리면 월 상환액은 약 898이 됩니다.",
+      "월 추가 상환액에 0보다 큰 금액을 입력하면 그 금액이 매월 원금 상환에 더해지며, 단축되는 기간과 줄어드는 이자도 함께 표시합니다.",
+    ],
+    notes: [
+      "이것은 계산만 하는 도구이며 특정 대출 상품을 추천하지 않습니다. 세금·수수료·보험료·보증료 등 부대 비용은 포함되지 않습니다. 금리는 전 기간 고정(원리금 균등)으로 가정하며, 변동 금리나 일시 상환은 반영하지 않습니다. 금액은 표시할 때 정수로 반올림합니다. 모든 계산은 브라우저에서 이루어집니다.",
+    ],
+    faq: [
+      {
+        q: "추가 상환액을 입력하면 월 상환액이 달라지나요?",
+        a: "기본 월 상환액은 그대로입니다. 추가분은 매월 원금 상환에 더해지는 것으로 처리되어 그만큼 완제가 빨라지고 총 이자가 줄어듭니다. 페이지에는 추가분을 포함한 월 상환액도 별도로 표시합니다.",
+      },
+      {
+        q: "실제 은행의 상환액과 조금 다른 이유는 무엇인가요?",
+        a: "은행은 일할 이자, 자체 반올림 규칙, 첫 상환일 조정 등을 적용하기 때문에 회당 몇 단위에서 몇십 단위까지 차이가 날 수 있습니다. 이 도구는 월 단위의 단순한 모델로 계산합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入贷款金额、年利率和期限。本工具会计算等额月还款额和完整的摊还表。还款额公式为：",
+      "还款额 = 本金 × r ÷ (1 − (1 + r)^(−月份数))，其中 r 为月利率 (年利率 ÷ 100 ÷ 12)。利率为 0% 时，还款额就是本金 ÷ 月份数。",
+      "示例：贷款 200,000，年利率 3.5%，期限 30 年，每月还款额约为 898。",
+      "如果输入大于 0 的每月额外还款额，该金额会每月加到本金偿还部分，本工具还会显示由此缩短的月份数和节省的利息。",
+    ],
+    notes: [
+      "仅作计算——本工具不推荐任何贷款产品。不包括税费、手续费、保险费、担保费等其他费用。假设利率在整个期限内固定且等额还款；不模拟浮动利率和一次性额外还款。金额显示时四舍五入为整数。所有计算都在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "额外还款会改变每月还款额吗？",
+        a: "基本还款额保持不变。额外金额被视为每月追加偿还的本金，从而缩短贷款期限并减少总利息。页面还会显示合并后的每月支出。",
+      },
+      {
+        q: "为什么银行的实际还款额可能略有不同？",
+        a: "银行可能采用按日计息、自己的舍入规则或首期还款日期调整，这会使每期还款相差少量金额。本工具使用简单的按月模型。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入貸款金額、年利率和期限。本工具會計算等額月還款額和完整的攤還表。還款額公式為：",
+      "還款額 = 本金 × r ÷ (1 − (1 + r)^(−月份數))，其中 r 為月利率 (年利率 ÷ 100 ÷ 12)。利率為 0% 時，還款額就是本金 ÷ 月份數。",
+      "示例：貸款 200,000，年利率 3.5%，期限 30 年，每月還款額約為 898。",
+      "如果輸入大於 0 的每月額外還款額，該金額會每月加到本金償還部分，本工具還會顯示由此縮短的月份數和節省的利息。",
+    ],
+    notes: [
+      "僅作計算——本工具不推薦任何貸款產品。不包括稅費、手續費、保險費、擔保費等其他費用。假設利率在整個期限內固定且等額還款；不模擬浮動利率和一次性額外還款。金額顯示時四捨五入為整數。所有計算都在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "額外還款會改變每月還款額嗎？",
+        a: "基本還款額保持不變。額外金額被視為每月追加償還的本金，從而縮短貸款期限並減少總利息。頁面還會顯示合併後的每月支出。",
+      },
+      {
+        q: "為什麼銀行的實際還款額可能略有不同？",
+        a: "銀行可能採用按日計息、自己的捨入規則或首期還款日期調整，這會使每期還款相差少量金額。本工具使用簡單的按月模型。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "ऋण राशि, वार्षिक ब्याज दर और अवधि दर्ज करें। यह टूल समान मासिक भुगतान और पूरी ऋण-परिशोधन अनुसूची की गणना करता है। भुगतान का सूत्र है:",
+      "भुगतान = मूलधन × r ÷ (1 − (1 + r)^(−महीने)), जहाँ r मासिक दर है (वार्षिक दर ÷ 100 ÷ 12)। 0% दर पर भुगतान केवल मूलधन ÷ महीने होता है।",
+      "उदाहरण: 200,000 का ऋण 3.5% पर 30 वर्षों के लिए लेने पर मासिक भुगतान लगभग 898 आता है।",
+      "यदि आप 0 से अधिक अतिरिक्त मासिक भुगतान दर्ज करते हैं, तो वह राशि हर महीने मूलधन भाग में जुड़ जाती है, और टूल यह भी दिखाता है कि इससे कितने महीने और कितना ब्याज बचता है।",
+    ],
+    notes: [
+      "केवल गणना — यह टूल किसी ऋण उत्पाद की सिफारिश नहीं करता। कर, शुल्क, बीमा, गारंटी शुल्क और अन्य समापन लागतें शामिल नहीं हैं। दर को पूरी अवधि के लिए समान भुगतानों के साथ स्थिर माना गया है; परिवर्तनीय दरें और एकमुश्त बोनस भुगतान मॉडल नहीं किए गए हैं। राशियाँ प्रदर्शन के लिए पूर्ण इकाइयों में राउंड की जाती हैं। सभी गणनाएँ आपके ब्राउज़र में होती हैं।",
+    ],
+    faq: [
+      {
+        q: "क्या अतिरिक्त भुगतान से मासिक भुगतान की राशि बदलती है?",
+        a: "मूल भुगतान वैसा ही रहता है। अतिरिक्त राशि को हर महीने अतिरिक्त मूलधन माना जाता है, जिससे ऋण छोटा होता है और कुल ब्याज घटता है। पेज संयुक्त मासिक व्यय भी दिखाता है।",
+      },
+      {
+        q: "बैंक का वास्तविक भुगतान थोड़ा अलग क्यों हो सकता है?",
+        a: "बैंक दैनिक ब्याज, अपने राउंडिंग नियम या पहली किस्त की तारीख का समायोजन कर सकते हैं, जिससे प्रत्येक भुगतान में थोड़ा अंतर आ सकता है। यह टूल एक सरल मासिक मॉडल का उपयोग करता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل مبلغ القرض ومعدل الفائدة السنوي والمدة. تحسب الأداة الدفعة الشهرية الثابتة (المتساوية) وجدول استهلاك كاملًا. صيغة الدفعة هي:",
+      "الدفعة = الأصل × r ÷ (1 − (1 + r)^(−عدد الأشهر))، حيث r هو المعدل الشهري (المعدل السنوي ÷ 100 ÷ 12). وعند معدل 0% تكون الدفعة ببساطة الأصل ÷ عدد الأشهر.",
+      "مثال: قرض بقيمة 200,000 بمعدل 3.5% لمدة 30 عامًا يعطي دفعة شهرية تبلغ نحو 898.",
+      "إذا أدخلت دفعة شهرية إضافية أكبر من 0، يُضاف هذا المبلغ إلى جزء الأصل كل شهر، وتُظهر الأداة أيضًا عدد الأشهر والفوائد التي يوفرها ذلك.",
+    ],
+    notes: [
+      "حساب فقط — لا توصي هذه الأداة بأي منتج قرض. تُستبعد الضرائب والرسوم والتأمين ورسوم الضمان وتكاليف الإغلاق الأخرى. يُفترض أن يبقى المعدل ثابتًا طوال المدة مع دفعات متساوية؛ ولا تُنمذج المعدلات المتغيرة أو الدفعات الإضافية لمرة واحدة. تُقرّب المبالغ إلى وحدات كاملة للعرض. تتم جميع الحسابات في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "هل تغيّر الدفعة الإضافية مبلغ الدفعة الشهرية؟",
+        a: "تبقى الدفعة الأساسية كما هي. يُعامل المبلغ الإضافي كأصل إضافي كل شهر، مما يقصّر مدة القرض ويقلل إجمالي الفوائد. تُظهر الصفحة أيضًا إجمالي المبلغ الشهري المدفوع.",
+      },
+      {
+        q: "لماذا قد تختلف دفعة البنك الفعلية قليلًا؟",
+        a: "قد تستخدم البنوك فائدة يومية أو قواعد تقريب خاصة بها أو تعديلًا لتاريخ الدفعة الأولى، مما قد يغيّر كل دفعة بمقدار صغير. تستخدم هذه الأداة نموذجًا شهريًا بسيطًا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan jumlah pinjaman, suku bunga tahunan, dan jangka waktu. Alat ini menghitung pembayaran bulanan tetap (setara) dan jadwal amortisasi lengkap. Rumus pembayarannya adalah:",
+      "pembayaran = pokok × r ÷ (1 − (1 + r)^(−bulan)), dengan r adalah suku bunga bulanan (suku bunga tahunan ÷ 100 ÷ 12). Pada bunga 0%, pembayaran cukup pokok ÷ bulan.",
+      "Contoh: pinjaman 200.000 dengan bunga 3,5% selama 30 tahun menghasilkan pembayaran bulanan sekitar 898.",
+      "Jika Anda memasukkan pembayaran bulanan ekstra di atas 0, jumlah tersebut ditambahkan ke bagian pokok setiap bulan, dan alat ini juga menunjukkan berapa bulan dan berapa bunga yang dihemat.",
+    ],
+    notes: [
+      "Hanya perhitungan — alat ini tidak merekomendasikan produk pinjaman apa pun. Pajak, biaya, asuransi, biaya penjaminan, dan biaya penutupan lainnya tidak termasuk. Suku bunga diasumsikan tetap selama seluruh jangka waktu dengan pembayaran setara; suku bunga variabel dan pembayaran bonus sekaligus tidak dimodelkan. Jumlah dibulatkan ke satuan bulat untuk tampilan. Semua perhitungan berjalan di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Apakah pembayaran ekstra mengubah jumlah pembayaran bulanan?",
+        a: "Pembayaran dasar tetap sama. Jumlah ekstra diperlakukan sebagai pokok tambahan setiap bulan, yang memperpendek pinjaman dan mengurangi total bunga. Halaman ini juga menampilkan total pengeluaran bulanan gabungan.",
+      },
+      {
+        q: "Mengapa pembayaran aktual dari bank bisa sedikit berbeda?",
+        a: "Bank mungkin menggunakan bunga harian, aturan pembulatannya sendiri, atau penyesuaian tanggal pembayaran pertama, yang dapat menggeser setiap pembayaran dalam jumlah kecil. Alat ini menggunakan model bulanan sederhana.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Mortgage client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,258 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import PromptDiffTool from "../PromptDiff";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("prompt-diff")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<
+  Locale,
+  { howto: string[]; notes: string[]; faq: { q: string; a: string }[] }
+> = {
+  en: {
+    howto: [
+      "Put the original text on the left and the revised text on the right.",
+      "Choose the diff unit: words, characters or lines.",
+      "Additions appear in green, removals in red, with counts and a similarity percentage.",
+    ],
+    notes: [
+      "The diff is computed in your browser with the diff library; your texts are never sent to a server. Similarity here means unchanged units divided by the larger text's unit count — a surface-level measure of how much changed, not of meaning.",
+    ],
+    faq: [
+      {
+        q: "Which unit is best for comparing prompts?",
+        a: "Words for sentence-level edits, characters for fine wording tweaks, and lines for spotting added or removed instructions.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "左に元のテキスト、右に変更後のテキストを入れる。",
+      "差分の単位（単語 / 文字 / 行）を選ぶ。",
+      "追加は緑、削除は赤で表示され、追加・削除数と類似度も出る。",
+    ],
+    notes: [
+      "差分計算は diff ライブラリでブラウザ内に閉じて行われ、テキストがサーバーへ送信されることはない。類似度は「変わらなかった単位 ÷ 両テキストのうち大きい方の単位数」で、このページ独自の目安であり、意味的な近さではない。",
+    ],
+    faq: [
+      {
+        q: "プロンプトの改良にはどの単位がいい？",
+        a: "文の差し替えを見るなら単語、言い回しの微調整なら文字、指示の追加・削除なら行が向いている。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Escribe el texto original a la izquierda y el texto modificado a la derecha.",
+      "Elige la unidad de comparación: palabras, caracteres o líneas.",
+      "Las adiciones aparecen en verde y las eliminaciones en rojo, con recuentos y un porcentaje de similitud.",
+    ],
+    notes: [
+      "La comparación se calcula en tu navegador con la biblioteca diff; tus textos nunca se envían a un servidor. Aquí, la similitud significa las unidades sin cambios divididas por el número de unidades del texto más largo: una medida superficial de cuánto cambió, no del significado.",
+    ],
+    faq: [
+      {
+        q: "¿Qué unidad es mejor para comparar prompts?",
+        a: "Palabras para ediciones a nivel de frase, caracteres para ajustes finos de redacción y líneas para detectar instrucciones añadidas o eliminadas.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Placez le texte original à gauche et le texte révisé à droite.",
+      "Choisissez l'unité de comparaison : mots, caractères ou lignes.",
+      "Les ajouts apparaissent en vert, les suppressions en rouge, avec les nombres et un pourcentage de similarité.",
+    ],
+    notes: [
+      "La comparaison est calculée dans votre navigateur avec la bibliothèque diff ; vos textes ne sont jamais envoyés à un serveur. Ici, la similarité correspond aux unités inchangées divisées par le nombre d'unités du texte le plus long — une mesure superficielle de ce qui a changé, pas du sens.",
+    ],
+    faq: [
+      {
+        q: "Quelle unité convient le mieux pour comparer des prompts ?",
+        a: "Les mots pour les modifications au niveau des phrases, les caractères pour les ajustements fins de formulation, et les lignes pour repérer les instructions ajoutées ou supprimées.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie links den Originaltext und rechts den überarbeiteten Text ein.",
+      "Wählen Sie die Diff-Einheit: Wörter, Zeichen oder Zeilen.",
+      "Hinzufügungen erscheinen grün, Entfernungen rot, dazu Anzahlen und ein Ähnlichkeitsprozentsatz.",
+    ],
+    notes: [
+      "Der Diff wird mit der diff-Bibliothek in Ihrem Browser berechnet; Ihre Texte werden nie an einen Server gesendet. Ähnlichkeit bedeutet hier: unveränderte Einheiten geteilt durch die Einheitenanzahl des längeren Textes – ein oberflächliches Maß dafür, wie viel sich geändert hat, nicht für die Bedeutung.",
+    ],
+    faq: [
+      {
+        q: "Welche Einheit eignet sich am besten zum Vergleichen von Prompts?",
+        a: "Wörter für Änderungen auf Satzebene, Zeichen für feine Formulierungsanpassungen und Zeilen, um hinzugefügte oder entfernte Anweisungen zu erkennen.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Coloque o texto original à esquerda e o texto revisado à direita.",
+      "Escolha a unidade de comparação: palavras, caracteres ou linhas.",
+      "As adições aparecem em verde e as remoções em vermelho, com contagens e um percentual de semelhança.",
+    ],
+    notes: [
+      "A comparação é calculada no seu navegador com a biblioteca diff; seus textos nunca são enviados a um servidor. Aqui, semelhança significa as unidades inalteradas divididas pelo número de unidades do texto maior — uma medida superficial do quanto mudou, não do significado.",
+    ],
+    faq: [
+      {
+        q: "Qual unidade é melhor para comparar prompts?",
+        a: "Palavras para edições no nível da frase, caracteres para ajustes finos de redação e linhas para identificar instruções adicionadas ou removidas.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "왼쪽에 원본 텍스트를, 오른쪽에 수정된 텍스트를 입력하세요.",
+      "비교 단위(단어 / 문자 / 줄)를 선택하세요.",
+      "추가된 부분은 녹색, 삭제된 부분은 빨간색으로 표시되며, 추가·삭제 수와 유사도도 함께 표시됩니다.",
+    ],
+    notes: [
+      "차이 계산은 diff 라이브러리로 브라우저 안에서만 수행되며, 텍스트가 서버로 전송되는 일은 없습니다. 여기서 유사도는 '변경되지 않은 단위 ÷ 두 텍스트 중 더 긴 쪽의 단위 수'로, 이 페이지만의 지표이며 의미적 가까움을 뜻하지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "프롬프트 비교에는 어떤 단위가 좋나요?",
+        a: "문장 단위 교체는 단어, 표현의 미세 조정은 문자, 지시의 추가·삭제 확인은 줄이 적합합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在左侧输入原文，在右侧输入修改后的文本。",
+      "选择差异单位：单词、字符或行。",
+      "新增内容以绿色显示，删除内容以红色显示，并显示新增、删除数量和相似度百分比。",
+    ],
+    notes: [
+      "差异计算使用 diff 库在您的浏览器内完成，文本绝不会发送到服务器。这里的相似度是指未更改的单位数除以两个文本中较长一方的单位数——这是衡量改动程度的表面指标，并非语义上的接近程度。",
+    ],
+    faq: [
+      {
+        q: "比较提示词时哪种单位最好？",
+        a: "查看句子替换用单词，微调措辞用字符，查找新增或删除的指令用行。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在左側輸入原文，在右側輸入修改後的文字。",
+      "選擇差異單位：單字、字元或行。",
+      "新增內容以綠色顯示，刪除內容以紅色顯示，並顯示新增、刪除數量和相似度百分比。",
+    ],
+    notes: [
+      "差異計算使用 diff 程式庫在您的瀏覽器內完成，文字絕不會傳送到伺服器。這裡的相似度是指未變更的單位數除以兩個文字中較長一方的單位數——這是衡量改動程度的表面指標，並非語意上的接近程度。",
+    ],
+    faq: [
+      {
+        q: "比較提示詞時哪種單位最好？",
+        a: "查看句子替換用單字，微調措辭用字元，尋找新增或刪除的指令用行。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "मूल टेक्स्ट बाईं ओर और संशोधित टेक्स्ट दाईं ओर डालें।",
+      "अंतर की इकाई चुनें: शब्द, वर्ण या पंक्तियाँ।",
+      "जोड़े गए हिस्से हरे रंग में और हटाए गए हिस्से लाल रंग में दिखाई देते हैं, साथ में गिनती और समानता प्रतिशत भी दिखता है।",
+    ],
+    notes: [
+      "अंतर की गणना diff लाइब्रेरी से आपके ब्राउज़र में ही होती है; आपका टेक्स्ट कभी किसी सर्वर पर नहीं भेजा जाता। यहाँ समानता का मतलब है अपरिवर्तित इकाइयाँ भागा दोनों टेक्स्ट में से बड़े टेक्स्ट की इकाई संख्या — यह इस बात का सतही माप है कि कितना बदला, अर्थ की निकटता का नहीं।",
+    ],
+    faq: [
+      {
+        q: "प्रॉम्प्ट की तुलना के लिए कौन सी इकाई सबसे अच्छी है?",
+        a: "वाक्य-स्तर के बदलावों के लिए शब्द, शब्दों के बारीक समायोजन के लिए वर्ण, और जोड़े या हटाए गए निर्देशों को पहचानने के लिए पंक्तियाँ।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "ضع النص الأصلي على اليسار والنص المُعدَّل على اليمين.",
+      "اختر وحدة المقارنة: كلمات أو أحرف أو أسطر.",
+      "تظهر الإضافات باللون الأخضر والحذف باللون الأحمر، مع الأعداد ونسبة التشابه.",
+    ],
+    notes: [
+      "تُحسب الفروقات في متصفحك باستخدام مكتبة diff؛ ولا تُرسل نصوصك إلى أي خادم أبدًا. التشابه هنا يعني الوحدات غير المتغيرة مقسومة على عدد وحدات النص الأطول — وهو مقياس سطحي لمقدار التغيير، وليس لمدى تقارب المعنى.",
+    ],
+    faq: [
+      {
+        q: "ما أفضل وحدة لمقارنة المطالبات؟",
+        a: "الكلمات للتعديلات على مستوى الجملة، والأحرف للضبط الدقيق للصياغة، والأسطر لاكتشاف التعليمات المُضافة أو المحذوفة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan teks asli di sebelah kiri dan teks revisi di sebelah kanan.",
+      "Pilih unit perbandingan: kata, karakter, atau baris.",
+      "Penambahan tampil berwarna hijau, penghapusan berwarna merah, beserta jumlah dan persentase kemiripan.",
+    ],
+    notes: [
+      "Perbandingan dihitung di browser Anda dengan pustaka diff; teks Anda tidak pernah dikirim ke server. Kemiripan di sini berarti unit yang tidak berubah dibagi dengan jumlah unit teks yang lebih panjang — ukuran permukaan tentang seberapa banyak yang berubah, bukan tentang makna.",
+    ],
+    faq: [
+      {
+        q: "Unit apa yang terbaik untuk membandingkan prompt?",
+        a: "Kata untuk pengeditan tingkat kalimat, karakter untuk penyesuaian redaksi yang halus, dan baris untuk menemukan instruksi yang ditambahkan atau dihapus.",
+      },
+    ],
+  },
+};
+const c = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <PromptDiffTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((f) => (
+            <>
+              <dt set:html={f.q} />
+              <dd set:html={f.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

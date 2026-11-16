@@ -1,0 +1,318 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Percentage from "../Percentage.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("percentage")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Three calculations are available. Results update as you type.",
+      "1. \"P% of a number\": Result = Number × P ÷ 100. Example: 10% of 250 is 250 × 10 ÷ 100 = 25.",
+      "2. \"A is what percent of B\": Result = A ÷ B × 100. Example: 30 is 30 ÷ 120 × 100 = 25% of 120.",
+      "3. \"Percent change\": Change = (To − From) ÷ From × 100. Example: from 80 to 100 is (100 − 80) ÷ 80 × 100 = +25% (increase).",
+    ],
+    notes: [
+      "Calculations use decimal arithmetic to avoid floating-point errors. When the whole (B) or the starting value is zero, division is impossible and an error is shown. All calculations run entirely in your browser.",
+    ],
+    faq: [
+      {
+        q: "What is the difference between a percentage and a percent change?",
+        a: "A percentage compares a part to a whole. A percent change compares the difference to the starting value: 100 is 125% of 80, and the change from 80 to 100 is +25%.",
+      },
+      {
+        q: "Can a result exceed 100%?",
+        a: "Yes, when the part is larger than the whole, or a value more than doubles.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "3種類の計算ができます。入力すると結果が即座に更新されます。",
+      "1. 「ある数のP%」：結果 = 元の数 × P ÷ 100。例：250 の 10% は 250 × 10 ÷ 100 = 25。",
+      "2. 「AはBの何%か」：結果 = A ÷ B × 100。例：30 は 120 の 30 ÷ 120 × 100 = 25%。",
+      "3. 「増減率」：変化率 = (新しい値 − 元の値) ÷ 元の値 × 100。例：80 から 100 への変化は (100 − 80) ÷ 80 × 100 = +25%（増加）。",
+    ],
+    notes: [
+      "計算には10進数演算を使い、浮動小数点の誤差を避けています。全体（B）や元の値が0の場合は割り算ができないため、エラーを表示します。すべての計算はブラウザ内で完結します。",
+    ],
+    faq: [
+      {
+        q: "増減率と割合の違いは何ですか？",
+        a: "割合は全体に対する部分の大きさ、増減率は元の値からどれだけ変化したかを表します。80から100は「100は80の125%」であり、増減率は「+25%」です。",
+      },
+      {
+        q: "100%を超える結果になることはありますか？",
+        a: "はい。部分が全体より大きい場合や、値が2倍以上に増えた場合は100%を超えます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Hay tres cálculos disponibles. Los resultados se actualizan mientras escribes.",
+      "1. «P% de un número»: Resultado = Número × P ÷ 100. Ejemplo: el 10% de 250 es 250 × 10 ÷ 100 = 25.",
+      "2. «Qué porcentaje es A de B»: Resultado = A ÷ B × 100. Ejemplo: 30 es 30 ÷ 120 × 100 = el 25% de 120.",
+      "3. «Cambio porcentual»: Cambio = (Hasta − Desde) ÷ Desde × 100. Ejemplo: de 80 a 100 es (100 − 80) ÷ 80 × 100 = +25% (aumento).",
+    ],
+    notes: [
+      "Los cálculos usan aritmética decimal para evitar errores de coma flotante. Cuando el total (B) o el valor inicial es cero, la división es imposible y se muestra un error. Todos los cálculos se realizan íntegramente en tu navegador.",
+    ],
+    faq: [
+      {
+        q: "¿Cuál es la diferencia entre un porcentaje y un cambio porcentual?",
+        a: "Un porcentaje compara una parte con un total. Un cambio porcentual compara la diferencia con el valor inicial: 100 es el 125% de 80, y el cambio de 80 a 100 es +25%.",
+      },
+      {
+        q: "¿Puede un resultado superar el 100%?",
+        a: "Sí, cuando la parte es mayor que el total, o cuando un valor se más que duplica.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Trois calculs sont disponibles. Les résultats se mettent à jour au fur et à mesure de la saisie.",
+      "1. « P % d'un nombre » : Résultat = Nombre × P ÷ 100. Exemple : 10 % de 250 donne 250 × 10 ÷ 100 = 25.",
+      "2. « A représente quel pourcentage de B » : Résultat = A ÷ B × 100. Exemple : 30 représente 30 ÷ 120 × 100 = 25 % de 120.",
+      "3. « Variation en pourcentage » : Variation = (Arrivée − Départ) ÷ Départ × 100. Exemple : de 80 à 100, (100 − 80) ÷ 80 × 100 = +25 % (augmentation).",
+    ],
+    notes: [
+      "Les calculs utilisent l'arithmétique décimale pour éviter les erreurs de virgule flottante. Lorsque le tout (B) ou la valeur de départ est zéro, la division est impossible et une erreur s'affiche. Tous les calculs s'effectuent entièrement dans votre navigateur.",
+    ],
+    faq: [
+      {
+        q: "Quelle est la différence entre un pourcentage et une variation en pourcentage ?",
+        a: "Un pourcentage compare une partie à un tout. Une variation compare la différence à la valeur de départ : 100 représente 125 % de 80, et la variation de 80 à 100 est de +25 %.",
+      },
+      {
+        q: "Un résultat peut-il dépasser 100 % ?",
+        a: "Oui, lorsque la partie est plus grande que le tout, ou lorsqu'une valeur plus que double.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Drei Berechnungen sind verfügbar. Die Ergebnisse aktualisieren sich während der Eingabe.",
+      "1. „P % einer Zahl“: Ergebnis = Zahl × P ÷ 100. Beispiel: 10 % von 250 ist 250 × 10 ÷ 100 = 25.",
+      "2. „A ist wie viel Prozent von B“: Ergebnis = A ÷ B × 100. Beispiel: 30 ist 30 ÷ 120 × 100 = 25 % von 120.",
+      "3. „Prozentuale Veränderung“: Veränderung = (Bis − Von) ÷ Von × 100. Beispiel: von 80 auf 100 ist (100 − 80) ÷ 80 × 100 = +25 % (Zunahme).",
+    ],
+    notes: [
+      "Die Berechnungen verwenden Dezimalarithmetik, um Gleitkommafehler zu vermeiden. Wenn das Ganze (B) oder der Ausgangswert null ist, ist eine Division unmöglich und ein Fehler wird angezeigt. Alle Berechnungen laufen vollständig in Ihrem Browser.",
+    ],
+    faq: [
+      {
+        q: "Was ist der Unterschied zwischen einem Prozentsatz und einer prozentualen Veränderung?",
+        a: "Ein Prozentsatz vergleicht einen Teil mit einem Ganzen. Eine prozentuale Veränderung vergleicht die Differenz mit dem Ausgangswert: 100 ist 125 % von 80, und die Veränderung von 80 auf 100 beträgt +25 %.",
+      },
+      {
+        q: "Kann ein Ergebnis 100 % überschreiten?",
+        a: "Ja, wenn der Teil größer ist als das Ganze oder sich ein Wert mehr als verdoppelt.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Três cálculos estão disponíveis. Os resultados são atualizados enquanto você digita.",
+      "1. \"P% de um número\": Resultado = Número × P ÷ 100. Exemplo: 10% de 250 é 250 × 10 ÷ 100 = 25.",
+      "2. \"A é quantos por cento de B\": Resultado = A ÷ B × 100. Exemplo: 30 é 30 ÷ 120 × 100 = 25% de 120.",
+      "3. \"Variação percentual\": Variação = (Para − De) ÷ De × 100. Exemplo: de 80 para 100 é (100 − 80) ÷ 80 × 100 = +25% (aumento).",
+    ],
+    notes: [
+      "Os cálculos usam aritmética decimal para evitar erros de ponto flutuante. Quando o todo (B) ou o valor inicial é zero, a divisão é impossível e um erro é exibido. Todos os cálculos são feitos inteiramente no seu navegador.",
+    ],
+    faq: [
+      {
+        q: "Qual é a diferença entre uma porcentagem e uma variação percentual?",
+        a: "Uma porcentagem compara uma parte com um todo. Uma variação percentual compara a diferença com o valor inicial: 100 é 125% de 80, e a variação de 80 para 100 é +25%.",
+      },
+      {
+        q: "Um resultado pode passar de 100%?",
+        a: "Sim, quando a parte é maior que o todo, ou quando um valor mais que dobra.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "3가지 계산이 가능합니다. 입력하면 결과가 즉시 업데이트됩니다.",
+      "1. '어떤 수의 P%': 결과 = 원래 수 × P ÷ 100. 예: 250의 10%는 250 × 10 ÷ 100 = 25입니다.",
+      "2. 'A는 B의 몇 %인가': 결과 = A ÷ B × 100. 예: 30은 120의 30 ÷ 120 × 100 = 25%입니다.",
+      "3. '증감률': 변화율 = (새 값 − 원래 값) ÷ 원래 값 × 100. 예: 80에서 100으로의 변화는 (100 − 80) ÷ 80 × 100 = +25% (증가)입니다.",
+    ],
+    notes: [
+      "계산에는 10진수 연산을 사용해 부동소수점 오차를 피합니다. 전체 (B)나 원래 값이 0인 경우 나눗셈이 불가능하므로 오류를 표시합니다. 모든 계산은 브라우저 내에서 완결됩니다.",
+    ],
+    faq: [
+      {
+        q: "증감률과 비율의 차이는 무엇인가요?",
+        a: "비율은 전체에 대한 부분의 크기이고, 증감률은 원래 값에서 얼마나 변했는지를 나타냅니다. 80에서 100은 '100은 80의 125%'이며 증감률은 '+25%'입니다.",
+      },
+      {
+        q: "100%를 넘는 결과가 나올 수 있나요?",
+        a: "네. 부분이 전체보다 크거나 값이 2배 이상으로 늘면 100%를 넘습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "提供三种计算。输入时结果会即时更新。",
+      "1.“某数的 P%”：结果 = 原数 × P ÷ 100。示例：250 的 10% 是 250 × 10 ÷ 100 = 25。",
+      "2.“A 是 B 的百分之几”：结果 = A ÷ B × 100。示例：30 是 120 的 30 ÷ 120 × 100 = 25%。",
+      "3.“变化率”：变化率 = (新值 − 原值) ÷ 原值 × 100。示例：从 80 到 100 是 (100 − 80) ÷ 80 × 100 = +25% (增加)。",
+    ],
+    notes: [
+      "计算使用十进制运算以避免浮点误差。当整体 (B) 或原值为零时无法除法，会显示错误。所有计算完全在浏览器中完成。",
+    ],
+    faq: [
+      {
+        q: "百分比和变化率有什么区别？",
+        a: "百分比是部分相对于整体的大小，变化率是相对于原值的变化量：100 是 80 的 125%，从 80 到 100 的变化率是 +25%。",
+      },
+      {
+        q: "结果会超过 100% 吗？",
+        a: "会。当部分大于整体，或数值增加到两倍以上时，结果会超过 100%。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "提供三種計算。輸入時結果會即時更新。",
+      "1.「某數的 P%」：結果 = 原數 × P ÷ 100。示例：250 的 10% 是 250 × 10 ÷ 100 = 25。",
+      "2.「A 是 B 的百分之幾」：結果 = A ÷ B × 100。示例：30 是 120 的 30 ÷ 120 × 100 = 25%。",
+      "3.「變化率」：變化率 = (新值 − 原值) ÷ 原值 × 100。示例：從 80 到 100 是 (100 − 80) ÷ 80 × 100 = +25% (增加)。",
+    ],
+    notes: [
+      "計算使用十進制運算以避免浮點誤差。當整體 (B) 或原值為零時無法除法，會顯示錯誤。所有計算完全在瀏覽器中完成。",
+    ],
+    faq: [
+      {
+        q: "百分比和變化率有什麼區別？",
+        a: "百分比是部分相對於整體的大小，變化率是相對於原值的變化量：100 是 80 的 125%，從 80 到 100 的變化率是 +25%。",
+      },
+      {
+        q: "結果會超過 100% 嗎？",
+        a: "會。當部分大於整體，或數值增加到兩倍以上時，結果會超過 100%。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "तीन गणनाएँ उपलब्ध हैं। टाइप करते ही परिणाम अपडेट हो जाते हैं।",
+      "1. «किसी संख्या का P%»: परिणाम = संख्या × P ÷ 100। उदाहरण: 250 का 10% = 250 × 10 ÷ 100 = 25 है।",
+      "2. «A, B का कितना प्रतिशत है»: परिणाम = A ÷ B × 100। उदाहरण: 30, 120 का 30 ÷ 120 × 100 = 25% है।",
+      "3. «प्रतिशत परिवर्तन»: परिवर्तन = (तक − से) ÷ से × 100। उदाहरण: 80 से 100 तक (100 − 80) ÷ 80 × 100 = +25% (वृद्धि) है।",
+    ],
+    notes: [
+      "गणनाओं में फ़्लोटिंग-पॉइंट त्रुटियों से बचने के लिए दशमलव अंकगणित का उपयोग होता है। जब संपूर्ण (B) या प्रारंभिक मान शून्य हो, तो भाग संभव नहीं है और त्रुटि दिखाई जाती है। सभी गणनाएँ पूरी तरह आपके ब्राउज़र में होती हैं।",
+    ],
+    faq: [
+      {
+        q: "प्रतिशत और प्रतिशत परिवर्तन में क्या अंतर है?",
+        a: "प्रतिशत किसी भाग की तुलना संपूर्ण से करता है। प्रतिशत परिवर्तन अंतर की तुलना प्रारंभिक मान से करता है: 100, 80 का 125% है, और 80 से 100 तक का परिवर्तन +25% है।",
+      },
+      {
+        q: "क्या परिणाम 100% से अधिक हो सकता है?",
+        a: "हाँ, जब भाग संपूर्ण से बड़ा हो, या कोई मान दोगुने से अधिक बढ़ जाए।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "تتوفر ثلاث عمليات حسابية. تُحدّث النتائج أثناء الكتابة.",
+      "1. «P% من عدد»: النتيجة = العدد × P ÷ 100. مثال: 10% من 250 هي 250 × 10 ÷ 100 = 25.",
+      "2. «ما النسبة المئوية لـ A من B»: النتيجة = A ÷ B × 100. مثال: 30 هي 30 ÷ 120 × 100 = 25% من 120.",
+      "3. «التغير بالنسبة المئوية»: التغير = (إلى − من) ÷ من × 100. مثال: من 80 إلى 100 هو (100 − 80) ÷ 80 × 100 = +25% (زيادة).",
+    ],
+    notes: [
+      "تستخدم الحسابات الحساب العشري لتجنب أخطاء الفاصلة العائمة. عندما يكون الكل (B) أو القيمة الابتدائية صفرًا، تكون القسمة مستحيلة ويظهر خطأ. تتم جميع الحسابات بالكامل في متصفحك.",
+    ],
+    faq: [
+      {
+        q: "ما الفرق بين النسبة المئوية والتغير بالنسبة المئوية؟",
+        a: "تقارن النسبة المئوية جزءًا بكلٍّ. أما التغير بالنسبة المئوية فيقارن الفرق بالقيمة الابتدائية: 100 هي 125% من 80، والتغير من 80 إلى 100 هو +25%.",
+      },
+      {
+        q: "هل يمكن أن تتجاوز النتيجة 100%؟",
+        a: "نعم، عندما يكون الجزء أكبر من الكل، أو عندما يتضاعف مقدار ما أكثر من مرتين.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tiga perhitungan tersedia. Hasil diperbarui saat Anda mengetik.",
+      "1. \"P% dari suatu angka\": Hasil = Angka × P ÷ 100. Contoh: 10% dari 250 adalah 250 × 10 ÷ 100 = 25.",
+      "2. \"A adalah berapa persen dari B\": Hasil = A ÷ B × 100. Contoh: 30 adalah 30 ÷ 120 × 100 = 25% dari 120.",
+      "3. \"Perubahan persen\": Perubahan = (Ke − Dari) ÷ Dari × 100. Contoh: dari 80 ke 100 adalah (100 − 80) ÷ 80 × 100 = +25% (kenaikan).",
+    ],
+    notes: [
+      "Perhitungan menggunakan aritmetika desimal untuk menghindari kesalahan floating-point. Jika keseluruhan (B) atau nilai awal nol, pembagian tidak mungkin dan kesalahan ditampilkan. Semua perhitungan berjalan sepenuhnya di browser Anda.",
+    ],
+    faq: [
+      {
+        q: "Apa perbedaan antara persentase dan perubahan persen?",
+        a: "Persentase membandingkan bagian dengan keseluruhan. Perubahan persen membandingkan selisih dengan nilai awal: 100 adalah 125% dari 80, dan perubahan dari 80 ke 100 adalah +25%.",
+      },
+      {
+        q: "Bisakah hasil melebihi 100%?",
+        a: "Ya, jika bagiannya lebih besar dari keseluruhan, atau suatu nilai naik lebih dari dua kali lipat.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Percentage client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,233 @@
+{
+ "clock": {
+  "category": "time",
+  "name_en": "Clock",
+  "name_ja": "時計",
+  "desc_en": "A precise clock with digital and analog displays, a world clock and a distraction-free full-screen mode. Everything runs in your browser.",
+  "desc_ja": "デジタル・アナログ表示、世界時計、全画面モードを備えた時計。すべてブラウザ内で動作する。"
+ },
+ "timezone-converter": {
+  "category": "time",
+  "name_en": "Time Zone Converter",
+  "name_ja": "タイムゾーン変換",
+  "desc_en": "Convert a date and time between time zones around the world, with daylight saving time handled correctly.",
+  "desc_ja": "世界各地のタイムゾーン間で日時を変換する。夏時間も正しく処理する。"
+ },
+ "timer": {
+  "category": "time",
+  "name_en": "Timer",
+  "name_ja": "タイマー",
+  "desc_en": "A countdown timer with multiple simultaneous timers. Remaining time is computed from the absolute end time, so it stays accurate in background tabs.",
+  "desc_ja": "複数のタイマーを同時に使えるカウントダウンタイマー。絶対終了時刻から残り時間を計算するため、バックグラウンドでも正確に動作する。"
+ },
+ "pomodoro": {
+  "category": "time",
+  "name_en": "Pomodoro Timer",
+  "name_ja": "ポモドーロタイマー",
+  "desc_en": "A Pomodoro timer with configurable focus and break lengths and a session history kept only on your device.",
+  "desc_ja": "集中と休憩の長さを設定できるポモドーロタイマー。セッション履歴は端末内にのみ保存される。"
+ },
+ "interval-timer": {
+  "category": "time",
+  "name_en": "Interval Timer",
+  "name_ja": "インターバルタイマー",
+  "desc_en": "An interval timer for workouts and study, with configurable work and rest rounds and audible cues.",
+  "desc_ja": "運動や勉強向けのインターバルタイマー。作業と休憩のラウンドを設定でき、音で知らせる。"
+ },
+ "stopwatch": {
+  "category": "time",
+  "name_en": "Stopwatch",
+  "name_ja": "ストップウォッチ",
+  "desc_en": "A stopwatch with lap times, fastest and slowest lap highlights, and CSV export. Runs entirely in your browser.",
+  "desc_ja": "ラップ記録、最速・最遅ラップの表示、CSV出力に対応したストップウォッチ。ブラウザ内で完結する。"
+ },
+ "calendar": {
+  "category": "time",
+  "name_en": "Calendar",
+  "name_ja": "カレンダー",
+  "desc_en": "A clean monthly calendar with week numbers and holidays awareness, plus quick links to date calculators.",
+  "desc_ja": "週番号つきの月間カレンダーと、日付計算ツールへのリンクを備える。"
+ },
+ "date-difference": {
+  "category": "time",
+  "name_en": "Date Difference Calculator",
+  "name_ja": "日付差分計算",
+  "desc_en": "Calculate the exact number of days, weeks, months and years between two dates.",
+  "desc_ja": "2つの日付の間の日数・週数・月数・年数を正確に計算する。"
+ },
+ "business-days": {
+  "category": "time",
+  "name_en": "Business Days Calculator",
+  "name_ja": "営業日計算",
+  "desc_en": "Count business days between two dates, or add business days to a date. Weekends are excluded and holidays can be toggled.",
+  "desc_ja": "2つの日付間の営業日数を数えたり、日付に営業日を加算したりできる。週末を除外し、祝日も切り替えできる。"
+ },
+ "age-calculator": {
+  "category": "time",
+  "name_en": "Age Calculator",
+  "name_ja": "年齢計算",
+  "desc_en": "Calculate an exact age in years, months and days from a date of birth, plus the day of the week you were born.",
+  "desc_ja": "生年月日から正確な年齢（年・月・日）を計算し、生まれた曜日も表示する。"
+ },
+ "schedule": {
+  "category": "time",
+  "name_en": "Schedule Coordinator",
+  "name_ja": "日程調整",
+  "desc_en": "Coordinate a meeting time: create an event with candidate times, share the link, and see everyone's availability in one grid. Events expire automatically.",
+  "desc_ja": "候補日時を出してリンクを共有し、全員の都合を一覧で確認できる日程調整。イベントは自動で期限切れになる。"
+ },
+ "memo": {
+  "category": "time",
+  "name_en": "Memo",
+  "name_ja": "メモ",
+  "desc_en": "A fast memo app with Markdown support, search and automatic saving. Notes never leave your device.",
+  "desc_ja": "Markdown対応、検索、自動保存を備えたメモ。ノートは端末の外に出ない。"
+ },
+ "list": {
+  "category": "time",
+  "name_en": "Checklist & ToDo",
+  "name_ja": "チェックリスト・ToDo",
+  "desc_en": "Checklists, to-dos and shopping lists with progress tracking, stored only on your device.",
+  "desc_ja": "進捗管理つきのチェックリスト、ToDo、買い物リスト。端末内にのみ保存される。"
+ },
+ "counter": {
+  "category": "time",
+  "name_en": "Counter",
+  "name_ja": "カウンター",
+  "desc_en": "Multiple named counters with history, totals and CSV export. Useful for counting anything, anywhere.",
+  "desc_ja": "名前つきの複数カウンター。履歴、集計、CSV出力に対応する。"
+ },
+ "qr-generator": {
+  "category": "qr-text",
+  "name_en": "QR Code Generator",
+  "name_ja": "QRコード生成",
+  "desc_en": "Generate QR codes for URLs, text, Wi-Fi credentials and contacts. Download as PNG or SVG. Generated locally, nothing is uploaded.",
+  "desc_ja": "URL、テキスト、Wi-Fi情報、連絡先のQRコードを生成し、PNG/SVGでダウンロードできる。生成は端末内で行われ、アップロードはしない。"
+ },
+ "qr-scanner": {
+  "category": "qr-text",
+  "name_en": "QR Code Scanner",
+  "name_ja": "QRコード読み取り",
+  "desc_en": "Scan QR codes with your camera or from an image file. Decoded content is shown as text and never auto-opened or sent anywhere.",
+  "desc_ja": "カメラや画像ファイルからQRコードを読み取る。内容はテキストとして表示するだけで、自動で開いたり送信したりしない。"
+ },
+ "text-counter": {
+  "category": "qr-text",
+  "name_en": "Character Counter",
+  "name_ja": "文字数カウント",
+  "desc_en": "Count characters, words, lines, sentences and bytes in real time, including a report-length mode used for essays and assignments.",
+  "desc_ja": "文字数、単語数、行数、文数、バイト数をリアルタイムで数える。レポート文字数計算モードつき。"
+ },
+ "text-transform": {
+  "category": "qr-text",
+  "name_en": "Text Transform Tools",
+  "name_ja": "テキスト変換",
+  "desc_en": "Transform text in your browser: replace, remove whitespace, delete duplicate lines, sort lines and convert case and width.",
+  "desc_ja": "置換、空白除去、重複行削除、行の並べ替え、大文字小文字や全角半角の変換をブラウザ内で行う。"
+ },
+ "text-compare": {
+  "category": "qr-text",
+  "name_en": "Text Compare (Diff)",
+  "name_ja": "文章比較",
+  "desc_en": "Compare two texts side by side and highlight the differences line by line and character by character.",
+  "desc_ja": "2つの文章を比較し、行単位・文字単位で差分をハイライト表示する。"
+ },
+ "translate": {
+  "category": "qr-text",
+  "name_en": "On-device Translator",
+  "name_ja": "端末内翻訳",
+  "desc_en": "Translate between major languages with on-device OPUS-MT models. Text never leaves your device; the model for a language pair downloads on first use.",
+  "desc_ja": "端末上のOPUS-MTモデルで主要言語間を翻訳する。テキストは端末外に出ず、言語ペアのモデルは初回のみダウンロードする。"
+ },
+ "calculator": {
+  "category": "finance",
+  "name_en": "Calculator",
+  "name_ja": "電卓",
+  "desc_en": "A fast everyday calculator with keyboard support and a calculation history.",
+  "desc_ja": "キーボード対応と計算履歴を備えた日常用の電卓。"
+ },
+ "scientific-calculator": {
+  "category": "finance",
+  "name_en": "Scientific Calculator",
+  "name_ja": "関数電卓",
+  "desc_en": "A scientific calculator with trigonometric, logarithmic, power and constant functions, evaluated locally with decimal precision.",
+  "desc_ja": "三角関数、対数、累乗、定数に対応した関数電卓。端末内で高精度に計算する。"
+ },
+ "percentage": {
+  "category": "finance",
+  "name_en": "Percentage Calculator",
+  "name_ja": "割合計算",
+  "desc_en": "Calculate percentages, percentage change, ratios and proportions with the formula shown for every result.",
+  "desc_ja": "割合、増減率、比率を計算する。すべての結果に計算式を表示する。"
+ },
+ "discount": {
+  "category": "finance",
+  "name_en": "Discount Calculator",
+  "name_ja": "割引計算",
+  "desc_en": "Calculate discounted prices, the discount amount and the effective percentage off, including stacked discounts.",
+  "desc_ja": "割引後の価格、割引額、実質割引率を計算する。重ね割引にも対応する。"
+ },
+ "tax-calculator": {
+  "category": "finance",
+  "name_en": "Tax Calculator",
+  "name_ja": "税率計算",
+  "desc_en": "Add or remove tax at any rate, with a breakdown of the net price, tax amount and total.",
+  "desc_ja": "任意の税率で税込・税抜を計算し、本体価格、税額、合計の内訳を表示する。"
+ },
+ "split-bill": {
+  "category": "finance",
+  "name_en": "Split Bill Calculator",
+  "name_ja": "割り勘計算",
+  "desc_en": "Split a bill fairly among any number of people, with per-person amounts rounded sensibly and any remainder shown.",
+  "desc_ja": "合計金額を人数で割り、1人あたりの金額と端数を明示して割り勘する。"
+ },
+ "unit-converter": {
+  "category": "finance",
+  "name_en": "Unit Converter",
+  "name_ja": "単位換算",
+  "desc_en": "Convert length, weight, temperature, area, volume, speed, time and data units with exact conversion factors.",
+  "desc_ja": "長さ、重さ、温度、面積、体積、速さ、時間、データ量の単位を正確な換算係数で変換する。"
+ },
+ "compound-interest": {
+  "category": "finance",
+  "name_en": "Compound Interest Calculator",
+  "name_ja": "複利計算",
+  "desc_en": "Compound interest with monthly contributions: see the balance grow year by year with a breakdown of principal and interest.",
+  "desc_ja": "毎月の積立つき複利計算。年ごとの残高推移と、元本と利息の内訳を表示する。"
+ },
+ "mortgage": {
+  "category": "finance",
+  "name_en": "Mortgage Calculator",
+  "name_ja": "住宅ローン計算",
+  "desc_en": "Mortgage payments and a full amortization schedule, with an option for extra monthly payments. Calculation only, no product recommendations.",
+  "desc_ja": "住宅ローンの毎月返済額と返済予定表を計算する。繰上返済の試算にも対応。計算のみで、商品の推奨はしない。"
+ },
+ "fire-simulator": {
+  "category": "finance",
+  "name_en": "FIRE Simulator",
+  "name_ja": "FIREシミュレーション",
+  "desc_en": "Project when your assets could reach your FIRE number (annual spending times 25) from savings and returns. A plain projection, not financial advice.",
+  "desc_ja": "貯蓄と運用利回りから、FIREナンバー（年間支出の25倍）への到達時期を試算する。単純な投影であり、金融アドバイスではない。"
+ },
+ "asset-tracker": {
+  "category": "finance",
+  "name_en": "Asset Tracker (Manual)",
+  "name_ja": "資産管理（手動）",
+  "desc_en": "Track your assets manually: accounts and holdings with amounts, totals and allocation. Stored only on your device, no market data.",
+  "desc_ja": "口座や保有資産を金額で手入力し、合計と配分を管理する。端末内にのみ保存され、市場データは使わない。"
+ },
+ "market-charts": {
+  "category": "finance",
+  "name_en": "Market Reference Charts",
+  "name_ja": "市場参考チャート",
+  "desc_en": null,
+  "desc_ja": null
+ },
+ "real-estate-stats": {
+  "category": "finance",
+  "name_en": "Real Estate Open Statistics",
+  "name_ja": "不動産公開統計",
+  "desc_en": "Planned: official Japanese real-estate transaction statistics. Not yet available because the official data API requires operator registration.",
+  "desc_ja": "提供予定：日本の不動産取引の公的統計。公的データAPIの利用登録が運営側に必要なため、まだ利用できない。"
+ }
+}

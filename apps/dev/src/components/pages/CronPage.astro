@@ -1,0 +1,203 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CronParserTool from "../CronParserTool.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("cron-parser")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://dev.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      `Enter a standard 5-field cron expression (minute hour day-of-month month day-of-week). The page expands each field into the set of values it matches and lists the next 10 run times in your local time. Lists (1,15,30), ranges (1-5), steps (*/15), month names (jan) and weekday names (mon) are supported. The preset buttons load common expressions.`,
+    ],
+    notes: [
+      `Everything runs in your browser. Both 0 and 7 mean Sunday. When both the day-of-month and day-of-week fields are restricted, standard cron semantics apply: the job runs when either matches. Nicknames such as @daily and 6-field expressions with seconds are not supported.`,
+    ],
+    faq: [
+      { q: `What does "0 9 * * 1-5" mean?`, a: `Run at 9:00 on Monday through Friday — the 1-5 in the weekday field is Mon–Fri.` },
+      { q: `Which time zone are the run times in?`, a: `Your browser's local time. Remember that a server's cron daemon interprets the same expression in the server's time zone.` },
+    ],
+  },
+  ja: {
+    howto: [
+      `標準の5フィールド形式（分 時 日 月 曜日）のCron式を入力すると、各フィールドが一致する値の集合として表に表示され、あなたのローカル時間での次の10回の実行時刻が一覧表示されます。リスト（1,15,30）、範囲（1-5）、ステップ（*/15）、月の名前（jan）、曜日の名前（mon）に対応します。プリセットボタンで代表的な式を試せます。`,
+    ],
+    notes: [
+      `処理はブラウザ内で完結します。曜日は0と7の両方が日曜を表します。日と曜日の両方を指定した場合、標準のcronの仕様どおり「どちらか一方が一致すれば実行」として計算します。@dailyのような省略記法や、秒フィールド付きの6フィールド形式には対応していません。`,
+    ],
+    faq: [
+      { q: `「0 9 * * 1-5」はどういう意味ですか？`, a: `月曜から金曜の9:00に実行、という意味です。曜日フィールドの1-5が月曜〜金曜を表します。` },
+      { q: `実行時刻はどのタイムゾーンですか？`, a: `あなたのブラウザのローカル時間です。サーバーのcronはサーバー側のタイムゾーンで解釈される点に注意してください。` },
+    ],
+  },
+  es: {
+    howto: [
+      `Introduce una expresión cron estándar de 5 campos (minuto hora día del mes mes día de la semana). La página expande cada campo al conjunto de valores con los que coincide y enumera las próximas 10 ejecuciones en tu hora local. Se admiten listas (1,15,30), rangos (1-5), pasos (*/15), nombres de mes (jan) y nombres de día de la semana (mon). Los botones de preajuste cargan expresiones comunes.`,
+    ],
+    notes: [
+      `Todo se ejecuta en tu navegador. Tanto 0 como 7 significan domingo. Cuando los campos de día del mes y día de la semana están restringidos, se aplica la semántica estándar de cron: la tarea se ejecuta cuando cualquiera de los dos coincide. No se admiten apodos como @daily ni expresiones de 6 campos con segundos.`,
+    ],
+    faq: [
+      { q: `¿Qué significa "0 9 * * 1-5"?`, a: `Ejecutar a las 9:00 de lunes a viernes: el 1-5 en el campo de día de la semana es de lunes a viernes.` },
+      { q: `¿En qué zona horaria están los horarios de ejecución?`, a: `En la hora local de tu navegador. Recuerda que el demonio cron de un servidor interpreta la misma expresión en la zona horaria del servidor.` },
+    ],
+  },
+  fr: {
+    howto: [
+      `Saisissez une expression cron standard à 5 champs (minute heure jour du mois mois jour de la semaine). La page développe chaque champ en l'ensemble des valeurs auxquelles il correspond et répertorie les 10 prochaines exécutions dans votre heure locale. Les listes (1,15,30), les intervalles (1-5), les pas (*/15), les noms de mois (jan) et les noms de jours de la semaine (mon) sont pris en charge. Les boutons de préréglage chargent des expressions courantes.`,
+    ],
+    notes: [
+      `Tout s'exécute dans votre navigateur. 0 et 7 signifient tous deux dimanche. Lorsque les champs jour du mois et jour de la semaine sont tous deux restreints, la sémantique cron standard s'applique : la tâche s'exécute lorsque l'un ou l'autre correspond. Les surnoms comme @daily et les expressions à 6 champs avec secondes ne sont pas pris en charge.`,
+    ],
+    faq: [
+      { q: `Que signifie « 0 9 * * 1-5 » ?`, a: `Exécuter à 9:00 du lundi au vendredi — le 1-5 dans le champ du jour de la semaine correspond à lun–ven.` },
+      { q: `Dans quel fuseau horaire sont les heures d'exécution ?`, a: `Dans l'heure locale de votre navigateur. N'oubliez pas que le démon cron d'un serveur interprète la même expression dans le fuseau horaire du serveur.` },
+    ],
+  },
+  de: {
+    howto: [
+      `Geben Sie einen standardmäßigen Cron-Ausdruck mit 5 Feldern ein (Minute Stunde Tag des Monats Monat Wochentag). Die Seite erweitert jedes Feld zu der Menge der Werte, mit denen es übereinstimmt, und listet die nächsten 10 Ausführungszeiten in Ihrer Ortszeit auf. Listen (1,15,30), Bereiche (1-5), Schritte (*/15), Monatsnamen (jan) und Wochentagsnamen (mon) werden unterstützt. Die Voreinstellungs-Schaltflächen laden gängige Ausdrücke.`,
+    ],
+    notes: [
+      `Alles läuft in Ihrem Browser. Sowohl 0 als auch 7 bedeuten Sonntag. Wenn sowohl das Feld Tag des Monats als auch das Feld Wochentag eingeschränkt sind, gilt die Standard-Cron-Semantik: Der Job läuft, wenn eines von beiden übereinstimmt. Spitznamen wie @daily und Ausdrücke mit 6 Feldern inklusive Sekunden werden nicht unterstützt.`,
+    ],
+    faq: [
+      { q: `Was bedeutet „0 9 * * 1-5“?`, a: `Ausführung um 9:00 Uhr von Montag bis Freitag — die 1-5 im Wochentagsfeld steht für Mo–Fr.` },
+      { q: `In welcher Zeitzone sind die Ausführungszeiten?`, a: `In der Ortszeit Ihres Browsers. Denken Sie daran, dass der Cron-Daemon eines Servers denselben Ausdruck in der Zeitzone des Servers interpretiert.` },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      `Digite uma expressão cron padrão de 5 campos (minuto hora dia do mês mês dia da semana). A página expande cada campo para o conjunto de valores aos quais ele corresponde e lista os próximos 10 horários de execução no seu horário local. Listas (1,15,30), intervalos (1-5), passos (*/15), nomes de meses (jan) e nomes de dias da semana (mon) são suportados. Os botões de predefinição carregam expressões comuns.`,
+    ],
+    notes: [
+      `Tudo é executado no seu navegador. Tanto 0 quanto 7 significam domingo. Quando os campos dia do mês e dia da semana estão ambos restritos, aplica-se a semântica padrão do cron: a tarefa é executada quando qualquer um deles corresponde. Apelidos como @daily e expressões de 6 campos com segundos não são suportados.`,
+    ],
+    faq: [
+      { q: `O que significa "0 9 * * 1-5"?`, a: `Executar às 9:00 de segunda a sexta-feira — o 1-5 no campo de dia da semana é de seg. a sex.` },
+      { q: `Em qual fuso horário estão os horários de execução?`, a: `No horário local do seu navegador. Lembre-se de que o daemon cron de um servidor interpreta a mesma expressão no fuso horário do servidor.` },
+    ],
+  },
+  ko: {
+    howto: [
+      `표준 5필드 cron 식(분 시 일 월 요일)을 입력합니다. 페이지가 각 필드를 일치하는 값의 집합으로 펼치고, 로컬 시간 기준 다음 10회 실행 시각을 나열합니다. 목록(1,15,30), 범위(1-5), 단계(*/15), 월 이름(jan), 요일 이름(mon)을 지원합니다. 프리셋 버튼으로 대표적인 식을 불러올 수 있습니다.`,
+    ],
+    notes: [
+      `모든 처리는 브라우저에서 수행됩니다. 0과 7 모두 일요일을 의미합니다. 일 필드와 요일 필드를 모두 지정한 경우 표준 cron 의미대로 어느 한쪽이 일치하면 실행되는 것으로 계산합니다. @daily 같은 별칭이나 초 필드가 있는 6필드 형식은 지원하지 않습니다.`,
+    ],
+    faq: [
+      { q: `"0 9 * * 1-5"는 무슨 뜻인가요?`, a: `월요일부터 금요일 9:00에 실행한다는 뜻입니다. 요일 필드의 1-5가 월~금을 나타냅니다.` },
+      { q: `실행 시각은 어느 시간대인가요?`, a: `브라우저의 로컬 시간입니다. 서버의 cron은 서버 측 시간대로 같은 식을 해석한다는 점에 유의하세요.` },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      `输入标准的 5 字段 cron 表达式（分 时 日 月 星期）。页面会将每个字段展开为其匹配的值集合，并以您的本地时间列出接下来 10 次运行时间。支持列表（1,15,30）、范围（1-5）、步长（*/15）、月份名称（jan）和星期名称（mon）。预设按钮可加载常见表达式。`,
+    ],
+    notes: [
+      `所有处理都在浏览器中完成。0 和 7 都表示星期日。当日字段和星期字段都受限制时，适用标准 cron 语义：只要其中一个匹配，作业就会运行。不支持 @daily 等别名，也不支持带秒的 6 字段表达式。`,
+    ],
+    faq: [
+      { q: `"0 9 * * 1-5"是什么意思？`, a: `在周一至周五的 9:00 运行——星期字段中的 1-5 表示周一至周五。` },
+      { q: `运行时间使用哪个时区？`, a: `您浏览器的本地时间。请记住，服务器的 cron 守护进程会按服务器的时区解释同一表达式。` },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      `輸入標準的 5 欄位 cron 運算式（分 時 日 月 星期）。頁面會將每個欄位展開為其相符的值集合，並以您的當地時間列出接下來 10 次執行時間。支援清單（1,15,30）、範圍（1-5）、步長（*/15）、月份名稱（jan）和星期名稱（mon）。預設按鈕可載入常見運算式。`,
+    ],
+    notes: [
+      `所有處理都在瀏覽器中完成。0 和 7 都表示星期日。當日欄位和星期欄位都受限制時，適用標準 cron 語意：只要其中一個相符，作業就會執行。不支援 @daily 等別名，也不支持帶秒的 6 欄位運算式。`,
+    ],
+    faq: [
+      { q: `「0 9 * * 1-5」是什麼意思？`, a: `在週一至週五的 9:00 執行——星期欄位中的 1-5 表示週一至週五。` },
+      { q: `執行時間使用哪個時區？`, a: `您瀏覽器的當地時間。請記住，伺服器的 cron 守護程序會按伺服器的時區解讀同一運算式。` },
+    ],
+  },
+  hi: {
+    howto: [
+      `एक मानक 5-फ़ील्ड cron एक्सप्रेशन (मिनट घंटा महीने का दिन महीना सप्ताह का दिन) दर्ज करें। पृष्ठ प्रत्येक फ़ील्ड को उन मानों के सेट में विस्तारित करता है जिनसे वह मेल खाता है और आपके स्थानीय समय में अगले 10 रन समयों को सूचीबद्ध करता है। सूचियाँ (1,15,30), श्रेणियाँ (1-5), चरण (*/15), महीने के नाम (jan) और सप्ताह के दिन के नाम (mon) समर्थित हैं। प्रीसेट बटन सामान्य एक्सप्रेशन लोड करते हैं।`,
+    ],
+    notes: [
+      `सब कुछ आपके ब्राउज़र में चलता है। 0 और 7 दोनों का अर्थ रविवार है। जब महीने का दिन और सप्ताह का दिन दोनों फ़ील्ड प्रतिबंधित होते हैं, तो मानक cron अर्थ लागू होता है: कार्य तब चलता है जब कोई भी मेल खाता है। @daily जैसे उपनाम और सेकंड वाले 6-फ़ील्ड एक्सप्रेशन समर्थित नहीं हैं।`,
+    ],
+    faq: [
+      { q: `"0 9 * * 1-5" का क्या अर्थ है?`, a: `सोमवार से शुक्रवार तक 9:00 बजे चलाएँ — सप्ताह के दिन फ़ील्ड में 1-5 का अर्थ सोम–शुक्र है।` },
+      { q: `रन समय किस समय क्षेत्र में हैं?`, a: `आपके ब्राउज़र के स्थानीय समय में। याद रखें कि सर्वर का cron डेमन उसी एक्सप्रेशन की व्याख्या सर्वर के समय क्षेत्र में करता है।` },
+    ],
+  },
+  ar: {
+    howto: [
+      `أدخل تعبير cron قياسيًا مكوّنًا من 5 حقول (دقيقة ساعة يوم الشهر شهر يوم الأسبوع). توسّع الصفحة كل حقل إلى مجموعة القيم التي يطابقها وتسرد أوقات التشغيل العشرة التالية بتوقيتك المحلي. تُدعم القوائم (1,15,30) والنطاقات (1-5) والخطوات (*/15) وأسماء الأشهر (jan) وأسماء أيام الأسبوع (mon). تقوم أزرار الإعدادات المسبقة بتحميل التعبيرات الشائعة.`,
+    ],
+    notes: [
+      `يعمل كل شيء في متصفحك. يعني كل من 0 و7 يوم الأحد. عندما يكون حقلا يوم الشهر ويوم الأسبوع مقيدين معًا، تنطبق دلالات cron القياسية: تعمل المهمة عندما يطابق أي منهما. لا تُدعم الأسماء المستعارة مثل @daily ولا التعبيرات المكوّنة من 6 حقول مع الثواني.`,
+    ],
+    faq: [
+      { q: `ماذا يعني "0 9 * * 1-5"؟`, a: `التشغيل في الساعة 9:00 من الاثنين إلى الجمعة — الرقم 1-5 في حقل يوم الأسبوع يعني الاثنين–الجمعة.` },
+      { q: `في أي منطقة زمنية تكون أوقات التشغيل؟`, a: `بتوقيت متصفحك المحلي. تذكّر أن خادم cron على الخادم يفسّر التعبير نفسه وفق المنطقة الزمنية للخادم.` },
+    ],
+  },
+  id: {
+    howto: [
+      `Masukkan ekspresi cron standar 5 kolom (menit jam hari-dalam-bulan bulan hari-dalam-minggu). Halaman akan menguraikan setiap kolom menjadi kumpulan nilai yang cocok dan mencantumkan 10 waktu jalan berikutnya dalam waktu lokal Anda. Daftar (1,15,30), rentang (1-5), langkah (*/15), nama bulan (jan), dan nama hari (mon) didukung. Tombol preset memuat ekspresi yang umum digunakan.`,
+    ],
+    notes: [
+      `Semua proses berjalan di browser Anda. Angka 0 dan 7 sama-sama berarti Minggu. Ketika kolom hari-dalam-bulan dan hari-dalam-minggu sama-sama dibatasi, semantik cron standar berlaku: tugas berjalan ketika salah satunya cocok. Nama alias seperti @daily dan ekspresi 6 kolom dengan detik tidak didukung.`,
+    ],
+    faq: [
+      { q: `Apa arti "0 9 * * 1-5"?`, a: `Jalan pukul 9:00 pada Senin hingga Jumat — angka 1-5 di kolom hari berarti Sen–Jum.` },
+      { q: `Waktu jalan ditampilkan dalam zona waktu apa?`, a: `Waktu lokal browser Anda. Ingat bahwa daemon cron di server menafsirkan ekspresi yang sama dalam zona waktu server.` },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CronParserTool client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {c.faq.map((f) => (<><h3>{f.q}</h3><p set:html={f.a} /></>))}
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

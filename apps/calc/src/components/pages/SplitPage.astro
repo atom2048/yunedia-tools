@@ -1,0 +1,294 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SplitBill from "../SplitBill.tsx";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("split-bill")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = "https://calc.yunedia.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Enter the total amount and the number of people. The base calculation is per person = total ÷ people. In exact mode the per-person amount is rounded down to whole yen and the remainder is shown explicitly: 10,000 split among 3 people is 3,333 each with a remainder of 1.",
+      "In a round-up mode (1, 10 or 100 yen units), the per-person amount is rounded up to that unit. The total collected and the overage — useful for covering the organizer's share or carrying forward — are shown.",
+    ],
+    notes: [
+      "Amounts use exact decimal arithmetic, and remainders and overages are always shown, never hidden. All calculations run in your browser; the amounts you enter are not sent anywhere.",
+    ],
+    faq: [
+      {
+        q: "What should we do with a small remainder?",
+        a: "Common choices are that the organizer covers it, one person pays it, or it carries over to the next bill. This tool always shows the remainder so the group can decide on the spot.",
+      },
+      {
+        q: "When is rounding up to 100 yen useful?",
+        a: "When the group wants to avoid coins, for example at a dinner. The overage often goes toward the organizer's share.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "合計金額と人数を入力します。基本の計算は「1人あたり = 合計 ÷ 人数」です。「端数あり」モードでは1人あたりを1円単位に切り捨て、余り（割り切れなかった分）を明示します。例：10,000円を3人では1人3,333円、余り1円です。",
+      "切り上げモード（1円・10円・100円単位）では、1人あたり = 合計 ÷ 人数をその単位へ切り上げます。集まる合計と、余分に集まる金額（幹事の負担軽減や次回への繰り越しに使える分）を表示します。",
+    ],
+    notes: [
+      "金額は10進数の正確な計算を行います。余りや余分に集まる金額を隠さず表示する設計です。すべての計算はブラウザ内で完結し、入力した金額が送信されることはありません。",
+    ],
+    faq: [
+      {
+        q: "余りの1円はどうすればいいですか？",
+        a: "幹事が負担する、代表者がまとめて払う、次回の支払いに回すなどが一般的です。このツールは余りを明示するので、その場で決められます。",
+      },
+      {
+        q: "100円単位の切り上げはどんなときに使いますか？",
+        a: "小銭のやり取りを避けたい飲み会などで便利です。余分に集まった分は幹事の負担軽減に当てることが多いです。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce el importe total y el número de personas. El cálculo básico es por persona = total ÷ personas. En el modo exacto, el importe por persona se redondea a la baja a yenes enteros y el resto se muestra explícitamente: 10.000 repartidos entre 3 personas son 3.333 cada una, con un resto de 1.",
+      "En un modo de redondeo al alza (unidades de 1, 10 o 100 yenes), el importe por persona se redondea al alza a esa unidad. Se muestran el total recaudado y el excedente, útil para cubrir la parte del organizador o para dejarlo para la próxima vez.",
+    ],
+    notes: [
+      "Los importes usan aritmética decimal exacta, y los restos y excedentes siempre se muestran, nunca se ocultan. Todos los cálculos se realizan en tu navegador; los importes que introduces no se envían a ninguna parte.",
+    ],
+    faq: [
+      {
+        q: "¿Qué hacemos con un resto pequeño?",
+        a: "Las opciones habituales son que lo cubra el organizador, que lo pague una persona o que pase a la siguiente cuenta. Esta herramienta siempre muestra el resto para que el grupo pueda decidir en el momento.",
+      },
+      {
+        q: "¿Cuándo es útil redondear al alza a 100 yenes?",
+        a: "Cuando el grupo quiere evitar las monedas, por ejemplo en una cena. El excedente suele destinarse a la parte del organizador.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez le montant total et le nombre de personnes. Le calcul de base est par personne = total ÷ personnes. En mode exact, le montant par personne est arrondi à l'unité inférieure en yens entiers et le reste s'affiche explicitement : 10 000 partagés entre 3 personnes donnent 3 333 chacun, avec un reste de 1.",
+      "Dans un mode d'arrondi supérieur (unités de 1, 10 ou 100 yens), le montant par personne est arrondi à cette unité. Le total collecté et l'excédent — utile pour couvrir la part de l'organisateur ou à reporter — s'affichent.",
+    ],
+    notes: [
+      "Les montants utilisent une arithmétique décimale exacte, et les restes et excédents sont toujours affichés, jamais masqués. Tous les calculs s'effectuent dans votre navigateur ; les montants saisis ne sont envoyés nulle part.",
+    ],
+    faq: [
+      {
+        q: "Que faire d'un petit reste ?",
+        a: "Les choix courants sont que l'organisateur le couvre, qu'une personne le paie, ou qu'il soit reporté sur la prochaine addition. Cet outil affiche toujours le reste pour que le groupe puisse décider sur place.",
+      },
+      {
+        q: "Quand l'arrondi à 100 yens est-il utile ?",
+        a: "Lorsque le groupe veut éviter les pièces, par exemple lors d'un dîner. L'excédent sert souvent à couvrir la part de l'organisateur.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie den Gesamtbetrag und die Anzahl der Personen ein. Die Grundberechnung ist pro Person = Gesamtbetrag ÷ Personen. Im exakten Modus wird der Betrag pro Person auf ganze Yen abgerundet und der Rest ausdrücklich angezeigt: 10.000 aufgeteilt auf 3 Personen ergibt 3.333 pro Person mit einem Rest von 1.",
+      "In einem Aufrundungsmodus (1-, 10- oder 100-Yen-Einheiten) wird der Betrag pro Person auf diese Einheit aufgerundet. Die eingesammelte Gesamtsumme und der Überschuss — nützlich, um den Anteil des Organisators zu decken oder ihn vorzutragen — werden angezeigt.",
+    ],
+    notes: [
+      "Beträge verwenden exakte Dezimalarithmetik, und Reste und Überschüsse werden immer angezeigt, nie versteckt. Alle Berechnungen laufen in Ihrem Browser; die eingegebenen Beträge werden nirgendwohin gesendet.",
+    ],
+    faq: [
+      {
+        q: "Was sollen wir mit einem kleinen Rest tun?",
+        a: "Übliche Möglichkeiten sind, dass der Organisator ihn übernimmt, eine Person ihn zahlt oder er auf die nächste Rechnung übertragen wird. Dieses Tool zeigt den Rest immer an, sodass die Gruppe vor Ort entscheiden kann.",
+      },
+      {
+        q: "Wann ist Aufrunden auf 100 Yen nützlich?",
+        a: "Wenn die Gruppe Münzen vermeiden möchte, zum Beispiel bei einem Essen. Der Überschuss geht oft an den Anteil des Organisators.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira o valor total e o número de pessoas. O cálculo básico é por pessoa = total ÷ pessoas. No modo exato, o valor por pessoa é arredondado para baixo para ienes inteiros e o restante é mostrado explicitamente: 10.000 divididos entre 3 pessoas são 3.333 para cada uma, com restante de 1.",
+      "Em um modo de arredondamento para cima (unidades de 1, 10 ou 100 ienes), o valor por pessoa é arredondado para cima para essa unidade. O total arrecadado e o excedente — útil para cobrir a parte do organizador ou para levar para a próxima — são exibidos.",
+    ],
+    notes: [
+      "Os valores usam aritmética decimal exata, e restos e excedentes são sempre exibidos, nunca ocultados. Todos os cálculos são feitos no seu navegador; os valores inseridos não são enviados para lugar nenhum.",
+    ],
+    faq: [
+      {
+        q: "O que fazemos com um pequeno restante?",
+        a: "As escolhas comuns são o organizador cobrir, uma pessoa pagar, ou ele passar para a próxima conta. Esta ferramenta sempre mostra o restante para que o grupo possa decidir na hora.",
+      },
+      {
+        q: "Quando arredondar para cima para 100 ienes é útil?",
+        a: "Quando o grupo quer evitar moedas, por exemplo em um jantar. O excedente costuma ir para a parte do organizador.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "합계 금액과 인원수를 입력하세요. 기본 계산은 '1인당 = 합계 ÷ 인원수'입니다. '정확히 나누기' 모드에서는 1인당을 1엔 단위로 내림하고 나머지 (나누어떨어지지 않은 분)를 명시합니다. 예: 10,000엔을 3명이면 1인 3,333엔, 나머지 1엔입니다.",
+      "올림 모드 (1엔·10엔·100엔 단위)에서는 1인당 = 합계 ÷ 인원수를 그 단위로 올림합니다. 모이는 합계와 여분으로 모이는 금액 (주최자 부담을 덜거나 다음으로 이월할 수 있는 분)을 표시합니다.",
+    ],
+    notes: [
+      "금액은 10진수의 정확한 계산을 합니다. 나머지와 여분 금액을 숨기지 않고 표시하는 설계입니다. 모든 계산은 브라우저에서 이루어지며 입력한 금액이 전송되지 않습니다.",
+    ],
+    faq: [
+      {
+        q: "남은 1엔은 어떻게 하면 좋나요?",
+        a: "주최자가 부담하거나, 대표자가 한꺼번에 내거나, 다음 결제로 넘기는 것이 일반적입니다. 이 도구는 나머지를 명시하므로 그 자리에서 정할 수 있습니다.",
+      },
+      {
+        q: "100엔 단위 올림은 언제 쓰나요?",
+        a: "동전 주고받기를 피하고 싶은 회식 등에서 편리합니다. 여분으로 모인 분은 주최자의 부담을 덜는 데 쓰는 경우가 많습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入总金额和人数。基本计算是“每人 = 总额 ÷ 人数”。在精确模式下，每人金额向下取整到整数日元，余数会明确显示：10,000 日元 3 人分摊，每人 3,333 日元，余 1 日元。",
+      "在向上取整模式 (1、10 或 100 日元单位) 下，每人金额向上取整到该单位。会显示收齐的总额和多收的金额 (可用于减轻组织者的负担或结转到下次)。",
+    ],
+    notes: [
+      "金额使用精确的十进制计算，余数和多收金额始终显示，绝不隐藏。所有计算都在浏览器中完成；您输入的金额不会发送到任何地方。",
+    ],
+    faq: [
+      {
+        q: "小的余数该怎么处理？",
+        a: "常见做法是组织者承担、某个人支付，或结转到下一次账单。本工具始终显示余数，方便大家当场决定。",
+      },
+      {
+        q: "什么时候适合向上取整到 100 日元？",
+        a: "当大家想避免硬币时，例如聚餐。多收的部分通常用于组织者的份额。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入總金額和人數。基本計算是「每人 = 總額 ÷ 人數」。在精確模式下，每人金額向下取整到整數日圓，餘數會明確顯示：10,000 日圓 3 人分攤，每人 3,333 日圓，餘 1 日圓。",
+      "在向上取整模式 (1、10 或 100 日圓單位) 下，每人金額向上取整到該單位。會顯示收齊的總額和多收的金額 (可用於減輕組織者的負擔或結轉到下次)。",
+    ],
+    notes: [
+      "金額使用精確的十進制計算，餘數和多收金額始終顯示，絕不隱藏。所有計算都在瀏覽器中完成；您輸入的金額不會傳送到任何地方。",
+    ],
+    faq: [
+      {
+        q: "小的餘數該怎麼處理？",
+        a: "常見做法是組織者承擔、某個人支付，或結轉到下一次帳單。本工具始終顯示餘數，方便大家當場決定。",
+      },
+      {
+        q: "什麼時候適合向上取整到 100 日圓？",
+        a: "當大家想避免硬幣時，例如聚餐。多收的部分通常用於組織者的份額。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "कुल राशि और लोगों की संख्या दर्ज करें। मूल गणना है प्रति व्यक्ति = कुल ÷ लोग। सटीक मोड में प्रति-व्यक्ति राशि को पूर्ण येन में नीचे राउंड किया जाता है और शेष स्पष्ट रूप से दिखाया जाता है: 10,000 को 3 लोगों में बाँटने पर प्रत्येक को 3,333 मिलते हैं और शेष 1 बचता है।",
+      "राउंड-अप मोड (1, 10 या 100 येन इकाइयों) में, प्रति-व्यक्ति राशि को उस इकाई तक ऊपर राउंड किया जाता है। एकत्रित कुल और अतिरिक्त राशि — आयोजक के हिस्से को कवर करने या आगे ले जाने के लिए उपयोगी — दिखाई जाती है।",
+    ],
+    notes: [
+      "राशियों में सटीक दशमलव अंकगणित का उपयोग होता है, और शेष व अतिरिक्त राशियाँ हमेशा दिखाई जाती हैं, कभी छिपाई नहीं जातीं। सभी गणनाएँ आपके ब्राउज़र में होती हैं; आपके द्वारा दर्ज की गई राशियाँ कहीं नहीं भेजी जातीं।",
+    ],
+    faq: [
+      {
+        q: "छोटे शेष का क्या करें?",
+        a: "सामान्य विकल्प हैं कि आयोजक उसे वहन करे, कोई एक व्यक्ति उसे चुकाए, या वह अगले बिल में चला जाए। यह टूल हमेशा शेष दिखाता है ताकि समूह मौके पर ही तय कर सके।",
+      },
+      {
+        q: "100 येन तक राउंड अप करना कब उपयोगी होता है?",
+        a: "जब समूह सिक्कों से बचना चाहता है, उदाहरण के लिए किसी भोजन पर। अतिरिक्त राशि अक्सर आयोजक के हिस्से में जाती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل المبلغ الإجمالي وعدد الأشخاص. الحساب الأساسي هو للشخص = الإجمالي ÷ الأشخاص. في الوضع الدقيق يُقرّب مبلغ الشخص إلى ينات كاملة للأسفل ويظهر الباقي صراحة: 10,000 مقسمة على 3 أشخاص تعطي 3,333 لكل شخص مع باقٍ قدره 1.",
+      "في وضع التقريب للأعلى (وحدات 1 أو 10 أو 100 ين)، يُقرّب مبلغ الشخص إلى تلك الوحدة. يظهر الإجمالي المجموع والفائض — المفيد لتغطية حصة المنظم أو ترحيله إلى المرة القادمة.",
+    ],
+    notes: [
+      "تستخدم المبالغ حسابات عشرية دقيقة، وتُعرض البواقي والفوائض دائمًا ولا تُخفى أبدًا. تتم جميع الحسابات في متصفحك؛ والمبالغ التي تدخلها لا تُرسل إلى أي مكان.",
+    ],
+    faq: [
+      {
+        q: "ماذا نفعل بباقٍ صغير؟",
+        a: "الخيارات الشائعة هي أن يتحمله المنظم، أو أن يدفعه شخص واحد، أو أن يُرحّل إلى الفاتورة التالية. تُظهر هذه الأداة الباقي دائمًا ليتمكن الجميع من القرار فورًا.",
+      },
+      {
+        q: "متى يكون التقريب للأعلى إلى 100 ين مفيدًا؟",
+        a: "عندما تريد المجموعة تجنب العملات المعدنية، كما في عشاء مثلًا. وغالبًا ما يذهب الفائض إلى حصة المنظم.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan jumlah total dan jumlah orang. Perhitungan dasarnya adalah per orang = total ÷ orang. Dalam mode eksak, jumlah per orang dibulatkan ke bawah ke yen bulat dan sisanya ditampilkan secara eksplisit: 10.000 dibagi 3 orang adalah 3.333 per orang dengan sisa 1.",
+      "Dalam mode pembulatan ke atas (satuan 1, 10, atau 100 yen), jumlah per orang dibulatkan ke atas ke satuan tersebut. Total yang terkumpul dan kelebihannya — berguna untuk menutupi bagian penyelenggara atau dibawa ke berikutnya — ditampilkan.",
+    ],
+    notes: [
+      "Jumlah menggunakan aritmetika desimal yang tepat, dan sisa serta kelebihan selalu ditampilkan, tidak pernah disembunyikan. Semua perhitungan berjalan di browser Anda; jumlah yang Anda masukkan tidak dikirim ke mana pun.",
+    ],
+    faq: [
+      {
+        q: "Apa yang harus dilakukan dengan sisa kecil?",
+        a: "Pilihan umum adalah penyelenggara menanggungnya, satu orang membayarnya, atau sisa tersebut dibawa ke tagihan berikutnya. Alat ini selalu menampilkan sisa agar kelompok dapat memutuskan di tempat.",
+      },
+      {
+        q: "Kapan pembulatan ke atas ke 100 yen berguna?",
+        a: "Saat kelompok ingin menghindari koin, misalnya saat makan malam. Kelebihannya sering digunakan untuk bagian penyelenggara.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SplitBill client:load locale={locale} />
+
+    <Fragment slot="howto">
+      {c.howto.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+
+    <Fragment slot="faq">
+      {
+        c.faq.map((item) => (
+          <>
+            <h3>{item.q}</h3>
+            <p set:html={item.a} />
+          </>
+        ))
+      }
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

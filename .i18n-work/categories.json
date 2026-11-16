@@ -1,0 +1,122 @@
+{
+ "time": {
+  "es": "Tiempo y productividad",
+  "fr": "Temps et productivité",
+  "de": "Zeit & Produktivität",
+  "pt-BR": "Tempo e produtividade",
+  "ko": "시간 및 생산성",
+  "zh-Hans": "时间与效率",
+  "zh-Hant": "時間與效率",
+  "hi": "समय और उत्पादकता",
+  "ar": "الوقت والإنتاجية",
+  "id": "Waktu & Produktivitas"
+ },
+ "qr-text": {
+  "es": "QR y texto",
+  "fr": "QR et texte",
+  "de": "QR & Text",
+  "pt-BR": "QR e texto",
+  "ko": "QR 및 텍스트",
+  "zh-Hans": "二维码与文本",
+  "zh-Hant": "QR 碼與文字",
+  "hi": "QR और टेक्स्ट",
+  "ar": "QR والنص",
+  "id": "QR & Teks"
+ },
+ "pdf-image": {
+  "es": "PDF e imagen",
+  "fr": "PDF et image",
+  "de": "PDF & Bild",
+  "pt-BR": "PDF e imagem",
+  "ko": "PDF 및 이미지",
+  "zh-Hans": "PDF 与图片",
+  "zh-Hant": "PDF 與圖片",
+  "hi": "PDF और छवि",
+  "ar": "PDF والصورة",
+  "id": "PDF & Gambar"
+ },
+ "dev": {
+  "es": "Herramientas para desarrolladores",
+  "fr": "Outils de développement",
+  "de": "Entwickler-Tools",
+  "pt-BR": "Ferramentas para desenvolvedores",
+  "ko": "개발자 도구",
+  "zh-Hans": "开发者工具",
+  "zh-Hant": "開發者工具",
+  "hi": "डेवलपर टूल",
+  "ar": "أدوات المطورين",
+  "id": "Alat Pengembang"
+ },
+ "ai": {
+  "es": "Herramientas de IA",
+  "fr": "Outils d'IA",
+  "de": "KI-Tools",
+  "pt-BR": "Ferramentas de IA",
+  "ko": "AI 도구",
+  "zh-Hans": "AI 工具",
+  "zh-Hant": "AI 工具",
+  "hi": "AI टूल",
+  "ar": "أدوات الذكاء الاصطناعي",
+  "id": "Alat AI"
+ },
+ "audio-sensors": {
+  "es": "Audio y sensores",
+  "fr": "Audio et capteurs",
+  "de": "Audio & Sensoren",
+  "pt-BR": "Áudio e sensores",
+  "ko": "오디오 및 센서",
+  "zh-Hans": "音频与传感器",
+  "zh-Hant": "音訊與感測器",
+  "hi": "ऑडियो और सेंसर",
+  "ar": "الصوت والمستشعرات",
+  "id": "Audio & Sensor"
+ },
+ "study": {
+  "es": "Estudio y ciencia",
+  "fr": "Études et sciences",
+  "de": "Lernen & Wissenschaft",
+  "pt-BR": "Estudo e ciência",
+  "ko": "학습 및 과학",
+  "zh-Hans": "学习与科学",
+  "zh-Hant": "學習與科學",
+  "hi": "अध्ययन और विज्ञान",
+  "ar": "الدراسة والعلوم",
+  "id": "Belajar & Sains"
+ },
+ "finance": {
+  "es": "Finanzas y calculadoras",
+  "fr": "Finance et calculateurs",
+  "de": "Finanzen & Rechner",
+  "pt-BR": "Finanças e calculadoras",
+  "ko": "금융 및 계산기",
+  "zh-Hans": "金融与计算器",
+  "zh-Hant": "金融與計算器",
+  "hi": "वित्त और कैलकुलेटर",
+  "ar": "المالية والحاسبات",
+  "id": "Keuangan & Kalkulator"
+ },
+ "fun": {
+  "es": "Azar y entretenimiento",
+  "fr": "Hasard et divertissement",
+  "de": "Zufall & Unterhaltung",
+  "pt-BR": "Aleatório e entretenimento",
+  "ko": "랜덤 및 엔터테인먼트",
+  "zh-Hans": "随机与娱乐",
+  "zh-Hant": "隨機與娛樂",
+  "hi": "रैंडम और मनोरंजन",
+  "ar": "العشوائية والترفيه",
+  "id": "Acak & Hiburan"
+ },
+ "sharing": {
+  "es": "Compartir e información",
+  "fr": "Partage et informations",
+  "de": "Teilen & Informationen",
+  "pt-BR": "Compartilhamento e informações",
+  "ko": "공유 및 정보",
+  "zh-Hans": "共享与信息",
+  "zh-Hant": "共享與資訊",
+  "hi": "साझाकरण और जानकारी",
+  "ar": "المشاركة والمعلومات",
+  "id": "Berbagi & Informasi"
+ }
+}
