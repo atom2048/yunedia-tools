@@ -20,6 +20,15 @@ const GUARD_CAPS = { schedule: 2000, room: 5000 };
 // deny creation to everyone. IPs are never stored or logged raw: the
 // Guard keys its counters by a truncated salted SHA-256 of the IP.
 const GUARD_IP_CAPS = { schedule: 50, room: 50 };
+// Q3 audit: this salt is a hard-coded, non-secret constant, so the
+// bucket key is pseudonymisation, not anonymisation — anyone with
+// this source can brute-force the IPv4 space (2^32 hashes) and map a
+// stored bucket back to an IP. The worker prefers the GUARD_IP_SALT
+// secret binding when one is configured (see guardCheck/ipBucketKey):
+// setting a real secret makes the buckets non-reversible and rotating
+// it simply resets the daily buckets. Until then, treat stored Guard
+// keys as IP-equivalent for retention purposes (they are purged
+// daily — see the Guard class).
 const IP_HASH_SALT = "yunedia-tools-live:guard:v1";
 // Per-connection signaling rate limit (M1). Legitimate WebRTC setup is a
 // handful of SDP/ICE messages; 120/min is far above real traffic.
@@ -46,13 +55,21 @@ function corsHeaders(request) {
 function json(request, data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders(request), ...extraHeaders },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+      ...corsHeaders(request),
+      ...extraHeaders,
+    },
   });
 }
 
 async function readJsonBody(request) {
   const text = await request.text();
-  if (text.length > MAX_BODY) throw new Error("body too large");
+  // Q3: measure the cap in UTF-8 bytes, not UTF-16 code units (the
+  // same class of bug as M3): a 65,536-unit body of 3-byte characters
+  // is ~192 KB on the wire and used to pass this check.
+  if (utf8Encoder.encode(text).length > MAX_BODY) throw new Error("body too large");
   return JSON.parse(text);
 }
 
@@ -76,16 +93,23 @@ function randomRoomCode() {
 }
 
 // Privacy-preserving bucket key for the per-IP Guard caps: truncated
-// SHA-256 of salt + CF-Connecting-IP. The raw IP is used only to compute
-// this hash inside the worker and is never passed on, stored or logged.
-// A missing IP falls into one shared "unknown" bucket (fail safe: the
-// per-IP cap still applies to that bucket, it does not fail open).
-async function ipBucketKey(request) {
+// SHA-256 of salt + CF-Connecting-IP. The client IP comes from
+// CF-Connecting-IP only — the header Cloudflare's edge sets (and
+// overwrites) on every request; X-Forwarded-For is never trusted
+// because a direct client could spoof it. The raw IP is used only to
+// compute this hash inside the worker and is never passed on, stored
+// or logged. A missing IP falls into one shared "unknown" bucket
+// (fail safe: the per-IP cap still applies to that bucket, it does
+// not fail open). The salt is the GUARD_IP_SALT secret binding when
+// configured, else the non-secret default constant (see the note at
+// IP_HASH_SALT for what that means for reversibility).
+async function ipBucketKey(request, env) {
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) return "unknown";
+  const salt = (env && env.GUARD_IP_SALT) || IP_HASH_SALT;
   const digest = await crypto.subtle.digest(
     "SHA-256",
-    utf8Encoder.encode(`${IP_HASH_SALT}:${ip}`),
+    utf8Encoder.encode(`${salt}:${ip}`),
   );
   return [...new Uint8Array(digest)]
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -97,13 +121,40 @@ async function ipBucketKey(request) {
 // Two counters per kind per UTC day: a global outer bound and a per-IP
 // bucket (keyed by the salted hash from ipBucketKey, never a raw IP).
 // The response reports which limit was hit ("global" or "ip").
+// Retention (Q3): day keys are only ever read for the current day, so
+// the first check of a new UTC day purges every older count: key —
+// before this, the single global Guard object accumulated one key per
+// distinct IP bucket per day, forever. The purge is best-effort: a
+// failure never blocks or fails the cap check itself.
 export class Guard {
   constructor(state) {
     this.state = state;
   }
+  async purgeStaleDays(day) {
+    try {
+      const marker = await this.state.storage.get("meta:lastPurgeDay");
+      if (marker === day) return;
+      // Paginate with startAfter (the DO storage list contract); the
+      // marker key sorts under "meta:", outside the "count:" prefix.
+      let startAfter;
+      do {
+        const page = await this.state.storage.list({ prefix: "count:", startAfter, limit: 1000 });
+        const keys = [...page.keys()];
+        const stale = keys.filter((key) => key.split(":")[1] !== day);
+        for (let i = 0; i < stale.length; i += 128) {
+          await this.state.storage.delete(stale.slice(i, i + 128));
+        }
+        startAfter = page.size === 1000 ? keys[keys.length - 1] : undefined;
+      } while (startAfter !== undefined);
+      await this.state.storage.put("meta:lastPurgeDay", day);
+    } catch {
+      // Retention hygiene only — never fail a cap check over it.
+    }
+  }
   async fetch(request) {
     const { kind, ip } = await request.json();
     const day = new Date().toISOString().slice(0, 10);
+    await this.purgeStaleDays(day);
     const globalKey = `count:${day}:${kind}`;
     const ipKey = `count:${day}:${kind}:ip:${ip || "unknown"}`;
     const [globalCount, ipCount] = await Promise.all([
@@ -129,7 +180,7 @@ async function guardCheck(env, kind, request) {
   const stub = env.GUARD.get(env.GUARD.idFromName("global"));
   const res = await stub.fetch("https://do/check", {
     method: "POST",
-    body: JSON.stringify({ kind, ip: await ipBucketKey(request) }),
+    body: JSON.stringify({ kind, ip: await ipBucketKey(request, env) }),
   });
   return res.json();
 }

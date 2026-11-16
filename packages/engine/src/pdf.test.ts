@@ -1,6 +1,7 @@
+import { deflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import { beforeAll, describe, expect, it } from "vitest";
-import { parsePageRanges, registerPdfSteps } from "./pdf.js";
+import { isWinAnsiText, parsePageRanges, registerPdfSteps } from "./pdf.js";
 import { getStep } from "./registry.js";
 import { WorkflowRunner } from "./runner.js";
 import type { Artifact, StepDef } from "./types.js";
@@ -37,6 +38,22 @@ async function pageCount(artifact: Artifact): Promise<number> {
   return doc.getPageCount();
 }
 
+/** Extract one page's text (1-based) with pdfjs-dist's Node build. */
+async function pageText(artifact: Artifact, pageNumber: number): Promise<string> {
+  if (artifact.kind !== "pdf") throw new Error("expected a pdf artifact");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({
+    data: new Uint8Array(await artifact.blob.arrayBuffer()),
+  }).promise;
+  try {
+    const page = await doc.getPage(pageNumber);
+    const content = await page.getTextContent();
+    return content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
+  } finally {
+    await doc.destroy();
+  }
+}
+
 /** The standard 1x1 transparent PNG, as bytes. */
 const PNG_1X1 = new Uint8Array(
   Buffer.from(
@@ -45,12 +62,68 @@ const PNG_1X1 = new Uint8Array(
   ),
 );
 
+/* Minimal PNG encoder (RGBA, no filtering) so tests can mint valid
+ * PNGs of distinct sizes — page size then proves page order. */
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function pngCrc(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1) {
+    crc = (CRC_TABLE[(crc ^ (bytes[i] as number)) & 0xff] as number) ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type: string, data: Uint8Array): Uint8Array {
+  const out = new Uint8Array(12 + data.length);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, data.length);
+  const typeAndData = new Uint8Array(4 + data.length);
+  typeAndData.set(new TextEncoder().encode(type), 0);
+  typeAndData.set(data, 4);
+  out.set(typeAndData, 4);
+  view.setUint32(8 + data.length, pngCrc(typeAndData));
+  return out;
+}
+
+function makePng(width: number, height: number): Uint8Array {
+  const ihdr = new Uint8Array(13);
+  const ihdrView = new DataView(ihdr.buffer);
+  ihdrView.setUint32(0, width);
+  ihdrView.setUint32(4, height);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // color type: RGBA
+  const raw = new Uint8Array(height * (1 + width * 4)); // filter byte + RGBA per row
+  const idat = deflateSync(raw);
+  const parts = [
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("IDAT", new Uint8Array(idat)),
+    pngChunk("IEND", new Uint8Array(0)),
+  ];
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+}
+
 beforeAll(() => {
   registerPdfSteps();
 });
 
 describe("registration", () => {
-  it("registers the five pdf steps with the declared shapes", () => {
+  it("registers the nine pdf steps with the declared shapes", () => {
     expect(step("pdf.fromImages")).toMatchObject({
       input: ["image", "images"],
       output: "pdf",
@@ -61,6 +134,10 @@ describe("registration", () => {
     expect(step("pdf.merge")).toMatchObject({ input: "pdf", output: "pdf" });
     expect(step("pdf.extractPages")).toMatchObject({ input: "pdf", output: "pdf" });
     expect(step("pdf.toImages")).toMatchObject({ input: "pdf", output: "images" });
+    expect(step("pdf.rotate")).toMatchObject({ input: "pdf", output: "pdf" });
+    expect(step("pdf.pageNumbers")).toMatchObject({ input: "pdf", output: "pdf" });
+    expect(step("pdf.watermark")).toMatchObject({ input: "pdf", output: "pdf" });
+    expect(step("pdf.compress")).toMatchObject({ input: "pdf", output: "pdf" });
   });
 });
 
@@ -203,6 +280,32 @@ describe("pdf.fromImages", () => {
       step("pdf.fromImages").run({ kind: "images", items: [] }, {}, ctx),
     ).rejects.toThrow(/no images/);
   });
+
+  it("keeps every input image, in order (page count and per-page sizes)", async () => {
+    const sizes: readonly (readonly [number, number])[] = [
+      [2, 3],
+      [5, 4],
+      [1, 1],
+      [7, 2],
+    ];
+    const images: Artifact = {
+      kind: "images",
+      items: sizes.map(
+        ([w, h]) =>
+          new Blob([makePng(w, h) as unknown as BlobPart], { type: "image/png" }),
+      ),
+    };
+    const out = await step("pdf.fromImages").run(images, {}, ctx);
+    expect(await pageCount(out)).toBe(sizes.length);
+    expect(out.meta).toMatchObject({ pages: sizes.length });
+    if (out.kind !== "pdf") throw new Error("expected pdf");
+    const doc = await PDFDocument.load(new Uint8Array(await out.blob.arrayBuffer()));
+    sizes.forEach(([w, h], i) => {
+      const size = doc.getPage(i).getSize();
+      expect(size.width).toBeCloseTo(w, 5);
+      expect(size.height).toBeCloseTo(h, 5);
+    });
+  });
 });
 
 describe("pdf.toImages", () => {
@@ -210,6 +313,160 @@ describe("pdf.toImages", () => {
     const input = await makePdf(1);
     await expect(step("pdf.toImages").run(input, {}, ctx)).rejects.toThrow(
       /DOM environment/,
+    );
+  });
+});
+
+describe("isWinAnsiText", () => {
+  it("accepts ASCII, Latin-1 and the CP1252 extra repertoire", () => {
+    expect(isWinAnsiText("DRAFT 2026")).toBe(true);
+    expect(isWinAnsiText("café — €100")).toBe(true);
+    expect(isWinAnsiText("")).toBe(true);
+  });
+
+  it("rejects characters the standard fonts cannot draw", () => {
+    expect(isWinAnsiText("透かし")).toBe(false);
+    expect(isWinAnsiText("ページ")).toBe(false);
+    expect(isWinAnsiText("DRAFT 🎉")).toBe(false);
+  });
+});
+
+describe("pdf.pageNumbers", () => {
+  it("stamps “n / N” on every page, keeping the page count", async () => {
+    const input = await makePdf(3);
+    const out = await step("pdf.pageNumbers").run(input, {}, ctx);
+    expect(await pageCount(out)).toBe(3);
+    expect(out.meta).toMatchObject({ pages: 3, numbered: 3 });
+    expect(await pageText(out, 1)).toContain("1 / 3");
+    expect(await pageText(out, 2)).toContain("2 / 3");
+    expect(await pageText(out, 3)).toContain("3 / 3");
+  });
+
+  it("skipFirst leaves the cover bare and starts counting there", async () => {
+    const input = await makePdf(3);
+    const out = await step("pdf.pageNumbers").run(input, { skipFirst: true }, ctx);
+    expect(out.meta).toMatchObject({ numbered: 2 });
+    expect(await pageText(out, 1)).not.toContain("/");
+    expect(await pageText(out, 2)).toContain("1 / 3");
+  });
+
+  it("uses the configured page word in the Page formats", async () => {
+    const input = await makePdf(2);
+    const out = await step("pdf.pageNumbers").run(
+      input,
+      { format: "Page n of N", pageWord: "Seite" },
+      ctx,
+    );
+    expect(await pageText(out, 2)).toContain("Seite 2 of 2");
+    expect(out.meta).not.toMatchObject({ pageWordFallback: true });
+  });
+
+  it("falls back to numbers-only when the page word is not WinAnsi", async () => {
+    const input = await makePdf(2);
+    const out = await step("pdf.pageNumbers").run(
+      input,
+      { format: "Page n of N", pageWord: "ページ" },
+      ctx,
+    );
+    expect(out.meta).toMatchObject({ pageWordFallback: true });
+    expect(await pageText(out, 2)).toContain("2 / 2");
+    expect(await pageText(out, 2)).not.toContain("ページ");
+  });
+
+  it("rejects an unknown position and a non-pdf input", async () => {
+    const input = await makePdf(1);
+    await expect(
+      step("pdf.pageNumbers").run(input, { position: "middle" }, ctx),
+    ).rejects.toThrow(/unsupported position/);
+    await expect(
+      step("pdf.pageNumbers").run({ kind: "text", text: "x" }, {}, ctx),
+    ).rejects.toThrow(/requires a pdf artifact/);
+  });
+});
+
+describe("pdf.watermark", () => {
+  it("stamps the text on every page", async () => {
+    const input = await makePdf(2);
+    const out = await step("pdf.watermark").run(input, { text: "DRAFT" }, ctx);
+    expect(await pageCount(out)).toBe(2);
+    expect(out.meta).toMatchObject({ pages: 2, watermarked: true });
+    expect(await pageText(out, 1)).toContain("DRAFT");
+    expect(await pageText(out, 2)).toContain("DRAFT");
+  });
+
+  it("rejects non-WinAnsi text up front with a clear error", async () => {
+    const input = await makePdf(1);
+    await expect(step("pdf.watermark").run(input, { text: "透かし" }, ctx)).rejects.toThrow(
+      /cannot draw/,
+    );
+  });
+
+  it("rejects an empty text", async () => {
+    const input = await makePdf(1);
+    await expect(step("pdf.watermark").run(input, { text: "  " }, ctx)).rejects.toThrow(
+      /non-empty/,
+    );
+  });
+});
+
+describe("pdf.rotate", () => {
+  async function rotations(artifact: Artifact): Promise<number[]> {
+    if (artifact.kind !== "pdf") throw new Error("expected a pdf artifact");
+    const doc = await PDFDocument.load(new Uint8Array(await artifact.blob.arrayBuffer()));
+    return doc.getPages().map((page) => page.getRotation().angle);
+  }
+
+  it("rotates every page by 90 degrees by default", async () => {
+    const input = await makePdf(2);
+    const out = await step("pdf.rotate").run(input, {}, ctx);
+    expect(await rotations(out)).toEqual([90, 90]);
+    expect(out.meta).toMatchObject({ pages: 2, rotated: 2, angle: 90 });
+  });
+
+  it("rotates only the pages named by the spec", async () => {
+    const input = await makePdf(3);
+    const out = await step("pdf.rotate").run(input, { angle: 180, pages: "2" }, ctx);
+    expect(await rotations(out)).toEqual([0, 180, 0]);
+    expect(out.meta).toMatchObject({ rotated: 1 });
+  });
+
+  it("adds to a page's existing rotation", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([200, 200]);
+    const { degrees } = await import("pdf-lib");
+    page.setRotation(degrees(90));
+    const bytes = await doc.save();
+    const input = pdfArtifact(
+      new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }),
+    );
+    const out = await step("pdf.rotate").run(input, { angle: 90 }, ctx);
+    expect(await rotations(out)).toEqual([180]);
+  });
+
+  it("rejects an unsupported angle and an out-of-bounds spec", async () => {
+    const input = await makePdf(1);
+    await expect(step("pdf.rotate").run(input, { angle: 45 }, ctx)).rejects.toThrow(
+      /must be 90, 180 or 270/,
+    );
+    await expect(step("pdf.rotate").run(input, { pages: "9" }, ctx)).rejects.toThrow(
+      /out of bounds/,
+    );
+  });
+});
+
+describe("pdf.compress", () => {
+  it("rejects gracefully without a DOM (pages render to canvas)", async () => {
+    const input = await makePdf(1);
+    await expect(step("pdf.compress").run(input, {}, ctx)).rejects.toThrow(
+      /DOM environment/,
+    );
+  });
+
+  it("validates scale and quality before touching the DOM", async () => {
+    const input = await makePdf(1);
+    await expect(step("pdf.compress").run(input, { scale: 0 }, ctx)).rejects.toThrow(/scale/);
+    await expect(step("pdf.compress").run(input, { quality: 2 }, ctx)).rejects.toThrow(
+      /quality/,
     );
   });
 });

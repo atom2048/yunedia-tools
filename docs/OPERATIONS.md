@@ -1,11 +1,11 @@
 # Yunedia Tools — Operations Runbook
 
-Last updated: 2026-11-16. Owner: the site operator (Mottie). This document is
+Last updated: 2026-11-17. Owner: the site operator (Mottie). This document is
 the day-to-day reference for running, checking and rolling back the platform.
 
 ## Architecture in one paragraph
 
-Sixteen Astro apps in a pnpm monorepo are deployed as Cloudflare Workers with
+Seventeen Astro apps in a pnpm monorepo are deployed as Cloudflare Workers with
 Static Assets (Direct Upload API, see `infra/deploy.py`). Multi-subdomain apps
 (portal/time/notes/qr-text/dev/media/visual/fun/sensors/share) route hosts in
 a generated worker module. One hand-written worker, `yunedia-tools-live`
@@ -22,12 +22,15 @@ and SEO data; `docs/IMPLEMENTATION_STATUS.md` is generated from it by
   fetches every published sitemap, checks every English URL plus locale
   samples for HTTP 200, title, canonical and hreflang, runs typecheck, unit
   tests and a dependency audit, and opens/updates a `production-audit` issue
-  on failure. Note: the workflow activates once this repository is pushed to
-  GitHub.
+  on failure. Note (2026-11-17): the repository is on GitHub and the
+  workflows are registered, but the corrected workflow files still await
+  the operator's replacement via the GitHub web UI — no green run exists
+  yet, so until then this audit is run locally
+  (`scripts/improvement-check.mjs`).
 - Manual audit at any time: `python3 scripts/audit-production.py`
   (writes `/tmp/prod-audit.json`).
 - Search Console (domain property `yunedia.com`) and Bing Webmaster Tools
-  hold the 16 submitted sitemaps. "Discovered pages" in those consoles is
+  hold the 18 submitted sitemaps (as of 2026-11-17). "Discovered pages" in those consoles is
   NOT the indexed count; indexing data appears only after Google/Bing
   process the properties (days).
 
@@ -91,8 +94,18 @@ full-screen, recording, location/camera) never render a slot.
   grow unboundedly; DO storage auto-expires via alarms.
 - No paid external APIs are used. Model files load from public CDNs
   (Hugging Face / jsDelivr / IMG.LY) at visitor cost, not operator cost.
-- Current operating cost: ¥0/month (domain registration for yunedia.com
-  aside, which predates this project).
+- Current operating cost: **¥0/month — verified with evidence on
+  2026-11-17** (Phase S; per-resource table, measured usage, and the
+  remaining gaps in `docs/operations-cost.md`). The mechanism is
+  structural: the account holds no Workers Paid subscription, so
+  exceeding a free allowance produces request errors rather than
+  charges, and Tools holds no D1 database, R2 bucket, or KV
+  namespace. The binding constraint is the account-wide 100,000
+  Worker requests/day free allowance — every app worker deploys with
+  `run_worker_first: true`, so asset requests count toward it (peak
+  measured day: 59,616 on 2026-11-16, driven by our own full-site
+  audits). Domain registration for yunedia.com aside, which predates
+  this project.
 
 ## User preferences (language / theme)
 
@@ -133,17 +146,20 @@ project (Chromium / Firefox / WebKit / mobile) the suite is:
   subdomains, the settings cookie's scope, asset loading per app.
 - `state.spec.ts` (4 tests): working-state persistence (stopwatch,
   JSON input, paint canvas, memo) across reloads and language switches.
-- `tools-smoke.spec.ts` (120 tests, data-driven): one test per DEPLOYED
+- `tools-smoke.spec.ts` (140 tests, data-driven): one test per DEPLOYED
   tool from `apps/portal/public/search-index.json` — canonical URL
   answers 200, H1 renders, zero uncaught page errors. The 4 BLOCKED
   tools are in the index but filtered out by status. New tools gain a
   smoke test automatically when the index is regenerated.
-- `functional.spec.ts` (6 tests): deep interaction for key tools —
+- `functional.spec.ts` (20 tests): deep interaction for key tools —
   calculator arithmetic, unit conversion, JSON format/error, QR
-  generation, timer preset start, and a full flashcards
-  create/review/grade flow.
-- `offline.spec.ts` (4 tests): the four service-worker apps (clock,
-  calc, text, memo) loaded online, then reloaded with
+  generation, timer preset start, a full flashcards
+  create/review/grade flow, plus text counter, password generator,
+  document scan, stopwatch, pomodoro, base64, URL encode, hash, UUID,
+  contrast checker, health calculators, split bill, markdown preview
+  and data convert.
+- `offline.spec.ts` (6 tests): the six service-worker apps (clock,
+  calc, text, memo, flashcards, paint) loaded online, then reloaded with
   `context.setOffline(true)` and required to render from cache. This
   describe allows 120s per test (several full loads); WebKit is
   skipped because Playwright cannot emulate offline there.
@@ -179,7 +195,7 @@ approval, not GitHub secrets.
   app's speed-test payload (exactly 5,242,880 bytes), then runs
   `pnpm -r typecheck`, `pnpm -r test`, and `pnpm -r build`. It proves
   the committed sources alone reproduce a clean typecheck, a passing
-  unit-test suite, and a full 16-app build. The `lint` job runs the
+  unit-test suite, and a full 17-app build. The `lint` job runs the
   root `pnpm lint`; it has no continue-on-error, so a missing or
   failing lint script fails the check honestly.
 - `e2e.yml` — on push to `main` when the Playwright suite, the shared
@@ -208,8 +224,9 @@ The checks above feed a standing loop rather than one-off audits:
    Playwright browser matrix. Any failure opens or updates a
    `production-audit` issue; that issue is the work queue for the next
    fix, and a failing check is treated as a defect to fix, not a
-   threshold to relax. (Like the other workflows, it activates once
-   this repository is pushed to GitHub.)
+   threshold to relax. (Registered on GitHub; awaiting the operator's
+   workflow-file replacement before its first green run — see the CI
+   workflows section.)
 2. **Health page regeneration** — the public status page
    (https://tools.yunedia.com/status/) renders
    `apps/portal/src/data/health.json`, which `scripts/gen-health.mjs`
@@ -226,3 +243,31 @@ The checks above feed a standing loop rather than one-off audits:
    states the unblock condition (a licensed data source, an API key
    registered in the operator's name), and when a condition is met the
    tool leaves BLOCKED and enters the normal implementation flow.
+4. **Local improvement check** — `node scripts/improvement-check.mjs`
+   runs the same verifications on demand (unit tests, typecheck, lint,
+   i18n audit, Tool Contract drift check, performance budgets,
+   production audit, search-quality measurement) and writes a dated
+   triage report to `docs/improvement-reports/`, with deltas against
+   the previous report and a "needs human decision" section. It is
+   report-and-prepare only (see the forbidden list below); run it
+   after any significant change, or weekly alongside the audit.
+
+### Forbidden automation
+
+No automated process — including the improvement loop above and any
+future scheduler — may do the following without the operator's
+explicit, per-action approval:
+
+- deploy or roll back any Worker, or change DNS records;
+- change authentication, account, billing or payment settings, or
+  subscribe to any paid plan;
+- change security policy: CSP/header generation in `infra/deploy.py`,
+  the live worker's rate limits and caps, secrets, or API tokens;
+- migrate, delete or rewrite user data or production state;
+- enable advertising (AdSense stays off until a real Publisher ID
+  exists — see `docs/ADSENSE.md`);
+- commit or push code on the operator's behalf.
+
+Automation may only *check and report*: run read-only verifications,
+write reports under `docs/`, and prepare changes for the operator to
+approve.

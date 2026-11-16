@@ -50,7 +50,12 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Yunedia Tools" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={`${site}/og.png`} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {offline ? <link rel="manifest" href="/manifest.webmanifest" /> : null}
     {ld.map((entry) => <script type="application/ld+json" set:html={JSON.stringify(entry)} />)}
@@ -86,11 +91,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </script>
   </head>
   <body>
-    <a class="yt-skip-link" href="#main">Skip to content</a>
+    <a class="yt-skip-link" href="#main">{t("nav.skipToContent")}</a>
     <header class="yt-header">
       <div class="yt-container yt-header-inner">
         <a class="yt-brand" href={`${portal}${localePath(locale, "/")}`}>Yunedia Tools</a>
-        <nav class="yt-nav" aria-label="Main">
+        <nav class="yt-nav" aria-label={t("nav.mainLabel")}>
           <a href={`${portal}${localePath(locale, "/")}`}>{t("nav.allTools")}</a>
           <a href={`${portal}${localePath(locale, "/workspace")}`}>{t("nav.workspace")}</a>
           {
@@ -132,11 +137,12 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </main>
     <footer class="yt-footer">
       <div class="yt-container">
-        <nav aria-label="Footer">
+        <nav aria-label={t("footer.navLabel")}>
           <a href={`${portal}${localePath(locale, "/about")}`}>{t("footer.about")}</a>
           <a href={`${portal}${localePath(locale, "/privacy")}`}>{t("footer.privacy")}</a>
           <a href={`${portal}${localePath(locale, "/privacy-data")}`}>{t("footer.privacyData")}</a>
           <a href={`${portal}${localePath(locale, "/status")}`}>{t("footer.status")}</a>
+          <a href={`${portal}${localePath(locale, "/my")}`}>{t("footer.my")}</a>
           <a href={`${portal}${localePath(locale, "/terms")}`}>{t("footer.terms")}</a>
           <a href={`${portal}${localePath(locale, "/contact")}`}>{t("footer.contact")}</a>
         </nav>

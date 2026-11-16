@@ -1,7 +1,14 @@
 # AdSense — Readiness and Activation
 
-Status (2026-11-16): **prepared, not activated.** No Publisher ID exists yet,
-ads are disabled in every build, and no ad code is served to anyone.
+Status (2026-11-16; disabled-state re-audited 2026-11-17, Phase S1):
+**prepared, not activated.** No Publisher ID exists yet, ads are
+disabled in every build, and no ad code is served to anyone. The 2026-11-17
+audit additionally verified that ads *cannot* render in the current
+build configuration (triple gate in AdSlot, no enabling env anywhere,
+zero ad-network strings across all 17 built app trees, no ads.txt,
+region gate intact); the dated checklist lives in
+`docs/operations-cost.md`. This document remains the single source for
+the mechanics and the activation procedure.
 
 ## What is already in place
 

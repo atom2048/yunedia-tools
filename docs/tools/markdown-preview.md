@@ -16,13 +16,19 @@ Write Markdown and see the rendered HTML immediately, side by side.
 - The preview updates on every keystroke (async parse guarded against
   out-of-order completion).
 - A Copy button copies the sanitized HTML exactly as previewed.
+- A Print / Save as PDF button opens a standalone print view — a new
+  window whose document contains only the sanitized rendered HTML plus
+  print-friendly CSS (no app chrome) — and calls the browser's print
+  dialog. "Save as PDF" is the browser's own print-to-PDF; there is no
+  server-side converter and nothing is uploaded.
 - A small sample document is preloaded so the split view is visible at
   once.
 
 ## Privacy
 
-- 100% client-side. The text is kept only in the open page — nothing is
-  saved to storage or sent to a server.
+- 100% client-side; nothing is sent to a server. The draft is kept in
+  this browser's localStorage (registry storage flag `LS`) so it
+  survives a reload; it is never transmitted anywhere.
 
 ## Flow
 

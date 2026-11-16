@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { countText } from "@yunedia/core-text";
 import { compatibleNext, getStep } from "./registry.js";
-import { registerTextSteps, renderMarkdown } from "./text.js";
+import {
+  flashcardsFromLines,
+  formatFlashcardsCsv,
+  registerTextSteps,
+  renderMarkdown,
+} from "./text.js";
 import type { StepDef } from "./types.js";
 import { textArtifact } from "./types.js";
 
@@ -89,5 +94,70 @@ describe("registry integration", () => {
     expect(ids).toEqual(
       expect.arrayContaining(["text.count", "text.diff", "text.markdown", "text.summarize"]),
     );
+  });
+});
+
+describe("flashcardsFromLines", () => {
+  it("parses => and tab separators, trims, and counts skipped lines", () => {
+    const parsed = flashcardsFromLines(
+      [
+        "photosynthesis => how plants make food",
+        "mitosis\tcell division",
+        "a bare term with no definition",
+        " => empty term",
+        "empty definition => ",
+        "",
+        "   ",
+        "gravity => attraction between masses",
+      ].join("\n"),
+    );
+    expect(parsed.cards).toEqual([
+      { front: "photosynthesis", back: "how plants make food" },
+      { front: "mitosis", back: "cell division" },
+      { front: "gravity", back: "attraction between masses" },
+    ]);
+    // Bare term + empty term + empty definition; blank lines are silent.
+    expect(parsed.skippedLines).toBe(3);
+  });
+
+  it("uses the earlier separator when a line has both", () => {
+    const parsed = flashcardsFromLines("a\tb => c");
+    expect(parsed.cards).toEqual([{ front: "a", back: "b => c" }]);
+  });
+});
+
+describe("formatFlashcardsCsv", () => {
+  it("matches the core-study flashcard CSV shape (header, RFC 4180 quoting, LF)", () => {
+    const csv = formatFlashcardsCsv([
+      { front: "term, with comma", back: 'say "hi"' },
+      { front: "plain", back: "simple" },
+    ]);
+    expect(csv).toBe('front,back\n"term, with comma","say ""hi"""\nplain,simple\n');
+  });
+});
+
+describe("study.flashcardsCsv step", () => {
+  it("emits CSV text with card/skip counts in meta", async () => {
+    const out = await step("study.flashcardsCsv").run(
+      textArtifact("alpha => first\nbeta => second\norphan line"),
+      {},
+      ctx,
+    );
+    expect(out.kind).toBe("text");
+    if (out.kind !== "text") throw new Error("expected text");
+    expect(out.text).toBe("front,back\nalpha,first\nbeta,second\n");
+    expect(out.meta).toMatchObject({ cards: 2, skippedLines: 1 });
+  });
+
+  it("fails instead of emitting an empty CSV when no line parses", async () => {
+    await expect(
+      step("study.flashcardsCsv").run(textArtifact("just prose\nmore prose"), {}, ctx),
+    ).rejects.toThrow(/found no "term => definition"/);
+  });
+
+  it("rejects a non-text input", async () => {
+    await expect(
+      step("study.flashcardsCsv").run({ kind: "data", value: 1 }, {}, ctx),
+    ).rejects.toThrow(/requires a text artifact/);
   });
 });

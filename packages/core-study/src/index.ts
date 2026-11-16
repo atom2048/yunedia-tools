@@ -664,7 +664,13 @@ export interface ParseCardsCsvResult {
 }
 
 function escapeCsvField(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  // Formula-injection guard (same rule as core-dev's guardCsvFormula;
+  // duplicated because this package has no dependencies): card text is
+  // user content, and a front/back starting with =, +, - or @ would be
+  // evaluated as a formula when the export is opened in a spreadsheet.
+  const guarded =
+    /^[=+\-@\t\r]/.test(value) || /^[ \t]+[=+\-@]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
 }
 
 /**

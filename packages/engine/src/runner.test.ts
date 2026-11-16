@@ -217,6 +217,92 @@ describe("runner: bounded cache", () => {
   });
 });
 
+describe("runner: cache invalidation and bypass", () => {
+  it("invalidateStepIds drops only the named steps' entries", async () => {
+    resetCounts();
+    const runner = new WorkflowRunner();
+    const initial = textArtifact("abc");
+    const chain = [
+      { stepId: "test.upper" },
+      { stepId: "test.append", config: { suffix: "!" } },
+    ];
+    await runner.run(chain, initial);
+    expect(upperCalls).toBe(1);
+    expect(appendCalls).toBe(1);
+
+    // Invalidating a step that never ran removes nothing.
+    expect(runner.invalidateStepIds(["test.fail"])).toBe(0);
+
+    // Drop the second step's entry: the prefix still hits, the
+    // invalidated step recomputes (its input identity is unchanged,
+    // because the cached prefix returns the identical object).
+    expect(runner.invalidateStepIds(["test.append"])).toBe(1);
+    const second = await runner.run(chain, initial);
+    expect(second.status).toBe("done");
+    expect(upperCalls).toBe(1);
+    expect(appendCalls).toBe(2);
+
+    // Drop the first step's entry: it recomputes, and its fresh output
+    // object changes the second step's input identity, so the second
+    // step recomputes too even though its own entry survived.
+    expect(runner.invalidateStepIds(["test.upper"])).toBe(1);
+    const third = await runner.run(chain, initial);
+    expect(third.status).toBe("done");
+    expect(upperCalls).toBe(2);
+    expect(appendCalls).toBe(3);
+
+    // Several ids at once: the cache now holds one "test.upper" entry
+    // plus two "test.append" entries (keyed by the two distinct upper
+    // output objects), so three entries go. An empty iterable is a
+    // no-op.
+    expect(runner.invalidateStepIds(["test.upper", "test.append"])).toBe(3);
+    expect(runner.invalidateStepIds([])).toBe(0);
+  });
+
+  it("bypassCacheIndexes recomputes the listed step and everything downstream", async () => {
+    resetCounts();
+    const runner = new WorkflowRunner();
+    const initial = textArtifact("abc");
+    const chain = [
+      { stepId: "test.upper" },
+      { stepId: "test.append", config: { suffix: "!" } },
+    ];
+    await runner.run(chain, initial);
+    expect(upperCalls).toBe(1);
+    expect(appendCalls).toBe(1);
+
+    // Bypassing the last step: the prefix is served from the cache
+    // (cached flag set), the bypassed step recomputes.
+    const events: StepEvent[] = [];
+    const second = await runner.run(chain, initial, {
+      bypassCacheIndexes: new Set([1]),
+      onStepEvent: (e) => events.push(e),
+    });
+    expect(second.status).toBe("done");
+    expect(second.output).toEqual(textArtifact("ABC!"));
+    expect(upperCalls).toBe(1);
+    expect(appendCalls).toBe(2);
+    const doneEvents = events.filter((e) => e.type === "step-done");
+    expect(doneEvents[0]).toMatchObject({ cached: true });
+    expect(doneEvents[1]).toMatchObject({ cached: false });
+
+    // Bypassing the first step recomputes the whole chain: its fresh
+    // output object changes the second step's cache key.
+    const third = await runner.run(chain, initial, {
+      bypassCacheIndexes: new Set([0]),
+    });
+    expect(third.status).toBe("done");
+    expect(upperCalls).toBe(2);
+    expect(appendCalls).toBe(3);
+
+    // The bypassed run still wrote fresh cache entries.
+    const fourth = await runner.run(chain, initial);
+    expect(fourth.status).toBe("done");
+    expect(upperCalls).toBe(2);
+    expect(appendCalls).toBe(3);
+  });
+});
+
 describe("runner: cancellation", () => {
   it("marks the run cancelled when a step aborts and stops the chain", async () => {
     resetCounts();

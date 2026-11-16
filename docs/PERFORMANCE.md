@@ -136,3 +136,11 @@ dev 593,038 (json), study 494,204 (latex/KaTeX), notes 315,696, share
 ai 263,231, finance 259,512, map 252,285, schedule 251,711, time
 241,484, fun 240,946. All within budget at introduction. Raising a
 budget requires a note here explaining why.
+
+## Phase O1 (2026-11-16): video app budget added
+
+The new video app (Phase O1) was measured at introduction with the
+same method: max initial JS 287,295 B (a ffmpeg-processor page, e.g.
+/ar/compress/; the React runtime chunk dominates and the ffmpeg.wasm
+engine itself is a lazy dynamic import, so it is not initial JS).
+Budget set at the measured maximum x 1.25, rounded: 360,000 B.

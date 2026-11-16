@@ -65,9 +65,25 @@ export function jsonToCsv(value: unknown): string {
   return lines.join("\r\n");
 }
 
+/**
+ * CSV formula-injection guard (OWASP "CSV Injection"): spreadsheet
+ * applications evaluate a cell whose text starts with =, +, - or @ —
+ * optionally after leading spaces/tabs, which they strip — as a
+ * formula, which turns exported user text into a code-execution
+ * vector on the machine that opens the file. Prefix such a cell with
+ * a single quote so it imports as literal text. Applied to string
+ * values only: real numbers must stay numeric (a JSON number -5 is
+ * data, a JSON string "-5" is text and is guarded).
+ */
+export function guardCsvFormula(text: string): string {
+  if (/^[=+\-@\t\r]/.test(text) || /^[ \t]+[=+\-@]/.test(text)) return `'${text}`;
+  return text;
+}
+
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
-  const text = typeof value === "object" ? JSON.stringify(value) : String(value);
+  const raw = typeof value === "object" ? JSON.stringify(value) : String(value);
+  const text = typeof value === "string" ? guardCsvFormula(raw) : raw;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

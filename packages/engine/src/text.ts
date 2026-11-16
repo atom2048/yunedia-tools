@@ -144,11 +144,110 @@ export const textSummarizeStep: StepDef = {
   },
 };
 
+/* ------------------------------ flashcards -------------------------------- */
+
+export interface FlashcardLine {
+  front: string;
+  back: string;
+}
+
+export interface FlashcardsParse {
+  cards: FlashcardLine[];
+  /** Non-blank lines dropped for having no separator or an empty side. */
+  skippedLines: number;
+}
+
+/**
+ * Turn "term => definition" (or "term<TAB>definition") lines into
+ * flashcard pairs. Blank lines are ignored silently. A line with no
+ * separator, or with an empty term or definition, is SKIPPED and
+ * counted — a definition is never invented for a bare term. When a
+ * line contains both separators, the earlier one wins.
+ */
+export function flashcardsFromLines(text: string): FlashcardsParse {
+  const cards: FlashcardLine[] = [];
+  let skippedLines = 0;
+  for (const line of text.split(/\r\n|\r|\n/)) {
+    if (line.trim() === "") continue;
+    const tabIndex = line.indexOf("\t");
+    const arrowIndex = line.indexOf("=>");
+    let sepIndex = -1;
+    let sepLength = 0;
+    if (tabIndex >= 0 && (arrowIndex < 0 || tabIndex < arrowIndex)) {
+      sepIndex = tabIndex;
+      sepLength = 1;
+    } else if (arrowIndex >= 0) {
+      sepIndex = arrowIndex;
+      sepLength = 2;
+    }
+    if (sepIndex < 0) {
+      skippedLines += 1;
+      continue;
+    }
+    const front = line.slice(0, sepIndex).trim();
+    const back = line.slice(sepIndex + sepLength).trim();
+    if (front === "" || back === "") {
+      skippedLines += 1;
+      continue;
+    }
+    cards.push({ front, back });
+  }
+  return { cards, skippedLines };
+}
+
+function escapeCsvField(value: string): string {
+  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/**
+ * Serialize cards to the flashcard CSV format of @yunedia/core-study
+ * (formatCardsCsv): header row `front,back`, RFC 4180 quoting, LF
+ * line endings, no BOM — so the output imports into the study app's
+ * flashcard tool unchanged. Reimplemented here (six lines) because
+ * the engine does not depend on core-study.
+ */
+export function formatFlashcardsCsv(cards: readonly FlashcardLine[]): string {
+  const lines = ["front,back"];
+  for (const card of cards) {
+    lines.push(`${escapeCsvField(card.front)},${escapeCsvField(card.back)}`);
+  }
+  return lines.join("\n") + "\n";
+}
+
+/**
+ * Build a flashcard CSV from edited "term => definition" lines. The
+ * intended flow is user-driven: summarize a text, rewrite the summary
+ * lines into term/definition form by hand, then run this step on the
+ * edited text. Fails when no line parses — an empty CSV would look
+ * like success while containing nothing.
+ */
+export const studyFlashcardsCsvStep: StepDef = {
+  id: "study.flashcardsCsv",
+  title: "Flashcards CSV from term lines",
+  input: "text",
+  output: "text",
+  privacy: "local",
+  run: async (input) => {
+    const source = requireText(input, "study.flashcardsCsv");
+    const { cards, skippedLines } = flashcardsFromLines(source.text);
+    if (cards.length === 0) {
+      throw new Error(
+        'Step "study.flashcardsCsv" found no "term => definition" (or tab-separated) lines. Rewrite the text so each line is a term, then "=>", then its definition; lines without a separator are skipped, never guessed.',
+      );
+    }
+    return textArtifact(formatFlashcardsCsv(cards), {
+      ...(source.name !== undefined ? { name: source.name } : {}),
+      meta: { ...(source.meta ?? {}), cards: cards.length, skippedLines },
+    });
+  },
+};
+
 export const textSteps: readonly StepDef[] = [
   textCountStep,
   textDiffStep,
   textMarkdownStep,
   textSummarizeStep,
+  studyFlashcardsCsvStep,
 ];
 
 /** Register all text steps (skips any already registered). */

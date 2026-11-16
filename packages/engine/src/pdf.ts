@@ -322,7 +322,14 @@ export const pdfExtractPagesStep: StepDef = {
   output: "pdf",
   privacy: "local",
   limits: { maxInputBytes: MAX_PDF_INPUT_BYTES },
-  config: [{ key: "pages", label: "Pages (e.g. 1-3,5; empty = all)", type: "text", default: "" }],
+  config: [
+    {
+      key: "pages",
+      label: "Pages in output order (e.g. 1-3,5; 3,1,2 reorders; empty = all)",
+      type: "text",
+      default: "",
+    },
+  ],
   run: async (input, config, ctx) => {
     const source = requirePdf(input, "pdf.extractPages");
     throwIfAborted(ctx);
@@ -408,12 +415,369 @@ export const pdfToImagesStep: StepDef = {
   },
 };
 
+/* --------------------- finishing steps (media-app ports) ------------------- */
+
+// pdf-lib's standard fonts (Helvetica) encode text as WinAnsi (CP1252).
+// A character outside this repertoire makes drawText/widthOfTextAtSize
+// throw, so user text is checked up front and rejected with a clear
+// message instead of failing mid-run or rendering as tofu. (Ported
+// from apps/media PdfTools' Finishing panel, which must not drift.)
+const WINANSI_EXTRA = new Set([
+  0x20ac, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030,
+  0x0160, 0x2039, 0x0152, 0x017d, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022,
+  0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x017e, 0x0178,
+]);
+
+/** True when every character of `text` is drawable by a WinAnsi standard font. */
+export function isWinAnsiText(text: string): boolean {
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) as number;
+    if ((cp >= 0x20 && cp <= 0x7e) || (cp >= 0xa0 && cp <= 0xff) || WINANSI_EXTRA.has(cp)) {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+const PAGE_NUMBER_POSITIONS = [
+  "bottom-center",
+  "bottom-right",
+  "bottom-left",
+  "top-center",
+  "top-right",
+  "top-left",
+] as const;
+type PageNumberPosition = (typeof PAGE_NUMBER_POSITIONS)[number];
+
+/** Display formats offered by pdf.pageNumbers; the value IS the pattern. */
+const PAGE_NUMBER_FORMATS = ["n / N", "n", "Page n", "Page n of N"] as const;
+type PageNumberFormat = (typeof PAGE_NUMBER_FORMATS)[number];
+
+function pageNumberText(
+  format: PageNumberFormat,
+  word: string,
+  n: number,
+  total: number,
+): string {
+  switch (format) {
+    case "n":
+      return `${n}`;
+    case "n / N":
+      return `${n} / ${total}`;
+    case "Page n":
+      return `${word} ${n}`;
+    case "Page n of N":
+      return `${word} ${n} of ${total}`;
+  }
+}
+
+/**
+ * Stamp page numbers on every page (Helvetica, dark gray). Ported
+ * from the media app's Finishing panel: the word in the "Page n"
+ * formats is configurable, but when it cannot be drawn by the
+ * standard Latin font (e.g. a Japanese word) the step falls back to
+ * the numbers-only formats and records `pageWordFallback: true` in
+ * the output meta — the same fallback the app applies.
+ */
+export const pdfPageNumbersStep: StepDef = {
+  id: "pdf.pageNumbers",
+  title: "Add page numbers",
+  input: "pdf",
+  output: "pdf",
+  privacy: "local",
+  limits: { maxInputBytes: MAX_PDF_INPUT_BYTES },
+  config: [
+    {
+      key: "position",
+      label: "Position",
+      type: "select",
+      options: [...PAGE_NUMBER_POSITIONS],
+      default: "bottom-center",
+    },
+    {
+      key: "format",
+      label: "Format",
+      type: "select",
+      options: [...PAGE_NUMBER_FORMATS],
+      default: "n / N",
+    },
+    { key: "pageWord", label: "Word for “Page” (Latin letters only)", type: "text", default: "Page" },
+    { key: "fontSize", label: "Font size (pt)", type: "number", default: 11 },
+    { key: "margin", label: "Margin (pt)", type: "number", default: 36 },
+    { key: "startNumber", label: "First page number", type: "number", default: 1 },
+    { key: "skipFirst", label: "Skip the first page (cover)", type: "boolean", default: false },
+  ],
+  run: async (input, config, ctx) => {
+    const source = requirePdf(input, "pdf.pageNumbers");
+    const position = typeof config.position === "string" ? config.position : "bottom-center";
+    if (!(PAGE_NUMBER_POSITIONS as readonly string[]).includes(position)) {
+      throw new Error(`pdf.pageNumbers config: unsupported position "${position}"`);
+    }
+    const format = typeof config.format === "string" ? config.format : "n / N";
+    if (!(PAGE_NUMBER_FORMATS as readonly string[]).includes(format)) {
+      throw new Error(`pdf.pageNumbers config: unsupported format "${format}"`);
+    }
+    // Media-app clamps: size 9-14 pt, margin 0-200 pt, start >= 0.
+    const rawSize = typeof config.fontSize === "number" ? config.fontSize : 11;
+    const size = Math.min(14, Math.max(9, Math.round(rawSize) || 11));
+    const rawMargin = typeof config.margin === "number" ? config.margin : 36;
+    const marginPt = Math.min(200, Math.max(0, rawMargin || 0));
+    const rawStart = typeof config.startNumber === "number" ? config.startNumber : 1;
+    const start = Math.max(0, Math.round(rawStart) || 0);
+    const skipFirst = config.skipFirst === true;
+
+    // The "Page" word can only be stamped when the standard Latin
+    // font can draw it; otherwise fall back to numbers-only formats.
+    const word = typeof config.pageWord === "string" ? config.pageWord.trim() : "Page";
+    const usesWord = format === "Page n" || format === "Page n of N";
+    const wordOk = word !== "" && isWinAnsiText(word);
+    const effectiveFormat: PageNumberFormat =
+      usesWord && !wordOk ? (format === "Page n" ? "n" : "n / N") : (format as PageNumberFormat);
+    const pos = position as PageNumberPosition;
+
+    throwIfAborted(ctx);
+    const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+    const doc = await PDFDocument.load(await blobToBytes(source.blob));
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const total = doc.getPageCount();
+    let n = start;
+    let numbered = 0;
+    const pages = doc.getPages();
+    for (let i = 0; i < pages.length; i += 1) {
+      throwIfAborted(ctx);
+      const page = pages[i] as (typeof pages)[number];
+      if (!(skipFirst && i === 0)) {
+        const text = pageNumberText(effectiveFormat, word, n, total);
+        n += 1;
+        numbered += 1;
+        const w = font.widthOfTextAtSize(text, size);
+        const { width, height } = page.getSize();
+        const x = pos.endsWith("center")
+          ? (width - w) / 2
+          : pos.endsWith("right")
+            ? width - marginPt - w
+            : marginPt;
+        const y = pos.startsWith("top") ? height - marginPt - size : marginPt;
+        page.drawText(text, { x, y, size, font, color: rgb(0.25, 0.25, 0.25) });
+      }
+      ctx.onProgress?.((i + 1) / pages.length);
+    }
+    const bytes = await doc.save();
+    return pdfArtifactFromBytes(bytes, source, {
+      ...(source.meta ?? {}),
+      pages: total,
+      numbered,
+      ...(usesWord && !wordOk ? { pageWordFallback: true } : {}),
+    });
+  },
+};
+
+/**
+ * Stamp a diagonal watermark (45°, light gray, 30% opacity) on every
+ * page, ported from the media app's Finishing panel. The text is
+ * checked against WinAnsi BEFORE the PDF is even loaded: characters
+ * the standard Latin font cannot draw (Japanese, Chinese, emoji…)
+ * fail the step with a clear error instead of throwing mid-run.
+ */
+export const pdfWatermarkStep: StepDef = {
+  id: "pdf.watermark",
+  title: "Add watermark",
+  input: "pdf",
+  output: "pdf",
+  privacy: "local",
+  limits: { maxInputBytes: MAX_PDF_INPUT_BYTES },
+  config: [
+    { key: "text", label: "Watermark text (Latin letters only)", type: "text", default: "DRAFT" },
+    { key: "size", label: "Watermark size (pt)", type: "number", default: 60 },
+  ],
+  run: async (input, config, ctx) => {
+    const source = requirePdf(input, "pdf.watermark");
+    const text = typeof config.text === "string" ? config.text.trim() : "";
+    if (text === "") {
+      throw new Error('Step "pdf.watermark" needs a non-empty watermark text');
+    }
+    if (!isWinAnsiText(text)) {
+      throw new Error(
+        `Step "pdf.watermark": the text "${text}" contains characters the standard Latin font (Helvetica) cannot draw, such as Japanese, Chinese or emoji. Remove those characters to apply the watermark.`,
+      );
+    }
+    const rawSize = typeof config.size === "number" ? config.size : 60;
+    const size = Math.min(120, Math.max(24, Math.round(rawSize) || 60));
+
+    throwIfAborted(ctx);
+    const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib();
+    const doc = await PDFDocument.load(await blobToBytes(source.blob));
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const w = font.widthOfTextAtSize(text, size);
+    const rad = Math.PI / 4;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const pages = doc.getPages();
+    for (let i = 0; i < pages.length; i += 1) {
+      throwIfAborted(ctx);
+      const page = pages[i] as (typeof pages)[number];
+      const { width, height } = page.getSize();
+      page.drawText(text, {
+        x: width / 2 - (w * cos) / 2 + size * 0.35 * sin,
+        y: height / 2 - (w * sin) / 2 - size * 0.35 * cos,
+        size,
+        font,
+        color: rgb(0.65, 0.65, 0.65),
+        opacity: 0.3,
+        rotate: degrees(45),
+      });
+      ctx.onProgress?.((i + 1) / pages.length);
+    }
+    const bytes = await doc.save();
+    return pdfArtifactFromBytes(bytes, source, {
+      ...(source.meta ?? {}),
+      pages: pages.length,
+      watermarked: true,
+    });
+  },
+};
+
+/**
+ * Rotate pages by 90/180/270 degrees — all pages, or only the pages
+ * named by a range spec. Ported from the media app's Rotate panel:
+ * the angle ADDS to each page's existing rotation.
+ */
+export const pdfRotateStep: StepDef = {
+  id: "pdf.rotate",
+  title: "Rotate PDF pages",
+  input: "pdf",
+  output: "pdf",
+  privacy: "local",
+  limits: { maxInputBytes: MAX_PDF_INPUT_BYTES },
+  config: [
+    { key: "angle", label: "Rotation angle (degrees)", type: "select", options: [90, 180, 270], default: 90 },
+    { key: "pages", label: "Pages (e.g. 1-3,5; empty = all)", type: "text", default: "" },
+  ],
+  run: async (input, config, ctx) => {
+    const source = requirePdf(input, "pdf.rotate");
+    const angle = typeof config.angle === "number" ? config.angle : 90;
+    if (angle !== 90 && angle !== 180 && angle !== 270) {
+      throw new Error(`pdf.rotate config: angle must be 90, 180 or 270, got ${angle}`);
+    }
+    const spec = typeof config.pages === "string" ? config.pages : "";
+    throwIfAborted(ctx);
+    const { PDFDocument, degrees } = await loadPdfLib();
+    const doc = await PDFDocument.load(await blobToBytes(source.blob));
+    const pageCount = doc.getPageCount();
+    const targets = spec.trim() === "" ? doc.getPageIndices() : parsePageRanges(spec, pageCount);
+    for (let i = 0; i < targets.length; i += 1) {
+      throwIfAborted(ctx);
+      const page = doc.getPage(targets[i] as number);
+      page.setRotation(degrees((page.getRotation().angle + angle) % 360));
+      ctx.onProgress?.((i + 1) / targets.length);
+    }
+    const bytes = await doc.save();
+    return pdfArtifactFromBytes(bytes, source, {
+      ...(source.meta ?? {}),
+      pages: pageCount,
+      rotated: targets.length,
+      angle,
+    });
+  },
+};
+
+/**
+ * Compress a PDF by RE-RENDERING every page as a JPEG image
+ * (pdfjs-dist) and rebuilding the document from those images. This
+ * is genuinely lossy — selectable text, links and vector content do
+ * not survive — which is why the step title says so and the output
+ * meta repeats it. It shrinks scan- and photo-heavy PDFs well; for
+ * text-born PDFs it can also come out LARGER, and the before/after
+ * byte counts in meta say which happened instead of promising a win.
+ * Host worker setup is the same contract as pdf.toImages.
+ */
+export const pdfCompressStep: StepDef = {
+  id: "pdf.compress",
+  title: "Compress PDF (lossy: pages become images)",
+  input: "pdf",
+  output: "pdf",
+  privacy: "local",
+  limits: { maxInputBytes: MAX_PDF_INPUT_BYTES },
+  config: [
+    { key: "scale", label: "Render scale (1 = 72 dpi)", type: "number", default: 1.5 },
+    { key: "quality", label: "JPEG quality (0-1)", type: "number", default: 0.72 },
+  ],
+  run: async (input, config, ctx) => {
+    const source = requirePdf(input, "pdf.compress");
+    const scale = typeof config.scale === "number" ? config.scale : 1.5;
+    if (!Number.isFinite(scale) || scale < 0.25 || scale > 4) {
+      throw new Error(`pdf.compress config: scale must be between 0.25 and 4, got ${scale}`);
+    }
+    const quality = typeof config.quality === "number" ? config.quality : 0.72;
+    if (!Number.isFinite(quality) || quality < 0 || quality > 1) {
+      throw new Error(`pdf.compress config: quality must be between 0 and 1, got ${quality}`);
+    }
+    if (typeof document === "undefined") {
+      throw new Error(
+        'Step "pdf.compress" requires a DOM environment (pdfjs-dist renders pages to canvas)',
+      );
+    }
+    throwIfAborted(ctx);
+    const pdfjs = await import("pdfjs-dist");
+    const { PDFDocument } = await loadPdfLib();
+    const loadingTask = pdfjs.getDocument({ data: await blobToBytes(source.blob) });
+    const rendered = await loadingTask.promise;
+    try {
+      const out = await PDFDocument.create();
+      for (let pageNumber = 1; pageNumber <= rendered.numPages; pageNumber += 1) {
+        throwIfAborted(ctx);
+        const page = await rendered.getPage(pageNumber);
+        const pointViewport = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const canvasContext = canvas.getContext("2d");
+        if (canvasContext === null) throw new Error("Could not get a 2D canvas context");
+        await page.render({ canvasContext, viewport }).promise;
+        const blob = await new Promise<Blob | null>((resolve) => {
+          canvas.toBlob(resolve, "image/jpeg", quality);
+        });
+        if (blob === null) {
+          throw new Error(`Page ${pageNumber} could not be encoded as JPEG`);
+        }
+        const embedded = await out.embedJpg(await blobToBytes(blob));
+        const outPage = out.addPage([pointViewport.width, pointViewport.height]);
+        outPage.drawImage(embedded, {
+          x: 0,
+          y: 0,
+          width: pointViewport.width,
+          height: pointViewport.height,
+        });
+        ctx.onProgress?.(pageNumber / rendered.numPages);
+      }
+      const bytes = await out.save();
+      return pdfArtifactFromBytes(bytes, source, {
+        ...(source.meta ?? {}),
+        pages: rendered.numPages,
+        beforeBytes: source.blob.size,
+        afterBytes: bytes.length,
+        scale,
+        quality,
+        note: "Pages were re-rendered as JPEG images; selectable text and vector content are not preserved.",
+      });
+    } finally {
+      await rendered.destroy();
+    }
+  },
+};
+
 export const pdfSteps: readonly StepDef[] = [
   pdfFromImagesStep,
   pdfInfoStep,
   pdfMergeStep,
   pdfExtractPagesStep,
   pdfToImagesStep,
+  pdfRotateStep,
+  pdfPageNumbersStep,
+  pdfWatermarkStep,
+  pdfCompressStep,
 ];
 
 /** Register all PDF steps (skips any already registered). */

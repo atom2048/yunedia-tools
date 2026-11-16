@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { getStep } from "./registry.js";
-import { registerDataSteps } from "./data.js";
+import { cleanCsvText, registerDataSteps, type CsvCleanReport } from "./data.js";
 import type { Artifact, StepDef } from "./types.js";
 import { dataArtifact, textArtifact } from "./types.js";
 
@@ -117,5 +117,110 @@ describe("data.jsonToCsv / data.csvToJson round trip", () => {
     expect(out).toEqual(
       expect.objectContaining({ kind: "text", text: "a\r\n1\r\n2" }),
     );
+  });
+});
+
+describe("data.csvClean", () => {
+  const messy = [
+    "name,age,city",
+    "Alice,30,Tokyo",
+    "Bob,,Osaka",
+    "Alice,30,Tokyo",
+    " Carol ,25, Kyoto ",
+    "Dave,40,",
+  ].join("\n");
+
+  function reportOf(out: Artifact): CsvCleanReport {
+    const report = (out.meta as { csvClean?: CsvCleanReport } | undefined)?.csvClean;
+    if (report === undefined) throw new Error("expected meta.csvClean");
+    return report;
+  }
+
+  it("reports missing cells per column, duplicates and trims, then cleans", async () => {
+    const out = await step("data.csvClean").run(textArtifact(messy), {}, ctx);
+    expect(out.kind).toBe("text");
+    if (out.kind !== "text") throw new Error("expected text");
+    const report = reportOf(out);
+    expect(report.rows).toBe(5);
+    expect(report.columns).toEqual(["name", "age", "city"]);
+    expect(report.missingCells).toEqual([
+      { column: "name", count: 0 },
+      { column: "age", count: 1 },
+      { column: "city", count: 1 },
+    ]);
+    expect(report.duplicateRows).toBe(1);
+    expect(report.droppedDuplicates).toBe(1);
+    expect(report.trimmedCells).toBe(2);
+    expect(report.outputRows).toBe(4);
+    expect(out.text).toBe(
+      "name,age,city\r\nAlice,30,Tokyo\r\nBob,,Osaka\r\nCarol,25,Kyoto\r\nDave,40,",
+    );
+  });
+
+  it("guards formula-leading cells in the cleaned output", async () => {
+    const hostile = ["name,note", "Eve,=2+5+cmd|' /C calc'!A0", "Mallory, @SUM(1+1)"].join("\n");
+    const out = await step("data.csvClean").run(textArtifact(hostile), {}, ctx);
+    expect(out.kind).toBe("text");
+    if (out.kind !== "text") throw new Error("expected text");
+    expect(out.text).toBe(
+      "name,note\r\nEve,'=2+5+cmd|' /C calc'!A0\r\nMallory,'@SUM(1+1)",
+    );
+  });
+
+  it("feeds data.csvToJson: the cleaned CSV parses to the kept rows", async () => {
+    const cleaned = await step("data.csvClean").run(textArtifact(messy), {}, ctx);
+    const out = await step("data.csvToJson").run(cleaned, {}, ctx);
+    expect(out.kind).toBe("data");
+    if (out.kind !== "data") throw new Error("expected data");
+    expect(out.value).toEqual([
+      { name: "Alice", age: "30", city: "Tokyo" },
+      { name: "Bob", age: "", city: "Osaka" },
+      { name: "Carol", age: "25", city: "Kyoto" },
+      { name: "Dave", age: "40", city: "" },
+    ]);
+    expect(out.meta).toMatchObject({ rowCount: 4 });
+  });
+
+  it("keeps duplicates when dropping is off, but still counts them", async () => {
+    const out = await step("data.csvClean").run(
+      textArtifact(messy),
+      { dropDuplicates: false },
+      ctx,
+    );
+    const report = reportOf(out);
+    expect(report.duplicateRows).toBe(1);
+    expect(report.droppedDuplicates).toBe(0);
+    expect(report.outputRows).toBe(5);
+  });
+
+  it("detects duplicates after trimming only when trimming is on", () => {
+    const csv = "a,b\nX, 1\nX,1";
+    const trimmed = cleanCsvText(csv, { dropDuplicates: true, trimWhitespace: true });
+    expect(trimmed.report.duplicateRows).toBe(1);
+    expect(trimmed.report.outputRows).toBe(1);
+    const raw = cleanCsvText(csv, { dropDuplicates: true, trimWhitespace: false });
+    expect(raw.report.duplicateRows).toBe(0);
+    expect(raw.report.outputRows).toBe(2);
+    expect(raw.report.trimmedCells).toBe(0);
+  });
+
+  it("preserves quoted cells containing commas through the round trip", () => {
+    const { csv } = cleanCsvText('name,note\nAda,"x, y"', {
+      dropDuplicates: true,
+      trimWhitespace: true,
+    });
+    expect(csv).toBe('name,note\r\nAda,"x, y"');
+  });
+
+  it("handles a header-only CSV and rejects empty input", async () => {
+    const out = await step("data.csvClean").run(textArtifact("a,b"), {}, ctx);
+    expect(out).toMatchObject({ kind: "text", text: "a,b" });
+    expect(reportOf(out).rows).toBe(0);
+    await expect(step("data.csvClean").run(textArtifact(""), {}, ctx)).rejects.toThrow(
+      /no CSV rows/,
+    );
+    await expect(
+      step("data.csvClean").run(dataArtifact([1, 2]), {}, ctx),
+    ).rejects.toThrow(/requires a text artifact/);
   });
 });

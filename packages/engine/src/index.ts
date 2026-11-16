@@ -41,3 +41,11 @@ export type {
   WorkflowStepRef,
 } from "./runner.js";
 export { MAX_CACHE_ENTRIES, WorkflowRunner, clearWorkflowCache, runWorkflow } from "./runner.js";
+export type {
+  BatchEvent,
+  BatchItemResult,
+  BatchItemStatus,
+  BatchOptions,
+  BatchSummary,
+} from "./batch.js";
+export { DEFAULT_BATCH_CONCURRENCY, WorkflowBatchRunner, runBatch } from "./batch.js";

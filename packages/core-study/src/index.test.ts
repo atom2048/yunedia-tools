@@ -320,6 +320,15 @@ describe("flashcard CSV", () => {
     ).toBe('front,back\n"has,comma","has ""quote""\nand newline"\n');
   });
 
+  it("guards formula-leading card text against spreadsheet injection", () => {
+    expect(formatCardsCsv([{ front: "=2+5", back: "@SUM(1+1)" }])).toBe(
+      "front,back\n'=2+5,'@SUM(1+1)\n",
+    );
+    expect(formatCardsCsv([{ front: " -5 (text)", back: "ok" }])).toBe(
+      "front,back\n' -5 (text),ok\n",
+    );
+  });
+
   it("round-trips through format and parse unchanged", () => {
     const original = [
       { front: "comma, here", back: 'quote "here"' },

@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-11-16T18:41:43.403Z",
+  "tool": "axe-core via scripts/a11y-audit.mjs (WCAG 2.0/2.1/2.2 A + AA tags), local built apps",
+  "checks": 40,
+  "pages": 20,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "errors": [],
+  "violationNodes": 0,
+  "violationsByRule": {},
+  "incompleteNodes": 348
+}

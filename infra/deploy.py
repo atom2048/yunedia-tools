@@ -28,7 +28,11 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import uuid
@@ -114,43 +118,227 @@ def multipart(parts):
 # the enforcement point, which is why every app now deploys with
 # run_worker_first=true.
 #
-# CSP rationale (evidence in the codebase, kept minimal):
-# - script-src/style-src 'unsafe-inline': Astro emits inline bootstrap
-#   and hydration scripts plus a critical-CSS <style> block per page.
-# - script-src 'wasm-unsafe-eval': on-device AI (@huggingface/
-#   transformers / onnxruntime) compiles WebAssembly; JS eval stays off.
-# - img-src tile.openstreetmap.org: map tiles only; Leaflet is bundled.
-# - connect-src https:/wss:: the dev HTTP checker and SEO tools fetch
-#   arbitrary user-supplied URLs by design; the same directive covers
-#   live.yunedia.com (API + WebSocket rooms), Hugging Face model
-#   downloads, Nominatim geocoding and the Crossref DOI lookup.
-#   Script execution stays locked to 'self', the main XSS barrier.
+# CSP shape since the Phase Q3 audit (docs/security-audit-q3.md):
+# the policy is built PER APP from the profile table below plus a scan
+# of the dist being deployed:
+#
+# - script-src carries NO 'unsafe-inline'. The old comment claimed
+#   per-page hashes were impractical across ~3,000 pages; the Q3
+#   inventory disproved that — the per-page variance is the JSON-LD
+#   block (a data block, not governed by script-src), and every app
+#   ships only ~15 distinct executable inline scripts (Astro loaders,
+#   the prefs bootstrap, the per-locale recents script, the SW
+#   registration). deploy.py hashes the inline scripts it finds in
+#   dist and embeds the hashes. If the scan ever finds an inline event
+#   handler attribute or a javascript: URL, that app falls back to
+#   'unsafe-inline' with a loud deploy-log warning (fail toward
+#   working pages, never silently).
+# - style-src keeps 'unsafe-inline': style ATTRIBUTES (thousands per
+#   app, from React inline styles) cannot be hashed; only <style>
+#   elements could, and CSS injection without script execution is a
+#   much weaker primitive (external beacons stay blocked by img-src /
+#   font-src / connect-src). Documented residual in the Q3 report.
+# - 'wasm-unsafe-eval' only on the apps that compile WebAssembly
+#   (transformers/onnxruntime, tesseract, zxing): ai, qr-text,
+#   portal, media. JS eval stays off everywhere.
+# - https://cdn.jsdelivr.net in script-src ONLY for media and portal:
+#   tesseract.js (v5.1.1, installed package inspected) loads its
+#   worker script and core by importScripts() from that CDN inside a
+#   blob worker that inherits this CSP — the uniform Phase L policy
+#   blocked it and silently broke OCR. The proper end-state is
+#   self-hosting the tesseract assets; until then this origin is the
+#   documented price of a working OCR (Q3 finding H1).
+# - connect-src is per app (see profiles): the old uniform https:/wss:
+#   existed for the dev tools; most apps need nothing cross-origin.
+#   ai / qr-text / portal keep https: because Hugging Face file
+#   downloads redirect across HF CDN hosts that cannot be enumerated
+#   reliably (huggingface.co -> cdn-lfs.huggingface.co /
+#   cas-bridge.xethub.hf.co), and portal also runs tesseract language
+#   downloads. dev keeps https: by design (user-supplied URLs).
+# - frame-src is explicit ('self' everywhere; the share app also
+#   allows the OpenStreetMap embed it renders for location sharing —
+#   the Phase L policy had no frame-src, so the embed fell back to
+#   default-src 'self' and broke, Q3 finding H2).
+# - img-src tile.openstreetmap.org only on the map app (Leaflet is
+#   bundled; the share app's map is an iframe, governed by frame-src).
+# - If a future build ever renders the AdSlot (AdSense enabled), the
+#   dist scan detects the googlesyndication marker and adds the loader
+#   origin to script-src and live.yunedia.com to connect-src for that
+#   deploy, so enabling ads cannot silently break on CSP.
+# - No advertising origins otherwise: AdSense is disabled today.
 # - worker-src/child-src blob:: pdf.js, tesseract, transformers.
-# - No advertising origins: AdSense is disabled platform-wide.
-SECURITY_HEADERS = {
-    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "X-Frame-Options": "DENY",
-    "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()",
-    "Content-Security-Policy": (
+APP_CSP_PROFILES = {
+    # Portal runs the Workflow Studio: transformers (HF https:) and
+    # tesseract (jsdelivr worker + language data) both execute here.
+    "portal": {
+        "connect": "'self' https:",
+        "script_origins": ["https://cdn.jsdelivr.net"],
+        "wasm": True,
+    },
+    "ai": {"connect": "'self' https:", "wasm": True},
+    "qr-text": {"connect": "'self' https:", "wasm": True},
+    # HTTP checker / SEO tools fetch arbitrary user-supplied URLs.
+    "dev": {"connect": "'self' https:"},
+    "media": {
+        "connect": "'self' https://cdn.jsdelivr.net https://staticimgly.com",
+        "script_origins": ["https://cdn.jsdelivr.net"],
+        "wasm": True,
+    },
+    "map": {
+        "connect": "'self' https://nominatim.openstreetmap.org",
+        "img": ["https://tile.openstreetmap.org"],
+    },
+    # ffmpeg.wasm is fully self-hosted (core under /ffmpeg/), so the
+    # video app needs wasm compilation but no external origins. The
+    # core wasm ships split into parts (Static Assets 25 MiB per-file
+    # limit) and is reassembled into a blob: URL the core fetches from
+    # inside its worker, hence blob: in connect-src.
+    "video": {"connect": "'self' blob:", "wasm": True},
+    "schedule": {
+        "connect": "'self' https://live.yunedia.com https://yunedia-tools-live.quest-live.workers.dev",
+    },
+    "share": {
+        "connect": (
+            "'self' https://live.yunedia.com wss://live.yunedia.com "
+            "https://yunedia-tools-live.quest-live.workers.dev "
+            "wss://yunedia-tools-live.quest-live.workers.dev"
+        ),
+        "frame": ["https://www.openstreetmap.org"],
+    },
+    "study": {"connect": "'self' https://api.crossref.org"},
+}
+DEFAULT_CSP_PROFILE = {"connect": "'self'"}
+
+_SCRIPT_TAG_RE = re.compile(rb"<script([^>]*)>(.*?)</script\s*>", re.S | re.I)
+_HANDLER_ATTR_RE = re.compile(rb"\son[a-z]+\s*=", re.I)
+_JS_URL_RE = re.compile(rb"href\s*=\s*[\"']javascript:", re.I)
+_EXECUTABLE_SCRIPT_TYPES = {"", "module", "text/javascript", "application/javascript", "importmap"}
+
+
+def scan_dist_for_csp(dist: str):
+    """Inventory a built dist for the CSP builder.
+
+    Returns {"hashes": [...], "needs_inline": bool, "has_adsense": bool,
+    "html_files": int}. Hashes are sha256 of the exact inline-script
+    bodies served (JSON-LD and other non-JS script types are skipped —
+    script-src does not govern them). needs_inline is the fail-safe
+    tripwire: an inline event-handler attribute or javascript: URL
+    anywhere in the app's HTML cannot be covered by hashes.
+    """
+    hashes: list[str] = []
+    seen: set[str] = set()
+    needs_inline = False
+    has_adsense = False
+    html_files = 0
+    for root, _dirs, names in os.walk(dist):
+        for name in names:
+            if not name.endswith(".html"):
+                continue
+            html_files += 1
+            data = open(os.path.join(root, name), "rb").read()
+            if b"pagead2.googlesyndication.com" in data:
+                has_adsense = True
+            if _HANDLER_ATTR_RE.search(data) or _JS_URL_RE.search(data):
+                needs_inline = True
+            for match in _SCRIPT_TAG_RE.finditer(data):
+                attrs = match.group(1).decode("utf-8", "replace")
+                if re.search(r"\bsrc\s*=", attrs, re.I):
+                    continue
+                type_match = re.search(r"\btype\s*=\s*[\"']([^\"']*)[\"']", attrs, re.I)
+                type_value = type_match.group(1).strip().lower() if type_match else ""
+                if type_value not in _EXECUTABLE_SCRIPT_TYPES:
+                    continue
+                body = match.group(2)
+                if not body.strip():
+                    continue
+                token = "'sha256-" + base64.b64encode(hashlib.sha256(body).digest()).decode() + "'"
+                if token not in seen:
+                    seen.add(token)
+                    hashes.append(token)
+    return {
+        "hashes": hashes,
+        "needs_inline": needs_inline,
+        "has_adsense": has_adsense,
+        "html_files": html_files,
+    }
+
+
+def build_csp(app_slug: str, scan) -> str:
+    profile = APP_CSP_PROFILES.get(app_slug, DEFAULT_CSP_PROFILE)
+    script_parts = ["'self'"]
+    if profile.get("wasm"):
+        script_parts.append("'wasm-unsafe-eval'")
+    script_parts += profile.get("script_origins", [])
+    if scan["has_adsense"] and "https://pagead2.googlesyndication.com" not in script_parts:
+        script_parts.append("https://pagead2.googlesyndication.com")
+    if scan["needs_inline"]:
+        script_parts.append("'unsafe-inline'")
+    else:
+        script_parts += scan["hashes"]
+    connect = profile["connect"]
+    if scan["has_adsense"] and "https:" not in connect and "live.yunedia.com" not in connect:
+        connect += " https://live.yunedia.com"
+    img = "'self' data: blob:"
+    if profile.get("img"):
+        img += " " + " ".join(profile["img"])
+    frame = "'self'"
+    if profile.get("frame"):
+        frame += " " + " ".join(profile["frame"])
+    return (
         "default-src 'self'; base-uri 'self'; object-src 'none'; "
         "frame-ancestors 'none'; form-action 'self'; "
-        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
+        f"script-src {' '.join(script_parts)}; "
         "style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data: blob: https://tile.openstreetmap.org; "
+        f"img-src {img}; "
         "font-src 'self' data:; "
-        "connect-src 'self' https: wss:; "
+        f"connect-src {connect}; "
         "worker-src 'self' blob:; child-src 'self' blob:; "
-        "media-src 'self' blob: data:; manifest-src 'self'"
-    ),
-}
+        "media-src 'self' blob: data:; manifest-src 'self'; "
+        f"frame-src {frame}"
+    )
 
 
-def worker_module(prefixes, speed_upload=False):
+def security_headers(app_slug: str, scan):
+    return {
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()",
+        "Content-Security-Policy": build_csp(app_slug, scan),
+    }
+
+
+def validate_module(module: str) -> bool:
+    """Syntax-check the generated worker module with node --check.
+
+    A syntax slip here breaks every page of the app, so a failed check
+    aborts the deploy. When node is unavailable the check is skipped
+    with a warning (the module template is static apart from the JSON
+    blobs embedded in it, which json.dumps guarantees are valid).
+    """
+    node = shutil.which("node")
+    if node is None:
+        print("WARNING: node not found; generated module not syntax-checked")
+        return True
+    with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False) as tmp:
+        tmp.write(module)
+        tmp_path = tmp.name
+    try:
+        result = subprocess.run([node, "--check", tmp_path], capture_output=True, text=True)
+        if result.returncode != 0:
+            print("generated worker module failed node --check:")
+            print(result.stderr[:2000])
+            return False
+        return True
+    finally:
+        os.unlink(tmp_path)
+
+
+def worker_module(prefixes, headers, speed_upload=False):
     mapping = json.dumps({p: p for p in prefixes})
     headers_js = (
-        "const SECURITY_HEADERS = " + json.dumps(SECURITY_HEADERS) + ";\n"
+        "const SECURITY_HEADERS = " + json.dumps(headers) + ";\n"
         "function secure(response) {\n"
         "  const headers = new Headers(response.headers);\n"
         "  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {\n"
@@ -215,14 +403,38 @@ def main() -> int:
     ap.add_argument("--prefixes", default="")
     ap.add_argument("--speed-upload", action="store_true",
                     help="add the POST /__speed-upload sink used by the speed test")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="scan dist, print the CSP that would be deployed, and exit")
     args = ap.parse_args()
     prefixes = [p for p in args.prefixes.split(",") if p]
+    app_slug = args.name.removeprefix("yunedia-tools-")
+
+    # Build this app's security headers from its CSP profile plus a
+    # scan of the dist being deployed (inline-script hashes, fail-safe
+    # tripwires). Done before any network call; an empty dist is a
+    # build failure, not a deploy.
+    scan = scan_dist_for_csp(args.dist)
+    if scan["html_files"] == 0:
+        print(f"error: no HTML files under {args.dist}; build the app first")
+        return 1
+    headers = security_headers(app_slug, scan)
+    print(f"csp: app={app_slug} html_files={scan['html_files']} "
+          f"inline_script_hashes={len(scan['hashes'])} "
+          f"needs_inline_fallback={scan['needs_inline']} adsense={scan['has_adsense']}")
+    if scan["needs_inline"]:
+        print("WARNING: inline event handlers or javascript: URLs found in dist; "
+              "script-src falls back to 'unsafe-inline' for this deploy")
+    print(f"csp: {headers['Content-Security-Policy']}")
+    if args.dry_run:
+        return 0
 
     manifest, files = build_manifest(args.dist)
     print(f"manifest: {len(manifest)} files")
 
     # Ensure the script exists (bare upload), then start the upload session.
-    module = worker_module(prefixes, speed_upload=args.speed_upload)
+    module = worker_module(prefixes, headers, speed_upload=args.speed_upload)
+    if not validate_module(module):
+        return 1
     meta = {"main_module": "main.js", "compatibility_date": COMPAT_DATE}
     body, ctype = multipart([
         ("metadata", None, "application/json", json.dumps(meta).encode()),

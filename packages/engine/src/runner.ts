@@ -51,6 +51,16 @@ export interface RunWorkflowOptions {
    * key, so changing an extra re-runs that step.
    */
   extras?: Record<number, Artifact[]>;
+  /**
+   * Step indexes (into this run's `steps` array) whose cached results
+   * must not be read: those steps recompute even when an unchanged
+   * input would otherwise hit the cache. Their fresh results are still
+   * written to the cache, and because a recomputed step returns a new
+   * artifact object, every downstream step's cache key changes with it
+   * — so listing one index effectively re-runs that step and
+   * everything after it. This backs the builder's "re-run from here".
+   */
+  bypassCacheIndexes?: ReadonlySet<number>;
 }
 
 export interface WorkflowRunResult {
@@ -116,6 +126,25 @@ export class WorkflowRunner {
 
   clearCache(): void {
     this.cache.clear();
+  }
+
+  /**
+   * Drop every cached result produced by the given step ids, whatever
+   * input or config created them. Returns how many entries were
+   * removed. Other steps' entries survive, so an unchanged prefix of
+   * a chain still reuses its results on the next run.
+   */
+  invalidateStepIds(stepIds: Iterable<string>): number {
+    const prefixes = [...stepIds].map((id) => `${id}|`);
+    if (prefixes.length === 0) return 0;
+    let removed = 0;
+    for (const key of [...this.cache.keys()]) {
+      if (prefixes.some((prefix) => key.startsWith(prefix))) {
+        this.cache.delete(key);
+        removed += 1;
+      }
+    }
+    return removed;
   }
 
   /** Insert a result, evicting oldest-inserted entries beyond the cap. */
@@ -186,7 +215,8 @@ export class WorkflowRunner {
       const extrasKey =
         extras === undefined ? "" : `|extras:${extras.map(artifactIdentity).join(",")}`;
       const cacheKey = `${step.id}|${artifactIdentity(current)}|${stableStringify(config)}${extrasKey}`;
-      const cachedOutput = this.cache.get(cacheKey);
+      const cachedOutput =
+        opts?.bypassCacheIndexes?.has(index) === true ? undefined : this.cache.get(cacheKey);
       if (cachedOutput !== undefined) {
         emit({ type: "step-start", index, stepId: step.id });
         outputs[index] = cachedOutput;

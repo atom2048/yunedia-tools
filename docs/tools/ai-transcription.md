@@ -21,7 +21,15 @@ and `stride_length_s: 5`; the language select passes `language`
 (auto = unset) and the timestamps toggle passes
 `return_timestamps: true`, in which case segment chunks are listed
 with [m:ss – m:ss] ranges. Results can be copied or downloaded as
-.txt.
+.txt; when timestamp chunks exist, they can also be downloaded as
+SRT or WebVTT subtitles (real per-segment timestamps from the
+pipeline, serialized by `src/lib/subtitles.ts`, which mirrors
+`apps/video/src/lib/subtitles.ts`; a chunk with a null end takes
+the next chunk's start, and only a trailing chunk falls back to
+start + 1 s). See `docs/tools/audio-editor.md` for the full
+timestamp finding, including why the engine step
+(`packages/engine` `audio.transcribe`, which passes
+`return_timestamps: false`) cannot produce subtitles.
 
 Microphone use is explicit: recording starts only from the Record
 button, tracks are stopped when recording ends, and a denied

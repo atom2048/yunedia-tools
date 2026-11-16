@@ -14,6 +14,7 @@ import {
   generatePassword,
   generateUuidV4,
   generateUuidV7,
+  guardCsvFormula,
   isValidUuid,
   jsonToCsv,
   minifyCss,
@@ -50,6 +51,28 @@ describe("csv", () => {
     const back = csvToJson(csv);
     expect(back[0]).toEqual({ name: "a, b", n: "1" });
     expect(back[1]?.name).toBe("c");
+  });
+
+  it("guards formula-leading string cells but leaves numbers numeric", () => {
+    const csv = jsonToCsv([
+      { f: "=2+5+cmd|' /C calc'!A0", n: -5, s: "-5" },
+      { f: "  @SUM(1+1)", n: 42, s: "plain" },
+      { f: "+2+2", n: 0, s: "\t=1+1" },
+    ]);
+    const lines = csv.split("\r\n");
+    // Formula-leading strings are prefixed with a single quote...
+    expect(lines[1]).toBe("'=2+5+cmd|' /C calc'!A0,-5,'-5");
+    expect(lines[2]).toBe("'  @SUM(1+1),42,plain");
+    expect(lines[3]).toBe("'+2+2,0,'\t=1+1");
+    // ...while a real number keeps its bare numeric form (checked in
+    // the n column above: -5 and 42 carry no quote prefix).
+  });
+
+  it("guardCsvFormula leaves ordinary text untouched", () => {
+    expect(guardCsvFormula("hello")).toBe("hello");
+    expect(guardCsvFormula("a=b")).toBe("a=b");
+    expect(guardCsvFormula("")).toBe("");
+    expect(guardCsvFormula("=x")).toBe("'=x");
   });
 });
 

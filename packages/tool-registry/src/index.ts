@@ -83,6 +83,7 @@ const categoryDefs: CategoryDef[] = [
   { id: "finance", name: { en: "Finance & Calculators", ja: "金融・計算" }, phase: 2 },
   { id: "fun", name: { en: "Random & Entertainment", ja: "ランダム・娯楽" }, phase: 4 },
   { id: "sharing", name: { en: "Sharing & Information", ja: "共有・情報" }, phase: 6 },
+  { id: "video", name: { en: "Video Tools", ja: "動画ツール" }, phase: 7 },
 ];
 
 export const categories: CategoryDef[] = categoryDefs.map((c) => ({
@@ -134,6 +135,7 @@ const rows: Row[] = [
   ["counter", "time", "count", "/", "Counter", "カウンター", C, LS, true, "DEPLOYED"],
   // ---- QR & Text (apps/qr-text) ----
   ["qr-generator", "qr-text", "qr", "/", "QR Code Generator", "QRコード生成", C, SS, true, "DEPLOYED"],
+  ["qr-wifi", "qr-text", "qr", "/wifi", "Wi-Fi QR Code Generator", "Wi-Fi QRコード生成", C, SS, false, "DEPLOYED"],
   ["qr-scanner", "qr-text", "qr", "/scan", "QR Code Scanner", "QRコード読み取り", C, N, false, "DEPLOYED"],
   ["text-counter", "qr-text", "text", "/", "Character Counter", "文字数カウント", C, SS, true, "DEPLOYED"],
   ["text-transform", "qr-text", "text", "/transform", "Text Transform Tools", "テキスト変換", C, SS, true, "DEPLOYED"],
@@ -146,6 +148,8 @@ const rows: Row[] = [
   ["image-ocr", "pdf-image", "image", "/ocr", "Image OCR", "画像OCR", C, N, false, "DEPLOYED"],
   ["background-remove", "pdf-image", "image", "/background-remove", "Background Remover", "背景除去", C, N, false, "DEPLOYED"],
   ["document-scan", "pdf-image", "image", "/scan", "Document Scan", "ドキュメントスキャン", C, N, false, "DEPLOYED"],
+  ["table-to-csv", "pdf-image", "image", "/table", "Table Image to CSV", "表画像→CSV", C, N, false, "DEPLOYED"],
+  ["bulk-rename", "pdf-image", "image", "/bulk-rename", "Bulk Rename", "一括リネーム", C, N, false, "DEPLOYED"],
   ["color-picker", "pdf-image", "color", "/", "Color Picker & Converter", "カラーピッカー・変換", C, LS, true, "DEPLOYED"],
   ["palette-generator", "pdf-image", "color", "/palette", "Palette Generator", "パレット生成", C, N, true, "DEPLOYED"],
   ["gradient-generator", "pdf-image", "color", "/gradient", "Gradient Generator", "グラデーション生成", C, N, true, "DEPLOYED"],
@@ -159,6 +163,7 @@ const rows: Row[] = [
   ["html-entities", "dev", "dev", "/html-entities", "HTML Entities Converter", "HTMLエンティティ変換", C, SS, true, "DEPLOYED"],
   ["minify", "dev", "dev", "/minify", "JavaScript / CSS Minifier", "JS/CSS圧縮", C, SS, true, "DEPLOYED"],
   ["excel-to-html", "dev", "dev", "/excel-to-html", "Excel to HTML", "Excel→HTML変換", C, N, false, "DEPLOYED"],
+  ["csv-workbench", "dev", "dev", "/csv", "CSV Workbench", "CSVワークベンチ", C, N, false, "DEPLOYED"],
   ["unicode", "dev", "dev", "/unicode", "Unicode Converter", "Unicode変換", C, SS, true, "DEPLOYED"],
   ["base64", "dev", "dev", "/base64", "Base64 Encoder / Decoder", "Base64変換", C, SS, true, "DEPLOYED"],
   ["uuid", "dev", "dev", "/uuid", "UUID Generator", "UUID生成", C, N, true, "DEPLOYED"],
@@ -189,6 +194,7 @@ const rows: Row[] = [
   ["audio-recorder", "audio-sensors", "audio", "/", "Audio Recorder", "録音", C, IDB, false, "DEPLOYED"],
   ["text-to-speech", "audio-sensors", "audio", "/text-to-speech", "Text to Speech", "読み上げ", C, N, true, "DEPLOYED"],
   ["audio-transcription", "audio-sensors", "audio", "/transcription", "Audio Transcription", "音声文字起こし", C, N, false, "DEPLOYED"],
+  ["audio-editor", "audio-sensors", "audio", "/editor", "Audio Editor", "音声編集", C, N, false, "DEPLOYED"],
   ["volume-meter", "audio-sensors", "sound", "/", "Volume Meter (Relative)", "相対音量測定", C, N, false, "DEPLOYED"],
   ["frequency-analyzer", "audio-sensors", "sound", "/frequency", "Frequency Analyzer", "周波数分析", C, N, true, "DEPLOYED"],
   ["tone-generator", "audio-sensors", "sound", "/tone-generator", "Tone Generator", "トーン生成", C, N, true, "DEPLOYED"],
@@ -200,6 +206,7 @@ const rows: Row[] = [
   ["scoreboard", "audio-sensors", "score", "/", "Scoreboard", "スコアボード", C, LS, true, "DEPLOYED"],
   ["vision-check", "audio-sensors", "vision", "/", "Vision Check (Reference Only)", "視覚チェック（参考用）", C, N, false, "DEPLOYED"],
   ["health-calculators", "audio-sensors", "health", "/", "Health Calculators (Adults)", "健康計算（成人向け）", C, N, true, "DEPLOYED"],
+  ["bmi-calculator", "audio-sensors", "health", "/bmi", "BMI Calculator", "BMI計算", C, N, true, "DEPLOYED"],
   // ---- Study & Science (Phase 4) ----
   ["gpa-calculator", "study", "study", "/gpa", "GPA Calculator", "GPA計算", C, LS, true, "DEPLOYED"],
   ["credit-manager", "study", "study", "/credits", "Credit Manager", "単位管理", C, IDB, true, "DEPLOYED"],
@@ -253,6 +260,19 @@ const rows: Row[] = [
   ["live-directory", "sharing", "live", "/", "Live Stream Directory", "ライブ配信一覧", "api", N, true, BL],
   ["trend", "sharing", "trend", "/", "Trend Information", "トレンド情報", "api", N, true, BL],
   ["workspace", "sharing", "tools", "/workspace", "Workspace", "ワークスペース", C, LS, false, "DEPLOYED"],
+  // ---- Video Tools (Phase O1, apps/video) ----
+  ["video-tools", "video", "video", "/", "Video Tools", "動画ツール", C, N, false, "DEPLOYED"],
+  ["video-stills", "video", "video", "/stills", "Video Frame Extractor", "動画フレーム抽出", C, N, false, "DEPLOYED"],
+  ["video-contact-sheet", "video", "video", "/contact-sheet", "Video Contact Sheet", "動画コンタクトシート", C, N, false, "DEPLOYED"],
+  ["subtitle-editor", "video", "video", "/subtitles", "Subtitle Editor & Converter", "字幕エディター・変換", C, SS, false, "DEPLOYED"],
+  ["video-trim", "video", "video", "/trim", "Video Trimmer", "動画トリミング", C, N, false, "DEPLOYED"],
+  ["video-resize", "video", "video", "/resize", "Video Resizer", "動画リサイズ", C, N, false, "DEPLOYED"],
+  ["video-rotate", "video", "video", "/rotate", "Video Rotate & Flip", "動画回転・反転", C, N, false, "DEPLOYED"],
+  ["video-compress", "video", "video", "/compress", "Video Compressor", "動画圧縮", C, N, false, "DEPLOYED"],
+  ["video-extract-audio", "video", "video", "/extract-audio", "Extract Audio from Video", "動画から音声抽出", C, N, false, "DEPLOYED"],
+  ["video-convert", "video", "video", "/convert", "Video Converter", "動画形式変換", C, N, false, "DEPLOYED"],
+  ["video-join", "video", "video", "/join", "Video Joiner", "動画結合", C, N, false, "DEPLOYED"],
+  ["video-gif", "video", "video", "/gif", "Video to GIF", "動画からGIF変換", C, N, false, "DEPLOYED"],
 ];
 
 /** Full bilingual descriptions for the implemented batches. */
@@ -465,6 +485,10 @@ const descriptions: Record<string, LocalizedText> = {
     en: "Transcribe speech from your microphone with the browser's speech recognition where supported. Support varies by browser.",
     ja: "対応ブラウザでは、マイクの音声をブラウザの音声認識で文字起こしする。対応状況はブラウザにより異なる。",
   },
+  "audio-editor": {
+    en: "Edit audio in your browser: trim, join files, fade in/out, detect and trim silence, and peak-normalize (peak normalization, not loudness/LUFS normalization), then export WAV. Recordings saved by the Audio Recorder open directly. Nothing is uploaded.",
+    ja: "ブラウザで音声を編集する。トリミング、ファイル結合、フェードイン/アウト、無音検出と切り取り、ピークノーマライズ（ラウドネス/LUFSノーマライズではない）を行い、WAVで書き出す。「録音」で保存した録音も直接開ける。アップロードは一切しない。",
+  },
   "volume-meter": {
     en: "A live microphone level meter in decibels relative to full scale (dBFS). This is not a calibrated sound-pressure (dB SPL) measurement.",
     ja: "マイク入力の音量をフルスケール比のデシベル（dBFS）で表示する。音圧レベル（dB SPL）の校正済み測定ではない。",
@@ -509,6 +533,10 @@ const descriptions: Record<string, LocalizedText> = {
     en: "General health calculators for adults: BMI, basal metabolic rate, daily calorie needs and estimated body fat. General information only, not medical advice.",
     ja: "成人向けの一般的な健康計算（BMI・基礎代謝・必要カロリー・推定体脂肪率）。一般情報であり、医療アドバイスではない。",
   },
+  "bmi-calculator": {
+    en: "Calculate your body mass index (BMI) from height and weight in metric or imperial units, see the WHO category for adults, and the weight range that corresponds to a BMI of 18.5–24.9 for your height. General information only, not medical advice; nothing you enter is stored or sent anywhere.",
+    ja: "身長と体重から体格指数（BMI）を計算する（メートル法とヤード・ポンド法に対応）。成人のWHO区分と、あなたの身長でBMI 18.5〜24.9に対応する体重の範囲も表示する。一般情報のみを目的とし、医療アドバイスではない。入力した内容が保存されたり送信されたりすることはない。",
+  },
   "compound-interest": {
     en: "Compound interest with monthly contributions: see the balance grow year by year with a breakdown of principal and interest.",
     ja: "毎月の積立つき複利計算。年ごとの残高推移と、元本と利息の内訳を表示する。",
@@ -530,16 +558,24 @@ const descriptions: Record<string, LocalizedText> = {
     ja: "提供予定：日本の不動産取引の公的統計。公的データAPIの利用登録が運営側に必要なため、まだ利用できない。",
   },
   "pdf-tools": {
-    en: "Merge, split, rotate and extract PDF pages, convert PDFs to images and images to PDF. Files are processed locally in your browser and never uploaded.",
-    ja: "PDFの結合・分割・回転・ページ抽出、PDFから画像への変換、画像からPDFへの変換ができる。ファイルはブラウザ内で処理され、アップロードされない。",
+    en: "Merge, split, rotate, extract and organize PDF pages (reorder or delete pages with thumbnails, edit the title, author and other document information), convert PDFs to images and images to PDF. Files are processed locally in your browser and never uploaded.",
+    ja: "PDFの結合・分割・回転・ページ抽出と整理（サムネイルで並べ替え・削除、タイトルや作成者などの文書情報の編集）、PDFから画像への変換、画像からPDFへの変換ができる。ファイルはブラウザ内で処理され、アップロードされない。",
+  },
+  "table-to-csv": {
+    en: "Turn a photo or screenshot of a table into CSV: on-device OCR reads the words and their positions, rebuilds the grid as a layout estimate you can edit cell by cell, and exports CSV. The image never leaves your device.",
+    ja: "表の写真やスクリーンショットをCSVに変換する。端末上のOCRが単語とその位置を読み取り、レイアウト推定として表を再構成する。各セルは編集でき、CSVで書き出せる。画像が端末外に出ることはない。",
+  },
+  "bulk-rename": {
+    en: "Rename many files at once with a prefix or suffix, find-and-replace, and sequential numbering. Preview every new name first, then download a ZIP with the renamed copies and a mapping CSV. Files are never uploaded; the originals are not modified.",
+    ja: "接頭辞・接尾辞、検索と置換、連番を使って、複数のファイル名を一括で変更する。新しい名前をすべてプレビューで確認してから、変更後のコピーと対応表CSVをZIPでダウンロードできる。ファイルはアップロードされず、元のファイルは変更されない。",
   },
   "image-tools": {
     en: "Resize, rotate, flip, filter and convert images (PNG, JPEG, WebP) with quality control. Processing happens entirely in your browser.",
     ja: "画像のリサイズ、回転、反転、フィルター、形式変換（PNG・JPEG・WebP）が画質調整つきでできる。処理はすべてブラウザ内で完結する。",
   },
   "image-ocr": {
-    en: "Extract text from images with on-device OCR (English and Japanese). The image never leaves your device; only the OCR engine is downloaded on first use.",
-    ja: "端末上のOCRで画像からテキストを抽出する（英語・日本語対応）。画像が端末外に出ることはなく、初回のみOCRエンジンをダウンロードする。",
+    en: "Extract text from one or more images with on-device OCR (English and Japanese), keeping each image's text separate and editable, with a combined download. The images never leave your device; only the OCR engine is downloaded on first use.",
+    ja: "端末上のOCRで1枚以上の画像からテキストを抽出する（英語・日本語対応）。画像ごとのテキストは分かれたまま編集でき、まとめてダウンロードもできる。画像が端末外に出ることはなく、初回のみOCRエンジンをダウンロードする。",
   },
   "background-remove": {
     en: "Remove the background from a photo with an on-device AI model and download a transparent PNG. The image is processed locally and never uploaded.",
@@ -592,6 +628,10 @@ const descriptions: Record<string, LocalizedText> = {
   minify: {
     en: "Minify JavaScript, CSS, HTML and JSON in your browser and see exactly how much space you save.",
     ja: "JavaScript・CSS・HTML・JSONをブラウザで圧縮し、削減量を表示する。",
+  },
+  "csv-workbench": {
+    en: "Open a CSV file into an editable table: remove duplicate rows, drop or rename columns, fix cells, then download as CSV (with spreadsheet formula-injection protection) or JSON. Everything runs locally in your browser.",
+    ja: "CSVファイルを編集可能な表として開く。重複行の削除、列の削除・名前変更、セルの修正ができ、CSV（表計算ソフトの数式インジェクション対策付き）またはJSONでダウンロードできる。処理はすべてブラウザ内で完結する。",
   },
   "excel-to-html": {
     en: "Open an Excel or CSV file and convert a sheet to an HTML table. The file is read locally and never uploaded.",
@@ -705,6 +745,10 @@ const descriptions: Record<string, LocalizedText> = {
     en: "Generate QR codes for URLs, text, Wi-Fi credentials and contacts. Download as PNG or SVG. Generated locally, nothing is uploaded.",
     ja: "URL、テキスト、Wi-Fi情報、連絡先のQRコードを生成し、PNG/SVGでダウンロードできる。生成は端末内で行われ、アップロードはしない。",
   },
+  "qr-wifi": {
+    en: "Create a QR code that joins your Wi-Fi network when scanned: enter the network name and password, download or print the code, and guests connect with a camera tap instead of typing the password. Generated entirely in your browser; the password is never stored or sent anywhere.",
+    ja: "スキャンするとWi-Fiに接続できるQRコードを作成する。ネットワーク名とパスワードを入力してコードをダウンロード・印刷すれば、ゲストはパスワードを入力せずカメラをかざすだけで接続できる。生成はすべてブラウザ内で行われ、パスワードが保存されたり送信されたりすることはない。",
+  },
   "qr-scanner": {
     en: "Scan QR codes with your camera or from an image file. Decoded content is shown as text and never auto-opened or sent anywhere.",
     ja: "カメラや画像ファイルからQRコードを読み取る。内容はテキストとして表示するだけで、自動で開いたり送信したりしない。",
@@ -749,6 +793,54 @@ const descriptions: Record<string, LocalizedText> = {
     en: "Convert length, weight, temperature, area, volume, speed, time and data units with exact conversion factors.",
     ja: "長さ、重さ、温度、面積、体積、速さ、時間、データ量の単位を正確な換算係数で変換する。",
   },
+  "video-tools": {
+    en: "The video toolbox: trim, resize, rotate, compress, convert and join videos, extract audio, stills and GIFs, and edit subtitles. Everything runs locally in your browser with ffmpeg.wasm; files are never uploaded.",
+    ja: "動画ツールの入口。トリミング、リサイズ、回転、圧縮、形式変換、結合、音声・静止画・GIFの抽出、字幕編集ができる。処理は ffmpeg.wasm でブラウザ内完結し、ファイルがアップロードされることはない。",
+  },
+  "video-stills": {
+    en: "Capture still images from a video at any timestamp, every N seconds, or N evenly spaced frames, and download them as PNG or JPEG (singly or as a ZIP). Runs entirely in your browser; the video is never uploaded.",
+    ja: "動画の任意の時刻、N秒ごと、または均等間隔のN枚の静止画を切り出し、PNG・JPEGで保存できる（個別またはZIP一括）。処理はブラウザ内完結で、動画がアップロードされることはない。",
+  },
+  "video-contact-sheet": {
+    en: "Build a contact sheet (thumbnail grid) from a video: frames sampled across the whole duration composed into one PNG image. Runs entirely in your browser; the video is never uploaded.",
+    ja: "動画全体からフレームを抜き出し、1枚のPNGに並べたコンタクトシート（サムネイル一覧）を作る。処理はブラウザ内完結で、動画がアップロードされることはない。",
+  },
+  "subtitle-editor": {
+    en: "Edit and convert subtitle files: parse SRT and WebVTT, shift all cues by an offset, edit each cue's timing and text with validation, and export as SRT, WebVTT or a plain-text transcript. Your draft is kept only in this browser tab's session storage.",
+    ja: "字幕ファイルを編集・変換する。SRTとWebVTTを読み込み、全体の時刻ずらし、各キューの時刻とテキストの編集（検証付き）ができ、SRT・WebVTT・テキスト書き起こしで書き出せる。下書きはこのタブのセッションストレージにのみ保存される。",
+  },
+  "video-trim": {
+    en: "Cut a segment out of a video by start and end time. Accurate mode re-encodes for frame-exact cuts; fast mode stream-copies and cuts at keyframes. Powered by ffmpeg.wasm on your device; the file is never uploaded.",
+    ja: "開始・終了時刻を指定して動画の一部を切り出す。高精度モードは再エンコードでフレーム単位に切り、高速モードはストリームコピーでキーフレームに合わせる。ffmpeg.wasm で端末上処理し、ファイルがアップロードされることはない。",
+  },
+  "video-resize": {
+    en: "Resize a video to 1080p, 720p, 480p or 360p, or to custom dimensions with the aspect ratio kept. The video is re-encoded on your device with ffmpeg.wasm and never uploaded.",
+    ja: "動画を1080p・720p・480p・360p、またはアスペクト比を保ったカスタムサイズにリサイズする。ffmpeg.wasm で端末上再エンコードし、ファイルがアップロードされることはない。",
+  },
+  "video-rotate": {
+    en: "Rotate a video 90 degrees clockwise or counter-clockwise, turn it 180 degrees, or flip it horizontally or vertically. Re-encoded on your device with ffmpeg.wasm; the file is never uploaded.",
+    ja: "動画を時計回り・反時計回りに90度回転、180度回転、左右・上下反転する。ffmpeg.wasm で端末上再エンコードし、ファイルがアップロードされることはない。",
+  },
+  "video-compress": {
+    en: "Make a video file smaller by re-encoding it at a lower quality setting (CRF presets). The quality/size trade-off is stated up front; processing runs on your device with ffmpeg.wasm and the file is never uploaded.",
+    ja: "画質設定（CRFプリセット）を下げて再エンコードし、動画ファイルのサイズを小さくする。画質とサイズのトレードオフは事前に明示する。ffmpeg.wasm で端末上処理し、ファイルがアップロードされることはない。",
+  },
+  "video-extract-audio": {
+    en: "Extract the audio track from a video as MP3, M4A or WAV. Runs on your device with ffmpeg.wasm; the video is never uploaded.",
+    ja: "動画から音声トラックを取り出し、MP3・M4A・WAVで保存する。ffmpeg.wasm で端末上処理し、動画がアップロードされることはない。",
+  },
+  "video-convert": {
+    en: "Convert a video between MP4 and WebM. The video is re-encoded on your device with ffmpeg.wasm and never uploaded.",
+    ja: "動画をMP4とWebMの間で形式変換する。ffmpeg.wasm で端末上再エンコードし、ファイルがアップロードされることはない。",
+  },
+  "video-join": {
+    en: "Join several video files into one, in order. The files must share the same container and codecs, because joining stream-copies without re-encoding. Runs on your device with ffmpeg.wasm; files are never uploaded.",
+    ja: "複数の動画ファイルを順番に1本へ結合する。再エンコードせずストリームコピーするため、ファイル同士のコンテナとコーデックが一致している必要がある。ffmpeg.wasm で端末上処理し、ファイルがアップロードされることはない。",
+  },
+  "video-gif": {
+    en: "Turn a video segment into an animated GIF with a choice of frame rate and width, using a generated palette for better colors. Runs on your device with ffmpeg.wasm; the file is never uploaded. GIFs grow large quickly; keep segments short.",
+    ja: "動画の一部をアニメーションGIFに変換する。フレームレートと幅を選べ、パレット生成で発色を良くする。ffmpeg.wasm で端末上処理し、ファイルがアップロードされることはない。GIFはすぐに大きくなるため、区間は短く保つこと。",
+  },
 };
 
 /**
@@ -773,6 +865,7 @@ const keywordsMap: Record<string, LocalizedText> = {
   list: { en: "todo, checklist, task list, shopping list, to-do", ja: "ToDo, チェックリスト, タスク, 買い物リスト, やること" },
   counter: { en: "tally, count, clicker, number counter", ja: "数える, カウント, タリー, かぞえる" },
   "qr-generator": { en: "qr code, create qr, wifi qr, barcode, make qr code", ja: "QRコード作成, QR生成, Wi-Fi QR, バーコード" },
+  "qr-wifi": { en: "wifi qr code, wi-fi qr, wifi password qr, guest wifi, connect wifi qr", ja: "Wi-Fi QRコード, WiFi QR, ゲストWi-Fi, Wi-Fi接続 QR" },
   "qr-scanner": { en: "qr code reader, scan qr, read qr, decode qr, camera scan", ja: "QRコード読み取り, QRスキャン, QRリーダー, 読み取り, スキャナー" },
   "text-counter": { en: "character count, word count, letter count, count characters, 字数", ja: "文字数, 単語数, 字数カウント, レポート文字数, 文字数え" },
   "text-transform": { en: "replace, case converter, uppercase, lowercase, remove duplicates, sort lines", ja: "置換, 大文字小文字変換, 重複削除, 行ソート, 全角半角" },
@@ -782,6 +875,8 @@ const keywordsMap: Record<string, LocalizedText> = {
   "pdf-tools": { en: "pdf, merge pdf, split pdf, rotate pdf, pdf to image, image to pdf", ja: "PDF, PDF結合, PDF分割, PDF回転, PDF変換" },
   "image-tools": { en: "resize, compress, crop, convert image, png jpg webp, image editor", ja: "画像リサイズ, 画像圧縮, トリミング, 画像変換, 画像編集" },
   "image-ocr": { en: "ocr, text recognition, image to text, extract text", ja: "OCR, 文字認識, 画像からテキスト, 文字起こし" },
+  "table-to-csv": { en: "table to csv, image to csv, ocr table, extract table from image, spreadsheet from photo", ja: "表をCSVに, 画像からCSV, OCR表, 表抽出, 写真から表" },
+  "bulk-rename": { en: "bulk rename, rename multiple files, batch rename, file renamer, sequential numbering", ja: "一括リネーム, ファイル名変更, まとめて名前変更, 連番リネーム" },
   "background-remove": { en: "remove background, transparent png, cutout, background eraser", ja: "背景除去, 背景透過, 切り抜き, 透過PNG" },
   "document-scan": { en: "scan document, document scanner, photo to pdf, perspective correction, scan to pdf, cam scanner alternative", ja: "ドキュメントスキャン, スキャナー, 書類スキャン, 写真をPDF, 台形補正, スキャン" },
   "color-picker": { en: "color, hex, rgb, hsl, pick color, color converter", ja: "色, カラーコード, HEX, RGB, 色変換" },
@@ -796,6 +891,7 @@ const keywordsMap: Record<string, LocalizedText> = {
   "html-entities": { en: "html entities, escape html, encode html, unescape", ja: "HTMLエンティティ, HTMLエスケープ, 特殊文字変換" },
   minify: { en: "minify, minifier, compress js, compress css, uglify", ja: "圧縮, ミニファイ, JS圧縮, CSS圧縮" },
   "excel-to-html": { en: "excel, spreadsheet, xlsx to html, table converter", ja: "Excel, スプレッドシート, 表変換, HTMLテーブル" },
+  "csv-workbench": { en: "csv editor, edit csv online, dedupe csv, remove duplicate rows, csv to json, rename column", ja: "CSV編集, CSVエディタ, 重複行削除, CSVからJSON, 列名変更" },
   unicode: { en: "unicode, code point, escape sequence, character code", ja: "Unicode, 文字コード, コードポイント, エスケープ" },
   base64: { en: "base64, encode, decode, base64 converter", ja: "Base64, エンコード, デコード, 変換" },
   uuid: { en: "uuid, guid, unique id, generate uuid, v4", ja: "UUID, GUID, 一意ID, 生成" },
@@ -824,6 +920,7 @@ const keywordsMap: Record<string, LocalizedText> = {
   "audio-recorder": { en: "record audio, voice recorder, microphone recording, voice memo", ja: "録音, ボイスレコーダー, 音声メモ, マイク録音" },
   "text-to-speech": { en: "tts, text to speech, read aloud, speech synthesis, voice", ja: "読み上げ, TTS, 音声合成, テキスト読み上げ" },
   "audio-transcription": { en: "transcribe, audio to text, speech recognition, dictation", ja: "文字起こし, 音声テキスト変換, 音声認識" },
+  "audio-editor": { en: "audio editor, trim audio, join audio, merge audio, fade in, fade out, peak normalization, silence detection, wav export, waveform", ja: "音声編集, トリミング, 音声結合, フェード, ピークノーマライズ, 無音検出, WAV書き出し, 波形" },
   "volume-meter": { en: "volume, decibel, sound level, noise meter, loudness", ja: "音量, 騒音, 音量測定, レベルメーター" },
   "frequency-analyzer": { en: "frequency, spectrum, fft, audio analyzer, waveform", ja: "周波数, スペクトラム, FFT, 波形" },
   "tone-generator": { en: "tone, frequency generator, sine wave, hz, sound generator", ja: "トーン, 周波数発生, サイン波, Hz" },
@@ -835,6 +932,7 @@ const keywordsMap: Record<string, LocalizedText> = {
   scoreboard: { en: "score, scoreboard, points, game score, tally score", ja: "スコア, 得点, 点数, スコアボード" },
   "vision-check": { en: "vision, eye test, eyesight, visual acuity, check eyes", ja: "視力, 視覚, 眼, チェック" },
   "health-calculators": { en: "bmi, bmr, tdee, body fat, calorie calculator, health", ja: "BMI, 基礎代謝, カロリー計算, 健康, 体脂肪" },
+  "bmi-calculator": { en: "bmi, body mass index, bmi calculator, healthy weight range", ja: "BMI, 体格指数, 肥満度, 適正体重" },
   "gpa-calculator": { en: "gpa, grade point average, grades, university", ja: "GPA, 成績, 評価平均, 大学" },
   "credit-manager": { en: "credits, university credits, graduation requirements, courses", ja: "単位, 単位管理, 卒業要件, 履修" },
   "latex-editor": { en: "latex, math equation, katex, formula editor, tex", ja: "LaTeX, 数式, KaTeX, 数式エディター" },
@@ -884,6 +982,18 @@ const keywordsMap: Record<string, LocalizedText> = {
   "live-directory": { en: "live streams, streaming directory, live broadcasts", ja: "ライブ配信, 配信一覧, ストリーミング" },
   trend: { en: "trends, trending, popular topics, trend info", ja: "トレンド, 話題, 流行" },
   workspace: { en: "workspace, dashboard, favorites, my tools, personal", ja: "ワークスペース, ダッシュボード, お気に入り, マイページ" },
+  "video-tools": { en: "video, movie, mp4, webm, edit video, video editor", ja: "動画, ムービー, 動画編集, ビデオ編集" },
+  "video-stills": { en: "video to image, frame capture, screenshot, snapshot, thumbnail, extract frames", ja: "動画から画像, フレーム抽出, スクリーンショット, サムネイル, 静止画" },
+  "video-contact-sheet": { en: "contact sheet, thumbnail grid, storyboard, video preview sheet", ja: "コンタクトシート, サムネイル一覧, 絵コンテ, プレビューシート" },
+  "subtitle-editor": { en: "subtitle, srt, vtt, webvtt, captions, subtitle converter, time shift", ja: "字幕, SRT, VTT, キャプション, 字幕変換, 時刻ずらし" },
+  "video-trim": { en: "trim video, cut video, video cutter, clip", ja: "動画トリミング, 動画カット, 切り取り, クリップ" },
+  "video-resize": { en: "resize video, video scale, 720p, 480p, change resolution", ja: "動画リサイズ, 解像度変更, サイズ変更" },
+  "video-rotate": { en: "rotate video, flip video, transpose, vertical video", ja: "動画回転, 反転, 縦動画, 横動画" },
+  "video-compress": { en: "compress video, reduce video size, shrink video, crf", ja: "動画圧縮, サイズ削減, 軽量化" },
+  "video-extract-audio": { en: "extract audio, video to mp3, video to audio, rip audio", ja: "音声抽出, 動画からmp3, 動画を音声に" },
+  "video-convert": { en: "convert video, mp4 to webm, webm to mp4, video converter", ja: "動画変換, MP4変換, WebM変換, 形式変換" },
+  "video-join": { en: "join videos, merge videos, concatenate, combine videos", ja: "動画結合, 動画マージ, 連結" },
+  "video-gif": { en: "video to gif, gif maker, animated gif", ja: "動画からGIF, GIF作成, GIF変換" },
 };
 
 const relatedMap: Record<string, string[]> = {
@@ -900,7 +1010,8 @@ const relatedMap: Record<string, string[]> = {
   memo: ["list", "text-counter", "counter"],
   list: ["memo", "counter"],
   counter: ["stopwatch", "list", "memo"],
-  "qr-generator": ["qr-scanner", "text-counter"],
+  "qr-generator": ["qr-wifi", "qr-scanner", "text-counter"],
+  "qr-wifi": ["qr-generator", "qr-scanner"],
   "qr-scanner": ["qr-generator"],
   "text-counter": ["text-transform", "text-compare", "memo"],
   "text-transform": ["text-counter", "text-compare"],
@@ -913,13 +1024,45 @@ const relatedMap: Record<string, string[]> = {
   "split-bill": ["discount", "tax-calculator", "percentage"],
   "unit-converter": ["calculator", "percentage"],
   "document-scan": ["image-tools", "pdf-tools", "image-ocr"],
-  "image-ocr": ["document-scan", "image-tools"],
+  "image-ocr": ["document-scan", "image-tools", "table-to-csv"],
+  "table-to-csv": ["image-ocr", "document-scan", "excel-to-html"],
+  "bulk-rename": ["image-tools", "pdf-tools"],
+  "csv-workbench": ["data-convert", "excel-to-html"],
+  "data-convert": ["csv-workbench", "excel-to-html", "json-formatter"],
   "password-generator": ["uuid", "hash", "jwt"],
+  "video-tools": ["video-trim", "video-stills", "video-gif", "subtitle-editor"],
+  "video-stills": ["video-contact-sheet", "video-gif", "image-tools"],
+  "video-contact-sheet": ["video-stills", "video-gif", "image-tools"],
+  "subtitle-editor": ["video-trim", "ai-transcription", "text-counter"],
+  "video-trim": ["video-compress", "video-gif", "subtitle-editor"],
+  "video-resize": ["video-compress", "video-convert", "video-rotate"],
+  "video-rotate": ["video-resize", "video-trim", "video-convert"],
+  "video-compress": ["video-resize", "video-convert", "video-trim"],
+  "video-extract-audio": ["audio-recorder", "audio-transcription", "video-convert"],
+  "audio-editor": ["audio-recorder", "audio-transcription", "frequency-analyzer"],
+  "audio-recorder": ["audio-editor", "audio-transcription", "text-to-speech"],
+  "health-calculators": ["bmi-calculator"],
+  "bmi-calculator": ["health-calculators"],
+  "audio-transcription": ["audio-editor", "ai-transcription", "audio-recorder"],
+  "video-convert": ["video-compress", "video-resize", "video-extract-audio"],
+  "video-join": ["video-trim", "video-convert", "video-compress"],
+  "video-gif": ["video-trim", "video-stills", "video-resize"],
 };
 
 const overrides: Partial<Record<string, Partial<ToolDef>>> = {
   "qr-scanner": { permissions: ["camera"] },
+  // Phase T audit (2026-11-17): both transcription tools use the
+  // microphone — ai-transcription records via getUserMedia, and
+  // audio-transcription uses the Web Speech API (SpeechRecognition).
+  // Neither declared it; the contract drift checker now scans the app
+  // sources for permission APIs so this cannot silently regress.
+  "ai-transcription": { permissions: ["microphone"], dataClass: "user-content" },
+  "audio-transcription": { permissions: ["microphone"], dataClass: "user-content" },
   "audio-recorder": { permissions: ["microphone"], dataClass: "sensitive" },
+  "audio-editor": { dataClass: "user-content" },
+  "table-to-csv": { dataClass: "user-content" },
+  "bulk-rename": { dataClass: "user-content" },
+  "csv-workbench": { dataClass: "user-content" },
   "volume-meter": { permissions: ["microphone"], dataClass: "sensitive" },
   "frequency-analyzer": { permissions: ["microphone"] },
   compass: { permissions: ["deviceorientation"], dataClass: "sensitive" },
@@ -980,10 +1123,35 @@ const testStatusMap: Record<string, string> = Object.fromEntries([
   ].map((id): [string, string] => [id, "app build pass; WebSocket signaling verified in the browser (rooms create/join, presence, waiting state on both sides; the same signaling layer carries the fully verified chat tool); camera/location permission-denial paths verified in the browser; the WebRTC media/data path could NOT be verified in the cloud browser because WebRTC itself does not connect there (the official webrtc.github.io data-channel sample, which needs no server, also fails to connect in that browser); client implementation reviewed against the contract; user-side device check outstanding; deployed to production 2026-11-16 at the owner's direction with this verification gap disclosed"]),
   ...[
     "document-scan",
-  ].map((id): [string, string] => [id, "app build pass; scan math verified outside the browser with a Node script against the pure helpers in apps/media/src/lib/scan.ts: identity warp reproduces the source pixels exactly, a known trapezoid's corners map to the target rectangle with max error 2.84e-14, Otsu on a bimodal fixture (30/200) returns 30 and separates correctly, auto corner detection lands within 2.2 px of the true corners on synthetic rotated and axis-aligned document photos and returns null on a blank image; browser interaction not yet verified and not yet deployed (Phase K3)"]),
+  ].map((id): [string, string] => [id, "app build pass; scan math verified outside the browser with a Node script against the pure helpers in apps/media/src/lib/scan.ts: identity warp reproduces the source pixels exactly, a known trapezoid's corners map to the target rectangle with max error 2.84e-14, Otsu on a bimodal fixture (30/200) returns 30 and separates correctly, auto corner detection lands within 2.2 px of the true corners on synthetic rotated and axis-aligned document photos and returns null on a blank image; deployed to production 2026-11-16 (Phase K3); browser interaction is verified only against synthetic fixtures — real-photo accuracy is unverified and needs a real device (Phase T audit, 2026-11-17)"]),
   ...[
     "password-generator",
-  ].map((id): [string, string] => [id, "core unit tests pass (core-dev password suite: charset guarantees, ambiguous exclusion, rejection sampling without modulo bias, entropy values); app build pass; not yet deployed or browser verified (Phase K3)"]),
+  ].map((id): [string, string] => [id, "core unit tests pass (core-dev password suite: charset guarantees, ambiguous exclusion, rejection sampling without modulo bias, entropy values); app build pass; deployed to production 2026-11-16 (Phase K3); a deep Playwright interaction test exists (functional.spec.ts) but the E2E suite has not had a green run yet, so browser verification is outstanding (Phase T audit, 2026-11-17)"]),
+  ...[
+    "video-tools", "video-stills", "video-contact-sheet", "subtitle-editor",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/video lib suites: subtitle parse/serialize/shift/validate, timecode, frame planning); app build pass; deployed to production 2026-11-16 (Phase O1); the app's ffmpeg.wasm pipeline was exercised in the cloud browser, but per-tool browser interaction coverage is partial — see docs/final-audit-3.0.md"]),
+  ...[
+    "video-trim", "video-resize", "video-rotate", "video-compress",
+    "video-extract-audio", "video-convert", "video-join", "video-gif",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/video lib suites: ffmpeg argument builders are pure and covered); app build pass; deployed to production 2026-11-16 (Phase O1); ffmpeg.wasm execution was verified in the cloud browser on this app and video-trim was verified end to end after its fps-normalization fix; the remaining tools' individual file-in/file-out interactions are not separately browser-verified (Phase T audit, 2026-11-17)"]),
+  ...[
+    "audio-editor",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/sensors lib suites: audio-dsp peak/fade/silence/join math and the hand-written 16-bit PCM WAV encoder, on synthetic PCM); app build pass; deployed to production 2026-11-17 (Phase O2); a file-loading defect found by the production check was fixed (the FileList is snapshotted before the first await) and the load→edit→export flow was verified in local headless Chromium, which has Web Audio; the cloud browser has no Web Audio API, so production-browser verification there is impossible — a real-device check is the final confirmation"]),
+  ...[
+    "table-to-csv",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/media lib suite: TSV word clustering into rows and columns with empty cells); app build pass; deployed to production 2026-11-17 (Phase O3); browser verified in production 2026-11-17 (synthetic 3x3 table image, all 9 cells exact)"]),
+  ...[
+    "bulk-rename",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/media lib suite: rename planning with deterministic collision suffixes); app build pass; deployed to production 2026-11-17 (Phase O3); browser verified in local headless Chromium (downloaded ZIP contents checked); a production-browser check was not separately run"]),
+  ...[
+    "csv-workbench",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/dev lib suite: CSV table transforms — dedupe, drop/rename column, formula-guarded CSV export); app build pass; deployed to production 2026-11-17 (Phase O3); browser verified in local headless Chromium (dedupe removed exactly 1 duplicate row); a production-browser check was not separately run"]),
+  ...[
+    "qr-wifi",
+  ].map((id): [string, string] => [id, "intent variant of the deployed qr-generator island (same component, Wi-Fi tab preselected on mount, Wi-Fi password still never persisted); app build pass; deployed to production 2026-11-17 (Phase R2); browser verified in production 2026-11-17: Wi-Fi tab selected on load after hydration, SSID/password fields visible without a click, payload generated in the exact WIFI:T:WPA;S:…;P:…;; format, copy-payload / copy-image / download buttons present"]),
+  ...[
+    "bmi-calculator",
+  ].map((id): [string, string] => [id, "app unit tests pass (apps/sensors lib suite: BMI value, WHO category boundaries, healthy weight range, imperial conversion); app build pass; deployed to production 2026-11-17 (Phase R2); browser verified in production 2026-11-17: 170 cm / 70 kg → BMI 24.2 (Normal range), 5 ft 7 in / 154 lb → 24.1 (Normal range), both matching hand calculation"]),
 ]);
 
 function buildTool(row: Row): ToolDef {
