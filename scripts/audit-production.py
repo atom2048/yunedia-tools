@@ -4,7 +4,30 @@ every English URL plus samples of locale URLs for status/title/canonical/hreflan
 and the six required security headers (red-team finding C1)."""
 import re, subprocess, concurrent.futures, json
 
-SITEMAPS = ["tools","clock","memo","qr","calc","dev","pdf","color","study","random","audio","finance","ai","schedule","file","map"]
+SITEMAPS = ["tools","clock","memo","qr","calc","dev","pdf","color","study","random","audio","finance","ai","schedule","file","map","video"]
+
+# First DNS label -> owning app (multi-subdomain apps serve one build).
+SUBDOMAIN_APP = {
+    "tools": "portal",
+    "clock": "time", "timer": "time", "stopwatch": "time", "calendar": "time",
+    "memo": "notes", "list": "notes", "count": "notes",
+    "qr": "qr-text", "text": "qr-text", "translate": "qr-text",
+    "calc": "calc",
+    "speed": "dev", "seo": "dev", "dev": "dev",
+    "pdf": "media", "image": "media", "closet": "media",
+    "color": "visual", "paint": "visual",
+    "study": "study",
+    "random": "fun", "games": "fun", "fortune": "fun",
+    "audio": "sensors", "sound": "sensors", "compass": "sensors",
+    "measure": "sensors", "steps": "sensors", "score": "sensors",
+    "vision": "sensors", "health": "sensors",
+    "finance": "finance", "ai": "ai", "schedule": "schedule",
+    "file": "share", "chat": "share", "camera": "share", "location": "share",
+    "map": "map",
+    "video": "video",
+}
+# Apps whose connect-src may keep the bare https: scheme (Q3 profiles).
+BROAD_CONNECT_APPS = {"portal", "ai", "qr-text", "dev"}
 
 def curl(url, timeout=30):
     try:
@@ -80,6 +103,28 @@ def check(u):
     if csp and "frame-ancestors" not in csp: issues.append("csp lacks frame-ancestors")
     xcto = headers.get("x-content-type-options")
     if xcto is not None and xcto.lower() != "nosniff": issues.append(f"x-content-type-options={xcto}")
+    # CSP effectiveness assertions (Phase Q3, docs/security-audit-q3.md):
+    # script-src must be hash-based (no 'unsafe-inline'), frame-src must
+    # be explicit, and a bare https:/wss: connect-src is allowed only on
+    # the apps whose tools fetch arbitrary or CDN-redirected URLs by
+    # design (portal, ai, qr-text, dev). The share app must keep the
+    # OpenStreetMap embed origin in frame-src (location sharing).
+    if csp:
+        directives = {}
+        for part in csp.split(";"):
+            tokens = part.strip().split()
+            if tokens: directives[tokens[0]] = tokens[1:]
+        script_src = directives.get("script-src", [])
+        if "'unsafe-inline'" in script_src: issues.append("csp script-src has unsafe-inline")
+        if "frame-src" not in directives: issues.append("csp lacks frame-src")
+        from urllib.parse import urlparse as _up
+        label = _up(u).hostname.split(".")[0]
+        app = SUBDOMAIN_APP.get(label, label)
+        connect_src = directives.get("connect-src", [])
+        if app not in BROAD_CONNECT_APPS and ("https:" in connect_src or "wss:" in connect_src):
+            issues.append(f"csp connect-src too broad for app {app}")
+        if app == "share" and "https://www.openstreetmap.org" not in directives.get("frame-src", []):
+            issues.append("csp frame-src lacks openstreetmap embed (share)")
     return u, issues
 
 bad = []

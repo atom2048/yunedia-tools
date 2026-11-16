@@ -58,7 +58,10 @@ test.describe("working-state persistence", () => {
         const data = ctx.getImageData(0, 0, c.width, c.height).data;
         let n = 0;
         for (let i = 0; i < data.length; i += 4 * 97) {
-          if (!(data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245)) n++;
+          const r = data[i] ?? 0;
+          const g = data[i + 1] ?? 0;
+          const b = data[i + 2] ?? 0;
+          if (!(r > 245 && g > 245 && b > 245)) n++;
         }
         return n;
       });

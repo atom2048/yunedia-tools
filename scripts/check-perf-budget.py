@@ -113,6 +113,7 @@ APP_BUDGETS = {
     "schedule": 320_000,
     "share": 380_000,
     "map": 320_000,
+    "video": 360_000,
 }
 LOCALE_DIRS = {"es", "ja", "fr", "de", "pt-BR", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id"}
 

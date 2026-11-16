@@ -4,7 +4,8 @@
 verify that each one answers HTTP 200.
 
 Unlike audit-production.py, which samples pages and inspects their content,
-this checks the status of *every* published URL (~2,940). Requests are HEAD
+this checks the status of *every* published URL (3,456 at the time of
+writing). Requests are HEAD
 first (falling back to GET when HEAD is refused), at most 8 in parallel, one
 retry on transport failure, so the load on Cloudflare stays modest.
 Redirects are NOT followed: a sitemap URL is expected to be the canonical
@@ -15,7 +16,7 @@ via LINK_CHECK_JSON). Exit code is 1 when any URL is not 200.
 """
 import re, subprocess, concurrent.futures, json, os, sys, time
 
-SITEMAPS = ["tools","clock","memo","qr","calc","dev","pdf","color","study","random","audio","finance","ai","schedule","file","map"]
+SITEMAPS = ["tools","clock","memo","qr","calc","dev","pdf","color","study","random","audio","finance","ai","schedule","file","map","video"]
 JSON_OUT = os.environ.get("LINK_CHECK_JSON", "/tmp/all-urls-check.json")
 UA = "yunedia-tools-link-check/1.0"
 TIMEOUT = 25

@@ -1,7 +1,12 @@
 // Generates docs/IMPLEMENTATION_STATUS.md from the Tool Registry.
 // Run: node scripts/gen-status.mjs
 import { writeFileSync } from "node:fs";
-import { categories, tools } from "../packages/tool-registry/src/index.ts";
+import { register } from "node:module";
+
+register("./ts-resolve-loader.mjs", import.meta.url);
+const { categories, tools } = await import(
+  "../packages/tool-registry/src/index.ts"
+);
 
 const counts = {};
 for (const t of tools) counts[t.status] = (counts[t.status] ?? 0) + 1;

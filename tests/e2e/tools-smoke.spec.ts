@@ -9,9 +9,12 @@ import path from "node:path";
  * (apps/portal/public/search-index.json), which is built from the Tool
  * Registry — the same source of truth as the production sitemaps, so a
  * tool that ships automatically gains a smoke test here. The index
- * contains all 124 registry tools INCLUDING the 4 BLOCKED ones (each
+ * contains all 126 registry tools INCLUDING the 4 BLOCKED ones (each
  * entry carries a `status` field); only DEPLOYED entries get a test,
- * because BLOCKED tools have no production page to load.
+ * because BLOCKED tools have no production page to load. The index is
+ * a generated file: after any registry status change it must be
+ * regenerated (`node scripts/gen-search-index.mjs`) or this suite
+ * silently tests a stale tool set — see docs/e2e-coverage.md.
  *
  * Each test is deliberately shallow but strict: the canonical English
  * URL (trailing-slash form) must answer 200 directly, the page's H1

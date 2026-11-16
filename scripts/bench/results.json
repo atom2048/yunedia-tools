@@ -1,0 +1,172 @@
+{
+  "env": {
+    "node": "v24.22.1",
+    "platform": "linux x64",
+    "date": "2026-11-16T10:14:55.560Z",
+    "searchIndexEntries": 126,
+    "searchIndexLoadMs": 4.147,
+    "note": "Development VM: shared vCPU (quota approx. 1.5 cores) / 6 GiB. Lab numbers only."
+  },
+  "results": [
+    {
+      "name": "search: exact 'calculator'",
+      "kind": "portal implementation (search.ts, imported)",
+      "input": "126 index entries",
+      "runs": 7,
+      "medianMs": 1.216,
+      "minMs": 0.993,
+      "maxMs": 6.028,
+      "peakHeapDeltaMiB": 0.57
+    },
+    {
+      "name": "search: exact multi-token 'pdf merge'",
+      "kind": "portal implementation (search.ts, imported)",
+      "input": "126 index entries",
+      "runs": 7,
+      "medianMs": 4.042,
+      "minMs": 2.557,
+      "maxMs": 5.691,
+      "peakHeapDeltaMiB": 1.49
+    },
+    {
+      "name": "search: typo/fuzzy 'calculater'",
+      "kind": "portal implementation (search.ts, imported)",
+      "input": "126 index entries",
+      "runs": 7,
+      "medianMs": 19.935,
+      "minMs": 19.272,
+      "maxMs": 37.217,
+      "peakHeapDeltaMiB": 7.31
+    },
+    {
+      "name": "search: zero-result 'zxqvbnm'",
+      "kind": "portal implementation (search.ts, imported)",
+      "input": "126 index entries",
+      "runs": 7,
+      "medianMs": 27.084,
+      "minMs": 26.582,
+      "maxMs": 32.406,
+      "peakHeapDeltaMiB": 7.39
+    },
+    {
+      "name": "search: japanese '電卓'",
+      "kind": "portal implementation (search.ts, imported)",
+      "input": "126 index entries",
+      "runs": 7,
+      "medianMs": 1.502,
+      "minMs": 1.439,
+      "maxMs": 1.562,
+      "peakHeapDeltaMiB": 0.97
+    },
+    {
+      "name": "search: suggestTools for zero-result query",
+      "kind": "portal implementation (search.ts, imported)",
+      "input": "126 index entries",
+      "runs": 7,
+      "medianMs": 5.702,
+      "minMs": 5.349,
+      "maxMs": 5.98,
+      "peakHeapDeltaMiB": 5.18
+    },
+    {
+      "name": "countText (characters + words + sentences)",
+      "kind": "pure function (@yunedia/core-text countText)",
+      "input": "1048662 bytes of text",
+      "runs": 7,
+      "medianMs": 465.173,
+      "minMs": 410.791,
+      "maxMs": 513.22,
+      "peakHeapDeltaMiB": 99.72
+    },
+    {
+      "name": "data.jsonValidate step",
+      "kind": "engine step (wraps core-dev checkJson)",
+      "input": "1048624 bytes of JSON",
+      "runs": 7,
+      "medianMs": 6.979,
+      "minMs": 6.861,
+      "maxMs": 7.377,
+      "peakHeapDeltaMiB": 1.59
+    },
+    {
+      "name": "data.jsonFormat step (indent 2)",
+      "kind": "engine step (wraps core-dev formatJson)",
+      "input": "1048624 bytes of JSON",
+      "runs": 7,
+      "medianMs": 11.549,
+      "minMs": 11.477,
+      "maxMs": 11.764,
+      "peakHeapDeltaMiB": 3.09
+    },
+    {
+      "name": "data.csvToJson step",
+      "kind": "engine step (wraps core-dev csvToJson)",
+      "input": "10,000 rows, 419601 bytes of CSV",
+      "runs": 7,
+      "medianMs": 8.875,
+      "minMs": 6.94,
+      "maxMs": 17.057,
+      "peakHeapDeltaMiB": 11.35
+    },
+    {
+      "name": "pdf.merge step (10 files x 5 pages)",
+      "kind": "engine step (pdf-lib)",
+      "input": "10 PDFs, 50 pages total",
+      "runs": 7,
+      "medianMs": 6.963,
+      "minMs": 6.543,
+      "maxMs": 7.994,
+      "peakHeapDeltaMiB": 2.37
+    },
+    {
+      "name": "pdf.fromImages step (10 x 2000x1500 PNG)",
+      "kind": "engine step (pdf-lib embedPng)",
+      "input": "10 PNGs, 8272995 bytes each",
+      "runs": 7,
+      "medianMs": 11587.678,
+      "minMs": 11298.194,
+      "maxMs": 12007.924,
+      "peakHeapDeltaMiB": 0.13
+    },
+    {
+      "name": "pdf.fromImages step (10 x 2000x1500 smooth PNG)",
+      "kind": "engine step (pdf-lib embedPng)",
+      "input": "10 PNGs, 654395 bytes each",
+      "runs": 7,
+      "medianMs": 2903.259,
+      "minMs": 2836.612,
+      "maxMs": 3078.365,
+      "peakHeapDeltaMiB": 1.2
+    },
+    {
+      "name": "workflow: text.count -> text.summarize -> text.diff (runner)",
+      "kind": "engine runner (runWorkflow, cache cleared per run, interleaved)",
+      "input": "65790 bytes of text",
+      "runs": 15,
+      "medianMs": 32.283,
+      "minMs": 28.773,
+      "maxMs": 56.497,
+      "peakHeapDeltaMiB": 0
+    },
+    {
+      "name": "workflow steps called directly (no runner)",
+      "kind": "engine steps, sequential direct calls (interleaved)",
+      "input": "65790 bytes of text",
+      "runs": 15,
+      "medianMs": 31.264,
+      "minMs": 27.488,
+      "maxMs": 42.316,
+      "peakHeapDeltaMiB": 0
+    }
+  ],
+  "notMeasured": [
+    {
+      "name": "image.compress step (2000x1500 PNG, 8272995 bytes)",
+      "reason": "NOT MEASURED in Node: Step \"image.compress\" requires a DOM environment (canvas APIs unavailable). The step's codec is the browser's canvas encoder; no library in this repo implements it for Node, so no substitute number is reported."
+    },
+    {
+      "name": "image.resize step (2000x1500 PNG, 8272995 bytes)",
+      "reason": "NOT MEASURED in Node: Step \"image.resize\" requires a DOM environment (canvas APIs unavailable). The step's codec is the browser's canvas encoder; no library in this repo implements it for Node, so no substitute number is reported."
+    }
+  ]
+}
