@@ -1,0 +1,409 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ListApp from "../ListApp";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("list");
+if (!tool) throw new Error("Tool registry is missing 'list'");
+const site = `https://${tool.subdomain}.yunedia.com`;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Create a list with a name and a type: checklist, to-do, or shopping list.",
+      "Add items from the input at the bottom and tick the checkbox as you finish each one.",
+      "Reorder items with the ↑ and ↓ buttons and watch the progress bar fill up.",
+      "Use \"Clear completed\" to remove all finished items at once.",
+      "Rename a list by editing its name field; every change is saved immediately.",
+    ],
+    notes: [
+      "Lists are stored only in this browser on this device (IndexedDB). Nothing is sent to a server.",
+      "Storage is separate per browser and per subdomain, so lists do not appear in other browsers or on other devices.",
+      "Clearing your browser data removes your lists, and deleted lists or items cannot be recovered.",
+    ],
+    faq: [
+      {
+        q: "How many lists can I create?",
+        a: "There is no app-level limit; you can create lists up to your browser's storage quota.",
+      },
+      {
+        q: "Do lists sync between devices?",
+        a: "No. By design, your data never leaves the device, which keeps it private but local.",
+      },
+      {
+        q: "What is the difference between a checklist, a to-do and a shopping list?",
+        a: "They work the same way; the type is a label to help you organize. Pick whichever fits.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "名前と種類（チェックリスト / ToDo / 買い物リスト）を選んでリストを作成する。",
+      "下の入力欄から項目を追加し、チェックボックスで完了を切り替える。",
+      "↑↓ボタンで項目の順序を入れ替え、プログレスバーで進捗を確認する。",
+      "「完了済みを消す」で完了した項目だけをまとめて削除できる。",
+      "リスト名は名前欄を編集してフォーカスを外すと保存される。変更はすべて即時に保存される。",
+    ],
+    notes: [
+      "リストはこの端末のブラウザ内（IndexedDB）にのみ保存される。サーバーへ送信されることはない。",
+      "保存先はブラウザとサブドメインごとに分かれるため、別のブラウザや端末では表示されない。",
+      "ブラウザのデータを消去するとリストも消える。削除したリストや項目は元に戻せない。",
+    ],
+    faq: [
+      {
+        q: "リストはいくつまで作れますか？",
+        a: "アプリ側の上限はありません。ブラウザの保存容量の範囲で使えます。",
+      },
+      {
+        q: "他の端末と同期できますか？",
+        a: "できません。プライバシーを優先し、データは端末の外に出ない設計です。",
+      },
+      {
+        q: "買い物リストとToDoの違いは？",
+        a: "機能は同じで、種類は整理のためのラベルです。用途に合わせて選んでください。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Crea una lista con un nombre y un tipo: lista de verificación, tareas o lista de compras.",
+      "Añade elementos desde el campo inferior y marca la casilla al completar cada uno.",
+      "Reordena los elementos con los botones ↑ y ↓ y observa cómo se llena la barra de progreso.",
+      "Usa «Borrar completados» para eliminar todos los elementos terminados de una vez.",
+      "Cambia el nombre de una lista editando su campo de nombre; cada cambio se guarda al instante.",
+    ],
+    notes: [
+      "Las listas se guardan solo en este navegador de este dispositivo (IndexedDB). Nada se envía a un servidor.",
+      "El almacenamiento es independiente por navegador y por subdominio, por lo que las listas no aparecen en otros navegadores ni en otros dispositivos.",
+      "Borrar los datos del navegador elimina tus listas, y las listas o elementos eliminados no se pueden recuperar.",
+    ],
+    faq: [
+      {
+        q: "¿Cuántas listas puedo crear?",
+        a: "No hay límite por parte de la aplicación; puedes crear listas hasta el límite de almacenamiento de tu navegador.",
+      },
+      {
+        q: "¿Las listas se sincronizan entre dispositivos?",
+        a: "No. Por diseño, tus datos nunca salen del dispositivo, lo que los mantiene privados pero locales.",
+      },
+      {
+        q: "¿Cuál es la diferencia entre una lista de verificación, una de tareas y una de compras?",
+        a: "Funcionan igual; el tipo es una etiqueta para ayudarte a organizarte. Elige la que mejor encaje.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Créez une liste avec un nom et un type : liste de contrôle, à faire ou liste de courses.",
+      "Ajoutez des éléments depuis le champ du bas et cochez la case au fur et à mesure que vous les terminez.",
+      "Réorganisez les éléments avec les boutons ↑ et ↓ et regardez la barre de progression se remplir.",
+      "Utilisez « Effacer les terminés » pour supprimer tous les éléments terminés en une fois.",
+      "Renommez une liste en modifiant son champ de nom ; chaque modification est enregistrée immédiatement.",
+    ],
+    notes: [
+      "Les listes sont enregistrées uniquement dans ce navigateur sur cet appareil (IndexedDB). Rien n'est envoyé à un serveur.",
+      "Le stockage est distinct pour chaque navigateur et chaque sous-domaine, donc les listes n'apparaissent pas dans d'autres navigateurs ni sur d'autres appareils.",
+      "Effacer les données de votre navigateur supprime vos listes, et les listes ou éléments supprimés ne peuvent pas être récupérés.",
+    ],
+    faq: [
+      {
+        q: "Combien de listes puis-je créer ?",
+        a: "Il n'y a pas de limite côté application ; vous pouvez créer des listes dans la limite du quota de stockage de votre navigateur.",
+      },
+      {
+        q: "Les listes se synchronisent-elles entre appareils ?",
+        a: "Non. Par conception, vos données ne quittent jamais l'appareil, ce qui les garde privées mais locales.",
+      },
+      {
+        q: "Quelle est la différence entre une liste de contrôle, une liste de tâches et une liste de courses ?",
+        a: "Elles fonctionnent de la même façon ; le type est une étiquette pour vous aider à vous organiser. Choisissez celle qui convient.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Erstellen Sie eine Liste mit einem Namen und einem Typ: Checkliste, ToDo oder Einkaufsliste.",
+      "Fügen Sie über das Eingabefeld unten Einträge hinzu und haken Sie das Kästchen ab, sobald Sie einen Eintrag erledigt haben.",
+      "Ordnen Sie Einträge mit den Schaltflächen ↑ und ↓ neu an und beobachten Sie, wie sich die Fortschrittsanzeige füllt.",
+      "Verwenden Sie \"Erledigte löschen\", um alle erledigten Einträge auf einmal zu entfernen.",
+      "Benennen Sie eine Liste um, indem Sie ihr Namensfeld bearbeiten; jede Änderung wird sofort gespeichert.",
+    ],
+    notes: [
+      "Listen werden nur in diesem Browser auf diesem Gerät gespeichert (IndexedDB). Nichts wird an einen Server gesendet.",
+      "Der Speicher ist pro Browser und pro Subdomain getrennt, daher erscheinen Listen nicht in anderen Browsern oder auf anderen Geräten.",
+      "Wenn Sie Ihre Browserdaten löschen, werden auch Ihre Listen entfernt, und gelöschte Listen oder Einträge können nicht wiederhergestellt werden.",
+    ],
+    faq: [
+      {
+        q: "Wie viele Listen kann ich erstellen?",
+        a: "Es gibt keine Begrenzung durch die App; Sie können Listen bis zum Speicherlimit Ihres Browsers erstellen.",
+      },
+      {
+        q: "Werden Listen zwischen Geräten synchronisiert?",
+        a: "Nein. Ihre Daten verlassen das Gerät bewusst nicht, was sie privat, aber lokal hält.",
+      },
+      {
+        q: "Was ist der Unterschied zwischen Checkliste, ToDo und Einkaufsliste?",
+        a: "Sie funktionieren gleich; der Typ ist eine Beschriftung zur Organisation. Wählen Sie, was passt.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Crie uma lista com um nome e um tipo: lista de verificação, tarefas ou lista de compras.",
+      "Adicione itens pelo campo na parte inferior e marque a caixa ao concluir cada um.",
+      "Reordene os itens com os botões ↑ e ↓ e veja a barra de progresso encher.",
+      "Use \"Limpar concluídos\" para remover todos os itens finalizados de uma vez.",
+      "Renomeie uma lista editando o campo de nome; cada alteração é salva imediatamente.",
+    ],
+    notes: [
+      "As listas são salvas apenas neste navegador, neste dispositivo (IndexedDB). Nada é enviado a um servidor.",
+      "O armazenamento é separado por navegador e por subdomínio, portanto as listas não aparecem em outros navegadores ou dispositivos.",
+      "Limpar os dados do navegador remove suas listas, e listas ou itens excluídos não podem ser recuperados.",
+    ],
+    faq: [
+      {
+        q: "Quantas listas posso criar?",
+        a: "Não há limite do aplicativo; você pode criar listas até a cota de armazenamento do navegador.",
+      },
+      {
+        q: "As listas sincronizam entre dispositivos?",
+        a: "Não. Por design, seus dados nunca saem do dispositivo, o que os mantém privados, mas locais.",
+      },
+      {
+        q: "Qual é a diferença entre lista de verificação, tarefas e lista de compras?",
+        a: "Funcionam da mesma forma; o tipo é um rótulo para ajudar na organização. Escolha o que se encaixar.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "이름과 종류(체크리스트 / 할 일 / 쇼핑 목록)를 골라 목록을 만듭니다.",
+      "아래 입력란에서 항목을 추가하고, 끝낼 때마다 체크박스를 선택합니다.",
+      "↑↓ 버튼으로 항목 순서를 바꾸고 진행률 막대가 차는 것을 확인합니다.",
+      "\"완료 항목 지우기\"로 완료된 항목만 한꺼번에 삭제할 수 있습니다.",
+      "이름 입력란을 편집하면 목록 이름이 바뀌며, 모든 변경은 즉시 저장됩니다.",
+    ],
+    notes: [
+      "목록은 이 기기의 이 브라우저 안에만(IndexedDB) 저장됩니다. 서버로 전송되는 것은 없습니다.",
+      "저장소는 브라우저와 서브도메인별로 분리되어 있어 다른 브라우저나 다른 기기에서는 목록이 표시되지 않습니다.",
+      "브라우저 데이터를 지우면 목록도 사라지며, 삭제한 목록이나 항목은 복원할 수 없습니다.",
+    ],
+    faq: [
+      {
+        q: "목록은 몇 개까지 만들 수 있나요?",
+        a: "앱 측의 상한은 없습니다. 브라우저의 저장 용량 범위에서 사용할 수 있습니다.",
+      },
+      {
+        q: "다른 기기와 동기화할 수 있나요?",
+        a: "할 수 없습니다. 프라이버시를 우선해 데이터가 기기 밖으로 나가지 않는 설계입니다.",
+      },
+      {
+        q: "체크리스트와 할 일, 쇼핑 목록의 차이는?",
+        a: "기능은 동일하고, 종류는 정리를 위한 라벨입니다. 용도에 맞게 선택하세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择名称和类型（清单、待办事项或购物清单）来创建一个列表。",
+      "在底部输入框添加项目，完成一项就勾选其复选框。",
+      "用 ↑ 和 ↓ 按钮调整项目顺序，并查看进度条逐渐填满。",
+      "使用“清除已完成”一次性删除所有已完成的项目。",
+      "编辑名称字段即可重命名列表；所有更改都会立即保存。",
+    ],
+    notes: [
+      "列表仅保存在此设备的此浏览器中（IndexedDB）。不会向服务器发送任何内容。",
+      "存储按浏览器和子域名分别隔离，因此列表不会出现在其他浏览器或其他设备上。",
+      "清除浏览器数据会删除列表，删除的列表或项目无法恢复。",
+    ],
+    faq: [
+      {
+        q: "最多可以创建多少个列表？",
+        a: "应用本身没有上限，可在浏览器的存储配额内使用。",
+      },
+      {
+        q: "列表可以在设备之间同步吗？",
+        a: "不可以。出于隐私设计，数据不会离开设备，因此保持私密但仅限本地。",
+      },
+      {
+        q: "清单、待办事项和购物清单有什么区别？",
+        a: "功能相同，类型只是帮助你整理的标签。按用途选择即可。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇名稱和類型（核對清單、待辦事項或購物清單）來建立一份清單。",
+      "在底部輸入框新增項目，完成一項就勾選其核取方塊。",
+      "用 ↑ 和 ↓ 按鈕調整項目順序，並查看進度列逐漸填滿。",
+      "使用「清除已完成」一次刪除所有已完成的項目。",
+      "編輯名稱欄位即可重新命名清單；所有變更都會立即儲存。",
+    ],
+    notes: [
+      "清單僅儲存在此裝置的此瀏覽器中（IndexedDB）。不會向伺服器傳送任何內容。",
+      "儲存空間依瀏覽器和子網域分別隔離，因此清單不會出現在其他瀏覽器或其他裝置上。",
+      "清除瀏覽器資料會刪除清單，已刪除的清單或項目無法復原。",
+    ],
+    faq: [
+      {
+        q: "最多可以建立幾份清單？",
+        a: "應用程式本身沒有上限，可在瀏覽器的儲存配額內使用。",
+      },
+      {
+        q: "清單可以在裝置之間同步嗎？",
+        a: "不可以。為優先保障隱私，資料設計上不會離開裝置，因此保持私密但僅限本機。",
+      },
+      {
+        q: "核對清單、待辦事項和購物清單有什麼不同？",
+        a: "功能相同，類型只是協助整理的標籤。依用途選擇即可。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "नाम और प्रकार (चेकलिस्ट, कार्य सूची या खरीदारी सूची) चुनकर सूची बनाएँ।",
+      "नीचे दिए गए इनपुट से आइटम जोड़ें और प्रत्येक को पूरा करते समय चेकबॉक्स टिक करें।",
+      "↑ और ↓ बटनों से आइटमों का क्रम बदलें और प्रगति पट्टी भरती देखें।",
+      "सभी पूर्ण आइटमों को एक साथ हटाने के लिए \"पूर्ण आइटम हटाएँ\" का उपयोग करें।",
+      "नाम फ़ील्ड संपादित करके सूची का नाम बदलें; प्रत्येक परिवर्तन तुरंत सहेजा जाता है।",
+    ],
+    notes: [
+      "सूचियाँ केवल इस डिवाइस के इस ब्राउज़र में ही सहेजी जाती हैं (IndexedDB)। सर्वर पर कुछ नहीं भेजा जाता।",
+      "संग्रहण प्रत्येक ब्राउज़र और प्रत्येक सबडोमेन के लिए अलग होता है, इसलिए सूचियाँ अन्य ब्राउज़रों या अन्य डिवाइसों पर दिखाई नहीं देतीं।",
+      "ब्राउज़र डेटा साफ़ करने से आपकी सूचियाँ हट जाती हैं, और हटाई गई सूचियाँ या आइटम पुनर्प्राप्त नहीं किए जा सकते।",
+    ],
+    faq: [
+      {
+        q: "मैं कितनी सूचियाँ बना सकता हूँ?",
+        a: "ऐप की ओर से कोई सीमा नहीं है; आप अपने ब्राउज़र के संग्रहण कोटे तक सूचियाँ बना सकते हैं।",
+      },
+      {
+        q: "क्या सूचियाँ डिवाइसों के बीच सिंक होती हैं?",
+        a: "नहीं। डिज़ाइन के अनुसार, आपका डेटा डिवाइस से बाहर कभी नहीं जाता, जिससे वह निजी लेकिन स्थानीय रहता है।",
+      },
+      {
+        q: "चेकलिस्ट, कार्य सूची और खरीदारी सूची में क्या अंतर है?",
+        a: "वे एक ही तरह काम करते हैं; प्रकार व्यवस्थित करने में मदद के लिए एक लेबल है। जो उपयुक्त हो वही चुनें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أنشئ قائمة باسم ونوع: قائمة تحقق أو مهام أو قائمة تسوق.",
+      "أضف العناصر من حقل الإدخال في الأسفل وحدد مربع الاختيار عند إنهاء كل عنصر.",
+      "أعد ترتيب العناصر باستخدام الزرين ↑ و ↓ وشاهد شريط التقدم يمتلئ.",
+      "استخدم «مسح المكتملة» لإزالة جميع العناصر المنتهية دفعة واحدة.",
+      "أعد تسمية القائمة بتحرير حقل اسمها؛ يُحفظ كل تغيير فورًا.",
+    ],
+    notes: [
+      "تُحفظ القوائم فقط في هذا المتصفح على هذا الجهاز (IndexedDB). لا يُرسل أي شيء إلى خادم.",
+      "التخزين منفصل لكل متصفح ولكل نطاق فرعي، لذلك لا تظهر القوائم في متصفحات أخرى أو على أجهزة أخرى.",
+      "يؤدي مسح بيانات المتصفح إلى إزالة قوائمك، ولا يمكن استعادة القوائم أو العناصر المحذوفة.",
+    ],
+    faq: [
+      {
+        q: "كم قائمة يمكنني إنشاءها؟",
+        a: "لا يوجد حد من جانب التطبيق؛ يمكنك إنشاء قوائم حتى حد التخزين في متصفحك.",
+      },
+      {
+        q: "هل تتزامن القوائم بين الأجهزة؟",
+        a: "لا. بحسب التصميم، لا تغادر بياناتك الجهاز أبدًا، ما يبقيها خاصة لكن محلية.",
+      },
+      {
+        q: "ما الفرق بين قائمة التحقق والمهام وقائمة التسوق؟",
+        a: "تعمل جميعها بالطريقة نفسها؛ النوع مجرد تصنيف يساعدك على التنظيم. اختر ما يناسبك.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Buat daftar dengan nama dan jenis: daftar periksa, tugas, atau daftar belanja.",
+      "Tambahkan item dari kolom input di bagian bawah dan centang kotak saat menyelesaikan masing-masing.",
+      "Susun ulang item dengan tombol ↑ dan ↓ dan lihat bilah kemajuan terisi.",
+      "Gunakan \"Hapus yang selesai\" untuk menghapus semua item yang selesai sekaligus.",
+      "Ganti nama daftar dengan mengedit kolom namanya; setiap perubahan langsung tersimpan.",
+    ],
+    notes: [
+      "Daftar hanya disimpan di browser ini pada perangkat ini (IndexedDB). Tidak ada yang dikirim ke server.",
+      "Penyimpanan terpisah untuk setiap browser dan setiap subdomain, sehingga daftar tidak muncul di browser lain atau perangkat lain.",
+      "Menghapus data browser akan menghapus daftar Anda, dan daftar atau item yang dihapus tidak dapat dipulihkan.",
+    ],
+    faq: [
+      {
+        q: "Berapa banyak daftar yang bisa saya buat?",
+        a: "Tidak ada batas dari sisi aplikasi; Anda dapat membuat daftar hingga kuota penyimpanan browser Anda.",
+      },
+      {
+        q: "Apakah daftar tersinkron antar perangkat?",
+        a: "Tidak. Secara desain, data Anda tidak pernah meninggalkan perangkat, sehingga tetap pribadi tetapi lokal.",
+      },
+      {
+        q: "Apa perbedaan daftar periksa, tugas, dan daftar belanja?",
+        a: "Cara kerjanya sama; jenisnya adalah label untuk membantu Anda mengatur. Pilih yang sesuai.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ListApp client:load locale={locale} />
+
+    <div slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </div>
+
+    <div slot="notes">
+      <ul>
+        {c.notes.map((item) => <li set:html={item} />)}
+      </ul>
+    </div>
+
+    <div slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <Fragment>
+              <dt set:html={item.q} />
+              <dd set:html={item.a} />
+            </Fragment>
+          ))
+        }
+      </dl>
+    </div>
+  </ToolShell>
+</BaseLayout>

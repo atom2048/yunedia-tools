@@ -1,0 +1,208 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Closet from "../Closet";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("closet")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Enter a name for the item, pick its category, seasons and colour, then press \"Add item\". A photo is optional and is downscaled automatically before it is stored.",
+      "Click an item in the grid to open its details, where you can edit or delete it. Use the category, season and search filters to narrow the list.",
+      "Press \"Create outfit\" to switch the grid into pick mode, tick the pieces that belong together, and save them as a named set.",
+    ],
+    notes: "Items, photos and outfits are all stored in this browser's IndexedDB (under the closet.yunedia.com origin) and are never sent to a server. The trade-off is that clearing the browser's site data deletes your closet too. Photos are downscaled to at most 800 px on the longest side and re-encoded as JPEG before storage, so originals are not kept at full quality. This version has no export feature, so the closet cannot be carried over when you change devices or browsers.",
+    faq: [
+      { q: "How large are stored photos?", a: "A photo whose longest side exceeds 800 px is scaled down to 800 px and stored as JPEG (quality 0.85). When you add a photo, both the stored size and the original size are shown. Smaller photos keep their dimensions and are only re-encoded as JPEG." },
+      { q: "What happens to outfits when I delete an item?", a: "A deleted item is automatically removed from every outfit that contained it. The outfits themselves remain, made up of their remaining items. Deleting an outfit never deletes the items in it." },
+      { q: "Can I see the same closet on another device?", a: "No. The data lives only inside this browser, and this version has neither sync nor export. A different browser or device starts with an empty closet." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "フォームに服の名前を入れ、カテゴリ・季節・色などを選んで「アイテムを追加」を押す。写真は任意で、選ぶと自動で縮小されてから保存される。",
+      "一覧のアイテムをクリックすると詳細が開き、編集や削除ができる。カテゴリ・季節・キーワードで絞り込みもできる。",
+      "「アウトフィットを作成」を押すと一覧が選択モードになり、チェックしたアイテムを名前付きのセットとして保存できる。",
+    ],
+    notes: "アイテム・写真・アウトフィットはすべてこのブラウザの IndexedDB（closet.yunedia.com のオリジン）に保存され、サーバーへ送信されることは一切ない。その代わり、ブラウザのサイトデータを消去するとクローゼットの中身も消える。写真は保存前に長辺800px以下へ縮小されJPEG化されるため、元の画質のままでは残らない。このバージョンにエクスポート機能はないので、機種変更やブラウザ移行の際は引き継げない点に注意。",
+    faq: [
+      { q: "写真はどのくらいのサイズで保存される？", a: "長辺が800pxを超える写真は800pxに縮小され、JPEG（画質0.85）として保存される。追加時に、保存されるサイズと元のサイズの両方が表示される。小さい写真は拡大されず、そのままの寸法でJPEG化される。" },
+      { q: "アイテムを削除するとアウトフィットはどうなる？", a: "削除したアイテムは、含まれていたすべてのアウトフィットから自動的に取り除かれる。アウトフィット自体は残り、残りのアイテムで構成され続ける。アウトフィットを削除してもアイテムは消えない。" },
+      { q: "別の端末でも同じクローゼットを見られる？", a: "見られない。データはこのブラウザの中だけにあり、同期もエクスポートもこのバージョンにはない。別のブラウザ・別の端末では空のクローゼットから始まる。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Escribe un nombre para la prenda, elige su categoría, temporadas y color, y luego pulsa «Añadir prenda». La foto es opcional y se reduce automáticamente antes de guardarse.",
+      "Haz clic en una prenda de la cuadrícula para abrir sus detalles, donde puedes editarla o eliminarla. Usa los filtros de categoría, temporada y búsqueda para acotar la lista.",
+      "Pulsa «Crear conjunto» para poner la cuadrícula en modo de selección, marca las piezas que van juntas y guárdalas como un conjunto con nombre.",
+    ],
+    notes: "Las prendas, fotos y conjuntos se guardan todos en la IndexedDB de este navegador (bajo el origen closet.yunedia.com) y nunca se envían a un servidor. La contrapartida es que borrar los datos del sitio del navegador también elimina tu armario. Las fotos se reducen a un máximo de 800 px en el lado más largo y se vuelven a codificar como JPEG antes de guardarse, por lo que los originales no se conservan con calidad completa. Esta versión no tiene función de exportación, por lo que el armario no se puede trasladar al cambiar de dispositivo o navegador.",
+    faq: [
+      { q: "¿Qué tamaño tienen las fotos guardadas?", a: "Una foto cuyo lado más largo supera los 800 px se reduce a 800 px y se guarda como JPEG (calidad 0.85). Al añadir una foto, se muestran tanto el tamaño guardado como el tamaño original. Las fotos más pequeñas conservan sus dimensiones y solo se vuelven a codificar como JPEG." },
+      { q: "¿Qué pasa con los conjuntos cuando elimino una prenda?", a: "Una prenda eliminada se quita automáticamente de todos los conjuntos que la contenían. Los conjuntos en sí permanecen, formados por las prendas restantes. Eliminar un conjunto nunca elimina las prendas que contiene." },
+      { q: "¿Puedo ver el mismo armario en otro dispositivo?", a: "No. Los datos viven solo dentro de este navegador, y esta versión no tiene ni sincronización ni exportación. Un navegador o dispositivo diferente empieza con un armario vacío." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Saisissez un nom pour l'article, choisissez sa catégorie, ses saisons et sa couleur, puis appuyez sur « Ajouter l'article ». La photo est facultative et est réduite automatiquement avant d'être enregistrée.",
+      "Cliquez sur un article dans la grille pour ouvrir ses détails, où vous pouvez le modifier ou le supprimer. Utilisez les filtres de catégorie, de saison et de recherche pour affiner la liste.",
+      "Appuyez sur « Créer une tenue » pour passer la grille en mode sélection, cochez les pièces qui vont ensemble et enregistrez-les comme un ensemble nommé.",
+    ],
+    notes: "Les articles, photos et tenues sont tous stockés dans l'IndexedDB de ce navigateur (sous l'origine closet.yunedia.com) et ne sont jamais envoyés vers un serveur. En contrepartie, effacer les données de site du navigateur supprime aussi votre garde-robe. Les photos sont réduites à 800 px maximum sur le côté le plus long et réencodées en JPEG avant le stockage, donc les originaux ne sont pas conservés en pleine qualité. Cette version n'a pas de fonction d'exportation, donc la garde-robe ne peut pas être transférée lorsque vous changez d'appareil ou de navigateur.",
+    faq: [
+      { q: "Quelle est la taille des photos stockées ?", a: "Une photo dont le côté le plus long dépasse 800 px est réduite à 800 px et stockée en JPEG (qualité 0.85). Lorsque vous ajoutez une photo, la taille stockée et la taille d'origine sont toutes deux affichées. Les photos plus petites conservent leurs dimensions et sont seulement réencodées en JPEG." },
+      { q: "Que deviennent les tenues quand je supprime un article ?", a: "Un article supprimé est automatiquement retiré de toutes les tenues qui le contenaient. Les tenues elles-mêmes subsistent, composées des articles restants. Supprimer une tenue ne supprime jamais les articles qu'elle contient." },
+      { q: "Puis-je voir la même garde-robe sur un autre appareil ?", a: "Non. Les données vivent uniquement dans ce navigateur, et cette version n'a ni synchronisation ni exportation. Un autre navigateur ou appareil commence avec une garde-robe vide." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Geben Sie einen Namen für das Kleidungsstück ein, wählen Sie Kategorie, Jahreszeiten und Farbe und drücken Sie dann „Artikel hinzufügen“. Ein Foto ist optional und wird vor dem Speichern automatisch verkleinert.",
+      "Klicken Sie auf einen Artikel in der Übersicht, um seine Details zu öffnen, wo Sie ihn bearbeiten oder löschen können. Nutzen Sie die Filter für Kategorie, Jahreszeit und Suche, um die Liste einzugrenzen.",
+      "Drücken Sie „Outfit erstellen“, um die Übersicht in den Auswahlmodus zu schalten, haken Sie die zusammengehörenden Teile an und speichern Sie sie als benanntes Set.",
+    ],
+    notes: "Artikel, Fotos und Outfits werden alle in der IndexedDB dieses Browsers (unter der Origin closet.yunedia.com) gespeichert und niemals an einen Server gesendet. Der Nachteil ist, dass das Löschen der Website-Daten des Browsers auch Ihren Kleiderschrank löscht. Fotos werden vor dem Speichern auf höchstens 800 px an der längsten Seite verkleinert und als JPEG neu kodiert, sodass Originale nicht in voller Qualität erhalten bleiben. Diese Version hat keine Exportfunktion, sodass der Kleiderschrank beim Wechsel von Gerät oder Browser nicht mitgenommen werden kann.",
+    faq: [
+      { q: "Wie groß sind gespeicherte Fotos?", a: "Ein Foto, dessen längste Seite 800 px überschreitet, wird auf 800 px verkleinert und als JPEG (Qualität 0.85) gespeichert. Beim Hinzufügen eines Fotos werden sowohl die gespeicherte Größe als auch die Originalgröße angezeigt. Kleinere Fotos behalten ihre Abmessungen und werden nur als JPEG neu kodiert." },
+      { q: "Was passiert mit Outfits, wenn ich einen Artikel lösche?", a: "Ein gelöschter Artikel wird automatisch aus jedem Outfit entfernt, das ihn enthielt. Die Outfits selbst bleiben bestehen und bestehen aus den verbleibenden Artikeln. Das Löschen eines Outfits löscht niemals die darin enthaltenen Artikel." },
+      { q: "Kann ich denselben Kleiderschrank auf einem anderen Gerät sehen?", a: "Nein. Die Daten leben nur in diesem Browser, und diese Version hat weder Synchronisierung noch Export. Ein anderer Browser oder ein anderes Gerät beginnt mit einem leeren Kleiderschrank." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Digite um nome para a peça, escolha sua categoria, estações e cor e pressione \"Adicionar item\". A foto é opcional e é reduzida automaticamente antes de ser armazenada.",
+      "Clique em um item na grade para abrir seus detalhes, onde você pode editá-lo ou excluí-lo. Use os filtros de categoria, estação e busca para restringir a lista.",
+      "Pressione \"Criar look\" para colocar a grade em modo de seleção, marque as peças que combinam e salve-as como um conjunto nomeado.",
+    ],
+    notes: "Itens, fotos e looks são todos armazenados no IndexedDB deste navegador (sob a origem closet.yunedia.com) e nunca são enviados para um servidor. A contrapartida é que limpar os dados do site no navegador também exclui seu closet. As fotos são reduzidas para no máximo 800 px no lado mais longo e recodificadas como JPEG antes do armazenamento, portanto os originais não são mantidos em qualidade total. Esta versão não tem recurso de exportação, portanto o closet não pode ser transferido ao trocar de dispositivo ou navegador.",
+    faq: [
+      { q: "Qual é o tamanho das fotos armazenadas?", a: "Uma foto cujo lado mais longo excede 800 px é reduzida para 800 px e armazenada como JPEG (qualidade 0.85). Ao adicionar uma foto, são mostrados o tamanho armazenado e o tamanho original. Fotos menores mantêm suas dimensões e são apenas recodificadas como JPEG." },
+      { q: "O que acontece com os looks quando excluo um item?", a: "Um item excluído é removido automaticamente de todos os looks que o continham. Os looks em si permanecem, formados pelos itens restantes. Excluir um look nunca exclui os itens nele contidos." },
+      { q: "Posso ver o mesmo closet em outro dispositivo?", a: "Não. Os dados vivem apenas dentro deste navegador, e esta versão não tem sincronização nem exportação. Um navegador ou dispositivo diferente começa com um closet vazio." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "아이템 이름을 입력하고 카테고리, 계절, 색상을 선택한 뒤 \"아이템 추가\"를 누르세요. 사진은 선택 사항이며 저장 전에 자동으로 축소됩니다.",
+      "그리드에서 아이템을 클릭하면 상세 정보가 열리며 편집하거나 삭제할 수 있습니다. 카테고리, 계절, 검색 필터를 사용해 목록을 좁히세요.",
+      "\"아웃핏 만들기\"를 누르면 그리드가 선택 모드로 전환됩니다. 함께 어울리는 아이템에 체크하고 이름 있는 세트로 저장하세요.",
+    ],
+    notes: "아이템, 사진, 아웃핏은 모두 이 브라우저의 IndexedDB(closet.yunedia.com 오리진 아래)에 저장되며 서버로 전송되는 일은 절대 없습니다. 대신 브라우저의 사이트 데이터를 지우면 옷장도 함께 삭제됩니다. 사진은 저장 전에 가장 긴 변이 최대 800 px가 되도록 축소되고 JPEG로 다시 인코딩되므로 원본이 전체 품질로 유지되지 않습니다. 이 버전에는 내보내기 기능이 없어 기기나 브라우저를 바꿀 때 옷장을 옮길 수 없습니다.",
+    faq: [
+      { q: "저장되는 사진 크기는 얼마나 되나요?", a: "가장 긴 변이 800 px를 초과하는 사진은 800 px로 축소되어 JPEG(품질 0.85)로 저장됩니다. 사진을 추가하면 저장 크기와 원본 크기가 모두 표시됩니다. 더 작은 사진은 크기를 유지한 채 JPEG로만 다시 인코딩됩니다." },
+      { q: "아이템을 삭제하면 아웃핏은 어떻게 되나요?", a: "삭제된 아이템은 이를 포함하던 모든 아웃핏에서 자동으로 제거됩니다. 아웃핏 자체는 남아 있는 아이템들로 계속 구성되며 그대로 유지됩니다. 아웃핏을 삭제해도 그 안의 아이템은 삭제되지 않습니다." },
+      { q: "다른 기기에서도 같은 옷장을 볼 수 있나요?", a: "아니요. 데이터는 이 브라우저 안에만 있으며, 이 버전에는 동기화도 내보내기도 없습니다. 다른 브라우저나 기기에서는 빈 옷장부터 시작합니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入衣物名称，选择其类别、季节和颜色，然后点击“添加衣物”。照片为可选，存储前会自动缩小。",
+      "点击网格中的衣物可打开其详情，您可以在其中编辑或删除它。使用类别、季节和搜索筛选器来缩小列表范围。",
+      "点击“创建穿搭”将网格切换到选择模式，勾选搭配在一起的单品，并将其保存为命名套装。",
+    ],
+    notes: "衣物、照片和穿搭都存储在此浏览器的 IndexedDB 中（位于 closet.yunedia.com 源下），绝不会发送到服务器。代价是清除浏览器的站点数据也会删除您的衣橱。照片在存储前会被缩小到最长边最多 800 px，并重新编码为 JPEG，因此不会以完整质量保留原件。此版本没有导出功能，因此更换设备或浏览器时无法迁移衣橱。",
+    faq: [
+      { q: "存储的照片有多大？", a: "最长边超过 800 px 的照片会被缩小到 800 px，并以 JPEG（质量 0.85）存储。添加照片时，会同时显示存储大小和原始大小。较小的照片保持其尺寸，仅重新编码为 JPEG。" },
+      { q: "删除衣物时穿搭会怎样？", a: "被删除的衣物会自动从包含它的所有穿搭中移除。穿搭本身会保留，由其剩余衣物组成。删除穿搭绝不会删除其中的衣物。" },
+      { q: "可以在另一台设备上看到同一个衣橱吗？", a: "不能。数据仅存在于此浏览器中，此版本既没有同步也没有导出。不同的浏览器或设备会从空衣橱开始。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入衣物名稱，選擇其類別、季節和顏色，然後按下「新增衣物」。照片為選填，儲存前會自動縮小。",
+      "點擊網格中的衣物可開啟其詳細資訊，您可以在其中編輯或刪除它。使用類別、季節和搜尋篩選器來縮小列表範圍。",
+      "按下「建立穿搭」將網格切換到選取模式，勾選搭配在一起的單品，並將其儲存為命名套裝。",
+    ],
+    notes: "衣物、照片和穿搭都儲存在此瀏覽器的 IndexedDB 中（位於 closet.yunedia.com 來源下），絕不會傳送到伺服器。代價是清除瀏覽器的網站資料也會刪除您的衣櫥。照片在儲存前會被縮小到最長邊最多 800 px，並重新編碼為 JPEG，因此不會以完整品質保留原件。此版本沒有匯出功能，因此更換裝置或瀏覽器時無法遷移衣櫥。",
+    faq: [
+      { q: "儲存的照片有多大？", a: "最長邊超過 800 px 的照片會被縮小到 800 px，並以 JPEG（品質 0.85）儲存。新增照片時，會同時顯示儲存大小和原始大小。較小的照片保持其尺寸，僅重新編碼為 JPEG。" },
+      { q: "刪除衣物時穿搭會怎樣？", a: "被刪除的衣物會自動從包含它的所有穿搭中移除。穿搭本身會保留，由其剩餘衣物組成。刪除穿搭絕不會刪除其中的衣物。" },
+      { q: "可以在另一台裝置上看到同一個衣櫥嗎？", a: "不能。資料僅存在於此瀏覽器中，此版本既沒有同步也沒有匯出。不同的瀏覽器或裝置會從空衣櫥開始。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "आइटम के लिए नाम दर्ज करें, उसकी श्रेणी, मौसम और रंग चुनें, फिर \"आइटम जोड़ें\" दबाएँ। फ़ोटो वैकल्पिक है और संग्रहीत होने से पहले स्वचालित रूप से छोटा हो जाता है।",
+      "ग्रिड में किसी आइटम पर क्लिक करने से उसका विवरण खुलता है, जहाँ आप उसे संपादित या हटा सकते हैं। सूची को सीमित करने के लिए श्रेणी, मौसम और खोज फ़िल्टर का उपयोग करें।",
+      "\"आउटफ़िट बनाएँ\" दबाकर ग्रिड को चयन मोड में बदलें, एक साथ जाने वाले टुकड़ों पर टिक करें और उन्हें नामित सेट के रूप में सहेजें।",
+    ],
+    notes: "आइटम, फ़ोटो और आउटफ़िट सभी इस ब्राउज़र के IndexedDB (closet.yunedia.com ओरिजिन के तहत) में संग्रहीत हैं और कभी किसी सर्वर पर नहीं भेजे जाते। इसका नुकसान यह है कि ब्राउज़र का साइट डेटा साफ़ करने से आपकी अलमारी भी हट जाती है। फ़ोटो संग्रहण से पहले सबसे लंबे किनारे पर अधिकतम 800 px तक छोटे किए जाते हैं और JPEG के रूप में फिर से एन्कोड किए जाते हैं, इसलिए मूल पूर्ण गुणवत्ता में नहीं रखे जाते। इस संस्करण में कोई निर्यात सुविधा नहीं है, इसलिए डिवाइस या ब्राउज़र बदलने पर अलमारी को साथ नहीं ले जाया जा सकता।",
+    faq: [
+      { q: "संग्रहीत फ़ोटो कितने बड़े होते हैं?", a: "जिस फ़ोटो का सबसे लंबा किनारा 800 px से अधिक है, उसे 800 px तक छोटा किया जाता है और JPEG (गुणवत्ता 0.85) के रूप में संग्रहीत किया जाता है। जब आप फ़ोटो जोड़ते हैं, तो संग्रहीत आकार और मूल आकार दोनों दिखाए जाते हैं। छोटे फ़ोटो अपने आयाम बनाए रखते हैं और केवल JPEG के रूप में फिर से एन्कोड होते हैं।" },
+      { q: "जब मैं कोई आइटम हटाता हूँ तो आउटफ़िट का क्या होता है?", a: "हटाया गया आइटम स्वचालित रूप से हर उस आउटफ़िट से हटा दिया जाता है जिसमें वह था। आउटफ़िट स्वयं बने रहते हैं, अपने शेष आइटम से बने हुए। आउटफ़िट हटाने से उसमें मौजूद आइटम कभी नहीं हटते।" },
+      { q: "क्या मैं दूसरे डिवाइस पर वही अलमारी देख सकता हूँ?", a: "नहीं। डेटा केवल इस ब्राउज़र के अंदर रहता है, और इस संस्करण में न तो सिंक है न निर्यात। कोई दूसरा ब्राउज़र या डिवाइस खाली अलमारी से शुरू होता है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "أدخل اسمًا للقطعة، واختر فئتها ومواسمها ولونها، ثم اضغط على \"إضافة قطعة\". الصورة اختيارية ويتم تصغيرها تلقائيًا قبل تخزينها.",
+      "انقر على قطعة في الشبكة لفتح تفاصيلها، حيث يمكنك تحريرها أو حذفها. استخدم مرشحات الفئة والموسم والبحث لتضييق القائمة.",
+      "اضغط على \"إنشاء إطلالة\" لتحويل الشبكة إلى وضع الاختيار، وحدد القطع التي تنتمي معًا، واحفظها كمجموعة مسماة.",
+    ],
+    notes: "تُخزّن القطع والصور والإطلالات جميعها في IndexedDB الخاص بهذا المتصفح (تحت أصل closet.yunedia.com) ولا تُرسل أبدًا إلى خادم. المقابل هو أن مسح بيانات موقع المتصفح يحذف خزانتك أيضًا. يتم تصغير الصور إلى 800 px كحد أقصى على الجانب الأطول وإعادة ترميزها كـ JPEG قبل التخزين، لذا لا تُحفظ الأصول بجودتها الكاملة. لا تحتوي هذه النسخة على ميزة تصدير، لذا لا يمكن نقل الخزانة عند تغيير الأجهزة أو المتصفحات.",
+    faq: [
+      { q: "ما حجم الصور المخزنة؟", a: "الصورة التي يتجاوز جانبها الأطول 800 px يتم تصغيرها إلى 800 px وتخزينها كـ JPEG (جودة 0.85). عند إضافة صورة، يظهر كل من الحجم المخزن والحجم الأصلي. الصور الأصغر تحتفظ بأبعادها ويُعاد ترميزها فقط كـ JPEG." },
+      { q: "ماذا يحدث للإطلالات عندما أحذف قطعة؟", a: "تُزال القطعة المحذوفة تلقائيًا من كل إطلالة كانت تحتوي عليها. تبقى الإطلالات نفسها، مكونة من قطعها المتبقية. حذف إطلالة لا يحذف أبدًا القطع الموجودة فيها." },
+      { q: "هل يمكنني رؤية نفس الخزانة على جهاز آخر؟", a: "لا. تعيش البيانات فقط داخل هذا المتصفح، وهذه النسخة لا تحتوي على مزامنة ولا تصدير. متصفح أو جهاز مختلف يبدأ بخزانة فارغة." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Masukkan nama untuk item, pilih kategori, musim, dan warnanya, lalu tekan \"Tambah item\". Foto bersifat opsional dan diperkecil secara otomatis sebelum disimpan.",
+      "Klik item di grid untuk membuka detailnya, tempat Anda dapat mengedit atau menghapusnya. Gunakan filter kategori, musim, dan pencarian untuk mempersempit daftar.",
+      "Tekan \"Buat outfit\" untuk mengalihkan grid ke mode pilih, centang potongan yang cocok bersama, dan simpan sebagai set bernama.",
+    ],
+    notes: "Item, foto, dan outfit semuanya disimpan di IndexedDB browser ini (di bawah origin closet.yunedia.com) dan tidak pernah dikirim ke server. Konsekuensinya, menghapus data situs browser juga akan menghapus lemari Anda. Foto diperkecil hingga maksimal 800 px pada sisi terpanjang dan dikodekan ulang sebagai JPEG sebelum disimpan, sehingga file asli tidak disimpan dalam kualitas penuh. Versi ini tidak memiliki fitur ekspor, sehingga lemari tidak dapat dipindahkan saat Anda berganti perangkat atau browser.",
+    faq: [
+      { q: "Seberapa besar foto yang disimpan?", a: "Foto yang sisi terpanjangnya melebihi 800 px diperkecil menjadi 800 px dan disimpan sebagai JPEG (kualitas 0.85). Saat Anda menambahkan foto, ukuran yang disimpan dan ukuran asli keduanya ditampilkan. Foto yang lebih kecil mempertahankan dimensinya dan hanya dikodekan ulang sebagai JPEG." },
+      { q: "Apa yang terjadi pada outfit saat saya menghapus item?", a: "Item yang dihapus secara otomatis dikeluarkan dari setiap outfit yang memuatnya. Outfit itu sendiri tetap ada, terdiri dari item-item sisanya. Menghapus outfit tidak pernah menghapus item di dalamnya." },
+      { q: "Bisakah saya melihat lemari yang sama di perangkat lain?", a: "Tidak. Data hanya hidup di dalam browser ini, dan versi ini tidak memiliki sinkronisasi maupun ekspor. Browser atau perangkat yang berbeda dimulai dengan lemari kosong." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Closet client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

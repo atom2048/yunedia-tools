@@ -1,0 +1,19 @@
+---
+import ToolDetailPage from "../../../components/pages/ToolDetailPage.astro";
+import { tools, type ToolDef } from "@yunedia/tool-registry";
+
+export function getStaticPaths() {
+  return tools.map((tool) => ({
+    params: { id: tool.id },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: ToolDef;
+}
+
+const { tool } = Astro.props;
+---
+
+<ToolDetailPage tool={tool} locale="pt-BR" />

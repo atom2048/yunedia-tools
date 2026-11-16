@@ -1,0 +1,196 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import BackgroundRemove from "../BackgroundRemove";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("background-remove")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Choose the image whose background you want to remove.",
+      "Press \"Remove background\". The first run takes a while because the AI model and runtime (tens of MB) are downloaded.",
+      "The result is shown on a checkerboard so you can see the transparent areas. Download it as a PNG when it looks right.",
+    ],
+    notes: "Processing uses the @imgly/background-removal library, which runs an ONNX model locally in your browser. Your image itself is never uploaded to any server. One honest caveat: on the first run only, the model and runtime resources are downloaded from the library's CDN. The result is a PNG with an alpha channel.",
+    faq: [
+      { q: "Why is the first run slow?", a: "Because the AI model and the inference runtime have to be downloaded first. They are cached by your browser afterwards, so later runs are faster." },
+      { q: "What kinds of images work best?", a: "Photos with a clear foreground subject, such as people or products, work best. Fine edges like hair, or subjects whose colors blend into the background, can reduce accuracy." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "背景を取り除きたい画像を選ぶ。",
+      "「背景を除去」を押す。初回はAIモデルとランタイムのダウンロードに時間がかかる（数十MB）。",
+      "結果は市松模様の上に表示される。問題なければPNGでダウンロードする。",
+    ],
+    notes: "処理は @imgly/background-removal ライブラリを使い、ブラウザ内でONNXモデルを実行して行う。画像自体がサーバーにアップロードされることは一切ない。ただし初回実行時のみ、モデルとランタイムのリソースがライブラリのCDNからダウンロードされる。結果は透明度つきPNGで出力される。",
+    faq: [
+      { q: "初回だけ遅いのはなぜ？", a: "AIモデルと推論ランタイムをダウンロードする必要があるため。ダウンロード後はブラウザにキャッシュされ、2回目以降は速くなる。" },
+      { q: "どんな画像が向いている？", a: "人物や商品など、前景と背景の境界がはっきりした写真が向いている。髪の毛のような細かい境界や、背景と色が似た被写体では精度が落ちることがある。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige la imagen cuyo fondo quieres eliminar.",
+      "Pulsa «Eliminar fondo». La primera ejecución tarda un rato porque se descargan el modelo de IA y el entorno de ejecución (decenas de MB).",
+      "El resultado se muestra sobre un damero para que veas las áreas transparentes. Descárgalo como PNG cuando se vea bien.",
+    ],
+    notes: "El procesamiento utiliza la biblioteca @imgly/background-removal, que ejecuta un modelo ONNX localmente en tu navegador. Tu imagen en sí nunca se sube a ningún servidor. Una salvedad honesta: solo en la primera ejecución, el modelo y los recursos del entorno de ejecución se descargan desde la CDN de la biblioteca. El resultado es un PNG con canal alfa.",
+    faq: [
+      { q: "¿Por qué la primera ejecución es lenta?", a: "Porque primero hay que descargar el modelo de IA y el entorno de inferencia. Después quedan en caché en tu navegador, por lo que las siguientes ejecuciones son más rápidas." },
+      { q: "¿Qué tipos de imágenes funcionan mejor?", a: "Las fotos con un sujeto en primer plano claro, como personas o productos, funcionan mejor. Los bordes finos como el cabello, o los sujetos cuyos colores se confunden con el fondo, pueden reducir la precisión." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez l'image dont vous voulez supprimer l'arrière-plan.",
+      "Appuyez sur « Supprimer l'arrière-plan ». La première exécution prend un certain temps car le modèle d'IA et l'environnement d'exécution (des dizaines de MB) sont téléchargés.",
+      "Le résultat s'affiche sur un damier pour que vous puissiez voir les zones transparentes. Téléchargez-le au format PNG lorsqu'il vous convient.",
+    ],
+    notes: "Le traitement utilise la bibliothèque @imgly/background-removal, qui exécute un modèle ONNX localement dans votre navigateur. Votre image elle-même n'est jamais envoyée vers un serveur. Une réserve honnête : lors de la première exécution uniquement, le modèle et les ressources d'exécution sont téléchargés depuis le CDN de la bibliothèque. Le résultat est un PNG avec un canal alpha.",
+    faq: [
+      { q: "Pourquoi la première exécution est-elle lente ?", a: "Parce que le modèle d'IA et l'environnement d'inférence doivent d'abord être téléchargés. Ils sont ensuite mis en cache par votre navigateur, donc les exécutions suivantes sont plus rapides." },
+      { q: "Quels types d'images fonctionnent le mieux ?", a: "Les photos avec un sujet au premier plan net, comme des personnes ou des produits, fonctionnent le mieux. Les bords fins comme les cheveux, ou les sujets dont les couleurs se fondent dans l'arrière-plan, peuvent réduire la précision." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie das Bild aus, dessen Hintergrund Sie entfernen möchten.",
+      "Drücken Sie „Hintergrund entfernen“. Der erste Lauf dauert eine Weile, weil das KI-Modell und die Laufzeitumgebung (mehrere zehn MB) heruntergeladen werden.",
+      "Das Ergebnis wird auf einem Schachbrettmuster angezeigt, sodass Sie die transparenten Bereiche sehen können. Laden Sie es als PNG herunter, wenn es gut aussieht.",
+    ],
+    notes: "Die Verarbeitung nutzt die Bibliothek @imgly/background-removal, die ein ONNX-Modell lokal in Ihrem Browser ausführt. Ihr Bild selbst wird niemals auf einen Server hochgeladen. Ein ehrlicher Hinweis: Nur beim ersten Lauf werden das Modell und die Laufzeitressourcen von der CDN der Bibliothek heruntergeladen. Das Ergebnis ist ein PNG mit Alphakanal.",
+    faq: [
+      { q: "Warum ist der erste Lauf langsam?", a: "Weil zuerst das KI-Modell und die Inferenz-Laufzeit heruntergeladen werden müssen. Sie werden danach von Ihrem Browser zwischengespeichert, sodass spätere Läufe schneller sind." },
+      { q: "Welche Bilder eignen sich am besten?", a: "Fotos mit einem klaren Vordergrundmotiv, wie Personen oder Produkte, eignen sich am besten. Feine Kanten wie Haare oder Motive, deren Farben mit dem Hintergrund verschmelzen, können die Genauigkeit verringern." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha a imagem cujo fundo você quer remover.",
+      "Pressione \"Remover fundo\". A primeira execução demora um pouco porque o modelo de IA e o runtime (dezenas de MB) são baixados.",
+      "O resultado é exibido sobre um padrão xadrez para que você veja as áreas transparentes. Baixe-o como PNG quando estiver bom.",
+    ],
+    notes: "O processamento usa a biblioteca @imgly/background-removal, que executa um modelo ONNX localmente no seu navegador. Sua imagem em si nunca é enviada para nenhum servidor. Uma ressalva honesta: somente na primeira execução, o modelo e os recursos de runtime são baixados da CDN da biblioteca. O resultado é um PNG com canal alfa.",
+    faq: [
+      { q: "Por que a primeira execução é lenta?", a: "Porque o modelo de IA e o runtime de inferência precisam ser baixados primeiro. Depois, eles ficam em cache no seu navegador, então as execuções seguintes são mais rápidas." },
+      { q: "Que tipos de imagens funcionam melhor?", a: "Fotos com um objeto em primeiro plano bem definido, como pessoas ou produtos, funcionam melhor. Bordas finas como cabelo, ou objetos cujas cores se misturam ao fundo, podem reduzir a precisão." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "배경을 제거하고 싶은 이미지를 선택하세요.",
+      "\"배경 제거\"를 누르세요. 첫 실행 시 AI 모델과 런타임(수십 MB)을 다운로드하느라 시간이 걸립니다.",
+      "결과는 투명한 영역을 확인할 수 있도록 체커보드 위에 표시됩니다. 마음에 들면 PNG로 다운로드하세요.",
+    ],
+    notes: "처리는 @imgly/background-removal 라이브러리를 사용하며, 브라우저에서 로컬로 ONNX 모델을 실행합니다. 이미지 자체가 서버에 업로드되는 일은 절대 없습니다. 한 가지 솔직한 주의사항: 첫 실행 시에만 모델과 런타임 리소스가 라이브러리의 CDN에서 다운로드됩니다. 결과는 알파 채널이 있는 PNG입니다.",
+    faq: [
+      { q: "첫 실행이 느린 이유는 무엇인가요?", a: "AI 모델과 추론 런타임을 먼저 다운로드해야 하기 때문입니다. 이후에는 브라우저에 캐시되어 다음 실행부터 빨라집니다." },
+      { q: "어떤 이미지가 가장 잘 맞나요?", a: "사람이나 제품처럼 전경 피사체가 뚜렷한 사진이 가장 잘 맞습니다. 머리카락 같은 미세한 경계나 배경과 색이 비슷한 피사체는 정확도가 떨어질 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择要去除背景的图片。",
+      "点击“去除背景”。首次运行时需要下载 AI 模型和运行时（数十 MB），会需要一些时间。",
+      "结果会显示在棋盘格上，以便您查看透明区域。效果满意时，将其下载为 PNG。",
+    ],
+    notes: "处理使用 @imgly/background-removal 库，它在您的浏览器中本地运行 ONNX 模型。您的图片本身绝不会上传到任何服务器。一个诚实的说明：仅在首次运行时，模型和运行时资源会从该库的 CDN 下载。结果是带有 alpha 通道的 PNG。",
+    faq: [
+      { q: "为什么首次运行很慢？", a: "因为需要先下载 AI 模型和推理运行时。之后它们会被浏览器缓存，因此后续运行会更快。" },
+      { q: "什么样的图片效果最好？", a: "前景主体清晰的照片（如人物或产品）效果最好。像头发这样的细微边缘，或颜色与背景融合的主体，可能会降低准确率。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇要去除背景的圖片。",
+      "按下「去除背景」。首次執行時需要下載 AI 模型和執行階段（數十 MB），會需要一些時間。",
+      "結果會顯示在棋盤格上，以便您查看透明區域。效果滿意時，將其下載為 PNG。",
+    ],
+    notes: "處理使用 @imgly/background-removal 函式庫，它在您的瀏覽器中本機執行 ONNX 模型。您的圖片本身絕不會上傳到任何伺服器。一個誠實的說明：僅在首次執行時，模型和執行階段資源會從該函式庫的 CDN 下載。結果是帶有 alpha 通道的 PNG。",
+    faq: [
+      { q: "為什麼首次執行很慢？", a: "因為需要先下載 AI 模型和推論執行階段。之後它們會被瀏覽器快取，因此後續執行會更快。" },
+      { q: "什麼樣的圖片效果最好？", a: "前景主體清晰的照片（如人物或產品）效果最好。像頭髮這樣的細微邊緣，或顏色與背景融合的主體，可能會降低準確率。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "वह इमेज चुनें जिसका बैकग्राउंड आप हटाना चाहते हैं।",
+      "\"बैकग्राउंड हटाएँ\" दबाएँ। पहली बार चलाने में समय लगता है क्योंकि AI मॉडल और रनटाइम (दर्जनों MB) डाउनलोड होता है।",
+      "परिणाम चेकरबोर्ड पर दिखाया जाता है ताकि आप पारदर्शी क्षेत्रों को देख सकें। जब यह ठीक लगे तो इसे PNG के रूप में डाउनलोड करें।",
+    ],
+    notes: "प्रोसेसिंग @imgly/background-removal लाइब्रेरी का उपयोग करती है, जो आपके ब्राउज़र में स्थानीय रूप से ONNX मॉडल चलाती है। आपकी इमेज स्वयं कभी किसी सर्वर पर अपलोड नहीं होती। एक ईमानदार चेतावनी: केवल पहली बार चलाने पर मॉडल और रनटाइम संसाधन लाइब्रेरी के CDN से डाउनलोड होते हैं। परिणाम अल्फ़ा चैनल वाला PNG है।",
+    faq: [
+      { q: "पहली बार चलाना धीमा क्यों होता है?", a: "क्योंकि AI मॉडल और इन्फ़रेंस रनटाइम को पहले डाउनलोड करना पड़ता है। इसके बाद वे आपके ब्राउज़र द्वारा कैश कर लिए जाते हैं, इसलिए बाद की बार तेज़ होती है।" },
+      { q: "किस तरह की इमेज सबसे अच्छी काम करती हैं?", a: "स्पष्ट अग्रभूमि विषय वाली फ़ोटो, जैसे लोग या उत्पाद, सबसे अच्छी काम करती हैं। बालों जैसी बारीक किनारियाँ, या ऐसे विषय जिनके रंग बैकग्राउंड में घुल जाते हैं, सटीकता कम कर सकते हैं।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر الصورة التي تريد إزالة خلفيتها.",
+      "اضغط على \"إزالة الخلفية\". تستغرق المرة الأولى بعض الوقت لأن نموذج الذكاء الاصطناعي ووقت التشغيل (عشرات الميغابايت) يتم تنزيلهما.",
+      "تُعرض النتيجة على رقعة شطرنج لتتمكن من رؤية المناطق الشفافة. نزّلها كملف PNG عندما تبدو جيدة.",
+    ],
+    notes: "تستخدم المعالجة مكتبة @imgly/background-removal، التي تشغّل نموذج ONNX محليًا في متصفحك. لا تُرفع صورتك نفسها أبدًا إلى أي خادم. تنبيه صادق واحد: في المرة الأولى فقط، يتم تنزيل النموذج وموارد وقت التشغيل من CDN الخاص بالمكتبة. النتيجة هي PNG بقناة ألفا.",
+    faq: [
+      { q: "لماذا تكون المرة الأولى بطيئة؟", a: "لأنه يجب تنزيل نموذج الذكاء الاصطناعي ووقت تشغيل الاستدلال أولًا. يتم تخزينهما مؤقتًا في متصفحك بعد ذلك، لذا تكون المرات اللاحقة أسرع." },
+      { q: "ما أنواع الصور التي تعمل بشكل أفضل؟", a: "الصور ذات موضوع أمامي واضح، مثل الأشخاص أو المنتجات، تعمل بشكل أفضل. الحواف الدقيقة مثل الشعر، أو الموضوعات التي تمتزج ألوانها مع الخلفية، يمكن أن تقلل الدقة." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih gambar yang latar belakangnya ingin Anda hapus.",
+      "Tekan \"Hapus latar belakang\". Proses pertama memakan waktu karena model AI dan runtime (puluhan MB) diunduh.",
+      "Hasilnya ditampilkan di atas papan catur agar Anda dapat melihat area transparan. Unduh sebagai PNG jika sudah sesuai.",
+    ],
+    notes: "Pemrosesan menggunakan pustaka @imgly/background-removal, yang menjalankan model ONNX secara lokal di browser Anda. Gambar Anda sendiri tidak pernah diunggah ke server mana pun. Satu catatan jujur: hanya pada proses pertama, model dan sumber daya runtime diunduh dari CDN pustaka tersebut. Hasilnya adalah PNG dengan saluran alfa.",
+    faq: [
+      { q: "Mengapa proses pertama lambat?", a: "Karena model AI dan runtime inferensi harus diunduh terlebih dahulu. Setelah itu, keduanya disimpan dalam cache oleh browser Anda, sehingga proses berikutnya lebih cepat." },
+      { q: "Jenis gambar apa yang paling cocok?", a: "Foto dengan subjek latar depan yang jelas, seperti orang atau produk, paling cocok. Tepi halus seperti rambut, atau subjek yang warnanya menyatu dengan latar belakang, dapat mengurangi akurasi." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <BackgroundRemove client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,177 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { pick, statusContent } from "../../i18n/content";
+import health from "../../data/health.json";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(statusContent, locale);
+
+const nf = new Intl.NumberFormat(locale);
+const generatedDate = new Date(health.generatedAt);
+const generatedText = new Intl.DateTimeFormat(locale, {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+}).format(generatedDate);
+
+const statusRows = [
+  { label: content.statusNotStarted, count: health.tools.byStatus.NOT_STARTED },
+  { label: content.statusInProgress, count: health.tools.byStatus.IN_PROGRESS },
+  { label: content.statusImplemented, count: health.tools.byStatus.IMPLEMENTED },
+  { label: content.statusVerified, count: health.tools.byStatus.VERIFIED },
+  { label: content.statusDeployed, count: health.tools.byStatus.DEPLOYED },
+  { label: content.statusBlocked, count: health.tools.byStatus.BLOCKED },
+];
+
+const budgetRows = Object.entries(health.performanceBudgets.apps).map(
+  ([app, bytes]) => ({ app, kb: nf.format(Math.round(bytes / 1000)) }),
+);
+const formatKb = (bytes: number) => nf.format(Math.round(bytes / 1000));
+
+const blockedItems = health.blocked.map((entry) => {
+  const tool = getTool(entry.id);
+  return {
+    name: tool ? lt(tool.name, locale) : entry.name,
+    reason: entry.reason,
+    unblock: entry.unblock,
+  };
+});
+---
+
+<BaseLayout
+  title={`${t("legal.status.title")} — ${t("site.name")}`}
+  description={content.description}
+  locale={locale}
+  path="/status"
+  site={site}
+>
+  <section class="yt-section">
+    <h1>{t("legal.status.title")}</h1>
+    {content.intro.map((paragraph) => <p>{paragraph}</p>)}
+    <p>
+      {content.generatedLabel}: <time datetime={health.generatedAt}>{generatedText} UTC</time>
+      {health.gitHead && <> · {content.gitHeadLabel}: <code>{health.gitHead}</code></>}
+    </p>
+    <p>{content.generatedNote}</p>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.overviewHeading}</h2>
+    <table class="yt-table">
+      <tbody>
+        <tr>
+          <th scope="row">{content.toolsLabel}</th>
+          <td>{nf.format(health.tools.total)}</td>
+        </tr>
+        <tr>
+          <th scope="row">{content.deployedLabel}</th>
+          <td>{nf.format(health.tools.byStatus.DEPLOYED)}</td>
+        </tr>
+        <tr>
+          <th scope="row">{content.blockedLabel}</th>
+          <td>{nf.format(health.tools.byStatus.BLOCKED)}</td>
+        </tr>
+        <tr>
+          <th scope="row">{content.publishedUrlsLabel}</th>
+          <td>{nf.format(health.publishedUrls.total)}</td>
+        </tr>
+        <tr>
+          <th scope="row">{content.localesLabel}</th>
+          <td>{nf.format(health.publishedUrls.locales)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.statusHeading}</h2>
+    <table class="yt-table">
+      <thead>
+        <tr>
+          <th>{content.statusColumn}</th>
+          <th>{content.countColumn}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          statusRows.map((row) => (
+            <tr>
+              <td>{row.label}</td>
+              <td>{nf.format(row.count)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.budgetsHeading}</h2>
+    <p>{content.budgetsNote}</p>
+    <table class="yt-table">
+      <thead>
+        <tr>
+          <th>{content.appColumn}</th>
+          <th>{content.budgetColumn}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          budgetRows.map((row) => (
+            <tr>
+              <td>{row.app}</td>
+              <td>{row.kb} KB</td>
+            </tr>
+          ))
+        }
+        {
+          health.performanceBudgets.portalHomeHtml !== null && (
+            <tr>
+              <td>{content.portalHomeHtmlLabel}</td>
+              <td>{formatKb(health.performanceBudgets.portalHomeHtml)} KB</td>
+            </tr>
+          )
+        }
+        {
+          health.performanceBudgets.tokenCounterInitialJs !== null && (
+            <tr>
+              <td>{content.tokenCounterLabel}</td>
+              <td>{formatKb(health.performanceBudgets.tokenCounterInitialJs)} KB</td>
+            </tr>
+          )
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.blockedHeading}</h2>
+    <p>{content.blockedIntro}</p>
+    {
+      blockedItems.map((item) => (
+        <div>
+          <h3>{item.name}</h3>
+          {item.reason && (
+            <p>
+              <strong>{content.reasonLabel}:</strong> {item.reason}
+            </p>
+          )}
+          {item.unblock && (
+            <p>
+              <strong>{content.unblockLabel}:</strong> {item.unblock}
+            </p>
+          )}
+        </div>
+      ))
+    }
+  </section>
+</BaseLayout>

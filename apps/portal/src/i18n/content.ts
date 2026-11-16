@@ -1,0 +1,5003 @@
+/**
+ * Portal page body content in all 12 locales.
+ *
+ * UI chrome strings live in @yunedia/i18n and tool names/descriptions in
+ * @yunedia/tool-registry; this module holds the portal's own page bodies
+ * (legal pages, home, workspace, tool detail labels). Paragraphs may contain
+ * inline HTML (links, emphasis) and are rendered with set:html. Placeholders:
+ * "__CONTACT__" is replaced with the localized contact URL, "__TOTAL__" with
+ * the total tool count. Lookups always fall back to English via pick().
+ */
+import type { Locale } from "@yunedia/i18n";
+
+export interface LegalSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface LegalContent {
+  description: string;
+  /** Paragraphs shown before the first heading (may be empty). */
+  intro: string[];
+  sections: LegalSection[];
+}
+
+export function pick<T>(dict: Record<Locale, T>, locale: Locale): T {
+  return dict[locale] ?? dict.en;
+}
+
+const ADSENSE_URL =
+  '<a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>';
+
+export const privacyContent: Record<Locale, LegalContent> = {
+  en: {
+    description:
+      "The Yunedia Tools privacy policy. Your input is processed locally in your browser and is not uploaded.",
+    intro: [],
+    sections: [
+      {
+        heading: "How your input is processed",
+        paragraphs: [
+          "Every Yunedia Tools tool processes the text, images and files you enter locally in your browser. Unless a tool explicitly states otherwise, your input is never uploaded to a server. Tools that handle sensitive data, such as JWTs, also run entirely on your device.",
+        ],
+      },
+      {
+        heading: "Storage on your device",
+        paragraphs: [
+          "Some tools store settings, notes or history in your browser's localStorage or IndexedDB so the tools are more convenient to use. This data stays on your device and is not transmitted to us. Each tool provides a way to delete its history or stored data, and clearing the site's data in your browser removes everything.",
+        ],
+      },
+      {
+        heading: "No cross-site tracking",
+        paragraphs: [
+          "We do not track you across sites, we do not fingerprint your device, and we never collect your input for advertising. If aggregate analytics are used at all, they are limited to privacy-friendly, cookieless measurement such as Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Advertising",
+        paragraphs: [
+          "Advertising with Google AdSense is planned for the future, but it is not active yet: no ad tags are loaded on this site today. In regions where consent is required, no ad tags or optional tracking tags will be loaded without a consent mechanism. This policy will be updated before advertising is enabled.",
+        ],
+      },
+      {
+        heading: "Advertising and cookies",
+        paragraphs: [
+          `Some pages may display ads served by Google AdSense. Ads are disabled in the European Economic Area, the United Kingdom and Switzerland. We never share the content you enter into tools with advertising partners, and pages that handle sensitive data never show ads. Where ads are shown, Google may use cookies to personalize them; see how Google uses data from partner sites at ${ADSENSE_URL}.`,
+        ],
+      },
+      {
+        heading: "Settings cookie",
+        paragraphs: [
+          "When you explicitly choose a language or a theme (light, dark, or system), we store that choice in a single first-party cookie named \"yunedia-tools-prefs\", shared across *.yunedia.com so every tool remembers it. It contains only those two settings, is kept for one year, and is never used for tracking or advertising. No cookie is set until you make a choice, and clearing your browser cookies resets the settings.",
+        ],
+      },
+      {
+        heading: "Recently used tools cookie",
+        paragraphs: [
+          "When you follow a link to a tool from any Yunedia Tools page, we store the IDs of up to eight recently used tools in a first-party cookie named \"yunedia-tools-recents\", shared across *.yunedia.com, so the portal can show a \"Recently used\" list. It contains only tool IDs — never your input, your content, or anything that identifies you personally — and it is never used for cross-site tracking or advertising. It is kept for 30 days, and clearing your browser cookies removes it.",
+        ],
+      },
+      {
+        heading: "Questions",
+        paragraphs: [
+          'Privacy questions are accepted through the <a href="__CONTACT__">contact page</a>.',
+        ],
+      },
+    ],
+  },
+  ja: {
+    description:
+      "Yunedia Toolsのプライバシーポリシー。入力データはブラウザ内で処理され、端末の外に送信されません。",
+    intro: [],
+    sections: [
+      {
+        heading: "入力データの処理",
+        paragraphs: [
+          "Yunedia Toolsの各ツールは、入力した文章・画像・ファイルなどを、原則としてあなたのブラウザ内でのみ処理します。ツールが明示的に説明している場合を除き、入力内容がサーバーへアップロードされることはありません。JWTやパスワードのような機密性の高い情報を扱うツールも、端末内処理のみで動作します。",
+        ],
+      },
+      {
+        heading: "端末内への保存",
+        paragraphs: [
+          "一部のツールは、設定やメモ、履歴などを、あなたの端末のlocalStorageやIndexedDBに保存します。これらは利便性のためのもので、サーバーには送信されません。各ツールの画面から履歴の削除や保存データの消去ができます。ブラウザのサイトデータを削除することでも、保存内容を完全に消去できます。",
+        ],
+      },
+      {
+        heading: "トラッキングについて",
+        paragraphs: [
+          "サイトをまたぐ追跡、フィンガープリンティング、広告目的での入力内容の収集は行いません。アクセス解析を行う場合は、Cloudflare Web Analyticsのような、Cookieを使わず個人を特定しない集計型の仕組みのみを使用します。",
+        ],
+      },
+      {
+        heading: "広告について",
+        paragraphs: [
+          "将来的にGoogle AdSenseによる広告の導入を計画していますが、現時点では広告は有効化されておらず、広告タグは読み込まれていません。同意が必要な地域では、同意取得の仕組みなしに広告タグや任意のトラッキングタグを読み込むことはありません。広告を有効化する際は、このポリシーを更新して事前にお知らせします。",
+        ],
+      },
+      {
+        heading: "広告とCookieについて",
+        paragraphs: [
+          `一部のページでは、Google AdSenseによる広告が表示される場合があります。広告は、欧州経済領域（EEA）、英国、スイスでは無効化されています。ツールに入力した内容を広告パートナーと共有することは決してありません。また、機密データを扱うページに広告が表示されることもありません。広告が表示される場合、GoogleはパーソナライズのためにCookieを使用することがあります。パートナーサイトから取得したデータのGoogleによる利用については、${ADSENSE_URL}をご覧ください。`,
+        ],
+      },
+      {
+        heading: "設定Cookie",
+        paragraphs: [
+          "言語またはテーマ（ライト／ダーク／システム）を明示的に選択した場合、その選択を「yunedia-tools-prefs」という単一のファーストパーティCookieに保存し、*.yunedia.com全体で共有して全ツールで記憶します。保存されるのはこの2つの設定のみで、保存期間は1年、トラッキングや広告には使用しません。選択するまでCookieは設定されず、ブラウザのCookieを削除すれば設定はリセットされます。",
+        ],
+      },
+      {
+        heading: "最近使ったツールのCookie",
+        paragraphs: [
+          "Yunedia Toolsのページ内のリンクからツールを開くと、最近使ったツール（最大8件）のIDを「yunedia-tools-recents」というファーストパーティCookieに保存し、*.yunedia.com全体で共有します。ポータルで「最近使ったツール」を表示するためのものです。保存されるのはツールIDのみで、入力内容や個人を特定する情報は一切含まれません。サイトをまたぐ追跡や広告には使用しません。保存期間は30日で、ブラウザのCookieを削除すれば消去できます。",
+        ],
+      },
+      {
+        heading: "お問い合わせ",
+        paragraphs: [
+          'プライバシーに関する質問は、<a href="__CONTACT__">お問い合わせページ</a>から受け付けています。',
+        ],
+      },
+    ],
+  },
+  es: {
+    description:
+      "La política de privacidad de Yunedia Tools. Los datos que introduces se procesan localmente en tu navegador y no se suben a ningún servidor.",
+    intro: [],
+    sections: [
+      {
+        heading: "Cómo se procesan tus datos",
+        paragraphs: [
+          "Todas las herramientas de Yunedia Tools procesan el texto, las imágenes y los archivos que introduces de forma local en tu navegador. A menos que una herramienta indique explícitamente lo contrario, tus datos nunca se suben a un servidor. Las herramientas que manejan datos sensibles, como los JWT, también funcionan por completo en tu dispositivo.",
+        ],
+      },
+      {
+        heading: "Almacenamiento en tu dispositivo",
+        paragraphs: [
+          "Algunas herramientas guardan ajustes, notas o el historial en el localStorage o IndexedDB de tu navegador para que resulten más cómodas de usar. Estos datos permanecen en tu dispositivo y no se nos transmiten. Cada herramienta ofrece una forma de eliminar su historial o sus datos guardados, y borrar los datos del sitio en tu navegador lo elimina todo.",
+        ],
+      },
+      {
+        heading: "Sin seguimiento entre sitios",
+        paragraphs: [
+          "No te rastreamos entre sitios, no creamos huellas digitales de tu dispositivo y nunca recopilamos tus datos con fines publicitarios. Si se utiliza algún tipo de analítica agregada, se limita a mediciones respetuosas con la privacidad y sin cookies, como Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Publicidad",
+        paragraphs: [
+          "La publicidad con Google AdSense está prevista para el futuro, pero aún no está activa: hoy no se carga ninguna etiqueta publicitaria en este sitio. En las regiones donde se requiere consentimiento, no se cargará ninguna etiqueta publicitaria ni de seguimiento opcional sin un mecanismo de consentimiento. Esta política se actualizará antes de activar la publicidad.",
+        ],
+      },
+      {
+        heading: "Publicidad y cookies",
+        paragraphs: [
+          `Algunas páginas pueden mostrar anuncios servidos por Google AdSense. Los anuncios están desactivados en el Espacio Económico Europeo, el Reino Unido y Suiza. Nunca compartimos el contenido que introduces en las herramientas con socios publicitarios, y las páginas que manejan datos sensibles nunca muestran anuncios. Cuando se muestran anuncios, Google puede usar cookies para personalizarlos; consulta cómo utiliza Google los datos de los sitios asociados en ${ADSENSE_URL}.`,
+        ],
+      },
+      {
+        heading: "Cookie de configuración",
+        paragraphs: [
+          "Cuando eliges explícitamente un idioma o un tema (claro, oscuro o sistema), guardamos esa elección en una única cookie propia llamada «yunedia-tools-prefs», compartida en *.yunedia.com para que todas las herramientas la recuerden. Contiene solo esos dos ajustes, se conserva durante un año y nunca se usa para rastreo ni publicidad. No se establece ninguna cookie hasta que haces una elección, y borrar las cookies del navegador restablece los ajustes.",
+        ],
+      },
+      {
+        heading: "Cookie de herramientas recientes",
+        paragraphs: [
+          "Cuando sigues un enlace a una herramienta desde cualquier página de Yunedia Tools, guardamos los ID de hasta ocho herramientas usadas recientemente en una cookie propia llamada «yunedia-tools-recents», compartida en *.yunedia.com, para que el portal pueda mostrar una lista de «Usadas recientemente». Contiene solo ID de herramientas (nunca tus datos, tu contenido ni nada que te identifique personalmente) y nunca se usa para rastreo entre sitios ni para publicidad. Se conserva durante 30 días y se elimina al borrar las cookies del navegador.",
+        ],
+      },
+      {
+        heading: "Preguntas",
+        paragraphs: [
+          'Las preguntas sobre privacidad se aceptan a través de la <a href="__CONTACT__">página de contacto</a>.',
+        ],
+      },
+    ],
+  },
+  fr: {
+    description:
+      "La politique de confidentialité de Yunedia Tools. Vos données sont traitées localement dans votre navigateur et ne sont pas téléversées.",
+    intro: [],
+    sections: [
+      {
+        heading: "Comment vos données sont traitées",
+        paragraphs: [
+          "Chaque outil Yunedia Tools traite le texte, les images et les fichiers que vous saisissez localement dans votre navigateur. Sauf indication contraire explicite d'un outil, vos données ne sont jamais téléversées vers un serveur. Les outils qui traitent des données sensibles, comme les JWT, fonctionnent eux aussi entièrement sur votre appareil.",
+        ],
+      },
+      {
+        heading: "Stockage sur votre appareil",
+        paragraphs: [
+          "Certains outils enregistrent des réglages, des notes ou un historique dans le localStorage ou IndexedDB de votre navigateur afin d'être plus pratiques à utiliser. Ces données restent sur votre appareil et ne nous sont pas transmises. Chaque outil permet de supprimer son historique ou ses données enregistrées, et effacer les données du site dans votre navigateur supprime tout.",
+        ],
+      },
+      {
+        heading: "Aucun suivi intersites",
+        paragraphs: [
+          "Nous ne vous suivons pas d'un site à l'autre, nous ne prenons pas l'empreinte de votre appareil et nous ne collectons jamais vos données à des fins publicitaires. Si des statistiques agrégées sont utilisées, elles se limitent à des mesures respectueuses de la vie privée et sans cookies, comme Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Publicité",
+        paragraphs: [
+          "La publicité via Google AdSense est prévue pour l'avenir, mais elle n'est pas encore active : aucune balise publicitaire n'est chargée sur ce site aujourd'hui. Dans les régions où le consentement est requis, aucune balise publicitaire ou de suivi facultatif ne sera chargée sans mécanisme de consentement. Cette politique sera mise à jour avant l'activation de la publicité.",
+        ],
+      },
+      {
+        heading: "Publicité et cookies",
+        paragraphs: [
+          `Certaines pages peuvent afficher des annonces diffusées par Google AdSense. Les annonces sont désactivées dans l'Espace économique européen, au Royaume-Uni et en Suisse. Nous ne partageons jamais le contenu que vous saisissez dans les outils avec des partenaires publicitaires, et les pages qui traitent des données sensibles n'affichent jamais d'annonces. Lorsque des annonces sont affichées, Google peut utiliser des cookies pour les personnaliser ; consultez la page ${ADSENSE_URL} pour savoir comment Google utilise les données provenant des sites partenaires.`,
+        ],
+      },
+      {
+        heading: "Cookie de préférences",
+        paragraphs: [
+          "Lorsque vous choisissez explicitement une langue ou un thème (clair, sombre ou système), nous enregistrons ce choix dans un unique cookie propriétaire nommé « yunedia-tools-prefs », partagé sur *.yunedia.com afin que chaque outil s’en souvienne. Il ne contient que ces deux réglages, est conservé un an et n’est jamais utilisé à des fins de suivi ou de publicité. Aucun cookie n’est déposé avant votre choix, et effacer les cookies du navigateur réinitialise les réglages.",
+        ],
+      },
+      {
+        heading: "Cookie des outils récents",
+        paragraphs: [
+          "Lorsque vous suivez un lien vers un outil depuis n'importe quelle page de Yunedia Tools, nous enregistrons les identifiants de huit outils récents au maximum dans un cookie propriétaire nommé « yunedia-tools-recents », partagé sur *.yunedia.com, afin que le portail puisse afficher une liste « Utilisés récemment ». Il ne contient que des identifiants d'outils (jamais vos saisies, votre contenu ou quoi que ce soit qui vous identifie personnellement) et n'est jamais utilisé à des fins de suivi intersites ou de publicité. Il est conservé 30 jours, et effacer les cookies du navigateur le supprime.",
+        ],
+      },
+      {
+        heading: "Questions",
+        paragraphs: [
+          'Les questions relatives à la confidentialité sont acceptées via la <a href="__CONTACT__">page de contact</a>.',
+        ],
+      },
+    ],
+  },
+  de: {
+    description:
+      "Die Datenschutzerklärung von Yunedia Tools. Ihre Eingaben werden lokal in Ihrem Browser verarbeitet und nicht hochgeladen.",
+    intro: [],
+    sections: [
+      {
+        heading: "Wie Ihre Eingaben verarbeitet werden",
+        paragraphs: [
+          "Jedes Tool von Yunedia Tools verarbeitet die von Ihnen eingegebenen Texte, Bilder und Dateien lokal in Ihrem Browser. Sofern ein Tool nicht ausdrücklich etwas anderes angibt, werden Ihre Eingaben niemals auf einen Server hochgeladen. Auch Tools, die sensible Daten wie JWTs verarbeiten, laufen vollständig auf Ihrem Gerät.",
+        ],
+      },
+      {
+        heading: "Speicherung auf Ihrem Gerät",
+        paragraphs: [
+          "Einige Tools speichern Einstellungen, Notizen oder den Verlauf im localStorage oder in der IndexedDB Ihres Browsers, damit sie bequemer zu nutzen sind. Diese Daten verbleiben auf Ihrem Gerät und werden nicht an uns übermittelt. Jedes Tool bietet eine Möglichkeit, seinen Verlauf oder gespeicherte Daten zu löschen, und das Löschen der Websitedaten in Ihrem Browser entfernt alles.",
+        ],
+      },
+      {
+        heading: "Kein seitenübergreifendes Tracking",
+        paragraphs: [
+          "Wir verfolgen Sie nicht über Websites hinweg, erstellen keinen Fingerabdruck Ihres Geräts und sammeln Ihre Eingaben niemals für Werbezwecke. Falls überhaupt aggregierte Analysen verwendet werden, beschränken sie sich auf datenschutzfreundliche, cookiefreie Messverfahren wie Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Werbung",
+        paragraphs: [
+          "Werbung mit Google AdSense ist für die Zukunft geplant, aber noch nicht aktiv: Auf dieser Website werden derzeit keine Werbe-Tags geladen. In Regionen, in denen eine Einwilligung erforderlich ist, werden ohne Einwilligungsmechanismus keine Werbe-Tags oder optionalen Tracking-Tags geladen. Diese Erklärung wird aktualisiert, bevor Werbung aktiviert wird.",
+        ],
+      },
+      {
+        heading: "Werbung und Cookies",
+        paragraphs: [
+          `Einige Seiten können Anzeigen anzeigen, die von Google AdSense ausgeliefert werden. Anzeigen sind im Europäischen Wirtschaftsraum, im Vereinigten Königreich und in der Schweiz deaktiviert. Wir geben die Inhalte, die Sie in Tools eingeben, niemals an Werbepartner weiter, und Seiten, die sensible Daten verarbeiten, zeigen niemals Anzeigen. Wo Anzeigen gezeigt werden, kann Google Cookies verwenden, um sie zu personalisieren; wie Google Daten von Partner-Websites verwendet, erfahren Sie unter ${ADSENSE_URL}.`,
+        ],
+      },
+      {
+        heading: "Einstellungs-Cookie",
+        paragraphs: [
+          "Wenn Sie ausdrücklich eine Sprache oder ein Design (Hell, Dunkel oder System) wählen, speichern wir diese Wahl in einem einzigen Erstanbieter-Cookie namens „yunedia-tools-prefs“, das auf *.yunedia.com geteilt wird, damit sich jedes Tool daran erinnert. Es enthält nur diese beiden Einstellungen, wird ein Jahr aufbewahrt und niemals für Tracking oder Werbung verwendet. Vor Ihrer Wahl wird kein Cookie gesetzt, und das Löschen der Browser-Cookies setzt die Einstellungen zurück.",
+        ],
+      },
+      {
+        heading: "Cookie für zuletzt verwendete Tools",
+        paragraphs: [
+          "Wenn Sie auf einer beliebigen Yunedia Tools-Seite einem Link zu einem Tool folgen, speichern wir die IDs von bis zu acht zuletzt verwendeten Tools in einem Erstanbieter-Cookie namens „yunedia-tools-recents“, das auf *.yunedia.com geteilt wird, damit das Portal eine Liste der zuletzt verwendeten Tools anzeigen kann. Es enthält nur Tool-IDs (niemals Ihre Eingaben, Ihre Inhalte oder Daten, die Sie persönlich identifizieren) und wird niemals für websiteübergreifendes Tracking oder Werbung verwendet. Es wird 30 Tage aufbewahrt, und das Löschen der Browser-Cookies entfernt es.",
+        ],
+      },
+      {
+        heading: "Fragen",
+        paragraphs: [
+          'Fragen zum Datenschutz können Sie über die <a href="__CONTACT__">Kontaktseite</a> stellen.',
+        ],
+      },
+    ],
+  },
+  "pt-BR": {
+    description:
+      "A política de privacidade do Yunedia Tools. Seus dados são processados localmente no seu navegador e não são enviados a servidores.",
+    intro: [],
+    sections: [
+      {
+        heading: "Como seus dados são processados",
+        paragraphs: [
+          "Todas as ferramentas do Yunedia Tools processam o texto, as imagens e os arquivos que você insere localmente no seu navegador. A menos que uma ferramenta declare explicitamente o contrário, seus dados nunca são enviados a um servidor. As ferramentas que lidam com dados sensíveis, como JWTs, também funcionam inteiramente no seu dispositivo.",
+        ],
+      },
+      {
+        heading: "Armazenamento no seu dispositivo",
+        paragraphs: [
+          "Algumas ferramentas salvam configurações, notas ou histórico no localStorage ou no IndexedDB do seu navegador para serem mais convenientes de usar. Esses dados permanecem no seu dispositivo e não são transmitidos para nós. Cada ferramenta oferece uma forma de excluir seu histórico ou os dados salvos, e limpar os dados do site no navegador remove tudo.",
+        ],
+      },
+      {
+        heading: "Sem rastreamento entre sites",
+        paragraphs: [
+          "Não rastreamos você entre sites, não criamos impressão digital do seu dispositivo e nunca coletamos seus dados para publicidade. Se alguma análise agregada for usada, ela se limita a medições que respeitam a privacidade e não usam cookies, como o Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Publicidade",
+        paragraphs: [
+          "A publicidade com o Google AdSense está planejada para o futuro, mas ainda não está ativa: nenhuma tag de anúncio é carregada neste site hoje. Nas regiões em que o consentimento é exigido, nenhuma tag de anúncio ou de rastreamento opcional será carregada sem um mecanismo de consentimento. Esta política será atualizada antes de a publicidade ser ativada.",
+        ],
+      },
+      {
+        heading: "Publicidade e cookies",
+        paragraphs: [
+          `Algumas páginas podem exibir anúncios veiculados pelo Google AdSense. Os anúncios estão desativados no Espaço Econômico Europeu, no Reino Unido e na Suíça. Nunca compartilhamos o conteúdo que você insere nas ferramentas com parceiros de publicidade, e as páginas que lidam com dados sensíveis nunca exibem anúncios. Onde os anúncios são exibidos, o Google pode usar cookies para personalizá-los; veja como o Google usa dados de sites parceiros em ${ADSENSE_URL}.`,
+        ],
+      },
+      {
+        heading: "Cookie de configurações",
+        paragraphs: [
+          "Quando você escolhe explicitamente um idioma ou um tema (claro, escuro ou sistema), salvamos essa escolha em um único cookie próprio chamado “yunedia-tools-prefs”, compartilhado em *.yunedia.com para que todas as ferramentas a lembrem. Ele contém apenas essas duas configurações, é mantido por um ano e nunca é usado para rastreamento ou publicidade. Nenhum cookie é definido até você fazer uma escolha, e limpar os cookies do navegador redefine as configurações.",
+        ],
+      },
+      {
+        heading: "Cookie de ferramentas recentes",
+        paragraphs: [
+          "Quando você segue um link para uma ferramenta a partir de qualquer página do Yunedia Tools, salvamos os IDs de até oito ferramentas usadas recentemente em um cookie próprio chamado “yunedia-tools-recents”, compartilhado em *.yunedia.com, para que o portal possa mostrar uma lista de “Usadas recentemente”. Ele contém apenas IDs de ferramentas (nunca seus dados, seu conteúdo ou qualquer coisa que identifique você pessoalmente) e nunca é usado para rastreamento entre sites ou publicidade. É mantido por 30 dias e é removido ao limpar os cookies do navegador.",
+        ],
+      },
+      {
+        heading: "Perguntas",
+        paragraphs: [
+          'Perguntas sobre privacidade são aceitas pela <a href="__CONTACT__">página de contato</a>.',
+        ],
+      },
+    ],
+  },
+  ko: {
+    description:
+      "Yunedia Tools 개인정보 처리방침. 입력한 데이터는 브라우저에서 로컬로 처리되며 업로드되지 않습니다.",
+    intro: [],
+    sections: [
+      {
+        heading: "입력 데이터 처리 방식",
+        paragraphs: [
+          "Yunedia Tools의 모든 도구는 입력한 텍스트, 이미지, 파일을 브라우저에서 로컬로 처리합니다. 도구가 명시적으로 달리 안내하지 않는 한, 입력 내용은 서버에 업로드되지 않습니다. JWT와 같은 민감한 데이터를 다루는 도구도 전적으로 사용자의 기기에서 실행됩니다.",
+        ],
+      },
+      {
+        heading: "기기에 저장되는 데이터",
+        paragraphs: [
+          "일부 도구는 사용 편의성을 위해 설정, 메모, 기록을 브라우저의 localStorage나 IndexedDB에 저장합니다. 이 데이터는 기기에만 머물며 당사에 전송되지 않습니다. 각 도구에서 기록이나 저장된 데이터를 삭제할 수 있으며, 브라우저에서 사이트 데이터를 지우면 모든 내용이 제거됩니다.",
+        ],
+      },
+      {
+        heading: "사이트 간 추적 없음",
+        paragraphs: [
+          "당사는 사이트를 넘나들며 사용자를 추적하지 않고, 기기 지문(핑거프린트)을 수집하지 않으며, 광고 목적으로 입력 내용을 수집하지 않습니다. 집계형 분석을 사용하는 경우에도 Cloudflare Web Analytics와 같은 쿠키 없는 개인정보 친화적 측정 방식에만 한정합니다.",
+        ],
+      },
+      {
+        heading: "광고에 대하여",
+        paragraphs: [
+          "Google AdSense를 이용한 광고는 향후 도입할 계획이지만, 아직 활성화되어 있지 않습니다. 현재 이 사이트에서는 광고 태그가 로드되지 않습니다. 동의가 필요한 지역에서는 동의 메커니즘 없이는 광고 태그나 선택적 추적 태그를 로드하지 않습니다. 광고를 활성화하기 전에 본 방침을 업데이트하여 안내하겠습니다.",
+        ],
+      },
+      {
+        heading: "광고 및 쿠키",
+        paragraphs: [
+          `일부 페이지에는 Google AdSense가 제공하는 광고가 표시될 수 있습니다. 광고는 유럽경제지역(EEA), 영국, 스위스에서는 비활성화되어 있습니다. 도구에 입력한 내용을 광고 파트너와 공유하는 일은 결코 없으며, 민감한 데이터를 다루는 페이지에는 광고가 표시되지 않습니다. 광고가 표시되는 경우 Google은 맞춤 광고를 위해 쿠키를 사용할 수 있습니다. Google이 파트너 사이트의 데이터를 사용하는 방식은 ${ADSENSE_URL}에서 확인할 수 있습니다.`,
+        ],
+      },
+      {
+        heading: "설정 쿠키",
+        paragraphs: [
+          "언어 또는 테마(라이트, 다크, 시스템)를 명시적으로 선택하면, 그 선택을 \"yunedia-tools-prefs\"라는 단일 자사 쿠키에 저장하고 *.yunedia.com 전체에서 공유하여 모든 도구가 기억하게 합니다. 이 쿠키에는 이 두 가지 설정만 들어 있으며, 보관 기간은 1년이고 추적이나 광고에는 절대 사용되지 않습니다. 선택하기 전에는 쿠키가 설정되지 않으며, 브라우저 쿠키를 지우면 설정이 초기화됩니다.",
+        ],
+      },
+      {
+        heading: "최근 사용한 도구 쿠키",
+        paragraphs: [
+          "Yunedia Tools 페이지의 링크를 통해 도구를 열면, 최근 사용한 도구(최대 8개)의 ID를 \"yunedia-tools-recents\"라는 자사 쿠키에 저장하고 *.yunedia.com 전체에서 공유하여 포털에 \"최근 사용\" 목록을 표시합니다. 이 쿠키에는 도구 ID만 들어 있으며, 입력 내용이나 콘텐츠, 개인을 식별할 수 있는 정보는 절대 포함되지 않습니다. 사이트 간 추적이나 광고에는 사용되지 않습니다. 보관 기간은 30일이며, 브라우저 쿠키를 지우면 삭제됩니다.",
+        ],
+      },
+      {
+        heading: "문의",
+        paragraphs: [
+          '개인정보 관련 문의는 <a href="__CONTACT__">문의 페이지</a>를 통해 접수합니다.',
+        ],
+      },
+    ],
+  },
+  "zh-Hans": {
+    description:
+      "Yunedia Tools 隐私政策。您输入的内容在浏览器中本地处理，不会上传。",
+    intro: [],
+    sections: [
+      {
+        heading: "您的输入如何处理",
+        paragraphs: [
+          "Yunedia Tools 的每个工具都在您的浏览器中本地处理您输入的文本、图片和文件。除非某个工具明确另有说明，您的输入绝不会上传到服务器。处理 JWT 等敏感数据的工具也完全在您的设备上运行。",
+        ],
+      },
+      {
+        heading: "在您设备上的存储",
+        paragraphs: [
+          "某些工具会将设置、笔记或历史记录保存在浏览器的 localStorage 或 IndexedDB 中，以便使用更方便。这些数据只保留在您的设备上，不会传输给我们。每个工具都提供删除其历史记录或已保存数据的方法，在浏览器中清除本站点数据也会删除全部内容。",
+        ],
+      },
+      {
+        heading: "不进行跨站跟踪",
+        paragraphs: [
+          "我们不会跨网站跟踪您，不会对您的设备进行指纹识别，也绝不会出于广告目的收集您的输入。如果使用任何汇总分析，也仅限于 Cloudflare Web Analytics 这类注重隐私、不使用 Cookie 的统计方式。",
+        ],
+      },
+      {
+        heading: "广告",
+        paragraphs: [
+          "我们计划将来引入 Google AdSense 广告，但目前尚未启用：本站目前不加载任何广告标签。在需要用户同意的地区，没有同意机制时不会加载广告标签或可选的跟踪标签。在启用广告之前，我们会更新本政策并提前告知。",
+        ],
+      },
+      {
+        heading: "广告与 Cookie",
+        paragraphs: [
+          `某些页面可能会显示由 Google AdSense 提供的广告。广告在欧洲经济区、英国和瑞士处于禁用状态。我们绝不会将您在工具中输入的内容分享给广告合作伙伴，处理敏感数据的页面也绝不会显示广告。在显示广告时，Google 可能会使用 Cookie 对其进行个性化；Google 如何使用来自合作伙伴网站的数据，请参阅 ${ADSENSE_URL}。`,
+        ],
+      },
+      {
+        heading: "设置 Cookie",
+        paragraphs: [
+          "当您明确选择语言或主题（浅色、深色或跟随系统）时，我们会将该选择保存在名为“yunedia-tools-prefs”的单个第一方 Cookie 中，并在 *.yunedia.com 范围内共享，以便每个工具都能记住。它仅包含这两项设置，保存期限为一年，绝不用于跟踪或广告。在您做出选择之前不会设置任何 Cookie，清除浏览器 Cookie 即可重置这些设置。",
+        ],
+      },
+      {
+        heading: "最近使用工具的 Cookie",
+        paragraphs: [
+          "当您从任何 Yunedia Tools 页面点击链接打开工具时，我们会将最近使用的至多八个工具的 ID 保存在名为“yunedia-tools-recents”的第一方 Cookie 中，并在 *.yunedia.com 范围内共享，以便门户显示“最近使用”列表。它仅包含工具 ID，绝不包含您的输入、内容或任何可识别您个人身份的信息，也绝不用于跨站跟踪或广告。保存期限为 30 天，清除浏览器 Cookie 即可将其删除。",
+        ],
+      },
+      {
+        heading: "问题咨询",
+        paragraphs: [
+          '有关隐私的问题可通过<a href="__CONTACT__">联系页面</a>提交。',
+        ],
+      },
+    ],
+  },
+  "zh-Hant": {
+    description:
+      "Yunedia Tools 隱私政策。您輸入的內容在瀏覽器中本機處理，不會上傳。",
+    intro: [],
+    sections: [
+      {
+        heading: "您的輸入如何處理",
+        paragraphs: [
+          "Yunedia Tools 的每個工具都在您的瀏覽器中本機處理您輸入的文字、圖片和檔案。除非某個工具明確另有說明，您的輸入絕不會上傳到伺服器。處理 JWT 等敏感資料的工具也完全在您的裝置上執行。",
+        ],
+      },
+      {
+        heading: "在您裝置上的儲存",
+        paragraphs: [
+          "某些工具會將設定、筆記或歷史記錄保存在瀏覽器的 localStorage 或 IndexedDB 中，以便使用更方便。這些資料只保留在您的裝置上，不會傳輸給我們。每個工具都提供刪除其歷史記錄或已儲存資料的方法，在瀏覽器中清除本站資料也會刪除全部內容。",
+        ],
+      },
+      {
+        heading: "不進行跨站追蹤",
+        paragraphs: [
+          "我們不會跨網站追蹤您，不會對您的裝置進行指紋辨識，也絕不會基於廣告目的收集您的輸入。如果使用任何彙總分析，也僅限於 Cloudflare Web Analytics 這類注重隱私、不使用 Cookie 的統計方式。",
+        ],
+      },
+      {
+        heading: "廣告",
+        paragraphs: [
+          "我們計劃將來引入 Google AdSense 廣告，但目前尚未啟用：本站目前不載入任何廣告標籤。在需要使用者同意的地區，沒有同意機制時不會載入廣告標籤或可選的追蹤標籤。在啟用廣告之前，我們會更新本政策並提前告知。",
+        ],
+      },
+      {
+        heading: "廣告與 Cookie",
+        paragraphs: [
+          `某些頁面可能會顯示由 Google AdSense 提供的廣告。廣告在歐洲經濟區、英國和瑞士處於停用狀態。我們絕不會將您在工具中輸入的內容分享給廣告合作夥伴，處理敏感資料的頁面也絕不會顯示廣告。在顯示廣告時，Google 可能會使用 Cookie 對其進行個人化；Google 如何使用來自合作夥伴網站的資料，請參閱 ${ADSENSE_URL}。`,
+        ],
+      },
+      {
+        heading: "設定 Cookie",
+        paragraphs: [
+          "當您明確選擇語言或主題（淺色、深色或跟隨系統）時，我們會將該選擇保存在名為「yunedia-tools-prefs」的單一第一方 Cookie 中，並在 *.yunedia.com 範圍內共用，以便每個工具都能記住。它僅包含這兩項設定，保存期限為一年，絕不用於追蹤或廣告。在您做出選擇之前不會設定任何 Cookie，清除瀏覽器 Cookie 即可重設這些設定。",
+        ],
+      },
+      {
+        heading: "最近使用工具的 Cookie",
+        paragraphs: [
+          "當您從任何 Yunedia Tools 頁面點擊連結開啟工具時，我們會將最近使用的至多八個工具的 ID 保存在名為「yunedia-tools-recents」的第一方 Cookie 中，並在 *.yunedia.com 範圍內共享，以便入口顯示「最近使用」清單。它僅包含工具 ID，絕不包含您的輸入、內容或任何可識別您個人身分的資訊，也絕不用於跨站追蹤或廣告。保存期限為 30 天，清除瀏覽器 Cookie 即可將其刪除。",
+        ],
+      },
+      {
+        heading: "問題諮詢",
+        paragraphs: [
+          '有關隱私的問題可透過<a href="__CONTACT__">聯絡頁面</a>提交。',
+        ],
+      },
+    ],
+  },
+  hi: {
+    description:
+      "Yunedia Tools की गोपनीयता नीति। आपकी इनपुट जानकारी आपके ब्राउज़र में स्थानीय रूप से संसाधित होती है और अपलोड नहीं की जाती।",
+    intro: [],
+    sections: [
+      {
+        heading: "आपकी इनपुट जानकारी कैसे संसाधित होती है",
+        paragraphs: [
+          "Yunedia Tools का प्रत्येक टूल आपके द्वारा दर्ज किए गए टेक्स्ट, छवियों और फ़ाइलों को आपके ब्राउज़र में स्थानीय रूप से संसाधित करता है। जब तक कोई टूल स्पष्ट रूप से अन्यथा न कहे, आपकी इनपुट जानकारी कभी किसी सर्वर पर अपलोड नहीं की जाती। JWT जैसी संवेदनशील जानकारी संभालने वाले टूल भी पूरी तरह आपके डिवाइस पर ही चलते हैं।",
+        ],
+      },
+      {
+        heading: "आपके डिवाइस पर संग्रहण",
+        paragraphs: [
+          "कुछ टूल उपयोग को सुविधाजनक बनाने के लिए सेटिंग्स, नोट्स या इतिहास को आपके ब्राउज़र के localStorage या IndexedDB में सहेजते हैं। यह डेटा आपके डिवाइस पर ही रहता है और हमें भेजा नहीं जाता। प्रत्येक टूल अपना इतिहास या सहेजा गया डेटा हटाने का तरीका देता है, और ब्राउज़र में साइट का डेटा साफ़ करने से सब कुछ हट जाता है।",
+        ],
+      },
+      {
+        heading: "कोई क्रॉस-साइट ट्रैकिंग नहीं",
+        paragraphs: [
+          "हम आपको साइटों के पार ट्रैक नहीं करते, आपके डिवाइस की फ़िंगरप्रिंटिंग नहीं करते, और विज्ञापन के लिए आपकी इनपुट जानकारी कभी एकत्र नहीं करते। यदि किसी समेकित विश्लेषण का उपयोग होता भी है, तो वह Cloudflare Web Analytics जैसी गोपनीयता-अनुकूल, कुकी-रहित माप तक ही सीमित रहता है।",
+        ],
+      },
+      {
+        heading: "विज्ञापन",
+        paragraphs: [
+          "Google AdSense के माध्यम से विज्ञापन भविष्य के लिए योजनाबद्ध है, लेकिन अभी सक्रिय नहीं है: आज इस साइट पर कोई विज्ञापन टैग लोड नहीं होता। जिन क्षेत्रों में सहमति आवश्यक है, वहाँ सहमति तंत्र के बिना कोई विज्ञापन टैग या वैकल्पिक ट्रैकिंग टैग लोड नहीं किया जाएगा। विज्ञापन सक्षम करने से पहले इस नीति को अपडेट किया जाएगा।",
+        ],
+      },
+      {
+        heading: "विज्ञापन और कुकीज़",
+        paragraphs: [
+          `कुछ पृष्ठों पर Google AdSense द्वारा दिए गए विज्ञापन दिख सकते हैं। यूरोपीय आर्थिक क्षेत्र, यूनाइटेड किंगडम और स्विट्ज़रलैंड में विज्ञापन अक्षम हैं। हम टूल में आपके द्वारा दर्ज की गई सामग्री को विज्ञापन भागीदारों के साथ कभी साझा नहीं करते, और संवेदनशील डेटा संभालने वाले पृष्ठ कभी विज्ञापन नहीं दिखाते। जहाँ विज्ञापन दिखाए जाते हैं, वहाँ Google उन्हें वैयक्तिकृत करने के लिए कुकीज़ का उपयोग कर सकता है; Google भागीदार साइटों के डेटा का उपयोग कैसे करता है, यह ${ADSENSE_URL} पर देखें।`,
+        ],
+      },
+      {
+        heading: "सेटिंग कुकी",
+        paragraphs: [
+          "जब आप स्पष्ट रूप से कोई भाषा या थीम (हल्का, गहरा या सिस्टम) चुनते हैं, तो हम उस पसंद को \"yunedia-tools-prefs\" नाम की एक ही प्रथम-पक्ष कुकी में सहेजते हैं, जिसे *.yunedia.com पर साझा किया जाता है ताकि हर टूल उसे याद रखे। इसमें केवल ये दो सेटिंग होती हैं, यह एक वर्ष तक रखी जाती है, और इसका उपयोग कभी ट्रैकिंग या विज्ञापन के लिए नहीं होता। जब तक आप कोई पसंद नहीं चुनते, कोई कुकी सेट नहीं होती, और ब्राउज़र कुकी साफ़ करने से सेटिंग रीसेट हो जाती हैं।",
+        ],
+      },
+      {
+        heading: "हाल ही में उपयोग किए गए टूल की कुकी",
+        paragraphs: [
+          "जब आप किसी भी Yunedia Tools पृष्ठ से किसी टूल का लिंक खोलते हैं, तो हम हाल ही में उपयोग किए गए अधिकतम आठ टूल के ID को \"yunedia-tools-recents\" नाम की प्रथम-पक्ष कुकी में संग्रहीत करते हैं, जो *.yunedia.com पर साझा होती है, ताकि पोर्टल \"हाल ही में उपयोग किए गए\" सूची दिखा सके। इसमें केवल टूल ID होते हैं — कभी भी आपका इनपुट, आपकी सामग्री या आपको व्यक्तिगत रूप से पहचानने वाली कोई चीज़ नहीं — और इसका उपयोग कभी भी क्रॉस-साइट ट्रैकिंग या विज्ञापन के लिए नहीं किया जाता। यह 30 दिनों तक रखी जाती है, और ब्राउज़र कुकी साफ़ करने से यह हट जाती है।",
+        ],
+      },
+      {
+        heading: "प्रश्न",
+        paragraphs: [
+          'गोपनीयता संबंधी प्रश्न <a href="__CONTACT__">संपर्क पृष्ठ</a> के माध्यम से स्वीकार किए जाते हैं।',
+        ],
+      },
+    ],
+  },
+  ar: {
+    description:
+      "سياسة الخصوصية في Yunedia Tools. تُعالَج البيانات التي تدخلها محليًا في متصفحك ولا تُرفع إلى أي خادم.",
+    intro: [],
+    sections: [
+      {
+        heading: "كيف تُعالَج بياناتك",
+        paragraphs: [
+          "تعالج كل أداة من أدوات Yunedia Tools النصوص والصور والملفات التي تدخلها محليًا في متصفحك. وما لم تنص أداة صراحةً على خلاف ذلك، فلن تُرفع بياناتك أبدًا إلى خادم. كما تعمل الأدوات التي تتعامل مع بيانات حساسة، مثل JWT، بالكامل على جهازك.",
+        ],
+      },
+      {
+        heading: "التخزين على جهازك",
+        paragraphs: [
+          "تحفظ بعض الأدوات الإعدادات أو الملاحظات أو السجل في localStorage أو IndexedDB في متصفحك لتكون أكثر ملاءمة في الاستخدام. تبقى هذه البيانات على جهازك ولا تُرسَل إلينا. وتوفر كل أداة طريقة لحذف سجلها أو بياناتها المحفوظة، كما أن مسح بيانات الموقع في متصفحك يزيل كل شيء.",
+        ],
+      },
+      {
+        heading: "لا تتبّع عبر المواقع",
+        paragraphs: [
+          "لا نتتبعك عبر المواقع، ولا نأخذ بصمة جهازك، ولا نجمع بياناتك أبدًا لأغراض إعلانية. وإذا استُخدم أي تحليل تجميعي على الإطلاق، فهو مقتصر على قياسات تحترم الخصوصية ولا تستخدم ملفات تعريف الارتباط، مثل Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "الإعلانات",
+        paragraphs: [
+          "الإعلان عبر Google AdSense مخطط له في المستقبل، لكنه غير مفعّل بعد: لا تُحمَّل أي علامات إعلانية على هذا الموقع اليوم. وفي المناطق التي تتطلب الموافقة، لن تُحمَّل أي علامات إعلانية أو علامات تتبع اختيارية دون آلية موافقة. وسيتم تحديث هذه السياسة قبل تفعيل الإعلانات.",
+        ],
+      },
+      {
+        heading: "الإعلانات وملفات تعريف الارتباط",
+        paragraphs: [
+          `قد تعرض بعض الصفحات إعلانات يقدمها Google AdSense. الإعلانات معطّلة في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا. لا نشارك أبدًا المحتوى الذي تدخله في الأدوات مع شركاء الإعلان، والصفحات التي تتعامل مع بيانات حساسة لا تعرض إعلانات أبدًا. وحيثما تُعرض الإعلانات، قد يستخدم Google ملفات تعريف الارتباط لتخصيصها؛ راجع كيفية استخدام Google للبيانات من المواقع الشريكة على ${ADSENSE_URL}.`,
+        ],
+      },
+      {
+        heading: "ملف تعريف ارتباط للإعدادات",
+        paragraphs: [
+          "عندما تختار صراحةً لغة أو مظهرًا (فاتح أو داكن أو النظام)، نحفظ هذا الاختيار في ملف تعريف ارتباط واحد خاص بنا باسم \"yunedia-tools-prefs\"، يُشارك عبر *.yunedia.com حتى تتذكره كل أداة. يحتوي فقط على هذين الإعدادين، ويُحتفظ به لمدة عام واحد، ولا يُستخدم أبدًا للتتبع أو الإعلانات. لا يُعيَّن أي ملف تعريف ارتباط حتى تقوم بالاختيار، ومسح ملفات تعريف الارتباط في المتصفح يعيد ضبط الإعدادات.",
+        ],
+      },
+      {
+        heading: "ملف تعريف ارتباط الأدوات المستخدمة مؤخرًا",
+        paragraphs: [
+          "عندما تتبع رابطًا إلى أداة من أي صفحة في Yunedia Tools، نخزّن معرّفات ما يصل إلى ثماني أدوات استخدمتها مؤخرًا في ملف تعريف ارتباط خاص بالطرف الأول يُسمى \"yunedia-tools-recents\"، ويُشارك عبر *.yunedia.com، ليعرض البوابة قائمة «المستخدمة مؤخرًا». يحتوي فقط على معرّفات الأدوات — ولا يحتوي أبدًا على مدخلاتك أو محتواك أو أي شيء يعرّف بك شخصيًا — ولا يُستخدم أبدًا للتتبع عبر المواقع أو للإعلانات. يُحتفظ به لمدة 30 يومًا، ومسح ملفات تعريف الارتباط في المتصفح يزيله.",
+        ],
+      },
+      {
+        heading: "الأسئلة",
+        paragraphs: [
+          'تُقبل الأسئلة المتعلقة بالخصوصية عبر <a href="__CONTACT__">صفحة الاتصال</a>.',
+        ],
+      },
+    ],
+  },
+  id: {
+    description:
+      "Kebijakan privasi Yunedia Tools. Masukan Anda diproses secara lokal di browser Anda dan tidak diunggah.",
+    intro: [],
+    sections: [
+      {
+        heading: "Cara masukan Anda diproses",
+        paragraphs: [
+          "Setiap alat Yunedia Tools memproses teks, gambar, dan berkas yang Anda masukkan secara lokal di browser Anda. Kecuali alat menyatakan sebaliknya secara eksplisit, masukan Anda tidak pernah diunggah ke server. Alat yang menangani data sensitif, seperti JWT, juga berjalan sepenuhnya di perangkat Anda.",
+        ],
+      },
+      {
+        heading: "Penyimpanan di perangkat Anda",
+        paragraphs: [
+          "Beberapa alat menyimpan pengaturan, catatan, atau riwayat di localStorage atau IndexedDB browser Anda agar lebih nyaman digunakan. Data ini tetap berada di perangkat Anda dan tidak dikirimkan kepada kami. Setiap alat menyediakan cara untuk menghapus riwayat atau data tersimpannya, dan menghapus data situs di browser akan menghilangkan semuanya.",
+        ],
+      },
+      {
+        heading: "Tanpa pelacakan lintas situs",
+        paragraphs: [
+          "Kami tidak melacak Anda antar situs, tidak membuat sidik jari perangkat Anda, dan tidak pernah mengumpulkan masukan Anda untuk periklanan. Jika analitik agregat digunakan sama sekali, penggunaannya terbatas pada pengukuran yang ramah privasi dan tanpa cookie seperti Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Periklanan",
+        paragraphs: [
+          "Periklanan dengan Google AdSense direncanakan untuk masa mendatang, tetapi belum aktif: saat ini tidak ada tag iklan yang dimuat di situs ini. Di wilayah yang memerlukan persetujuan, tidak ada tag iklan atau tag pelacakan opsional yang akan dimuat tanpa mekanisme persetujuan. Kebijakan ini akan diperbarui sebelum periklanan diaktifkan.",
+        ],
+      },
+      {
+        heading: "Periklanan dan cookie",
+        paragraphs: [
+          `Beberapa halaman mungkin menampilkan iklan yang disajikan oleh Google AdSense. Iklan dinonaktifkan di Wilayah Ekonomi Eropa, Inggris, dan Swiss. Kami tidak pernah membagikan konten yang Anda masukkan ke alat kepada mitra periklanan, dan halaman yang menangani data sensitif tidak pernah menampilkan iklan. Di tempat iklan ditampilkan, Google dapat menggunakan cookie untuk mempersonalisasikannya; lihat cara Google menggunakan data dari situs mitra di ${ADSENSE_URL}.`,
+        ],
+      },
+      {
+        heading: "Cookie pengaturan",
+        paragraphs: [
+          "Saat Anda secara eksplisit memilih bahasa atau tema (terang, gelap, atau sistem), kami menyimpan pilihan itu dalam satu cookie pihak pertama bernama \"yunedia-tools-prefs\", yang dibagikan di *.yunedia.com agar setiap alat mengingatnya. Cookie ini hanya berisi kedua pengaturan tersebut, disimpan selama satu tahun, dan tidak pernah digunakan untuk pelacakan atau iklan. Tidak ada cookie yang disetel hingga Anda membuat pilihan, dan menghapus cookie browser akan mengatur ulang pengaturan.",
+        ],
+      },
+      {
+        heading: "Cookie alat yang baru digunakan",
+        paragraphs: [
+          "Saat Anda mengikuti tautan ke sebuah alat dari halaman Yunedia Tools mana pun, kami menyimpan ID hingga delapan alat yang baru digunakan dalam cookie pihak pertama bernama \"yunedia-tools-recents\", yang dibagikan di *.yunedia.com, agar portal dapat menampilkan daftar \"Baru digunakan\". Cookie ini hanya berisi ID alat (tidak pernah berisi masukan Anda, konten Anda, atau apa pun yang mengidentifikasi Anda secara pribadi) dan tidak pernah digunakan untuk pelacakan lintas situs atau periklanan. Cookie disimpan selama 30 hari, dan menghapus cookie browser akan menghapusnya.",
+        ],
+      },
+      {
+        heading: "Pertanyaan",
+        paragraphs: [
+          'Pertanyaan tentang privasi diterima melalui <a href="__CONTACT__">halaman kontak</a>.',
+        ],
+      },
+    ],
+  },
+};
+
+export const termsContent: Record<Locale, LegalContent> = {
+  en: {
+    description:
+      "The Yunedia Tools terms of use. The free service is provided as-is; verify calculation results before relying on them.",
+    intro: [],
+    sections: [
+      {
+        heading: "The service",
+        paragraphs: [
+          'Yunedia Tools is a free collection of web tools. The service is provided "as is", without any warranty of accuracy, completeness or fitness for a particular purpose.',
+        ],
+      },
+      {
+        heading: "Verify results yourself",
+        paragraphs: [
+          "Results from calculators, date tools, financial tools and similar utilities are provided for reference. Before relying on a result for an important decision, verify it yourself. We are not responsible for losses caused by relying on a calculation result.",
+        ],
+      },
+      {
+        heading: "Acceptable use",
+        paragraphs: [
+          "Do not use sharing or communication features for illegal activity, harassment, unauthorized access or any other misuse, and do not interfere with the operation of the service.",
+        ],
+      },
+      {
+        heading: "Data stored on your device",
+        paragraphs: [
+          "Notes, history and other content stored only on your device are your responsibility. Data lost because of a device failure or because browser data was cleared cannot be restored. Use each tool's export feature to keep a separate copy of anything important.",
+        ],
+      },
+      {
+        heading: "Changes and discontinuation",
+        paragraphs: [
+          "The service may change without prior notice, and part or all of it may be discontinued when circumstances require it.",
+        ],
+      },
+    ],
+  },
+  ja: {
+    description:
+      "Yunedia Toolsの利用規約。無料サービスとして現状のまま提供され、計算結果の確認は利用者の責任で行ってください。",
+    intro: [],
+    sections: [
+      {
+        heading: "サービスの提供",
+        paragraphs: [
+          "Yunedia Toolsは無料で提供されるWebツール集です。サービスは現状のまま提供され、正確性、完全性、特定目的への適合性について保証は行いません。",
+        ],
+      },
+      {
+        heading: "計算結果の確認",
+        paragraphs: [
+          "電卓、日付計算、金融計算などの結果は参考値です。重要な判断に使う前に、必ず利用者自身で結果を検算・確認してください。計算結果を利用したことによる損害について、運営者は責任を負いません。",
+        ],
+      },
+      {
+        heading: "禁止事項",
+        paragraphs: [
+          "共有機能や通信機能を、法令違反、他者への嫌がらせ、不正アクセス、その他の不正な目的で利用してはなりません。サービスの運営を妨害する行為も禁止します。",
+        ],
+      },
+      {
+        heading: "端末内に保存されるデータ",
+        paragraphs: [
+          "メモや履歴など、あなたの端末内にのみ保存されるデータの管理は利用者の責任です。端末の故障やブラウザのデータ消去によって失われたデータの復旧はできません。重要な内容は各ツールのエクスポート機能で別途保存してください。",
+        ],
+      },
+      {
+        heading: "サービスの変更・終了",
+        paragraphs: [
+          "サービスの内容は予告なく変更されることがあります。また、やむを得ない事情により、サービスの一部または全部を終了する場合があります。",
+        ],
+      },
+    ],
+  },
+  es: {
+    description:
+      "Los términos de uso de Yunedia Tools. El servicio gratuito se ofrece tal cual; verifica los resultados de los cálculos antes de confiar en ellos.",
+    intro: [],
+    sections: [
+      {
+        heading: "El servicio",
+        paragraphs: [
+          'Yunedia Tools es una colección gratuita de herramientas web. El servicio se ofrece "tal cual", sin ninguna garantía de exactitud, integridad o idoneidad para un fin determinado.',
+        ],
+      },
+      {
+        heading: "Verifica los resultados por ti mismo",
+        paragraphs: [
+          "Los resultados de calculadoras, herramientas de fechas, herramientas financieras y utilidades similares se ofrecen como referencia. Antes de basar una decisión importante en un resultado, verifícalo por ti mismo. No nos hacemos responsables de las pérdidas derivadas de confiar en un resultado de cálculo.",
+        ],
+      },
+      {
+        heading: "Uso aceptable",
+        paragraphs: [
+          "No utilices las funciones de compartición o comunicación para actividades ilegales, acoso, acceso no autorizado ni ningún otro uso indebido, y no interfieras en el funcionamiento del servicio.",
+        ],
+      },
+      {
+        heading: "Datos guardados en tu dispositivo",
+        paragraphs: [
+          "Las notas, el historial y demás contenido guardado únicamente en tu dispositivo son tu responsabilidad. Los datos perdidos por una falla del dispositivo o por borrar los datos del navegador no pueden recuperarse. Utiliza la función de exportación de cada herramienta para guardar una copia separada de lo importante.",
+        ],
+      },
+      {
+        heading: "Cambios e interrupción",
+        paragraphs: [
+          "El servicio puede cambiar sin previo aviso, y parte o la totalidad del mismo puede interrumpirse cuando las circunstancias lo requieran.",
+        ],
+      },
+    ],
+  },
+  fr: {
+    description:
+      "Les conditions d'utilisation de Yunedia Tools. Le service gratuit est fourni tel quel ; vérifiez les résultats de calcul avant de vous y fier.",
+    intro: [],
+    sections: [
+      {
+        heading: "Le service",
+        paragraphs: [
+          "Yunedia Tools est une collection gratuite d'outils web. Le service est fourni « tel quel », sans aucune garantie d'exactitude, d'exhaustivité ou d'adéquation à un usage particulier.",
+        ],
+      },
+      {
+        heading: "Vérifiez les résultats vous-même",
+        paragraphs: [
+          "Les résultats des calculatrices, des outils de dates, des outils financiers et des utilitaires similaires sont fournis à titre indicatif. Avant de fonder une décision importante sur un résultat, vérifiez-le vous-même. Nous ne sommes pas responsables des pertes causées par la confiance accordée à un résultat de calcul.",
+        ],
+      },
+      {
+        heading: "Utilisation acceptable",
+        paragraphs: [
+          "N'utilisez pas les fonctions de partage ou de communication pour des activités illégales, du harcèlement, un accès non autorisé ou tout autre usage abusif, et ne perturbez pas le fonctionnement du service.",
+        ],
+      },
+      {
+        heading: "Données stockées sur votre appareil",
+        paragraphs: [
+          "Les notes, l'historique et les autres contenus stockés uniquement sur votre appareil relèvent de votre responsabilité. Les données perdues à cause d'une panne de l'appareil ou de l'effacement des données du navigateur ne peuvent pas être restaurées. Utilisez la fonction d'exportation de chaque outil pour conserver une copie séparée de ce qui est important.",
+        ],
+      },
+      {
+        heading: "Modifications et interruption",
+        paragraphs: [
+          "Le service peut changer sans préavis, et tout ou partie de celui-ci peut être interrompu lorsque les circonstances l'exigent.",
+        ],
+      },
+    ],
+  },
+  de: {
+    description:
+      "Die Nutzungsbedingungen von Yunedia Tools. Der kostenlose Dienst wird ohne Gewähr bereitgestellt; prüfen Sie Berechnungsergebnisse, bevor Sie sich auf sie verlassen.",
+    intro: [],
+    sections: [
+      {
+        heading: "Der Dienst",
+        paragraphs: [
+          "Yunedia Tools ist eine kostenlose Sammlung von Web-Tools. Der Dienst wird „wie besehen“ bereitgestellt, ohne jegliche Garantie für Richtigkeit, Vollständigkeit oder Eignung für einen bestimmten Zweck.",
+        ],
+      },
+      {
+        heading: "Ergebnisse selbst prüfen",
+        paragraphs: [
+          "Ergebnisse von Rechnern, Datums-Tools, Finanz-Tools und ähnlichen Hilfsprogrammen dienen als Referenz. Bevor Sie eine wichtige Entscheidung auf ein Ergebnis stützen, prüfen Sie es selbst. Wir haften nicht für Verluste, die durch das Vertrauen auf ein Berechnungsergebnis entstehen.",
+        ],
+      },
+      {
+        heading: "Zulässige Nutzung",
+        paragraphs: [
+          "Nutzen Sie die Teilen- und Kommunikationsfunktionen nicht für illegale Aktivitäten, Belästigung, unbefugten Zugriff oder sonstigen Missbrauch, und beeinträchtigen Sie den Betrieb des Dienstes nicht.",
+        ],
+      },
+      {
+        heading: "Auf Ihrem Gerät gespeicherte Daten",
+        paragraphs: [
+          "Notizen, Verlauf und andere Inhalte, die nur auf Ihrem Gerät gespeichert sind, liegen in Ihrer Verantwortung. Daten, die durch einen Gerätefehler oder durch das Löschen der Browserdaten verloren gehen, können nicht wiederhergestellt werden. Nutzen Sie die Exportfunktion jedes Tools, um Wichtiges separat zu sichern.",
+        ],
+      },
+      {
+        heading: "Änderungen und Einstellung",
+        paragraphs: [
+          "Der Dienst kann sich ohne vorherige Ankündigung ändern, und Teile oder der gesamte Dienst können eingestellt werden, wenn die Umstände es erfordern.",
+        ],
+      },
+    ],
+  },
+  "pt-BR": {
+    description:
+      "Os termos de uso do Yunedia Tools. O serviço gratuito é fornecido como está; verifique os resultados dos cálculos antes de confiar neles.",
+    intro: [],
+    sections: [
+      {
+        heading: "O serviço",
+        paragraphs: [
+          'O Yunedia Tools é uma coleção gratuita de ferramentas web. O serviço é fornecido "como está", sem qualquer garantia de exatidão, integridade ou adequação a uma finalidade específica.',
+        ],
+      },
+      {
+        heading: "Verifique os resultados você mesmo",
+        paragraphs: [
+          "Os resultados de calculadoras, ferramentas de datas, ferramentas financeiras e utilitários semelhantes são fornecidos como referência. Antes de tomar uma decisão importante com base em um resultado, verifique-o você mesmo. Não nos responsabilizamos por perdas causadas pela confiança em um resultado de cálculo.",
+        ],
+      },
+      {
+        heading: "Uso aceitável",
+        paragraphs: [
+          "Não use os recursos de compartilhamento ou comunicação para atividades ilegais, assédio, acesso não autorizado ou qualquer outro uso indevido, e não interfira no funcionamento do serviço.",
+        ],
+      },
+      {
+        heading: "Dados armazenados no seu dispositivo",
+        paragraphs: [
+          "Notas, histórico e outros conteúdos armazenados apenas no seu dispositivo são de sua responsabilidade. Os dados perdidos por falha do dispositivo ou pela limpeza dos dados do navegador não podem ser restaurados. Use o recurso de exportação de cada ferramenta para manter uma cópia separada do que for importante.",
+        ],
+      },
+      {
+        heading: "Alterações e descontinuação",
+        paragraphs: [
+          "O serviço pode mudar sem aviso prévio, e parte ou a totalidade dele pode ser descontinuada quando as circunstâncias exigirem.",
+        ],
+      },
+    ],
+  },
+  ko: {
+    description:
+      "Yunedia Tools 이용약관. 무료 서비스는 현 상태 그대로 제공되며, 계산 결과는 직접 확인한 후 이용해 주세요.",
+    intro: [],
+    sections: [
+      {
+        heading: "서비스 제공",
+        paragraphs: [
+          "Yunedia Tools는 무료 웹 도구 모음입니다. 서비스는 정확성, 완전성, 특정 목적에 대한 적합성을 보장하지 않고 현 상태 그대로 제공됩니다.",
+        ],
+      },
+      {
+        heading: "결과의 직접 확인",
+        paragraphs: [
+          "계산기, 날짜 도구, 금융 도구 및 유사한 유틸리티의 결과는 참고용으로 제공됩니다. 중요한 결정에 결과를 사용하기 전에 반드시 직접 검증하세요. 계산 결과를 신뢰하여 발생한 손실에 대해서는 책임을 지지 않습니다.",
+        ],
+      },
+      {
+        heading: "이용 규칙",
+        paragraphs: [
+          "공유 기능이나 통신 기능을 불법 행위, 괴롭힘, 무단 접근 또는 기타 부정한 목적으로 사용하지 마세요. 또한 서비스 운영을 방해하지 마세요.",
+        ],
+      },
+      {
+        heading: "기기에 저장되는 데이터",
+        paragraphs: [
+          "메모, 기록 등 사용자의 기기에만 저장되는 콘텐츠의 관리는 사용자 본인의 책임입니다. 기기 고장이나 브라우저 데이터 삭제로 손실된 데이터는 복구할 수 없습니다. 중요한 내용은 각 도구의 내보내기 기능으로 별도 사본을 보관하세요.",
+        ],
+      },
+      {
+        heading: "서비스 변경 및 종료",
+        paragraphs: [
+          "서비스 내용은 사전 통지 없이 변경될 수 있으며, 부득이한 사정이 있는 경우 서비스의 일부 또는 전부가 종료될 수 있습니다.",
+        ],
+      },
+    ],
+  },
+  "zh-Hans": {
+    description:
+      "Yunedia Tools 使用条款。免费服务按现状提供；依赖计算结果前请自行核实。",
+    intro: [],
+    sections: [
+      {
+        heading: "服务提供",
+        paragraphs: [
+          "Yunedia Tools 是免费的网络工具集合。本服务按“现状”提供，不对准确性、完整性或特定用途的适用性作任何保证。",
+        ],
+      },
+      {
+        heading: "请自行核实结果",
+        paragraphs: [
+          "计算器、日期工具、金融工具及类似工具的结果仅供参考。在依据结果作出重要决定之前，请自行核实。因依赖计算结果而造成的损失，我们不承担责任。",
+        ],
+      },
+      {
+        heading: "可接受的使用",
+        paragraphs: [
+          "请勿将共享或通信功能用于非法活动、骚扰、未经授权的访问或任何其他滥用行为，也不要干扰本服务的运行。",
+        ],
+      },
+      {
+        heading: "保存在您设备上的数据",
+        paragraphs: [
+          "仅保存在您设备上的笔记、历史记录和其他内容由您自行负责。因设备故障或浏览器数据被清除而丢失的数据无法恢复。请使用每个工具的导出功能，为重要内容另行保存副本。",
+        ],
+      },
+      {
+        heading: "变更与终止",
+        paragraphs: [
+          "本服务可能会在不事先通知的情况下变更，在情况需要时，服务的部分或全部内容可能会终止。",
+        ],
+      },
+    ],
+  },
+  "zh-Hant": {
+    description:
+      "Yunedia Tools 使用條款。免費服務按現狀提供；依賴計算結果前請自行核實。",
+    intro: [],
+    sections: [
+      {
+        heading: "服務提供",
+        paragraphs: [
+          "Yunedia Tools 是免費的網路工具集合。本服務按「現狀」提供，不對準確性、完整性或特定用途的適用性作任何保證。",
+        ],
+      },
+      {
+        heading: "請自行核實結果",
+        paragraphs: [
+          "計算器、日期工具、金融工具及類似工具的結果僅供參考。在依據結果作出重要決定之前，請自行核實。因依賴計算結果而造成的損失，我們不承擔責任。",
+        ],
+      },
+      {
+        heading: "可接受的使用",
+        paragraphs: [
+          "請勿將共享或通訊功能用於非法活動、騷擾、未經授權的存取或任何其他濫用行為，也不要干擾本服務的運作。",
+        ],
+      },
+      {
+        heading: "保存在您裝置上的資料",
+        paragraphs: [
+          "僅保存在您裝置上的筆記、歷史記錄和其他內容由您自行負責。因裝置故障或瀏覽器資料被清除而遺失的資料無法復原。請使用每個工具的匯出功能，為重要內容另行保存副本。",
+        ],
+      },
+      {
+        heading: "變更與終止",
+        paragraphs: [
+          "本服務可能會在不事先通知的情況下變更，在情況需要時，服務的部分或全部內容可能會終止。",
+        ],
+      },
+    ],
+  },
+  hi: {
+    description:
+      "Yunedia Tools की उपयोग की शर्तें। मुफ़्त सेवा जैसी है वैसी ही दी जाती है; गणना परिणामों पर भरोसा करने से पहले उन्हें सत्यापित करें।",
+    intro: [],
+    sections: [
+      {
+        heading: "सेवा",
+        paragraphs: [
+          'Yunedia Tools वेब टूल का एक मुफ़्त संग्रह है। सेवा "जैसी है वैसी" प्रदान की जाती है, सटीकता, पूर्णता या किसी विशेष उद्देश्य के लिए उपयुक्तता की कोई गारंटी नहीं दी जाती।',
+        ],
+      },
+      {
+        heading: "परिणाम स्वयं सत्यापित करें",
+        paragraphs: [
+          "कैलकुलेटर, दिनांक टूल, वित्तीय टूल और इसी तरह की उपयोगिताओं के परिणाम संदर्भ के लिए दिए जाते हैं। किसी महत्वपूर्ण निर्णय के लिए किसी परिणाम पर भरोसा करने से पहले उसे स्वयं सत्यापित करें। गणना परिणाम पर भरोसा करने से हुए नुकसान के लिए हम ज़िम्मेदार नहीं हैं।",
+        ],
+      },
+      {
+        heading: "स्वीकार्य उपयोग",
+        paragraphs: [
+          "साझाकरण या संचार सुविधाओं का उपयोग अवैध गतिविधि, उत्पीड़न, अनधिकृत पहुँच या किसी अन्य दुरुपयोग के लिए न करें, और सेवा के संचालन में बाधा न डालें।",
+        ],
+      },
+      {
+        heading: "आपके डिवाइस पर संग्रहीत डेटा",
+        paragraphs: [
+          "नोट्स, इतिहास और अन्य सामग्री जो केवल आपके डिवाइस पर संग्रहीत है, आपकी ज़िम्मेदारी है। डिवाइस की खराबी या ब्राउज़र डेटा साफ़ होने से खोया डेटा बहाल नहीं किया जा सकता। महत्वपूर्ण चीज़ों की अलग प्रति रखने के लिए प्रत्येक टूल की निर्यात सुविधा का उपयोग करें।",
+        ],
+      },
+      {
+        heading: "परिवर्तन और बंद होना",
+        paragraphs: [
+          "सेवा बिना पूर्व सूचना के बदल सकती है, और परिस्थितियों की माँग होने पर इसका कुछ भाग या संपूर्ण सेवा बंद की जा सकती है।",
+        ],
+      },
+    ],
+  },
+  ar: {
+    description:
+      "شروط استخدام Yunedia Tools. تُقدَّم الخدمة المجانية كما هي؛ تحقق من نتائج الحساب قبل الاعتماد عليها.",
+    intro: [],
+    sections: [
+      {
+        heading: "الخدمة",
+        paragraphs: [
+          "Yunedia Tools مجموعة مجانية من أدوات الويب. تُقدَّم الخدمة «كما هي»، دون أي ضمان للدقة أو الاكتمال أو الملاءمة لغرض معين.",
+        ],
+      },
+      {
+        heading: "تحقق من النتائج بنفسك",
+        paragraphs: [
+          "تُقدَّم نتائج الحاسبات وأدوات التواريخ والأدوات المالية والمرافق المشابهة للاسترشاد بها. قبل الاعتماد على نتيجة في قرار مهم، تحقق منها بنفسك. ولسنا مسؤولين عن الخسائر الناتجة عن الاعتماد على نتيجة حساب.",
+        ],
+      },
+      {
+        heading: "الاستخدام المقبول",
+        paragraphs: [
+          "لا تستخدم ميزات المشاركة أو الاتصال في نشاط غير قانوني أو مضايقة أو وصول غير مصرح به أو أي إساءة استخدام أخرى، ولا تتدخل في تشغيل الخدمة.",
+        ],
+      },
+      {
+        heading: "البيانات المخزنة على جهازك",
+        paragraphs: [
+          "الملاحظات والسجل والمحتويات الأخرى المخزنة على جهازك فقط هي مسؤوليتك. والبيانات المفقودة بسبب عطل في الجهاز أو مسح بيانات المتصفح لا يمكن استعادتها. استخدم ميزة التصدير في كل أداة للاحتفاظ بنسخة منفصلة من الأمور المهمة.",
+        ],
+      },
+      {
+        heading: "التغييرات والإيقاف",
+        paragraphs: [
+          "قد تتغير الخدمة دون إشعار مسبق، وقد يتم إيقاف جزء منها أو كلها عندما تتطلب الظروف ذلك.",
+        ],
+      },
+    ],
+  },
+  id: {
+    description:
+      "Ketentuan penggunaan Yunedia Tools. Layanan gratis disediakan apa adanya; verifikasi hasil perhitungan sebelum mengandalkannya.",
+    intro: [],
+    sections: [
+      {
+        heading: "Layanan",
+        paragraphs: [
+          'Yunedia Tools adalah kumpulan alat web gratis. Layanan disediakan "apa adanya", tanpa jaminan apa pun atas ketepatan, kelengkapan, atau kesesuaian untuk tujuan tertentu.',
+        ],
+      },
+      {
+        heading: "Verifikasi hasil sendiri",
+        paragraphs: [
+          "Hasil dari kalkulator, alat tanggal, alat keuangan, dan utilitas serupa disediakan sebagai referensi. Sebelum mengandalkan suatu hasil untuk keputusan penting, verifikasilah sendiri. Kami tidak bertanggung jawab atas kerugian yang disebabkan oleh mengandalkan hasil perhitungan.",
+        ],
+      },
+      {
+        heading: "Penggunaan yang dapat diterima",
+        paragraphs: [
+          "Jangan gunakan fitur berbagi atau komunikasi untuk aktivitas ilegal, pelecehan, akses tanpa izin, atau penyalahgunaan lainnya, dan jangan mengganggu pengoperasian layanan.",
+        ],
+      },
+      {
+        heading: "Data yang disimpan di perangkat Anda",
+        paragraphs: [
+          "Catatan, riwayat, dan konten lain yang hanya disimpan di perangkat Anda adalah tanggung jawab Anda. Data yang hilang karena kerusakan perangkat atau karena data browser dihapus tidak dapat dipulihkan. Gunakan fitur ekspor setiap alat untuk menyimpan salinan terpisah dari hal-hal penting.",
+        ],
+      },
+      {
+        heading: "Perubahan dan penghentian",
+        paragraphs: [
+          "Layanan dapat berubah tanpa pemberitahuan sebelumnya, dan sebagian atau seluruh layanan dapat dihentikan apabila keadaan mengharuskannya.",
+        ],
+      },
+    ],
+  },
+};
+
+const YUNEDIA_LINK = '<a href="https://yunedia.com">yunedia.com</a>';
+
+export const contactContent: Record<Locale, LegalContent> = {
+  en: {
+    description:
+      "Contact Yunedia Tools. Feedback and bug reports are accepted through the main Yunedia site.",
+    intro: [
+      "Feedback, bug reports and tool requests for Yunedia Tools are welcome. Including the steps to reproduce a problem and your environment (such as your browser name) helps us respond faster.",
+      `At the moment, contact is handled through the main Yunedia site at ${YUNEDIA_LINK}. There is no contact form on this page; please be wary of third-party sites pretending to offer one.`,
+      "Privacy questions are accepted through the same route. Because tool input never leaves your device, please include the name of the tool and what you were doing when you report an issue.",
+    ],
+    sections: [],
+  },
+  ja: {
+    description:
+      "Yunedia Toolsへのお問い合わせ。フィードバックや不具合報告はYunedia本体サイトから受け付けています。",
+    intro: [
+      "Yunedia Toolsへのフィードバック、不具合の報告、ツールのリクエストを歓迎します。再現手順や利用環境（ブラウザ名など）を添えていただけると、対応が早くなります。",
+      `現在、お問い合わせはYunedia本体サイト（${YUNEDIA_LINK}）経由で受け付けています。このページには専用フォームは設置していません。フォームを装った外部サイトにはご注意ください。`,
+      "プライバシーに関する質問も同じ窓口で受け付けています。なお、ツールに入力した内容は端末の外に送信されないため、報告の際は問題の起きたツール名と操作手順をお知らせください。",
+    ],
+    sections: [],
+  },
+  es: {
+    description:
+      "Contacta con Yunedia Tools. Los comentarios y los informes de errores se aceptan a través del sitio principal de Yunedia.",
+    intro: [
+      "Los comentarios, los informes de errores y las solicitudes de herramientas para Yunedia Tools son bienvenidos. Incluir los pasos para reproducir un problema y tu entorno (como el nombre de tu navegador) nos ayuda a responder más rápido.",
+      `Actualmente, el contacto se gestiona a través del sitio principal de Yunedia, en ${YUNEDIA_LINK}. Esta página no tiene formulario de contacto; ten cuidado con los sitios de terceros que fingen ofrecer uno.`,
+      "Las preguntas sobre privacidad se aceptan por la misma vía. Como los datos que introduces en las herramientas nunca salen de tu dispositivo, incluye el nombre de la herramienta y qué estabas haciendo cuando informes de un problema.",
+    ],
+    sections: [],
+  },
+  fr: {
+    description:
+      "Contacter Yunedia Tools. Les retours et les rapports de bogues sont acceptés via le site principal de Yunedia.",
+    intro: [
+      "Les retours, les rapports de bogues et les demandes d'outils pour Yunedia Tools sont les bienvenus. Indiquer les étapes pour reproduire un problème et votre environnement (comme le nom de votre navigateur) nous aide à répondre plus vite.",
+      `Pour le moment, le contact passe par le site principal de Yunedia, à l'adresse ${YUNEDIA_LINK}. Cette page ne comporte aucun formulaire de contact ; méfiez-vous des sites tiers qui prétendent en proposer un.`,
+      "Les questions relatives à la confidentialité sont acceptées par la même voie. Comme les données saisies dans les outils ne quittent jamais votre appareil, veuillez indiquer le nom de l'outil et ce que vous faisiez lorsque vous signalez un problème.",
+    ],
+    sections: [],
+  },
+  de: {
+    description:
+      "Kontakt zu Yunedia Tools. Feedback und Fehlerberichte werden über die Haupt-Website von Yunedia entgegengenommen.",
+    intro: [
+      "Feedback, Fehlerberichte und Tool-Wünsche zu Yunedia Tools sind willkommen. Wenn Sie die Schritte zur Reproduktion eines Problems und Ihre Umgebung (etwa den Namen Ihres Browsers) angeben, können wir schneller reagieren.",
+      `Der Kontakt läuft derzeit über die Haupt-Website von Yunedia unter ${YUNEDIA_LINK}. Auf dieser Seite gibt es kein Kontaktformular; seien Sie vorsichtig bei Drittanbieter-Websites, die vorgeben, eines anzubieten.`,
+      "Fragen zum Datenschutz werden auf demselben Weg entgegengenommen. Da Tool-Eingaben Ihr Gerät nie verlassen, geben Sie bei einer Meldung bitte den Namen des Tools und Ihre Vorgehensweise an.",
+    ],
+    sections: [],
+  },
+  "pt-BR": {
+    description:
+      "Entre em contato com o Yunedia Tools. Comentários e relatos de erros são aceitos pelo site principal da Yunedia.",
+    intro: [
+      "Comentários, relatos de erros e pedidos de ferramentas para o Yunedia Tools são bem-vindos. Incluir os passos para reproduzir um problema e o seu ambiente (como o nome do navegador) nos ajuda a responder mais rápido.",
+      `No momento, o contato é feito pelo site principal da Yunedia, em ${YUNEDIA_LINK}. Não há formulário de contato nesta página; tenha cuidado com sites de terceiros que fingem oferecer um.`,
+      "Perguntas sobre privacidade são aceitas pela mesma via. Como os dados inseridos nas ferramentas nunca saem do seu dispositivo, inclua o nome da ferramenta e o que você estava fazendo ao relatar um problema.",
+    ],
+    sections: [],
+  },
+  ko: {
+    description:
+      "Yunedia Tools 문의. 피드백과 버그 신고는 Yunedia 본 사이트를 통해 접수합니다.",
+    intro: [
+      "Yunedia Tools에 대한 피드백, 버그 신고, 도구 요청을 환영합니다. 문제를 재현하는 절차와 사용 환경(브라우저 이름 등)을 함께 알려 주시면 더 빠르게 대응할 수 있습니다.",
+      `현재 문의는 Yunedia 본 사이트(${YUNEDIA_LINK})를 통해 접수하고 있습니다. 이 페이지에는 전용 문의 양식이 없습니다. 양식을 사칭하는 외부 사이트에 주의하세요.`,
+      "개인정보 관련 문의도 같은 경로로 접수합니다. 도구에 입력한 내용은 기기를 벗어나지 않으므로, 신고 시 문제가 발생한 도구 이름과 수행하던 작업을 알려 주세요.",
+    ],
+    sections: [],
+  },
+  "zh-Hans": {
+    description:
+      "联系 Yunedia Tools。反馈和错误报告通过 Yunedia 主站接收。",
+    intro: [
+      "欢迎提供有关 Yunedia Tools 的反馈、错误报告和工具需求。附上问题重现步骤和您的使用环境（例如浏览器名称），有助于我们更快回复。",
+      `目前，联系事宜通过 Yunedia 主站 ${YUNEDIA_LINK} 处理。本页面没有联系表单；请警惕冒充提供表单的第三方网站。`,
+      "隐私问题也通过同一渠道接收。由于工具输入永远不会离开您的设备，报告问题时请注明工具名称以及您当时进行的操作。",
+    ],
+    sections: [],
+  },
+  "zh-Hant": {
+    description:
+      "聯絡 Yunedia Tools。意見回饋和錯誤報告透過 Yunedia 主站接收。",
+    intro: [
+      "歡迎提供有關 Yunedia Tools 的意見回饋、錯誤報告和工具需求。附上問題重現步驟和您的使用環境（例如瀏覽器名稱），有助於我們更快回覆。",
+      `目前，聯絡事宜透過 Yunedia 主站 ${YUNEDIA_LINK} 處理。本頁面沒有聯絡表單；請警惕冒充提供表單的第三方網站。`,
+      "隱私問題也透過同一渠道接收。由於工具輸入永遠不會離開您的裝置，報告問題時請註明工具名稱以及您當時進行的操作。",
+    ],
+    sections: [],
+  },
+  hi: {
+    description:
+      "Yunedia Tools से संपर्क करें। प्रतिक्रिया और बग रिपोर्ट मुख्य Yunedia साइट के माध्यम से स्वीकार की जाती हैं।",
+    intro: [
+      "Yunedia Tools के लिए प्रतिक्रिया, बग रिपोर्ट और टूल अनुरोधों का स्वागत है। किसी समस्या को दोहराने के चरण और अपना परिवेश (जैसे आपके ब्राउज़र का नाम) शामिल करने से हमें तेज़ी से जवाब देने में मदद मिलती है।",
+      `फ़िलहाल, संपर्क मुख्य Yunedia साइट ${YUNEDIA_LINK} के माध्यम से होता है। इस पृष्ठ पर कोई संपर्क फ़ॉर्म नहीं है; फ़ॉर्म देने का दिखावा करने वाली तृतीय-पक्ष साइटों से सावधान रहें।`,
+      "गोपनीयता संबंधी प्रश्न भी उसी माध्यम से स्वीकार किए जाते हैं। चूँकि टूल इनपुट आपके डिवाइस को कभी नहीं छोड़ता, इसलिए किसी समस्या की रिपोर्ट करते समय कृपया टूल का नाम और आप क्या कर रहे थे, यह शामिल करें।",
+    ],
+    sections: [],
+  },
+  ar: {
+    description:
+      "اتصل بـ Yunedia Tools. تُقبل التعليقات وتقارير الأخطاء عبر موقع Yunedia الرئيسي.",
+    intro: [
+      "نرحب بالتعليقات وتقارير الأخطاء وطلبات الأدوات الخاصة بـ Yunedia Tools. ويساعدنا تضمين خطوات إعادة إنتاج المشكلة وبيئتك (مثل اسم متصفحك) على الرد بشكل أسرع.",
+      `حاليًا، يتم التعامل مع الاتصال عبر موقع Yunedia الرئيسي على ${YUNEDIA_LINK}. لا توجد استمارة اتصال في هذه الصفحة؛ احذر من مواقع الطرف الثالث التي تدّعي تقديم واحدة.`,
+      "تُقبل الأسئلة المتعلقة بالخصوصية عبر القناة نفسها. وبما أن البيانات المدخلة في الأدوات لا تغادر جهازك أبدًا، يرجى تضمين اسم الأداة وما كنت تفعله عند الإبلاغ عن مشكلة.",
+    ],
+    sections: [],
+  },
+  id: {
+    description:
+      "Hubungi Yunedia Tools. Masukan dan laporan bug diterima melalui situs utama Yunedia.",
+    intro: [
+      "Masukan, laporan bug, dan permintaan alat untuk Yunedia Tools sangat kami sambut. Menyertakan langkah-langkah untuk mereproduksi masalah dan lingkungan Anda (seperti nama browser) membantu kami merespons lebih cepat.",
+      `Saat ini, kontak ditangani melalui situs utama Yunedia di ${YUNEDIA_LINK}. Tidak ada formulir kontak di halaman ini; waspadalah terhadap situs pihak ketiga yang berpura-pura menawarkannya.`,
+      "Pertanyaan tentang privasi diterima melalui jalur yang sama. Karena masukan alat tidak pernah meninggalkan perangkat Anda, sertakan nama alat dan apa yang sedang Anda lakukan saat melaporkan masalah.",
+    ],
+    sections: [],
+  },
+};
+
+export interface AboutContent {
+  description: string;
+  intro: string;
+  builtHeading: string;
+  builtParagraphs: string[];
+  categoriesHeading: string;
+  projectHeading: string;
+  projectParagraph: string;
+}
+
+export const aboutContent: Record<Locale, AboutContent> = {
+  en: {
+    description:
+      "Yunedia Tools is a collection of free web tools that run entirely in your browser. No sign-up, and your privacy comes first.",
+    intro:
+      "Yunedia Tools is a collection of free web tools for everyday tasks, designed to run entirely in your browser. From clocks, timers and QR codes to character counting, PDF and image processing and developer utilities, __TOTAL__ tools are planned and provided across the platform.",
+    builtHeading: "How it is built",
+    builtParagraphs: [
+      "The core principle is local processing. Text, images and files you enter are processed inside your browser whenever possible and are not uploaded to a server. There is no account to create, and every basic feature is free.",
+      "Each tool lives on its own subdomain, and this portal (tools.yunedia.com) is where you search for and open them. Every tool page states its real development status; a tool that is still being built is never presented as finished.",
+    ],
+    categoriesHeading: "Categories",
+    projectHeading: "Part of the Yunedia project",
+    projectParagraph: `Yunedia Tools is part of the Yunedia project. The main site is ${YUNEDIA_LINK}, home of Yunedia Network, a privacy-focused communication service developed alongside these tools.`,
+  },
+  ja: {
+    description:
+      "Yunedia Toolsは、ブラウザ内で処理が完結する無料のWebツール集です。登録不要で、プライバシーを尊重します。",
+    intro:
+      "Yunedia Toolsは、日常のちょっとした作業をブラウザだけで完結できる、無料のWebツール集です。時計やタイマー、QRコード、文字数カウント、PDFや画像の処理、開発者向けユーティリティまで、現在__TOTAL__件のツールを計画・提供しています。",
+    builtHeading: "設計原則",
+    builtParagraphs: [
+      "最大の特徴は「端末内処理」です。入力した文章、画像、ファイルは、原則としてあなたのブラウザの中だけで処理され、サーバーへ送信されません。アカウント登録も不要で、すべての基本機能は無料です。",
+      "各ツールは専用のサブドメインで提供され、このポータル（tools.yunedia.com）から検索して開くことができます。ツールごとの対応状況は各ツールのページに正直に表示しています。開発中のツールを公開済みのように見せることはしません。",
+    ],
+    categoriesHeading: "カテゴリー",
+    projectHeading: "Yunediaプロジェクトについて",
+    projectParagraph: `Yunedia Toolsは、Yunediaプロジェクトの一部です。本体サイトは${YUNEDIA_LINK}で、プライバシーを重視したコミュニケーションサービス「Yunedia Network」などと並行して開発されています。`,
+  },
+  es: {
+    description:
+      "Yunedia Tools es una colección de herramientas web gratuitas que funcionan por completo en tu navegador. Sin registro, y tu privacidad es lo primero.",
+    intro:
+      "Yunedia Tools es una colección de herramientas web gratuitas para tareas cotidianas, diseñadas para funcionar por completo en tu navegador. Desde relojes, temporizadores y códigos QR hasta conteo de caracteres, procesamiento de PDF e imágenes y utilidades para desarrolladores, la plataforma planea y ofrece __TOTAL__ herramientas.",
+    builtHeading: "Cómo está construido",
+    builtParagraphs: [
+      "El principio central es el procesamiento local. El texto, las imágenes y los archivos que introduces se procesan dentro de tu navegador siempre que es posible y no se suben a ningún servidor. No hay que crear ninguna cuenta, y todas las funciones básicas son gratuitas.",
+      "Cada herramienta vive en su propio subdominio, y este portal (tools.yunedia.com) es donde las buscas y las abres. Cada página de herramienta muestra su estado real de desarrollo; una herramienta que aún se está construyendo nunca se presenta como terminada.",
+    ],
+    categoriesHeading: "Categorías",
+    projectHeading: "Parte del proyecto Yunedia",
+    projectParagraph: `Yunedia Tools forma parte del proyecto Yunedia. El sitio principal es ${YUNEDIA_LINK}, sede de Yunedia Network, un servicio de comunicación centrado en la privacidad que se desarrolla junto con estas herramientas.`,
+  },
+  fr: {
+    description:
+      "Yunedia Tools est une collection d'outils web gratuits qui fonctionnent entièrement dans votre navigateur. Sans inscription, et votre vie privée d'abord.",
+    intro:
+      "Yunedia Tools est une collection d'outils web gratuits pour les tâches quotidiennes, conçus pour fonctionner entièrement dans votre navigateur. Des horloges, minuteurs et codes QR au comptage de caractères, au traitement de PDF et d'images et aux utilitaires pour développeurs, __TOTAL__ outils sont prévus et proposés sur la plateforme.",
+    builtHeading: "Comment c'est construit",
+    builtParagraphs: [
+      "Le principe central est le traitement local. Le texte, les images et les fichiers que vous saisissez sont traités dans votre navigateur chaque fois que c'est possible et ne sont pas téléversés vers un serveur. Aucun compte à créer, et toutes les fonctions de base sont gratuites.",
+      "Chaque outil vit sur son propre sous-domaine, et ce portail (tools.yunedia.com) est l'endroit où vous les recherchez et les ouvrez. Chaque page d'outil indique son état réel de développement ; un outil encore en construction n'est jamais présenté comme terminé.",
+    ],
+    categoriesHeading: "Catégories",
+    projectHeading: "Un projet Yunedia",
+    projectParagraph: `Yunedia Tools fait partie du projet Yunedia. Le site principal est ${YUNEDIA_LINK}, qui héberge Yunedia Network, un service de communication axé sur la vie privée développé en parallèle de ces outils.`,
+  },
+  de: {
+    description:
+      "Yunedia Tools ist eine Sammlung kostenloser Web-Tools, die vollständig in Ihrem Browser laufen. Keine Registrierung, und Ihre Privatsphäre steht an erster Stelle.",
+    intro:
+      "Yunedia Tools ist eine Sammlung kostenloser Web-Tools für alltägliche Aufgaben, die vollständig in Ihrem Browser laufen. Von Uhren, Timern und QR-Codes über Zeichenzählung, PDF- und Bildverarbeitung bis zu Entwickler-Hilfsprogrammen sind plattformweit __TOTAL__ Tools geplant und bereitgestellt.",
+    builtHeading: "So ist es gebaut",
+    builtParagraphs: [
+      "Das Kernprinzip ist die lokale Verarbeitung. Texte, Bilder und Dateien, die Sie eingeben, werden nach Möglichkeit in Ihrem Browser verarbeitet und nicht auf einen Server hochgeladen. Es ist kein Konto nötig, und alle Grundfunktionen sind kostenlos.",
+      "Jedes Tool lebt auf einer eigenen Subdomain, und dieses Portal (tools.yunedia.com) ist der Ort, an dem Sie sie suchen und öffnen. Jede Tool-Seite zeigt ihren tatsächlichen Entwicklungsstand; ein Tool, das noch gebaut wird, wird niemals als fertig dargestellt.",
+    ],
+    categoriesHeading: "Kategorien",
+    projectHeading: "Teil des Yunedia-Projekts",
+    projectParagraph: `Yunedia Tools ist Teil des Yunedia-Projekts. Die Haupt-Website ist ${YUNEDIA_LINK}, Heimat von Yunedia Network, einem datenschutzorientierten Kommunikationsdienst, der parallel zu diesen Tools entwickelt wird.`,
+  },
+  "pt-BR": {
+    description:
+      "O Yunedia Tools é uma coleção de ferramentas web gratuitas que funcionam inteiramente no seu navegador. Sem cadastro, e sua privacidade em primeiro lugar.",
+    intro:
+      "O Yunedia Tools é uma coleção de ferramentas web gratuitas para tarefas do dia a dia, projetadas para funcionar inteiramente no seu navegador. De relógios, temporizadores e códigos QR a contagem de caracteres, processamento de PDF e imagens e utilitários para desenvolvedores, __TOTAL__ ferramentas estão planejadas e disponíveis em toda a plataforma.",
+    builtHeading: "Como é construído",
+    builtParagraphs: [
+      "O princípio central é o processamento local. Textos, imagens e arquivos que você insere são processados dentro do seu navegador sempre que possível e não são enviados a um servidor. Não há conta para criar, e todos os recursos básicos são gratuitos.",
+      "Cada ferramenta fica em seu próprio subdomínio, e este portal (tools.yunedia.com) é onde você as procura e abre. Cada página de ferramenta mostra seu estado real de desenvolvimento; uma ferramenta que ainda está sendo construída nunca é apresentada como concluída.",
+    ],
+    categoriesHeading: "Categorias",
+    projectHeading: "Parte do projeto Yunedia",
+    projectParagraph: `O Yunedia Tools faz parte do projeto Yunedia. O site principal é ${YUNEDIA_LINK}, sede da Yunedia Network, um serviço de comunicação focado em privacidade desenvolvido junto com estas ferramentas.`,
+  },
+  ko: {
+    description:
+      "Yunedia Tools는 브라우저에서 완전히 실행되는 무료 웹 도구 모음입니다. 가입이 필요 없고, 개인정보를 최우선으로 합니다.",
+    intro:
+      "Yunedia Tools는 브라우저에서 완전히 실행되도록 설계된 일상 작업용 무료 웹 도구 모음입니다. 시계, 타이머, QR 코드부터 문자 수 세기, PDF 및 이미지 처리, 개발자 유틸리티까지, 플랫폼 전체에서 __TOTAL__개의 도구를 계획하고 제공하고 있습니다.",
+    builtHeading: "설계 원칙",
+    builtParagraphs: [
+      "핵심 원칙은 로컬 처리입니다. 입력한 텍스트, 이미지, 파일은 가능한 한 브라우저 안에서 처리되며 서버에 업로드되지 않습니다. 계정을 만들 필요가 없고, 모든 기본 기능은 무료입니다.",
+      "각 도구는 전용 서브도메인에서 제공되며, 이 포털(tools.yunedia.com)에서 검색하고 열 수 있습니다. 각 도구 페이지에는 실제 개발 상태가 표시됩니다. 아직 개발 중인 도구를 완성된 것처럼 보여 주는 일은 없습니다.",
+    ],
+    categoriesHeading: "카테고리",
+    projectHeading: "Yunedia 프로젝트의 일부",
+    projectParagraph: `Yunedia Tools는 Yunedia 프로젝트의 일부입니다. 본 사이트는 ${YUNEDIA_LINK}이며, 개인정보를 중시하는 커뮤니케이션 서비스인 Yunedia Network와 함께 개발되고 있습니다.`,
+  },
+  "zh-Hans": {
+    description:
+      "Yunedia Tools 是完全在浏览器中运行的免费网络工具集合。无需注册，隐私优先。",
+    intro:
+      "Yunedia Tools 是为日常任务设计的免费网络工具集合，完全在您的浏览器中运行。从时钟、计时器和二维码，到字数统计、PDF 和图片处理以及开发者工具，全平台共规划并提供 __TOTAL__ 个工具。",
+    builtHeading: "构建方式",
+    builtParagraphs: [
+      "核心原则是本地处理。您输入的文本、图片和文件尽可能在浏览器内处理，不会上传到服务器。无需创建账户，所有基本功能均免费。",
+      "每个工具都有自己的子域名，本门户（tools.yunedia.com）是您搜索和打开它们的地方。每个工具页面都会如实标明其真实开发状态；尚在开发中的工具绝不会被呈现为已完成。",
+    ],
+    categoriesHeading: "分类",
+    projectHeading: "Yunedia 项目的一部分",
+    projectParagraph: `Yunedia Tools 是 Yunedia 项目的一部分。主站是 ${YUNEDIA_LINK}，也是 Yunedia Network 的所在地——这是一款注重隐私的通信服务，与这些工具同步开发。`,
+  },
+  "zh-Hant": {
+    description:
+      "Yunedia Tools 是完全在瀏覽器中執行的免費網路工具集合。無需註冊，隱私優先。",
+    intro:
+      "Yunedia Tools 是為日常任務設計的免費網路工具集合，完全在您的瀏覽器中執行。從時鐘、計時器和 QR 碼，到字數統計、PDF 和圖片處理以及開發者工具，全平台共規劃並提供 __TOTAL__ 個工具。",
+    builtHeading: "建構方式",
+    builtParagraphs: [
+      "核心原則是本機處理。您輸入的文字、圖片和檔案盡可能在瀏覽器內處理，不會上傳到伺服器。無需建立帳戶，所有基本功能均免費。",
+      "每個工具都有自己的子網域，本入口（tools.yunedia.com）是您搜尋和開啟它們的地方。每個工具頁面都會如實標明其真實開發狀態；尚在開發中的工具絕不會被呈現為已完成。",
+    ],
+    categoriesHeading: "分類",
+    projectHeading: "Yunedia 專案的一部分",
+    projectParagraph: `Yunedia Tools 是 Yunedia 專案的一部分。主站是 ${YUNEDIA_LINK}，也是 Yunedia Network 的所在地——這是一款注重隱私的通訊服務，與這些工具同步開發。`,
+  },
+  hi: {
+    description:
+      "Yunedia Tools पूरी तरह आपके ब्राउज़र में चलने वाले मुफ़्त वेब टूल का संग्रह है। कोई साइन-अप नहीं, और आपकी गोपनीयता सबसे पहले।",
+    intro:
+      "Yunedia Tools रोज़मर्रा के कामों के लिए मुफ़्त वेब टूल का संग्रह है, जो पूरी तरह आपके ब्राउज़र में चलने के लिए बनाया गया है। घड़ियों, टाइमर और QR कोड से लेकर वर्ण गिनती, PDF और छवि प्रसंस्करण और डेवलपर उपयोगिताओं तक, पूरे प्लेटफ़ॉर्म पर __TOTAL__ टूल योजनाबद्ध और उपलब्ध हैं।",
+    builtHeading: "यह कैसे बना है",
+    builtParagraphs: [
+      "मूल सिद्धांत स्थानीय प्रसंस्करण है। आपके द्वारा दर्ज किया गया टेक्स्ट, छवियाँ और फ़ाइलें जब भी संभव हो आपके ब्राउज़र के भीतर ही संसाधित होती हैं और किसी सर्वर पर अपलोड नहीं की जातीं। कोई खाता बनाने की ज़रूरत नहीं है, और हर बुनियादी सुविधा मुफ़्त है।",
+      "प्रत्येक टूल अपने अलग सबडोमेन पर रहता है, और यह पोर्टल (tools.yunedia.com) वह जगह है जहाँ आप उन्हें खोजते और खोलते हैं। प्रत्येक टूल पृष्ठ उसकी वास्तविक विकास स्थिति बताता है; जो टूल अभी बन रहा है, उसे कभी पूर्ण दिखाया नहीं जाता।",
+    ],
+    categoriesHeading: "श्रेणियाँ",
+    projectHeading: "Yunedia परियोजना का हिस्सा",
+    projectParagraph: `Yunedia Tools, Yunedia परियोजना का हिस्सा है। मुख्य साइट ${YUNEDIA_LINK} है, जो Yunedia Network का घर है — एक गोपनीयता-केंद्रित संचार सेवा जो इन टूल के साथ-साथ विकसित की जा रही है।`,
+  },
+  ar: {
+    description:
+      "Yunedia Tools مجموعة من أدوات الويب المجانية التي تعمل بالكامل في متصفحك. دون تسجيل، وخصوصيتك أولًا.",
+    intro:
+      "Yunedia Tools مجموعة من أدوات الويب المجانية للمهام اليومية، مصممة للعمل بالكامل في متصفحك. من الساعات والمؤقتات ورموز QR إلى عدّ الأحرف ومعالجة PDF والصور ومرافق المطورين، هناك __TOTAL__ أداة مخططة ومقدمة عبر المنصة.",
+    builtHeading: "كيف بُني",
+    builtParagraphs: [
+      "المبدأ الأساسي هو المعالجة المحلية. فالنصوص والصور والملفات التي تدخلها تُعالَج داخل متصفحك كلما أمكن ذلك ولا تُرفع إلى خادم. لا حاجة لإنشاء حساب، وكل الميزات الأساسية مجانية.",
+      "تعيش كل أداة على نطاقها الفرعي الخاص، وهذا البوابة (tools.yunedia.com) هي المكان الذي تبحث فيه عنها وتفتحها. وتصف كل صفحة أداة حالة تطويرها الحقيقية؛ فالأداة التي لا تزال قيد الإنشاء لا تُقدَّم أبدًا على أنها منتهية.",
+    ],
+    categoriesHeading: "الفئات",
+    projectHeading: "جزء من مشروع Yunedia",
+    projectParagraph: `Yunedia Tools جزء من مشروع Yunedia. الموقع الرئيسي هو ${YUNEDIA_LINK}، موطن Yunedia Network، خدمة اتصالات تركز على الخصوصية وتُطوَّر إلى جانب هذه الأدوات.`,
+  },
+  id: {
+    description:
+      "Yunedia Tools adalah kumpulan alat web gratis yang berjalan sepenuhnya di browser Anda. Tanpa pendaftaran, dan privasi Anda yang utama.",
+    intro:
+      "Yunedia Tools adalah kumpulan alat web gratis untuk tugas sehari-hari, dirancang untuk berjalan sepenuhnya di browser Anda. Dari jam, pengatur waktu, dan kode QR hingga penghitung karakter, pemrosesan PDF dan gambar, serta utilitas pengembang, ada __TOTAL__ alat yang direncanakan dan disediakan di seluruh platform.",
+    builtHeading: "Cara pembuatannya",
+    builtParagraphs: [
+      "Prinsip intinya adalah pemrosesan lokal. Teks, gambar, dan berkas yang Anda masukkan diproses di dalam browser Anda kapan pun memungkinkan dan tidak diunggah ke server. Tidak ada akun yang perlu dibuat, dan semua fitur dasar gratis.",
+      "Setiap alat berada di subdomainnya sendiri, dan portal ini (tools.yunedia.com) adalah tempat Anda mencari dan membukanya. Setiap halaman alat menyatakan status pengembangan sebenarnya; alat yang masih dibangun tidak pernah ditampilkan sebagai selesai.",
+    ],
+    categoriesHeading: "Kategori",
+    projectHeading: "Bagian dari proyek Yunedia",
+    projectParagraph: `Yunedia Tools adalah bagian dari proyek Yunedia. Situs utamanya adalah ${YUNEDIA_LINK}, rumah bagi Yunedia Network, layanan komunikasi yang berfokus pada privasi dan dikembangkan bersama alat-alat ini.`,
+  },
+};
+
+export interface HomeAbout {
+  heading: string;
+  text: string;
+}
+
+export const homeAbout: Record<Locale, HomeAbout> = {
+  en: {
+    heading: "About this site",
+    text: "Yunedia Tools is a collection of free web tools that run entirely in your browser. No sign-up is required, and your input is never sent off your device unless a tool explicitly says so.",
+  },
+  ja: {
+    heading: "このサイトについて",
+    text: "Yunedia Toolsは、ブラウザ内で完結する無料のWebツール集です。登録は不要で、入力したデータは原則として端末の外に送信されません。",
+  },
+  es: {
+    heading: "Acerca de este sitio",
+    text: "Yunedia Tools es una colección de herramientas web gratuitas que funcionan por completo en tu navegador. No es necesario registrarse, y tus datos nunca salen de tu dispositivo a menos que una herramienta lo indique explícitamente.",
+  },
+  fr: {
+    heading: "À propos de ce site",
+    text: "Yunedia Tools est une collection d'outils web gratuits qui fonctionnent entièrement dans votre navigateur. Aucune inscription n'est requise, et vos données ne quittent jamais votre appareil sauf indication explicite d'un outil.",
+  },
+  de: {
+    heading: "Über diese Website",
+    text: "Yunedia Tools ist eine Sammlung kostenloser Web-Tools, die vollständig in Ihrem Browser laufen. Keine Registrierung erforderlich, und Ihre Eingaben verlassen Ihr Gerät nicht, sofern ein Tool nicht ausdrücklich etwas anderes sagt.",
+  },
+  "pt-BR": {
+    heading: "Sobre este site",
+    text: "O Yunedia Tools é uma coleção de ferramentas web gratuitas que funcionam inteiramente no seu navegador. Não é necessário cadastro, e seus dados nunca saem do seu dispositivo, a menos que uma ferramenta diga isso explicitamente.",
+  },
+  ko: {
+    heading: "이 사이트에 대해",
+    text: "Yunedia Tools는 브라우저에서 완전히 실행되는 무료 웹 도구 모음입니다. 가입이 필요 없으며, 도구가 명시적으로 달리 안내하지 않는 한 입력한 데이터는 기기를 벗어나지 않습니다.",
+  },
+  "zh-Hans": {
+    heading: "关于本站",
+    text: "Yunedia Tools 是完全在浏览器中运行的免费网络工具集合。无需注册，除非某个工具明确另有说明，否则您输入的内容绝不会离开您的设备。",
+  },
+  "zh-Hant": {
+    heading: "關於本站",
+    text: "Yunedia Tools 是完全在瀏覽器中執行的免費網路工具集合。無需註冊，除非某個工具明確另有說明，否則您輸入的內容絕不會離開您的裝置。",
+  },
+  hi: {
+    heading: "इस साइट के बारे में",
+    text: "Yunedia Tools पूरी तरह आपके ब्राउज़र में चलने वाले मुफ़्त वेब टूल का संग्रह है। साइन-अप की आवश्यकता नहीं है, और जब तक कोई टूल स्पष्ट रूप से अन्यथा न कहे, आपकी इनपुट जानकारी आपके डिवाइस से बाहर कभी नहीं जाती।",
+  },
+  ar: {
+    heading: "حول هذا الموقع",
+    text: "Yunedia Tools مجموعة من أدوات الويب المجانية التي تعمل بالكامل في متصفحك. لا يلزم التسجيل، ولا تغادر بياناتك جهازك أبدًا ما لم تنص أداة صراحةً على خلاف ذلك.",
+  },
+  id: {
+    heading: "Tentang situs ini",
+    text: "Yunedia Tools adalah kumpulan alat web gratis yang berjalan sepenuhnya di browser Anda. Tidak perlu mendaftar, dan masukan Anda tidak pernah keluar dari perangkat Anda kecuali suatu alat menyatakannya secara eksplisit.",
+  },
+};
+
+export interface WorkspacePageContent {
+  storageNote: string;
+  howHeading: string;
+  howItems: string[];
+}
+
+export const workspacePageContent: Record<Locale, WorkspacePageContent> = {
+  en: {
+    storageNote:
+      "Your favorites, recently used tools, memo and to-dos are stored only in this browser's storage for tools.yunedia.com. They are never sent to a server and are not shared with other subdomains such as memo.yunedia.com, because browser storage is separated per origin. Clearing this site's browser data deletes them.",
+    howHeading: "How it works",
+    howItems: [
+      "Favorites: tap the star on any tool in the list below to pin it to the Favorites section at the top of this page.",
+      "Recently used: tools you open from this page appear here, newest first, up to 8 entries.",
+      "Quick memo: whatever you type is saved automatically. Clearing it takes a two-step confirm button.",
+      "To-do list: add tasks, check them off and delete them. The number of remaining tasks is shown.",
+      "The personal sections need JavaScript. The tool index at the bottom of this page works without it.",
+    ],
+  },
+  ja: {
+    storageNote:
+      "お気に入り、最近使ったツール、メモ、ToDoは、すべてこのブラウザの tools.yunedia.com 用ストレージにだけ保存されます。サーバーへは送信されず、memo.yunedia.com など他のサブドメインとも共有されません（ブラウザのストレージはオリジンごとに分かれているため）。ブラウザのサイトデータを消去すると、これらのデータも消えます。",
+    howHeading: "使い方",
+    howItems: [
+      "お気に入り： 下のツール一覧で星マークを押すと、このページ上部のお気に入り欄に固定されます。",
+      "最近使ったツール： このページから開いたツールが、最大8件まで新しい順に表示されます。",
+      "クイックメモ： 入力すると自動で保存されます。消去は2段階の確認ボタンで行います。",
+      "ToDoリスト： タスクの追加、完了チェック、削除ができます。残りの件数が表示されます。",
+      "個人用セクションの利用にはJavaScriptが必要です。JavaScriptが無効でも、下部のツール一覧はそのまま使えます。",
+    ],
+  },
+  es: {
+    storageNote:
+      "Tus favoritos, las herramientas usadas recientemente, la nota y las tareas se guardan únicamente en el almacenamiento de este navegador para tools.yunedia.com. Nunca se envían a un servidor ni se comparten con otros subdominios como memo.yunedia.com, porque el almacenamiento del navegador está separado por origen. Borrar los datos del sitio en el navegador los elimina.",
+    howHeading: "Cómo funciona",
+    howItems: [
+      "Favoritos: toca la estrella de cualquier herramienta de la lista inferior para fijarla en la sección Favoritos de la parte superior de esta página.",
+      "Usadas recientemente: las herramientas que abres desde esta página aparecen aquí, las más recientes primero, hasta 8 entradas.",
+      "Nota rápida: lo que escribas se guarda automáticamente. Borrarla requiere un botón de confirmación en dos pasos.",
+      "Lista de tareas: añade tareas, márcalas como completadas y elimínalas. Se muestra el número de tareas restantes.",
+      "Las secciones personales necesitan JavaScript. El índice de herramientas al final de esta página funciona sin él.",
+    ],
+  },
+  fr: {
+    storageNote:
+      "Vos favoris, vos outils récemment utilisés, votre mémo et vos tâches sont stockés uniquement dans le stockage de ce navigateur pour tools.yunedia.com. Ils ne sont jamais envoyés à un serveur ni partagés avec d'autres sous-domaines comme memo.yunedia.com, car le stockage du navigateur est séparé par origine. Effacer les données du site dans le navigateur les supprime.",
+    howHeading: "Comment ça marche",
+    howItems: [
+      "Favoris : touchez l'étoile d'un outil dans la liste ci-dessous pour l'épingler dans la section Favoris en haut de cette page.",
+      "Utilisés récemment : les outils que vous ouvrez depuis cette page apparaissent ici, les plus récents d'abord, jusqu'à 8 entrées.",
+      "Mémo rapide : ce que vous tapez est enregistré automatiquement. L'effacer demande un bouton de confirmation en deux étapes.",
+      "Liste de tâches : ajoutez des tâches, cochez-les et supprimez-les. Le nombre de tâches restantes est affiché.",
+      "Les sections personnelles nécessitent JavaScript. L'index des outils en bas de cette page fonctionne sans.",
+    ],
+  },
+  de: {
+    storageNote:
+      "Ihre Favoriten, zuletzt verwendeten Tools, Notiz und Aufgaben werden nur im Speicher dieses Browsers für tools.yunedia.com abgelegt. Sie werden niemals an einen Server gesendet und nicht mit anderen Subdomains wie memo.yunedia.com geteilt, da der Browser-Speicher pro Origin getrennt ist. Das Löschen der Websitedaten in Ihrem Browser löscht auch diese Daten.",
+    howHeading: "So funktioniert es",
+    howItems: [
+      "Favoriten: Tippen Sie auf den Stern bei einem Tool in der Liste unten, um es oben auf dieser Seite im Bereich Favoriten anzuheften.",
+      "Zuletzt verwendet: Tools, die Sie von dieser Seite öffnen, erscheinen hier, neueste zuerst, bis zu 8 Einträge.",
+      "Kurznotiz: Alles, was Sie tippen, wird automatisch gespeichert. Das Löschen erfordert eine zweistufige Bestätigungsschaltfläche.",
+      "Aufgabenliste: Aufgaben hinzufügen, abhaken und löschen. Die Anzahl der verbleibenden Aufgaben wird angezeigt.",
+      "Die persönlichen Bereiche benötigen JavaScript. Das Tool-Verzeichnis am Ende dieser Seite funktioniert auch ohne.",
+    ],
+  },
+  "pt-BR": {
+    storageNote:
+      "Seus favoritos, ferramentas usadas recentemente, nota e tarefas são salvos apenas no armazenamento deste navegador para tools.yunedia.com. Eles nunca são enviados a um servidor nem compartilhados com outros subdomínios, como memo.yunedia.com, porque o armazenamento do navegador é separado por origem. Limpar os dados do site no navegador os exclui.",
+    howHeading: "Como funciona",
+    howItems: [
+      "Favoritos: toque na estrela de qualquer ferramenta na lista abaixo para fixá-la na seção Favoritos no topo desta página.",
+      "Usadas recentemente: as ferramentas que você abre a partir desta página aparecem aqui, as mais recentes primeiro, até 8 entradas.",
+      "Nota rápida: o que você digita é salvo automaticamente. Apagar exige um botão de confirmação em duas etapas.",
+      "Lista de tarefas: adicione tarefas, marque-as como concluídas e exclua-as. O número de tarefas restantes é exibido.",
+      "As seções pessoais precisam de JavaScript. O índice de ferramentas no final desta página funciona sem ele.",
+    ],
+  },
+  ko: {
+    storageNote:
+      "즐겨찾기, 최근 사용한 도구, 메모, 할 일은 이 브라우저의 tools.yunedia.com용 저장 공간에만 저장됩니다. 서버로 전송되지 않으며, 브라우저 저장 공간은 오리진별로 분리되어 있어 memo.yunedia.com 같은 다른 서브도메인과도 공유되지 않습니다. 브라우저에서 사이트 데이터를 지우면 이 데이터도 삭제됩니다.",
+    howHeading: "사용 방법",
+    howItems: [
+      "즐겨찾기: 아래 도구 목록에서 별표를 누르면 이 페이지 상단의 즐겨찾기 섹션에 고정됩니다.",
+      "최근 사용: 이 페이지에서 연 도구가 최신 순으로 최대 8개까지 표시됩니다.",
+      "빠른 메모: 입력하면 자동으로 저장됩니다. 지우려면 2단계 확인 버튼을 사용합니다.",
+      "할 일 목록: 작업을 추가하고, 완료로 체크하고, 삭제할 수 있습니다. 남은 작업 수가 표시됩니다.",
+      "개인 섹션을 사용하려면 JavaScript가 필요합니다. 이 페이지 하단의 도구 목록은 JavaScript 없이도 사용할 수 있습니다.",
+    ],
+  },
+  "zh-Hans": {
+    storageNote:
+      "您的收藏、最近使用的工具、备忘录和待办事项仅保存在此浏览器为 tools.yunedia.com 保留的存储空间中。它们绝不会发送到服务器，也不会与其他子域名（如 memo.yunedia.com）共享，因为浏览器存储按源隔离。清除本站点在浏览器中的数据即可删除它们。",
+    howHeading: "使用方式",
+    howItems: [
+      "收藏：点击下方工具列表中任意工具的星标，即可将其固定到本页顶部的收藏区域。",
+      "最近使用：您从本页打开的工具会显示在这里，最新在前，最多 8 条。",
+      "快速备忘录：输入的内容会自动保存。清除时需要两步确认按钮。",
+      "待办列表：可添加任务、勾选完成并删除。页面会显示剩余任务数量。",
+      "个人区域需要 JavaScript。本页底部的工具索引无需 JavaScript 即可使用。",
+    ],
+  },
+  "zh-Hant": {
+    storageNote:
+      "您的收藏、最近使用的工具、備忘錄和待辦事項僅保存在此瀏覽器為 tools.yunedia.com 保留的儲存空間中。它們絕不會傳送到伺服器，也不會與其他子網域（如 memo.yunedia.com）共享，因為瀏覽器儲存按來源隔離。清除本站在瀏覽器中的資料即可刪除它們。",
+    howHeading: "使用方式",
+    howItems: [
+      "收藏：點擊下方工具清單中任意工具的星號，即可將其固定到本頁頂部的收藏區域。",
+      "最近使用：您從本頁開啟的工具會顯示在這裡，最新在前，最多 8 條。",
+      "快速備忘錄：輸入的內容會自動保存。清除時需要兩步確認按鈕。",
+      "待辦清單：可新增任務、勾選完成並刪除。頁面會顯示剩餘任務數量。",
+      "個人區域需要 JavaScript。本頁底部的工具索引無需 JavaScript 即可使用。",
+    ],
+  },
+  hi: {
+    storageNote:
+      "आपके पसंदीदा, हाल में उपयोग किए गए टूल, मेमो और कार्य केवल इस ब्राउज़र के tools.yunedia.com के लिए बने संग्रहण में सहेजे जाते हैं। वे कभी किसी सर्वर पर नहीं भेजे जाते और memo.yunedia.com जैसे अन्य सबडोमेन के साथ साझा नहीं होते, क्योंकि ब्राउज़र संग्रहण प्रत्येक ओरिजिन के लिए अलग होता है। ब्राउज़र में इस साइट का डेटा साफ़ करने से वे हट जाते हैं।",
+    howHeading: "यह कैसे काम करता है",
+    howItems: [
+      "पसंदीदा: नीचे दी गई सूची में किसी भी टूल के तारे पर टैप करें, वह इस पृष्ठ के शीर्ष पर पसंदीदा अनुभाग में पिन हो जाएगा।",
+      "हाल में उपयोग किए गए: इस पृष्ठ से खोले गए टूल यहाँ दिखाई देते हैं, सबसे नए पहले, अधिकतम 8 प्रविष्टियाँ।",
+      "त्वरित मेमो: जो भी आप टाइप करते हैं, वह स्वचालित रूप से सहेजा जाता है। इसे साफ़ करने के लिए दो-चरणीय पुष्टि बटन है।",
+      "कार्य सूची: कार्य जोड़ें, उन्हें पूर्ण चिह्नित करें और हटाएँ। शेष कार्यों की संख्या दिखाई जाती है।",
+      "व्यक्तिगत अनुभागों के लिए JavaScript आवश्यक है। इस पृष्ठ के नीचे का टूल सूचकांक इसके बिना भी काम करता है।",
+    ],
+  },
+  ar: {
+    storageNote:
+      "تُحفظ المفضلة والأدوات المستخدمة مؤخرًا والمذكرة والمهام فقط في مساحة تخزين هذا المتصفح الخاصة بـ tools.yunedia.com. ولا تُرسَل أبدًا إلى خادم ولا تُشارَك مع نطاقات فرعية أخرى مثل memo.yunedia.com، لأن تخزين المتصفح منفصل حسب الأصل. ومسح بيانات الموقع في المتصفح يحذفها.",
+    howHeading: "كيف يعمل",
+    howItems: [
+      "المفضلة: اضغط على النجمة بجانب أي أداة في القائمة أدناه لتثبيتها في قسم المفضلة أعلى هذه الصفحة.",
+      "المستخدمة مؤخرًا: تظهر هنا الأدوات التي تفتحها من هذه الصفحة، الأحدث أولًا، حتى 8 إدخالات.",
+      "المذكرة السريعة: يُحفظ ما تكتبه تلقائيًا. ومسحها يتطلب زر تأكيد من خطوتين.",
+      "قائمة المهام: أضف المهام، وعلّم عليها كمكتملة، واحذفها. ويظهر عدد المهام المتبقية.",
+      "تحتاج الأقسام الشخصية إلى JavaScript. أما فهرس الأدوات أسفل هذه الصفحة فيعمل بدونه.",
+    ],
+  },
+  id: {
+    storageNote:
+      "Favorit, alat yang terakhir digunakan, memo, dan daftar tugas Anda hanya disimpan di penyimpanan browser ini untuk tools.yunedia.com. Data tersebut tidak pernah dikirim ke server dan tidak dibagikan ke subdomain lain seperti memo.yunedia.com, karena penyimpanan browser terpisah per origin. Menghapus data situs di browser akan menghapusnya.",
+    howHeading: "Cara kerja",
+    howItems: [
+      "Favorit: ketuk bintang pada alat mana pun di daftar bawah untuk menyematkannya ke bagian Favorit di bagian atas halaman ini.",
+      "Terakhir digunakan: alat yang Anda buka dari halaman ini muncul di sini, yang terbaru di depan, hingga 8 entri.",
+      "Memo cepat: apa pun yang Anda ketik tersimpan otomatis. Menghapusnya memerlukan tombol konfirmasi dua langkah.",
+      "Daftar tugas: tambahkan tugas, centang sebagai selesai, dan hapus. Jumlah tugas yang tersisa ditampilkan.",
+      "Bagian pribadi memerlukan JavaScript. Indeks alat di bagian bawah halaman ini tetap berfungsi tanpa JavaScript.",
+    ],
+  },
+};
+
+export interface ToolDetailLabels {
+  home: string;
+  website: string;
+  category: string;
+  status: string;
+  onHold: string;
+  unavailableNotice: string;
+}
+
+export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
+  en: {
+    home: "Home",
+    website: "Website",
+    category: "Category",
+    status: "Status",
+    onHold: "On hold",
+    unavailableNotice:
+      "This tool is currently under development and is not available yet. Once it is released, you will be able to open it from this page.",
+  },
+  ja: {
+    home: "ホーム",
+    website: "公開先",
+    category: "カテゴリー",
+    status: "状態",
+    onHold: "公開見合わせ中",
+    unavailableNotice:
+      "このツールは現在開発中のため、まだ利用できません。公開され次第、このページから開けるようになります。",
+  },
+  es: {
+    home: "Inicio",
+    website: "Sitio web",
+    category: "Categoría",
+    status: "Estado",
+    onHold: "En pausa",
+    unavailableNotice:
+      "Esta herramienta está actualmente en desarrollo y aún no está disponible. Cuando se publique, podrás abrirla desde esta página.",
+  },
+  fr: {
+    home: "Accueil",
+    website: "Site web",
+    category: "Catégorie",
+    status: "État",
+    onHold: "En attente",
+    unavailableNotice:
+      "Cet outil est actuellement en développement et n'est pas encore disponible. Dès sa sortie, vous pourrez l'ouvrir depuis cette page.",
+  },
+  de: {
+    home: "Startseite",
+    website: "Website",
+    category: "Kategorie",
+    status: "Status",
+    onHold: "Zurückgestellt",
+    unavailableNotice:
+      "Dieses Tool ist derzeit in Entwicklung und noch nicht verfügbar. Sobald es veröffentlicht ist, können Sie es von dieser Seite aus öffnen.",
+  },
+  "pt-BR": {
+    home: "Início",
+    website: "Site",
+    category: "Categoria",
+    status: "Status",
+    onHold: "Em espera",
+    unavailableNotice:
+      "Esta ferramenta está atualmente em desenvolvimento e ainda não está disponível. Quando for lançada, você poderá abri-la a partir desta página.",
+  },
+  ko: {
+    home: "홈",
+    website: "공개 위치",
+    category: "카테고리",
+    status: "상태",
+    onHold: "공개 보류 중",
+    unavailableNotice:
+      "이 도구는 현재 개발 중이라 아직 이용할 수 없습니다. 공개되면 이 페이지에서 열 수 있게 됩니다.",
+  },
+  "zh-Hans": {
+    home: "首页",
+    website: "网站",
+    category: "分类",
+    status: "状态",
+    onHold: "暂停公开",
+    unavailableNotice:
+      "此工具目前正在开发中，尚不可用。发布后，您将可以从本页打开它。",
+  },
+  "zh-Hant": {
+    home: "首頁",
+    website: "網站",
+    category: "分類",
+    status: "狀態",
+    onHold: "暫停公開",
+    unavailableNotice:
+      "此工具目前正在開發中，尚不可用。發布後，您將可以從本頁開啟它。",
+  },
+  hi: {
+    home: "होम",
+    website: "वेबसाइट",
+    category: "श्रेणी",
+    status: "स्थिति",
+    onHold: "रुका हुआ",
+    unavailableNotice:
+      "यह टूल फ़िलहाल विकासाधीन है और अभी उपलब्ध नहीं है। इसके जारी होते ही आप इसे इस पृष्ठ से खोल सकेंगे।",
+  },
+  ar: {
+    home: "الرئيسية",
+    website: "الموقع",
+    category: "الفئة",
+    status: "الحالة",
+    onHold: "معلّقة",
+    unavailableNotice:
+      "هذه الأداة قيد التطوير حاليًا وغير متاحة بعد. بمجرد إصدارها، ستتمكن من فتحها من هذه الصفحة.",
+  },
+  id: {
+    home: "Beranda",
+    website: "Situs web",
+    category: "Kategori",
+    status: "Status",
+    onHold: "Ditunda",
+    unavailableNotice:
+      "Alat ini sedang dalam pengembangan dan belum tersedia. Setelah dirilis, Anda dapat membukanya dari halaman ini.",
+  },
+};
+
+/**
+ * Extra 404 lines for locales other than en/ja (the 404 page keeps its
+ * original English and Japanese blocks and adds one line per locale).
+ */
+export const notFoundLines: Partial<Record<Locale, { text: string; home: string }>> = {
+  es: {
+    text: "La página que buscas no existe o ha sido movida.",
+    home: "Volver a la página principal en español",
+  },
+  fr: {
+    text: "La page que vous cherchez n'existe pas ou a été déplacée.",
+    home: "Retour à la page d'accueil en français",
+  },
+  de: {
+    text: "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    home: "Zurück zur deutschen Startseite",
+  },
+  "pt-BR": {
+    text: "A página que você procura não existe ou foi movida.",
+    home: "Voltar à página inicial em português",
+  },
+  ko: {
+    text: "찾으시는 페이지가 존재하지 않거나 이동되었습니다.",
+    home: "한국어 홈페이지로 돌아가기",
+  },
+  "zh-Hans": {
+    text: "您要查找的页面不存在或已被移动。",
+    home: "返回简体中文首页",
+  },
+  "zh-Hant": {
+    text: "您要查找的頁面不存在或已被移動。",
+    home: "返回繁體中文首頁",
+  },
+  hi: {
+    text: "जिस पृष्ठ को आप खोज रहे हैं, वह मौजूद नहीं है या स्थानांतरित हो गया है।",
+    home: "हिंदी होम पेज पर वापस जाएँ",
+  },
+  ar: {
+    text: "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    home: "العودة إلى الصفحة الرئيسية بالعربية",
+  },
+  id: {
+    text: "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
+    home: "Kembali ke halaman utama Bahasa Indonesia",
+  },
+};
+
+export interface WorkspaceWorkflowStep {
+  /** Registry tool id; the page resolves the localized name and URL. */
+  tool: string;
+  /** What to do in that tool, as part of this workflow. */
+  action: string;
+}
+
+export interface WorkspaceWorkflow {
+  title: string;
+  steps: WorkspaceWorkflowStep[];
+}
+
+export interface WorkspaceWorkflowsContent {
+  heading: string;
+  intro: string;
+  workflows: WorkspaceWorkflow[];
+}
+
+export const workspaceWorkflowsContent: Record<Locale, WorkspaceWorkflowsContent> = {
+  en: {
+    heading: "Workflows",
+    intro:
+      "Some jobs are quicker when several tools are combined in order. Text tools can hand your text to the next tool with one click; for files, download the result of each step and open it in the next tool.",
+    workflows: [
+      {
+        title: "Images to PDF",
+        steps: [
+          { tool: "image-tools", action: "Resize, compress or convert your images" },
+          { tool: "pdf-tools", action: "Combine the images into a single PDF" },
+        ],
+      },
+      {
+        title: "PDF to text",
+        steps: [
+          { tool: "pdf-tools", action: "Convert the PDF pages to images" },
+          { tool: "image-ocr", action: "Run OCR on the images to extract the text" },
+          { tool: "text-counter", action: "Review the extracted text and check its length" },
+        ],
+      },
+      {
+        title: "Text cleanup: count, compare, Markdown",
+        steps: [
+          { tool: "text-counter", action: "Count characters and words" },
+          { tool: "text-compare", action: "Compare the original with a revised version" },
+          { tool: "markdown-preview", action: "Preview the result as Markdown" },
+        ],
+      },
+      {
+        title: "Audio to a memo",
+        steps: [
+          { tool: "ai-transcription", action: "Transcribe the audio to text" },
+          { tool: "memo", action: "Paste the transcript into a memo to keep it" },
+        ],
+      },
+      {
+        title: "JSON: format, validate, convert",
+        steps: [
+          { tool: "json-formatter", action: "Format and validate the JSON" },
+          { tool: "json-schema", action: "Check it against a JSON Schema" },
+          { tool: "data-convert", action: "Convert it to CSV or YAML" },
+        ],
+      },
+    ],
+  },
+  ja: {
+    heading: "ワークフロー",
+    intro:
+      "作業によっては、複数のツールを順番に組み合わせるほうが早いことがあります。テキスト系のツールは、ワンクリックで次のツールへ内容を引き継げます。ファイルの場合は、各ステップの結果をダウンロードして次のツールで開いてください。",
+    workflows: [
+      {
+        title: "画像をPDFにする",
+        steps: [
+          { tool: "image-tools", action: "画像をリサイズ・圧縮・変換する" },
+          { tool: "pdf-tools", action: "画像を1つのPDFにまとめる" },
+        ],
+      },
+      {
+        title: "PDFからテキストを取り出す",
+        steps: [
+          { tool: "pdf-tools", action: "PDFのページを画像に変換する" },
+          { tool: "image-ocr", action: "画像にOCRをかけてテキストを抽出する" },
+          { tool: "text-counter", action: "抽出したテキストを確認し、文字数を数える" },
+        ],
+      },
+      {
+        title: "テキスト整形：数える→差分→Markdown",
+        steps: [
+          { tool: "text-counter", action: "文字数と単語数を数える" },
+          { tool: "text-compare", action: "原文と修正版を比較する" },
+          { tool: "markdown-preview", action: "結果をMarkdownでプレビューする" },
+        ],
+      },
+      {
+        title: "音声をメモにする",
+        steps: [
+          { tool: "ai-transcription", action: "音声をテキストに文字起こしする" },
+          { tool: "memo", action: "文字起こし結果をメモに貼って保存する" },
+        ],
+      },
+      {
+        title: "JSON：整形→検証→変換",
+        steps: [
+          { tool: "json-formatter", action: "JSONを整形して検証する" },
+          { tool: "json-schema", action: "JSONスキーマで検証する" },
+          { tool: "data-convert", action: "CSVやYAMLに変換する" },
+        ],
+      },
+    ],
+  },
+  es: {
+    heading: "Flujos de trabajo",
+    intro:
+      "Algunas tareas se hacen más rápido combinando varias herramientas en orden. Las herramientas de texto pueden pasar tu texto a la siguiente con un clic; para archivos, descarga el resultado de cada paso y ábrelo en la siguiente herramienta.",
+    workflows: [
+      {
+        title: "Imágenes a PDF",
+        steps: [
+          { tool: "image-tools", action: "Redimensiona, comprime o convierte tus imágenes" },
+          { tool: "pdf-tools", action: "Combina las imágenes en un solo PDF" },
+        ],
+      },
+      {
+        title: "PDF a texto",
+        steps: [
+          { tool: "pdf-tools", action: "Convierte las páginas del PDF en imágenes" },
+          { tool: "image-ocr", action: "Aplica OCR a las imágenes para extraer el texto" },
+          { tool: "text-counter", action: "Revisa el texto extraído y comprueba su longitud" },
+        ],
+      },
+      {
+        title: "Limpieza de texto: contar, comparar, Markdown",
+        steps: [
+          { tool: "text-counter", action: "Cuenta caracteres y palabras" },
+          { tool: "text-compare", action: "Compara el original con una versión revisada" },
+          { tool: "markdown-preview", action: "Previsualiza el resultado como Markdown" },
+        ],
+      },
+      {
+        title: "Audio a una nota",
+        steps: [
+          { tool: "ai-transcription", action: "Transcribe el audio a texto" },
+          { tool: "memo", action: "Pega la transcripción en una nota para guardarla" },
+        ],
+      },
+      {
+        title: "JSON: formatear, validar, convertir",
+        steps: [
+          { tool: "json-formatter", action: "Formatea y valida el JSON" },
+          { tool: "json-schema", action: "Compruébalo con un esquema JSON" },
+          { tool: "data-convert", action: "Conviértelo a CSV o YAML" },
+        ],
+      },
+    ],
+  },
+  fr: {
+    heading: "Enchaînements d'outils",
+    intro:
+      "Certaines tâches vont plus vite en combinant plusieurs outils dans l'ordre. Les outils de texte peuvent transmettre votre texte à l'outil suivant en un clic ; pour les fichiers, téléchargez le résultat de chaque étape et ouvrez-le dans l'outil suivant.",
+    workflows: [
+      {
+        title: "Images en PDF",
+        steps: [
+          { tool: "image-tools", action: "Redimensionnez, compressez ou convertissez vos images" },
+          { tool: "pdf-tools", action: "Combinez les images en un seul PDF" },
+        ],
+      },
+      {
+        title: "PDF en texte",
+        steps: [
+          { tool: "pdf-tools", action: "Convertissez les pages du PDF en images" },
+          { tool: "image-ocr", action: "Lancez l'OCR sur les images pour extraire le texte" },
+          { tool: "text-counter", action: "Vérifiez le texte extrait et sa longueur" },
+        ],
+      },
+      {
+        title: "Nettoyage de texte : compter, comparer, Markdown",
+        steps: [
+          { tool: "text-counter", action: "Comptez les caractères et les mots" },
+          { tool: "text-compare", action: "Comparez l'original avec une version révisée" },
+          { tool: "markdown-preview", action: "Affichez le résultat en Markdown" },
+        ],
+      },
+      {
+        title: "Audio en mémo",
+        steps: [
+          { tool: "ai-transcription", action: "Transcrivez l'audio en texte" },
+          { tool: "memo", action: "Collez la transcription dans un mémo pour la conserver" },
+        ],
+      },
+      {
+        title: "JSON : formater, valider, convertir",
+        steps: [
+          { tool: "json-formatter", action: "Formatez et validez le JSON" },
+          { tool: "json-schema", action: "Vérifiez-le avec un schéma JSON" },
+          { tool: "data-convert", action: "Convertissez-le en CSV ou YAML" },
+        ],
+      },
+    ],
+  },
+  de: {
+    heading: "Arbeitsabläufe",
+    intro:
+      "Manche Aufgaben gehen schneller, wenn man mehrere Werkzeuge der Reihe nach kombiniert. Textwerkzeuge können Ihren Text mit einem Klick an das nächste Werkzeug weitergeben; bei Dateien laden Sie das Ergebnis jedes Schritts herunter und öffnen es im nächsten Werkzeug.",
+    workflows: [
+      {
+        title: "Bilder zu PDF",
+        steps: [
+          { tool: "image-tools", action: "Bilder verkleinern, komprimieren oder umwandeln" },
+          { tool: "pdf-tools", action: "Die Bilder zu einem einzigen PDF zusammenfügen" },
+        ],
+      },
+      {
+        title: "PDF zu Text",
+        steps: [
+          { tool: "pdf-tools", action: "Die PDF-Seiten in Bilder umwandeln" },
+          { tool: "image-ocr", action: "OCR auf den Bildern ausführen und Text extrahieren" },
+          { tool: "text-counter", action: "Den extrahierten Text prüfen und seine Länge zählen" },
+        ],
+      },
+      {
+        title: "Text bereinigen: zählen, vergleichen, Markdown",
+        steps: [
+          { tool: "text-counter", action: "Zeichen und Wörter zählen" },
+          { tool: "text-compare", action: "Das Original mit einer überarbeiteten Fassung vergleichen" },
+          { tool: "markdown-preview", action: "Das Ergebnis als Markdown ansehen" },
+        ],
+      },
+      {
+        title: "Audio zu einer Notiz",
+        steps: [
+          { tool: "ai-transcription", action: "Das Audio in Text transkribieren" },
+          { tool: "memo", action: "Das Transkript in eine Notiz einfügen und behalten" },
+        ],
+      },
+      {
+        title: "JSON: formatieren, prüfen, umwandeln",
+        steps: [
+          { tool: "json-formatter", action: "Das JSON formatieren und prüfen" },
+          { tool: "json-schema", action: "Gegen ein JSON-Schema prüfen" },
+          { tool: "data-convert", action: "In CSV oder YAML umwandeln" },
+        ],
+      },
+    ],
+  },
+  "pt-BR": {
+    heading: "Fluxos de trabalho",
+    intro:
+      "Algumas tarefas ficam mais rápidas combinando várias ferramentas em ordem. As ferramentas de texto podem passar seu texto para a próxima ferramenta com um clique; para arquivos, baixe o resultado de cada etapa e abra-o na próxima ferramenta.",
+    workflows: [
+      {
+        title: "Imagens para PDF",
+        steps: [
+          { tool: "image-tools", action: "Redimensione, comprima ou converta suas imagens" },
+          { tool: "pdf-tools", action: "Combine as imagens em um único PDF" },
+        ],
+      },
+      {
+        title: "PDF para texto",
+        steps: [
+          { tool: "pdf-tools", action: "Converta as páginas do PDF em imagens" },
+          { tool: "image-ocr", action: "Execute OCR nas imagens para extrair o texto" },
+          { tool: "text-counter", action: "Revise o texto extraído e verifique seu tamanho" },
+        ],
+      },
+      {
+        title: "Limpeza de texto: contar, comparar, Markdown",
+        steps: [
+          { tool: "text-counter", action: "Conte caracteres e palavras" },
+          { tool: "text-compare", action: "Compare o original com uma versão revisada" },
+          { tool: "markdown-preview", action: "Visualize o resultado como Markdown" },
+        ],
+      },
+      {
+        title: "Áudio para um memorando",
+        steps: [
+          { tool: "ai-transcription", action: "Transcreva o áudio em texto" },
+          { tool: "memo", action: "Cole a transcrição em um memorando para guardá-la" },
+        ],
+      },
+      {
+        title: "JSON: formatar, validar, converter",
+        steps: [
+          { tool: "json-formatter", action: "Formate e valide o JSON" },
+          { tool: "json-schema", action: "Verifique-o com um esquema JSON" },
+          { tool: "data-convert", action: "Converta-o para CSV ou YAML" },
+        ],
+      },
+    ],
+  },
+  ko: {
+    heading: "워크플로",
+    intro:
+      "작업에 따라 여러 도구를 순서대로 조합하면 더 빠른 경우가 있습니다. 텍스트 도구는 클릭 한 번으로 다음 도구에 내용을 넘길 수 있고, 파일은 각 단계의 결과를 다운로드해 다음 도구에서 여세요.",
+    workflows: [
+      {
+        title: "이미지를 PDF로",
+        steps: [
+          { tool: "image-tools", action: "이미지 크기를 조정하거나 압축·변환하기" },
+          { tool: "pdf-tools", action: "이미지를 하나의 PDF로 합치기" },
+        ],
+      },
+      {
+        title: "PDF에서 텍스트 추출",
+        steps: [
+          { tool: "pdf-tools", action: "PDF 페이지를 이미지로 변환하기" },
+          { tool: "image-ocr", action: "이미지에 OCR을 실행해 텍스트 추출하기" },
+          { tool: "text-counter", action: "추출한 텍스트를 확인하고 길이 세기" },
+        ],
+      },
+      {
+        title: "텍스트 정리: 세기 → 비교 → Markdown",
+        steps: [
+          { tool: "text-counter", action: "문자와 단어 수 세기" },
+          { tool: "text-compare", action: "원본과 수정본 비교하기" },
+          { tool: "markdown-preview", action: "결과를 Markdown으로 미리 보기" },
+        ],
+      },
+      {
+        title: "음성을 메모로",
+        steps: [
+          { tool: "ai-transcription", action: "음성을 텍스트로 변환하기" },
+          { tool: "memo", action: "변환 결과를 메모에 붙여 넣어 보관하기" },
+        ],
+      },
+      {
+        title: "JSON: 서식 → 검증 → 변환",
+        steps: [
+          { tool: "json-formatter", action: "JSON 서식 지정과 유효성 검사" },
+          { tool: "json-schema", action: "JSON 스키마로 검증하기" },
+          { tool: "data-convert", action: "CSV나 YAML로 변환하기" },
+        ],
+      },
+    ],
+  },
+  "zh-Hans": {
+    heading: "工作流程",
+    intro:
+      "有些任务按顺序组合多个工具会更快。文本工具可以一键把内容传递给下一个工具；对于文件，请下载每个步骤的结果，再在下一个工具中打开。",
+    workflows: [
+      {
+        title: "图片转 PDF",
+        steps: [
+          { tool: "image-tools", action: "调整大小、压缩或转换图片" },
+          { tool: "pdf-tools", action: "将图片合并为一个 PDF" },
+        ],
+      },
+      {
+        title: "PDF 转文本",
+        steps: [
+          { tool: "pdf-tools", action: "将 PDF 页面转换为图片" },
+          { tool: "image-ocr", action: "对图片运行 OCR 提取文本" },
+          { tool: "text-counter", action: "检查提取的文本并统计长度" },
+        ],
+      },
+      {
+        title: "文本整理：统计、对比、Markdown",
+        steps: [
+          { tool: "text-counter", action: "统计字符数和词语数" },
+          { tool: "text-compare", action: "将原文与修订版进行对比" },
+          { tool: "markdown-preview", action: "以 Markdown 预览结果" },
+        ],
+      },
+      {
+        title: "音频转备忘录",
+        steps: [
+          { tool: "ai-transcription", action: "将音频转写为文本" },
+          { tool: "memo", action: "将转写结果粘贴到备忘录中保存" },
+        ],
+      },
+      {
+        title: "JSON：格式化、验证、转换",
+        steps: [
+          { tool: "json-formatter", action: "格式化并验证 JSON" },
+          { tool: "json-schema", action: "用 JSON 模式进行验证" },
+          { tool: "data-convert", action: "转换为 CSV 或 YAML" },
+        ],
+      },
+    ],
+  },
+  "zh-Hant": {
+    heading: "工作流程",
+    intro:
+      "有些工作依序組合多個工具會更快。文字工具可以一鍵把內容傳遞給下一個工具；對於檔案，請下載每個步驟的結果，再在下一個工具中開啟。",
+    workflows: [
+      {
+        title: "圖片轉 PDF",
+        steps: [
+          { tool: "image-tools", action: "調整大小、壓縮或轉換圖片" },
+          { tool: "pdf-tools", action: "將圖片合併為一個 PDF" },
+        ],
+      },
+      {
+        title: "PDF 轉文字",
+        steps: [
+          { tool: "pdf-tools", action: "將 PDF 頁面轉換為圖片" },
+          { tool: "image-ocr", action: "對圖片執行 OCR 擷取文字" },
+          { tool: "text-counter", action: "檢查擷取的文字並統計長度" },
+        ],
+      },
+      {
+        title: "文字整理：統計、比較、Markdown",
+        steps: [
+          { tool: "text-counter", action: "統計字元數和詞語數" },
+          { tool: "text-compare", action: "將原文與修訂版進行比較" },
+          { tool: "markdown-preview", action: "以 Markdown 預覽結果" },
+        ],
+      },
+      {
+        title: "音訊轉備忘錄",
+        steps: [
+          { tool: "ai-transcription", action: "將音訊轉錄為文字" },
+          { tool: "memo", action: "將轉錄結果貼到備忘錄中保存" },
+        ],
+      },
+      {
+        title: "JSON：格式化、驗證、轉換",
+        steps: [
+          { tool: "json-formatter", action: "格式化並驗證 JSON" },
+          { tool: "json-schema", action: "用 JSON 模式進行驗證" },
+          { tool: "data-convert", action: "轉換為 CSV 或 YAML" },
+        ],
+      },
+    ],
+  },
+  hi: {
+    heading: "कार्यप्रवाह",
+    intro:
+      "कुछ काम कई टूल को क्रम से जोड़ने पर तेज़ी से होते हैं। टेक्स्ट टूल एक क्लिक में आपकी सामग्री अगले टूल को दे सकते हैं; फ़ाइलों के लिए, हर चरण का परिणाम डाउनलोड करके अगले टूल में खोलें।",
+    workflows: [
+      {
+        title: "छवियों से PDF",
+        steps: [
+          { tool: "image-tools", action: "अपनी छवियों का आकार बदलें, संपीड़ित करें या रूपांतरित करें" },
+          { tool: "pdf-tools", action: "छवियों को एक ही PDF में जोड़ें" },
+        ],
+      },
+      {
+        title: "PDF से टेक्स्ट",
+        steps: [
+          { tool: "pdf-tools", action: "PDF पृष्ठों को छवियों में बदलें" },
+          { tool: "image-ocr", action: "छवियों पर OCR चलाकर टेक्स्ट निकालें" },
+          { tool: "text-counter", action: "निकाले गए टेक्स्ट की जाँच करें और उसकी लंबाई गिनें" },
+        ],
+      },
+      {
+        title: "टेक्स्ट सफ़ाई: गिनती, तुलना, Markdown",
+        steps: [
+          { tool: "text-counter", action: "वर्ण और शब्द गिनें" },
+          { tool: "text-compare", action: "मूल की तुलना संशोधित संस्करण से करें" },
+          { tool: "markdown-preview", action: "परिणाम को Markdown में देखें" },
+        ],
+      },
+      {
+        title: "ऑडियो से मेमो",
+        steps: [
+          { tool: "ai-transcription", action: "ऑडियो को टेक्स्ट में बदलें" },
+          { tool: "memo", action: "प्रतिलेख को मेमो में चिपकाकर रखें" },
+        ],
+      },
+      {
+        title: "JSON: फ़ॉर्मैट, सत्यापन, रूपांतरण",
+        steps: [
+          { tool: "json-formatter", action: "JSON को फ़ॉर्मैट और सत्यापित करें" },
+          { tool: "json-schema", action: "JSON स्कीमा से जाँचें" },
+          { tool: "data-convert", action: "CSV या YAML में बदलें" },
+        ],
+      },
+    ],
+  },
+  ar: {
+    heading: "سير العمل",
+    intro:
+      "بعض المهام تصبح أسرع عند دمج عدة أدوات بالترتيب. يمكن لأدوات النص تمرير المحتوى إلى الأداة التالية بنقرة واحدة؛ وبالنسبة إلى الملفات، نزّل نتيجة كل خطوة وافتحها في الأداة التالية.",
+    workflows: [
+      {
+        title: "الصور إلى PDF",
+        steps: [
+          { tool: "image-tools", action: "غيّر حجم صورك أو اضغطها أو حوّلها" },
+          { tool: "pdf-tools", action: "ادمج الصور في ملف PDF واحد" },
+        ],
+      },
+      {
+        title: "PDF إلى نص",
+        steps: [
+          { tool: "pdf-tools", action: "حوّل صفحات PDF إلى صور" },
+          { tool: "image-ocr", action: "شغّل OCR على الصور لاستخراج النص" },
+          { tool: "text-counter", action: "راجع النص المستخرج وتحقق من طوله" },
+        ],
+      },
+      {
+        title: "تنظيف النص: العد والمقارنة وMarkdown",
+        steps: [
+          { tool: "text-counter", action: "عدّ الأحرف والكلمات" },
+          { tool: "text-compare", action: "قارن الأصل بنسخة معدّلة" },
+          { tool: "markdown-preview", action: "عاين النتيجة بتنسيق Markdown" },
+        ],
+      },
+      {
+        title: "الصوت إلى مذكرة",
+        steps: [
+          { tool: "ai-transcription", action: "حوّل الصوت إلى نص" },
+          { tool: "memo", action: "الصق النص المفرّغ في مذكرة لحفظه" },
+        ],
+      },
+      {
+        title: "JSON: التنسيق والتحقق والتحويل",
+        steps: [
+          { tool: "json-formatter", action: "نسّق JSON وتحقق منه" },
+          { tool: "json-schema", action: "تحقق منه باستخدام مخطط JSON" },
+          { tool: "data-convert", action: "حوّله إلى CSV أو YAML" },
+        ],
+      },
+    ],
+  },
+  id: {
+    heading: "Alur kerja",
+    intro:
+      "Beberapa pekerjaan lebih cepat jika menggabungkan beberapa alat secara berurutan. Alat teks dapat meneruskan konten Anda ke alat berikutnya dengan satu klik; untuk berkas, unduh hasil setiap langkah dan buka di alat berikutnya.",
+    workflows: [
+      {
+        title: "Gambar ke PDF",
+        steps: [
+          { tool: "image-tools", action: "Ubah ukuran, kompres, atau konversi gambar Anda" },
+          { tool: "pdf-tools", action: "Gabungkan gambar menjadi satu PDF" },
+        ],
+      },
+      {
+        title: "PDF ke teks",
+        steps: [
+          { tool: "pdf-tools", action: "Konversi halaman PDF menjadi gambar" },
+          { tool: "image-ocr", action: "Jalankan OCR pada gambar untuk mengekstrak teks" },
+          { tool: "text-counter", action: "Periksa teks yang diekstrak dan hitung panjangnya" },
+        ],
+      },
+      {
+        title: "Pembersihan teks: hitung, bandingkan, Markdown",
+        steps: [
+          { tool: "text-counter", action: "Hitung karakter dan kata" },
+          { tool: "text-compare", action: "Bandingkan teks asli dengan versi revisi" },
+          { tool: "markdown-preview", action: "Pratinjau hasilnya sebagai Markdown" },
+        ],
+      },
+      {
+        title: "Audio ke memo",
+        steps: [
+          { tool: "ai-transcription", action: "Transkripsikan audio menjadi teks" },
+          { tool: "memo", action: "Tempelkan transkrip ke memo untuk menyimpannya" },
+        ],
+      },
+      {
+        title: "JSON: format, validasi, konversi",
+        steps: [
+          { tool: "json-formatter", action: "Format dan validasi JSON" },
+          { tool: "json-schema", action: "Periksa dengan skema JSON" },
+          { tool: "data-convert", action: "Konversi ke CSV atau YAML" },
+        ],
+      },
+    ],
+  },
+};
+
+export interface StudioContent {
+  title: string;
+  subtitle: string;
+  inputLabel: string;
+  inputTextTab: string;
+  inputFileTab: string;
+  kindText: string;
+  kindJson: string;
+  dropHint: string;
+  unsupportedFile: string;
+  noInput: string;
+  chainLabel: string;
+  emptyChain: string;
+  addStep: string;
+  runAll: string;
+  cancel: string;
+  runUpTo: string;
+  retry: string;
+  remove: string;
+  moveUp: string;
+  moveDown: string;
+  presetsLabel: string;
+  presetImagesPdf: string;
+  presetPdfText: string;
+  presetSummarizeMemo: string;
+  presetCountCompare: string;
+  presetAudioMemo: string;
+  presetJson: string;
+  save: string;
+  load: string;
+  deleteLabel: string;
+  exportLabel: string;
+  importLabel: string;
+  workflowName: string;
+  savedLabel: string;
+  savedHint: string;
+  download: string;
+  copy: string;
+  copied: string;
+  statusWaiting: string;
+  statusRunning: string;
+  statusDone: string;
+  statusError: string;
+  statusCached: string;
+  firstPageNote: string;
+  convertedNote: string;
+  multiImageNote: string;
+  incompatibleNote: string;
+  finalOutput: string;
+  chars: string;
+  pages: string;
+}
+
+export const studioContent: Record<Locale, StudioContent> = {
+  en: {
+    title: "Workflow studio",
+    subtitle:
+      "Chain steps together and run them in one pass. Everything runs on this device; inputs and results are never uploaded.",
+    inputLabel: "Input",
+    inputTextTab: "Enter text",
+    inputFileTab: "Use a file",
+    kindText: "Text",
+    kindJson: "JSON data",
+    dropHint: "Drop image, PDF or audio files here, or click to choose",
+    unsupportedFile: "Unsupported files. Use images, one PDF, or one audio file.",
+    noInput: "Add input first.",
+    chainLabel: "Steps",
+    emptyChain: "No steps yet. Add a step or pick a preset.",
+    addStep: "Add step",
+    runAll: "Run all",
+    cancel: "Cancel",
+    runUpTo: "Run to here",
+    retry: "Retry",
+    remove: "Remove",
+    moveUp: "Move up",
+    moveDown: "Move down",
+    presetsLabel: "Presets",
+    presetImagesPdf: "Images to PDF",
+    presetPdfText: "PDF to text (OCR)",
+    presetSummarizeMemo: "Summarize and save to memo",
+    presetCountCompare: "Count and compare",
+    presetAudioMemo: "Audio to memo",
+    presetJson: "JSON pipeline",
+    save: "Save",
+    load: "Load",
+    deleteLabel: "Delete",
+    exportLabel: "Export",
+    importLabel: "Import",
+    workflowName: "Workflow name",
+    savedLabel: "Saved workflows",
+    savedHint: "Only the step list is saved in this browser. Inputs and results are never saved.",
+    download: "Download",
+    copy: "Copy",
+    copied: "Copied",
+    statusWaiting: "Waiting",
+    statusRunning: "Running",
+    statusDone: "Done",
+    statusError: "Error",
+    statusCached: "Cached",
+    firstPageNote:
+      "Note: this chain reads only the first page. For multi-page documents, run the OCR step once per page.",
+    convertedNote: "The input is converted between text and JSON data automatically for this step.",
+    multiImageNote: "Compression is skipped for multiple images (it works on one image at a time). All images are still combined into a single PDF.",
+    incompatibleNote: "This step cannot use the previous step's output.",
+    finalOutput: "Final result",
+    chars: "characters",
+    pages: "pages",
+  },
+  ja: {
+    title: "ワークフロースタジオ",
+    subtitle:
+      "ステップをつないで一括実行できます。処理はすべてこの端末内で行われ、入力や結果がアップロードされることはありません。",
+    inputLabel: "入力",
+    inputTextTab: "テキストを入力",
+    inputFileTab: "ファイルを使う",
+    kindText: "テキスト",
+    kindJson: "JSONデータ",
+    dropHint: "画像・PDF・音声ファイルをここにドロップ、またはクリックして選択",
+    unsupportedFile: "対応していないファイルです。画像、PDF 1件、音声 1件のいずれかを使ってください。",
+    noInput: "先に入力を追加してください。",
+    chainLabel: "ステップ",
+    emptyChain: "まだステップがありません。ステップを追加するか、プリセットを選んでください。",
+    addStep: "ステップを追加",
+    runAll: "すべて実行",
+    cancel: "キャンセル",
+    runUpTo: "ここまで実行",
+    retry: "再試行",
+    remove: "削除",
+    moveUp: "上へ",
+    moveDown: "下へ",
+    presetsLabel: "プリセット",
+    presetImagesPdf: "画像をPDFに",
+    presetPdfText: "PDFをテキストに（OCR）",
+    presetSummarizeMemo: "要約してメモに保存",
+    presetCountCompare: "文字数を数えて比較",
+    presetAudioMemo: "音声をメモに",
+    presetJson: "JSONパイプライン",
+    save: "保存",
+    load: "読み込む",
+    deleteLabel: "削除",
+    exportLabel: "エクスポート",
+    importLabel: "インポート",
+    workflowName: "ワークフロー名",
+    savedLabel: "保存済みワークフロー",
+    savedHint: "保存されるのはステップの並びだけです。入力や結果は保存されません。",
+    download: "ダウンロード",
+    copy: "コピー",
+    copied: "コピーしました",
+    statusWaiting: "待機中",
+    statusRunning: "実行中",
+    statusDone: "完了",
+    statusError: "エラー",
+    statusCached: "キャッシュ",
+    firstPageNote:
+      "注意：このチェーンは先頭ページだけを読み取ります。複数ページの文書では、ページごとにOCRステップを繰り返してください。",
+    convertedNote: "このステップのために、入力はテキストとJSONデータの間で自動変換されます。",
+    multiImageNote: "複数の画像では圧縮をスキップします（圧縮は1枚ずつ処理します）。すべての画像は1つのPDFにまとめられます。",
+    incompatibleNote: "このステップは前のステップの出力を使えません。",
+    finalOutput: "最終結果",
+    chars: "文字",
+    pages: "ページ",
+  },
+  es: {
+    title: "Estudio de flujos",
+    subtitle:
+      "Encadena pasos y ejecútalos de una vez. Todo se procesa en este dispositivo; las entradas y los resultados nunca se suben.",
+    inputLabel: "Entrada",
+    inputTextTab: "Escribir texto",
+    inputFileTab: "Usar un archivo",
+    kindText: "Texto",
+    kindJson: "Datos JSON",
+    dropHint: "Suelta aquí archivos de imagen, PDF o audio, o haz clic para elegir",
+    unsupportedFile: "Archivos no compatibles. Usa imágenes, un PDF o un archivo de audio.",
+    noInput: "Primero añade una entrada.",
+    chainLabel: "Pasos",
+    emptyChain: "Aún no hay pasos. Añade un paso o elige un ajuste predefinido.",
+    addStep: "Añadir paso",
+    runAll: "Ejecutar todo",
+    cancel: "Cancelar",
+    runUpTo: "Ejecutar hasta aquí",
+    retry: "Reintentar",
+    remove: "Quitar",
+    moveUp: "Subir",
+    moveDown: "Bajar",
+    presetsLabel: "Predefinidos",
+    presetImagesPdf: "Imágenes a PDF",
+    presetPdfText: "PDF a texto (OCR)",
+    presetSummarizeMemo: "Resumir y guardar en la nota",
+    presetCountCompare: "Contar y comparar",
+    presetAudioMemo: "Audio a nota",
+    presetJson: "Flujo JSON",
+    save: "Guardar",
+    load: "Cargar",
+    deleteLabel: "Eliminar",
+    exportLabel: "Exportar",
+    importLabel: "Importar",
+    workflowName: "Nombre del flujo",
+    savedLabel: "Flujos guardados",
+    savedHint: "Solo se guarda la lista de pasos en este navegador. Las entradas y los resultados nunca se guardan.",
+    download: "Descargar",
+    copy: "Copiar",
+    copied: "Copiado",
+    statusWaiting: "En espera",
+    statusRunning: "Ejecutando",
+    statusDone: "Listo",
+    statusError: "Error",
+    statusCached: "En caché",
+    firstPageNote:
+      "Nota: esta cadena lee solo la primera página. Para documentos de varias páginas, repite el paso de OCR por página.",
+    convertedNote: "La entrada se convierte entre texto y datos JSON automáticamente para este paso.",
+    multiImageNote: "La compresión se omite cuando hay varias imágenes (funciona con una imagen a la vez). Todas las imágenes se combinan igualmente en un solo PDF.",
+    incompatibleNote: "Este paso no puede usar la salida del paso anterior.",
+    finalOutput: "Resultado final",
+    chars: "caracteres",
+    pages: "páginas",
+  },
+  fr: {
+    title: "Studio de workflows",
+    subtitle:
+      "Enchaînez des étapes et exécutez-les en une fois. Tout se déroule sur cet appareil ; les entrées et les résultats ne sont jamais envoyés.",
+    inputLabel: "Entrée",
+    inputTextTab: "Saisir du texte",
+    inputFileTab: "Utiliser un fichier",
+    kindText: "Texte",
+    kindJson: "Données JSON",
+    dropHint: "Déposez ici des fichiers image, PDF ou audio, ou cliquez pour choisir",
+    unsupportedFile: "Fichiers non pris en charge. Utilisez des images, un PDF ou un fichier audio.",
+    noInput: "Ajoutez d'abord une entrée.",
+    chainLabel: "Étapes",
+    emptyChain: "Aucune étape pour le moment. Ajoutez une étape ou choisissez un préréglage.",
+    addStep: "Ajouter une étape",
+    runAll: "Tout exécuter",
+    cancel: "Annuler",
+    runUpTo: "Exécuter jusqu'ici",
+    retry: "Réessayer",
+    remove: "Retirer",
+    moveUp: "Monter",
+    moveDown: "Descendre",
+    presetsLabel: "Préréglages",
+    presetImagesPdf: "Images vers PDF",
+    presetPdfText: "PDF vers texte (OCR)",
+    presetSummarizeMemo: "Résumer et enregistrer dans le mémo",
+    presetCountCompare: "Compter et comparer",
+    presetAudioMemo: "Audio vers mémo",
+    presetJson: "Pipeline JSON",
+    save: "Enregistrer",
+    load: "Charger",
+    deleteLabel: "Supprimer",
+    exportLabel: "Exporter",
+    importLabel: "Importer",
+    workflowName: "Nom du workflow",
+    savedLabel: "Workflows enregistrés",
+    savedHint: "Seule la liste des étapes est enregistrée dans ce navigateur. Les entrées et les résultats ne le sont jamais.",
+    download: "Télécharger",
+    copy: "Copier",
+    copied: "Copié",
+    statusWaiting: "En attente",
+    statusRunning: "En cours",
+    statusDone: "Terminé",
+    statusError: "Erreur",
+    statusCached: "En cache",
+    firstPageNote:
+      "Remarque : cette chaîne ne lit que la première page. Pour les documents de plusieurs pages, répétez l'étape OCR par page.",
+    convertedNote: "L'entrée est convertie automatiquement entre texte et données JSON pour cette étape.",
+    multiImageNote: "La compression est ignorée pour plusieurs images (elle traite une image à la fois). Toutes les images sont tout de même combinées en un seul PDF.",
+    incompatibleNote: "Cette étape ne peut pas utiliser la sortie de l'étape précédente.",
+    finalOutput: "Résultat final",
+    chars: "caractères",
+    pages: "pages",
+  },
+  de: {
+    title: "Workflow-Studio",
+    subtitle:
+      "Verketten Sie Schritte und führen Sie sie in einem Durchgang aus. Alles läuft auf diesem Gerät; Eingaben und Ergebnisse werden nie hochgeladen.",
+    inputLabel: "Eingabe",
+    inputTextTab: "Text eingeben",
+    inputFileTab: "Datei verwenden",
+    kindText: "Text",
+    kindJson: "JSON-Daten",
+    dropHint: "Bild-, PDF- oder Audiodateien hier ablegen oder zum Auswählen klicken",
+    unsupportedFile: "Nicht unterstützte Dateien. Verwenden Sie Bilder, eine PDF- oder eine Audiodatei.",
+    noInput: "Fügen Sie zuerst eine Eingabe hinzu.",
+    chainLabel: "Schritte",
+    emptyChain: "Noch keine Schritte. Fügen Sie einen Schritt hinzu oder wählen Sie eine Vorlage.",
+    addStep: "Schritt hinzufügen",
+    runAll: "Alle ausführen",
+    cancel: "Abbrechen",
+    runUpTo: "Bis hier ausführen",
+    retry: "Erneut versuchen",
+    remove: "Entfernen",
+    moveUp: "Nach oben",
+    moveDown: "Nach unten",
+    presetsLabel: "Vorlagen",
+    presetImagesPdf: "Bilder zu PDF",
+    presetPdfText: "PDF zu Text (OCR)",
+    presetSummarizeMemo: "Zusammenfassen und in der Notiz speichern",
+    presetCountCompare: "Zählen und vergleichen",
+    presetAudioMemo: "Audio zur Notiz",
+    presetJson: "JSON-Pipeline",
+    save: "Speichern",
+    load: "Laden",
+    deleteLabel: "Löschen",
+    exportLabel: "Exportieren",
+    importLabel: "Importieren",
+    workflowName: "Workflow-Name",
+    savedLabel: "Gespeicherte Workflows",
+    savedHint: "Nur die Schrittliste wird in diesem Browser gespeichert. Eingaben und Ergebnisse werden nie gespeichert.",
+    download: "Herunterladen",
+    copy: "Kopieren",
+    copied: "Kopiert",
+    statusWaiting: "Wartend",
+    statusRunning: "Läuft",
+    statusDone: "Fertig",
+    statusError: "Fehler",
+    statusCached: "Aus Cache",
+    firstPageNote:
+      "Hinweis: Diese Kette liest nur die erste Seite. Wiederholen Sie den OCR-Schritt für mehrseitige Dokumente pro Seite.",
+    convertedNote: "Die Eingabe wird für diesen Schritt automatisch zwischen Text und JSON-Daten umgewandelt.",
+    multiImageNote: "Bei mehreren Bildern wird die Komprimierung übersprungen (sie verarbeitet jeweils nur ein Bild). Alle Bilder werden trotzdem in einem einzigen PDF zusammengeführt.",
+    incompatibleNote: "Dieser Schritt kann die Ausgabe des vorherigen Schritts nicht verwenden.",
+    finalOutput: "Endergebnis",
+    chars: "Zeichen",
+    pages: "Seiten",
+  },
+  "pt-BR": {
+    title: "Estúdio de fluxos",
+    subtitle:
+      "Encadeie etapas e execute tudo de uma vez. Tudo roda neste dispositivo; entradas e resultados nunca são enviados.",
+    inputLabel: "Entrada",
+    inputTextTab: "Digitar texto",
+    inputFileTab: "Usar um arquivo",
+    kindText: "Texto",
+    kindJson: "Dados JSON",
+    dropHint: "Solte arquivos de imagem, PDF ou áudio aqui, ou clique para escolher",
+    unsupportedFile: "Arquivos não compatíveis. Use imagens, um PDF ou um arquivo de áudio.",
+    noInput: "Adicione uma entrada primeiro.",
+    chainLabel: "Etapas",
+    emptyChain: "Nenhuma etapa ainda. Adicione uma etapa ou escolha um modelo.",
+    addStep: "Adicionar etapa",
+    runAll: "Executar tudo",
+    cancel: "Cancelar",
+    runUpTo: "Executar até aqui",
+    retry: "Tentar de novo",
+    remove: "Remover",
+    moveUp: "Mover para cima",
+    moveDown: "Mover para baixo",
+    presetsLabel: "Modelos",
+    presetImagesPdf: "Imagens para PDF",
+    presetPdfText: "PDF para texto (OCR)",
+    presetSummarizeMemo: "Resumir e salvar na nota",
+    presetCountCompare: "Contar e comparar",
+    presetAudioMemo: "Áudio para nota",
+    presetJson: "Pipeline JSON",
+    save: "Salvar",
+    load: "Carregar",
+    deleteLabel: "Excluir",
+    exportLabel: "Exportar",
+    importLabel: "Importar",
+    workflowName: "Nome do fluxo",
+    savedLabel: "Fluxos salvos",
+    savedHint: "Apenas a lista de etapas é salva neste navegador. Entradas e resultados nunca são salvos.",
+    download: "Baixar",
+    copy: "Copiar",
+    copied: "Copiado",
+    statusWaiting: "Aguardando",
+    statusRunning: "Executando",
+    statusDone: "Concluído",
+    statusError: "Erro",
+    statusCached: "Em cache",
+    firstPageNote:
+      "Nota: esta cadeia lê apenas a primeira página. Para documentos com várias páginas, repita a etapa de OCR por página.",
+    convertedNote: "A entrada é convertida entre texto e dados JSON automaticamente para esta etapa.",
+    multiImageNote: "A compactação é pulada para várias imagens (ela processa uma imagem por vez). Todas as imagens ainda são combinadas em um único PDF.",
+    incompatibleNote: "Esta etapa não pode usar a saída da etapa anterior.",
+    finalOutput: "Resultado final",
+    chars: "caracteres",
+    pages: "páginas",
+  },
+  ko: {
+    title: "워크플로 스튜디오",
+    subtitle:
+      "단계를 연결해 한 번에 실행합니다. 모든 처리는 이 기기에서 이루어지며, 입력과 결과는 업로드되지 않습니다.",
+    inputLabel: "입력",
+    inputTextTab: "텍스트 입력",
+    inputFileTab: "파일 사용",
+    kindText: "텍스트",
+    kindJson: "JSON 데이터",
+    dropHint: "이미지, PDF, 오디오 파일을 여기에 놓거나 클릭해서 선택하세요",
+    unsupportedFile: "지원하지 않는 파일입니다. 이미지, PDF 1개, 오디오 1개 중 하나를 사용하세요.",
+    noInput: "먼저 입력을 추가하세요.",
+    chainLabel: "단계",
+    emptyChain: "아직 단계가 없습니다. 단계를 추가하거나 프리셋을 선택하세요.",
+    addStep: "단계 추가",
+    runAll: "모두 실행",
+    cancel: "취소",
+    runUpTo: "여기까지 실행",
+    retry: "다시 시도",
+    remove: "제거",
+    moveUp: "위로",
+    moveDown: "아래로",
+    presetsLabel: "프리셋",
+    presetImagesPdf: "이미지를 PDF로",
+    presetPdfText: "PDF를 텍스트로 (OCR)",
+    presetSummarizeMemo: "요약해서 메모에 저장",
+    presetCountCompare: "세고 비교하기",
+    presetAudioMemo: "오디오를 메모로",
+    presetJson: "JSON 파이프라인",
+    save: "저장",
+    load: "불러오기",
+    deleteLabel: "삭제",
+    exportLabel: "내보내기",
+    importLabel: "가져오기",
+    workflowName: "워크플로 이름",
+    savedLabel: "저장된 워크플로",
+    savedHint: "이 브라우저에 저장되는 것은 단계 목록뿐입니다. 입력과 결과는 저장되지 않습니다.",
+    download: "다운로드",
+    copy: "복사",
+    copied: "복사됨",
+    statusWaiting: "대기 중",
+    statusRunning: "실행 중",
+    statusDone: "완료",
+    statusError: "오류",
+    statusCached: "캐시됨",
+    firstPageNote:
+      "참고: 이 체인은 첫 페이지만 읽습니다. 여러 페이지 문서는 페이지마다 OCR 단계를 반복하세요.",
+    convertedNote: "이 단계를 위해 입력이 텍스트와 JSON 데이터 사이에서 자동 변환됩니다.",
+    multiImageNote: "이미지가 여러 장이면 압축을 건너뜁니다(압축은 한 번에 한 장씩 처리합니다). 모든 이미지는 여전히 하나의 PDF로 합쳐집니다.",
+    incompatibleNote: "이 단계는 이전 단계의 출력을 사용할 수 없습니다.",
+    finalOutput: "최종 결과",
+    chars: "자",
+    pages: "페이지",
+  },
+  "zh-Hans": {
+    title: "工作流工作室",
+    subtitle: "把步骤串联起来一次运行。所有处理都在本设备上完成，输入和结果不会上传。",
+    inputLabel: "输入",
+    inputTextTab: "输入文本",
+    inputFileTab: "使用文件",
+    kindText: "文本",
+    kindJson: "JSON 数据",
+    dropHint: "将图片、PDF 或音频文件拖到这里，或点击选择",
+    unsupportedFile: "不支持的文件。请使用图片、一个 PDF 或一个音频文件。",
+    noInput: "请先添加输入。",
+    chainLabel: "步骤",
+    emptyChain: "还没有步骤。添加一个步骤或选择预设。",
+    addStep: "添加步骤",
+    runAll: "全部运行",
+    cancel: "取消",
+    runUpTo: "运行到这里",
+    retry: "重试",
+    remove: "移除",
+    moveUp: "上移",
+    moveDown: "下移",
+    presetsLabel: "预设",
+    presetImagesPdf: "图片转 PDF",
+    presetPdfText: "PDF 转文本（OCR）",
+    presetSummarizeMemo: "摘要并保存到备忘",
+    presetCountCompare: "计数并比较",
+    presetAudioMemo: "音频转备忘",
+    presetJson: "JSON 流水线",
+    save: "保存",
+    load: "加载",
+    deleteLabel: "删除",
+    exportLabel: "导出",
+    importLabel: "导入",
+    workflowName: "工作流名称",
+    savedLabel: "已保存的工作流",
+    savedHint: "此浏览器只保存步骤列表。输入和结果不会被保存。",
+    download: "下载",
+    copy: "复制",
+    copied: "已复制",
+    statusWaiting: "等待中",
+    statusRunning: "运行中",
+    statusDone: "完成",
+    statusError: "错误",
+    statusCached: "已缓存",
+    firstPageNote: "注意：此链只读取第一页。多页文档请逐页重复 OCR 步骤。",
+    convertedNote: "此步骤的输入会在文本和 JSON 数据之间自动转换。",
+    multiImageNote: "多张图片时会跳过压缩（压缩一次只能处理一张图片）。所有图片仍会合并成一个 PDF。",
+    incompatibleNote: "此步骤无法使用上一步的输出。",
+    finalOutput: "最终结果",
+    chars: "字符",
+    pages: "页",
+  },
+  "zh-Hant": {
+    title: "工作流工作室",
+    subtitle: "把步驟串聯起來一次執行。所有處理都在本裝置上完成，輸入和結果不會上傳。",
+    inputLabel: "輸入",
+    inputTextTab: "輸入文字",
+    inputFileTab: "使用檔案",
+    kindText: "文字",
+    kindJson: "JSON 資料",
+    dropHint: "將圖片、PDF 或音訊檔案拖到這裡，或點擊選擇",
+    unsupportedFile: "不支援的檔案。請使用圖片、一個 PDF 或一個音訊檔案。",
+    noInput: "請先加入輸入。",
+    chainLabel: "步驟",
+    emptyChain: "還沒有步驟。加入一個步驟或選擇預設。",
+    addStep: "加入步驟",
+    runAll: "全部執行",
+    cancel: "取消",
+    runUpTo: "執行到這裡",
+    retry: "重試",
+    remove: "移除",
+    moveUp: "上移",
+    moveDown: "下移",
+    presetsLabel: "預設",
+    presetImagesPdf: "圖片轉 PDF",
+    presetPdfText: "PDF 轉文字（OCR）",
+    presetSummarizeMemo: "摘要並儲存到備忘",
+    presetCountCompare: "計數並比較",
+    presetAudioMemo: "音訊轉備忘",
+    presetJson: "JSON 流水線",
+    save: "儲存",
+    load: "載入",
+    deleteLabel: "刪除",
+    exportLabel: "匯出",
+    importLabel: "匯入",
+    workflowName: "工作流名稱",
+    savedLabel: "已儲存的工作流",
+    savedHint: "此瀏覽器只儲存步驟清單。輸入和結果不會被儲存。",
+    download: "下載",
+    copy: "複製",
+    copied: "已複製",
+    statusWaiting: "等待中",
+    statusRunning: "執行中",
+    statusDone: "完成",
+    statusError: "錯誤",
+    statusCached: "已快取",
+    firstPageNote: "注意：此鏈只讀取第一頁。多頁文件請逐頁重複 OCR 步驟。",
+    convertedNote: "此步驟的輸入會在文字和 JSON 資料之間自動轉換。",
+    multiImageNote: "多張圖片時會跳過壓縮（壓縮一次只能處理一張圖片）。所有圖片仍會合併成一個 PDF。",
+    incompatibleNote: "此步驟無法使用上一步的輸出。",
+    finalOutput: "最終結果",
+    chars: "字元",
+    pages: "頁",
+  },
+  hi: {
+    title: "वर्कफ़्लो स्टूडियो",
+    subtitle:
+      "चरणों को जोड़कर एक बार में चलाएँ। सब कुछ इसी डिवाइस पर चलता है; इनपुट और परिणाम कभी अपलोड नहीं होते।",
+    inputLabel: "इनपुट",
+    inputTextTab: "टेक्स्ट लिखें",
+    inputFileTab: "फ़ाइल उपयोग करें",
+    kindText: "टेक्स्ट",
+    kindJson: "JSON डेटा",
+    dropHint: "छवि, PDF या ऑडियो फ़ाइलें यहाँ छोड़ें, या चुनने के लिए क्लिक करें",
+    unsupportedFile: "असमर्थित फ़ाइलें। छवियाँ, एक PDF या एक ऑडियो फ़ाइल उपयोग करें।",
+    noInput: "पहले इनपुट जोड़ें।",
+    chainLabel: "चरण",
+    emptyChain: "अभी कोई चरण नहीं है। एक चरण जोड़ें या प्रीसेट चुनें।",
+    addStep: "चरण जोड़ें",
+    runAll: "सभी चलाएँ",
+    cancel: "रद्द करें",
+    runUpTo: "यहाँ तक चलाएँ",
+    retry: "फिर प्रयास करें",
+    remove: "हटाएँ",
+    moveUp: "ऊपर ले जाएँ",
+    moveDown: "नीचे ले जाएँ",
+    presetsLabel: "प्रीसेट",
+    presetImagesPdf: "छवियाँ PDF में",
+    presetPdfText: "PDF से टेक्स्ट (OCR)",
+    presetSummarizeMemo: "सारांश बनाकर मेमो में सहेजें",
+    presetCountCompare: "गिनें और तुलना करें",
+    presetAudioMemo: "ऑडियो से मेमो",
+    presetJson: "JSON पाइपलाइन",
+    save: "सहेजें",
+    load: "लोड करें",
+    deleteLabel: "मिटाएँ",
+    exportLabel: "निर्यात",
+    importLabel: "आयात",
+    workflowName: "वर्कफ़्लो नाम",
+    savedLabel: "सहेजे गए वर्कफ़्लो",
+    savedHint: "इस ब्राउज़र में केवल चरणों की सूची सहेजी जाती है। इनपुट और परिणाम कभी नहीं सहेजे जाते।",
+    download: "डाउनलोड",
+    copy: "कॉपी",
+    copied: "कॉपी हो गया",
+    statusWaiting: "प्रतीक्षा में",
+    statusRunning: "चल रहा है",
+    statusDone: "पूर्ण",
+    statusError: "त्रुटि",
+    statusCached: "कैश से",
+    firstPageNote:
+      "ध्यान दें: यह श्रृंखला केवल पहला पृष्ठ पढ़ती है। बहु-पृष्ठ दस्तावेज़ों के लिए OCR चरण हर पृष्ठ पर दोहराएँ।",
+    convertedNote: "इस चरण के लिए इनपुट टेक्स्ट और JSON डेटा के बीच अपने आप बदल जाता है।",
+    multiImageNote: "कई छवियों के लिए संपीड़न छोड़ दिया जाता है (यह एक बार में एक ही छवि संसाधित करता है)। सभी छवियाँ फिर भी एक ही PDF में जोड़ दी जाती हैं।",
+    incompatibleNote: "यह चरण पिछले चरण के आउटपुट का उपयोग नहीं कर सकता।",
+    finalOutput: "अंतिम परिणाम",
+    chars: "वर्ण",
+    pages: "पृष्ठ",
+  },
+  ar: {
+    title: "استوديو سير العمل",
+    subtitle:
+      "اربط الخطوات وشغّلها دفعة واحدة. كل شيء يعمل على هذا الجهاز؛ لا تُرفع المدخلات والنتائج أبدًا.",
+    inputLabel: "الإدخال",
+    inputTextTab: "إدخال نص",
+    inputFileTab: "استخدام ملف",
+    kindText: "نص",
+    kindJson: "بيانات JSON",
+    dropHint: "أسقط ملفات الصور أو PDF أو الصوت هنا، أو انقر للاختيار",
+    unsupportedFile: "ملفات غير مدعومة. استخدم صورًا أو ملف PDF واحدًا أو ملف صوت واحدًا.",
+    noInput: "أضف إدخالًا أولًا.",
+    chainLabel: "الخطوات",
+    emptyChain: "لا توجد خطوات بعد. أضف خطوة أو اختر إعدادًا مسبقًا.",
+    addStep: "إضافة خطوة",
+    runAll: "تشغيل الكل",
+    cancel: "إلغاء",
+    runUpTo: "التشغيل حتى هنا",
+    retry: "إعادة المحاولة",
+    remove: "إزالة",
+    moveUp: "نقل لأعلى",
+    moveDown: "نقل لأسفل",
+    presetsLabel: "إعدادات مسبقة",
+    presetImagesPdf: "الصور إلى PDF",
+    presetPdfText: "PDF إلى نص (OCR)",
+    presetSummarizeMemo: "التلخيص والحفظ في المذكرة",
+    presetCountCompare: "العدّ والمقارنة",
+    presetAudioMemo: "الصوت إلى مذكرة",
+    presetJson: "مسار JSON",
+    save: "حفظ",
+    load: "تحميل",
+    deleteLabel: "حذف",
+    exportLabel: "تصدير",
+    importLabel: "استيراد",
+    workflowName: "اسم سير العمل",
+    savedLabel: "سير العمل المحفوظ",
+    savedHint: "تُحفظ قائمة الخطوات فقط في هذا المتصفح. لا تُحفظ المدخلات والنتائج أبدًا.",
+    download: "تنزيل",
+    copy: "نسخ",
+    copied: "تم النسخ",
+    statusWaiting: "في الانتظار",
+    statusRunning: "قيد التشغيل",
+    statusDone: "تم",
+    statusError: "خطأ",
+    statusCached: "من الذاكرة",
+    firstPageNote:
+      "ملاحظة: تقرأ هذه السلسلة الصفحة الأولى فقط. للمستندات متعددة الصفحات، كرّر خطوة OCR لكل صفحة.",
+    convertedNote: "يُحوَّل الإدخال تلقائيًا بين النص وبيانات JSON لهذه الخطوة.",
+    multiImageNote: "يُتخطَّى الضغط عند وجود عدة صور (يعالج صورة واحدة في كل مرة). وما تزال جميع الصور تُدمج في ملف PDF واحد.",
+    incompatibleNote: "لا يمكن لهذه الخطوة استخدام مخرجات الخطوة السابقة.",
+    finalOutput: "النتيجة النهائية",
+    chars: "حرفًا",
+    pages: "صفحات",
+  },
+  id: {
+    title: "Studio alur kerja",
+    subtitle:
+      "Rangkai langkah dan jalankan sekaligus. Semua berjalan di perangkat ini; masukan dan hasil tidak pernah diunggah.",
+    inputLabel: "Masukan",
+    inputTextTab: "Masukkan teks",
+    inputFileTab: "Gunakan berkas",
+    kindText: "Teks",
+    kindJson: "Data JSON",
+    dropHint: "Jatuhkan berkas gambar, PDF, atau audio di sini, atau klik untuk memilih",
+    unsupportedFile: "Berkas tidak didukung. Gunakan gambar, satu PDF, atau satu berkas audio.",
+    noInput: "Tambahkan masukan terlebih dahulu.",
+    chainLabel: "Langkah",
+    emptyChain: "Belum ada langkah. Tambahkan langkah atau pilih preset.",
+    addStep: "Tambah langkah",
+    runAll: "Jalankan semua",
+    cancel: "Batal",
+    runUpTo: "Jalankan sampai sini",
+    retry: "Coba lagi",
+    remove: "Hapus",
+    moveUp: "Naik",
+    moveDown: "Turun",
+    presetsLabel: "Preset",
+    presetImagesPdf: "Gambar ke PDF",
+    presetPdfText: "PDF ke teks (OCR)",
+    presetSummarizeMemo: "Ringkas dan simpan ke memo",
+    presetCountCompare: "Hitung dan bandingkan",
+    presetAudioMemo: "Audio ke memo",
+    presetJson: "Pipeline JSON",
+    save: "Simpan",
+    load: "Muat",
+    deleteLabel: "Hapus",
+    exportLabel: "Ekspor",
+    importLabel: "Impor",
+    workflowName: "Nama alur kerja",
+    savedLabel: "Alur kerja tersimpan",
+    savedHint: "Hanya daftar langkah yang disimpan di browser ini. Masukan dan hasil tidak pernah disimpan.",
+    download: "Unduh",
+    copy: "Salin",
+    copied: "Tersalin",
+    statusWaiting: "Menunggu",
+    statusRunning: "Berjalan",
+    statusDone: "Selesai",
+    statusError: "Galat",
+    statusCached: "Dari cache",
+    firstPageNote:
+      "Catatan: rantai ini hanya membaca halaman pertama. Untuk dokumen banyak halaman, ulangi langkah OCR per halaman.",
+    convertedNote: "Masukan dikonversi otomatis antara teks dan data JSON untuk langkah ini.",
+    multiImageNote: "Kompresi dilewati untuk beberapa gambar (kompresi memproses satu gambar dalam satu waktu). Semua gambar tetap digabungkan menjadi satu PDF.",
+    incompatibleNote: "Langkah ini tidak dapat menggunakan keluaran langkah sebelumnya.",
+    finalOutput: "Hasil akhir",
+    chars: "karakter",
+    pages: "halaman",
+  },
+};
+
+export interface PrivacyDataRow {
+  category: string;
+  where: string;
+  retention: string;
+}
+
+export interface PrivacyDataOriginNote {
+  toolId: string;
+  note: string;
+}
+
+export interface PrivacyDataContent {
+  description: string;
+  intro: string[];
+  thisDeviceHeading: string;
+  loadingLabel: string;
+  estimateLabel: string;
+  estimateUnavailable: string;
+  localHeading: string;
+  groupToolState: string;
+  groupWorkspace: string;
+  groupSearchMisses: string;
+  groupOther: string;
+  sessionHeading: string;
+  sessionNote: string;
+  emptyLabel: string;
+  emptyAllLabel: string;
+  deleteLabel: string;
+  confirmDeleteLabel: string;
+  exportLabel: string;
+  clearAllLabel: string;
+  confirmClearAllLabel: string;
+  clearedLabel: string;
+  indexedDbHeading: string;
+  indexedDbNote: string;
+  indexedDbUnsupported: string;
+  cacheHeading: string;
+  cacheNote: string;
+  cacheEntriesLabel: string;
+  classificationHeading: string;
+  classificationIntro: string;
+  tableCategory: string;
+  tableWhere: string;
+  tableRetention: string;
+  rows: PrivacyDataRow[];
+  neverHeading: string;
+  neverItems: string[];
+  otherOriginsHeading: string;
+  otherOriginsIntro: string;
+  otherOrigins: PrivacyDataOriginNote[];
+}
+
+export const privacyDataContent: Record<Locale, PrivacyDataContent> = {
+  en: {
+    description:
+      "See and manage the data Yunedia Tools stores in this browser for tools.yunedia.com: what is stored, how much space it takes, and how to export or delete it.",
+    intro: [
+      "This page measures, live in your browser, what is stored for tools.yunedia.com — the portal's own web address (its origin). The inventory is computed on your device and is never sent to us.",
+      "Browser storage is separated per origin, so this page cannot see or delete data that tools saved under their own subdomains (for example memo.yunedia.com). The last section of this page links to the tools that hold that data.",
+    ],
+    thisDeviceHeading: "Stored for this origin",
+    loadingLabel: "Reading this browser's storage…",
+    estimateLabel: "Storage used by this origin (browser estimate): {usage} of {quota}",
+    estimateUnavailable: "This browser does not report a storage estimate.",
+    localHeading: "Local storage",
+    groupToolState: "Tool settings and work in progress",
+    groupWorkspace: "Workspace data (favorites, memo, to-dos, saved workflows)",
+    groupSearchMisses: "Searches that returned no results",
+    groupOther: "Other entries",
+    sessionHeading: "Session storage",
+    sessionNote: "Session storage is erased by the browser when the tab closes.",
+    emptyLabel: "Nothing stored.",
+    emptyAllLabel:
+      "Nothing is stored for this origin right now. Tools that save settings or work on tools.yunedia.com will add entries here.",
+    deleteLabel: "Delete",
+    confirmDeleteLabel: "Click again to confirm",
+    exportLabel: "Export local storage as JSON",
+    clearAllLabel: "Delete all data for this origin",
+    confirmClearAllLabel: "Click again to delete everything",
+    clearedLabel: "Deleted. The lists below have been refreshed.",
+    indexedDbHeading: "IndexedDB databases",
+    indexedDbNote:
+      "Databases held on this origin. Deleting one removes the records stored in it.",
+    indexedDbUnsupported:
+      "This browser does not let pages list their IndexedDB databases, so they cannot be shown here. Clearing the site's data in your browser still removes them.",
+    cacheHeading: "Cached files (Cache Storage)",
+    cacheNote:
+      "Caches held on this origin — for example the on-device AI model files the Workflow Studio downloads to transcribe audio. Deleting a cache removes only those files; they are downloaded again on next use.",
+    cacheEntriesLabel: "{count} files",
+    classificationHeading: "What data exists, and where it lives",
+    classificationIntro:
+      "Yunedia Tools is built so that almost everything stays on your device. The table below lists every category of data the platform creates, where it is kept, and how long it is kept.",
+    tableCategory: "Data",
+    tableWhere: "Where it is kept",
+    tableRetention: "How long it is kept",
+    rows: [
+      {
+        category: "Tool settings and work in progress",
+        where:
+          "On your device only — in localStorage, sessionStorage or IndexedDB on each tool's own subdomain (for example clock.yunedia.com or calc.yunedia.com)",
+        retention:
+          "Until you delete it or clear the site's data. Session storage disappears when the tab closes.",
+      },
+      {
+        category:
+          "Portal workspace data: favorites, the workspace memo and to-dos, saved workflow definitions",
+        where: "On your device only — in localStorage on tools.yunedia.com",
+        retention: "Until you delete it in the list above or clear the site's data.",
+      },
+      {
+        category: "Language and theme settings",
+        where:
+          "A first-party cookie named \"yunedia-tools-prefs\", shared across *.yunedia.com; the theme is also kept in localStorage as a fallback",
+        retention: "The cookie is kept for 1 year and holds only the two settings you picked.",
+      },
+      {
+        category: "Recently used tools",
+        where:
+          "A first-party cookie named \"yunedia-tools-recents\", shared across *.yunedia.com",
+        retention: "Kept for 30 days. It holds only tool IDs (up to 8) — never your input.",
+      },
+      {
+        category: "Searches that returned no results",
+        where: "On your device only — in localStorage on tools.yunedia.com (key \"yt-search-misses\")",
+        retention:
+          "Up to 50 queries, newest first. Never sent anywhere; it exists only so failed searches can be inspected on the device itself.",
+      },
+      {
+        category: "Downloaded AI model files",
+        where:
+          "In Cache Storage (\"transformers-cache\") on the AI tools' subdomains — and on tools.yunedia.com when the Workflow Studio runs a model",
+        retention:
+          "Until you delete the cache (on the AI tools pages, or above for this origin) or clear the site's data.",
+      },
+      {
+        category: "Schedule events you create",
+        where:
+          "On our server, in a Cloudflare Durable Object: the event title, the time slots, and respondents' names and answers",
+        retention: "Automatically deleted 90 days after the event is created.",
+      },
+      {
+        category: "Share rooms: file, camera, location and chat",
+        where:
+          "Room data is held in a Cloudflare Durable Object. Files, camera video and location move directly between browsers over WebRTC and are not stored on the server; chat messages pass through the server, and only the last 100 are kept in the room",
+        retention:
+          "File rooms expire after 30 minutes, camera and location rooms after 15–60 minutes, and chat rooms after 15 minutes to 24 hours (chosen when the room is created). Everything in a room is deleted when it expires.",
+      },
+    ],
+    neverHeading: "What we never collect",
+    neverItems: [
+      "Accounts: Yunedia Tools has no sign-up, so we hold no names, email addresses or passwords for it.",
+      "Your tool inputs are never uploaded for storage or analysis, and are never used for advertising. The only data held on our server is what you explicitly create in a schedule event or a share room (see the table above).",
+      "No cross-site tracking, no device fingerprinting, and no sale or sharing of personal data.",
+      "Camera images and location data are never saved anywhere. Recordings exist only when you record and save them yourself in the recorder tool, and they stay on your device.",
+    ],
+    otherOriginsHeading: "Data stored on other tool subdomains",
+    otherOriginsIntro:
+      "Each tool subdomain keeps its own storage, which this page cannot read or erase. Open the tool to view or delete its data there, or clear that subdomain's site data in your browser. Every other tool likewise keeps its own settings on its own subdomain.",
+    otherOrigins: [
+      { toolId: "memo", note: "Memos, checklists and counters, in IndexedDB (database \"yunedia-notes\")." },
+      { toolId: "flashcards", note: "Flashcard decks and review progress, in IndexedDB (database \"yunedia-study\")." },
+      { toolId: "closet", note: "Closet items and their photos, in IndexedDB (database \"yunedia-closet\")." },
+      { toolId: "asset-tracker", note: "Asset records, in IndexedDB (database \"yunedia-finance\")." },
+      { toolId: "map", note: "Saved places, in IndexedDB (database \"yunedia-map\")." },
+      { toolId: "audio-recorder", note: "Recordings you saved, in IndexedDB (database \"yunedia-sensors\")." },
+      { toolId: "paint", note: "Canvas snapshots and history, in IndexedDB." },
+      { toolId: "image-tools", note: "Images you explicitly saved, in IndexedDB." },
+      { toolId: "ai-transcription", note: "Downloaded AI model files, in Cache Storage — the model section on that page can delete them." },
+    ],
+  },
+  ja: {
+    description:
+      "Yunedia Toolsがこのブラウザの tools.yunedia.com 用に保存しているデータを確認・管理するページ。何が保存され、どれだけの容量を使い、どう書き出し・削除できるかを示す。",
+    intro: [
+      "このページは、ポータル自身のWebアドレス（オリジン）である tools.yunedia.com 用に保存されている内容を、あなたのブラウザ内でその場で計測して表示する。この一覧がサーバーへ送信されることはない。",
+      "ブラウザのストレージはオリジンごとに分かれているため、ツールが自サブドメイン（例： memo.yunedia.com）に保存したデータはこのページでは見えず、削除もできない。そのデータを保持するツールへのリンクは、このページの最後のセクションにまとめている。",
+    ],
+    thisDeviceHeading: "このオリジンに保存されているもの",
+    loadingLabel: "ブラウザのストレージを読み取り中…",
+    estimateLabel: "このオリジンのストレージ使用量（ブラウザの推定）： {quota} 中 {usage}",
+    estimateUnavailable: "このブラウザはストレージ使用量の推定を報告しない。",
+    localHeading: "ローカルストレージ",
+    groupToolState: "ツールの設定と作業中の内容",
+    groupWorkspace: "ワークスペースのデータ（お気に入り、メモ、ToDo、保存済みワークフロー）",
+    groupSearchMisses: "結果が見つからなかった検索",
+    groupOther: "その他のエントリ",
+    sessionHeading: "セッションストレージ",
+    sessionNote: "セッションストレージは、タブを閉じるとブラウザが消去する。",
+    emptyLabel: "保存されているものはない。",
+    emptyAllLabel:
+      "現在、このオリジンには何も保存されていない。tools.yunedia.com 上で設定や作業内容を保存するツールを使うと、ここに表示される。",
+    deleteLabel: "削除",
+    confirmDeleteLabel: "もう一度押すと削除します",
+    exportLabel: "ローカルストレージをJSONで書き出す",
+    clearAllLabel: "このオリジンのデータをすべて削除",
+    confirmClearAllLabel: "もう一度押すとすべて削除します",
+    clearedLabel: "削除した。下の一覧は更新済み。",
+    indexedDbHeading: "IndexedDBデータベース",
+    indexedDbNote: "このオリジンに保持されているデータベース。削除すると、その中の記録も消える。",
+    indexedDbUnsupported:
+      "このブラウザではページがIndexedDBデータベースの一覧を取得できないため、ここには表示できない。ブラウザのサイトデータを消去すれば、それらも削除される。",
+    cacheHeading: "キャッシュ済みファイル（Cache Storage）",
+    cacheNote:
+      "このオリジンに保持されているキャッシュ。たとえば、ワークフロースタジオが音声の文字起こしのためにダウンロードするオンデバイスAIのモデルファイル。キャッシュを削除しても消えるのはそのファイルだけで、次回利用時に再ダウンロードされる。",
+    cacheEntriesLabel: "{count} ファイル",
+    classificationHeading: "どんなデータがあり、どこに保存されるか",
+    classificationIntro:
+      "Yunedia Toolsは、ほぼすべてのデータをあなたの端末内にとどめる設計になっている。以下の表は、このプラットフォームが作るデータの種類ごとに、保存場所と保持期間をまとめたもの。",
+    tableCategory: "データ",
+    tableWhere: "保存場所",
+    tableRetention: "保持期間",
+    rows: [
+      {
+        category: "ツールの設定と作業中の内容",
+        where:
+          "あなたの端末内のみ。各ツール自身のサブドメイン（例： clock.yunedia.com、calc.yunedia.com）の localStorage、sessionStorage、IndexedDB",
+        retention:
+          "あなたが削除するか、ブラウザのサイトデータを消去するまで。セッションストレージはタブを閉じると消える。",
+      },
+      {
+        category:
+          "ポータルのワークスペースデータ： お気に入り、ワークスペースのメモとToDo、保存したワークフロー定義",
+        where: "あなたの端末内のみ。tools.yunedia.com の localStorage",
+        retention: "上の一覧で削除するか、ブラウザのサイトデータを消去するまで。",
+      },
+      {
+        category: "言語とテーマの設定",
+        where:
+          "「yunedia-tools-prefs」というファーストパーティCookie（*.yunedia.com 全体で共有）。テーマは予備として localStorage にも保持される",
+        retention: "Cookieの保持期間は1年。保存されるのはあなたが選んだ2つの設定だけ。",
+      },
+      {
+        category: "最近使ったツール",
+        where: "「yunedia-tools-recents」というファーストパーティCookie（*.yunedia.com 全体で共有）",
+        retention: "保持期間は30日。保存されるのはツールID（最大8件）だけで、入力内容は含まれない。",
+      },
+      {
+        category: "結果が見つからなかった検索",
+        where: "あなたの端末内のみ。tools.yunedia.com の localStorage（キー「yt-search-misses」）",
+        retention:
+          "最大50件、新しい順。どこにも送信されず、見つからなかった検索を端末上で確認するためだけに保持される。",
+      },
+      {
+        category: "ダウンロード済みのAIモデルファイル",
+        where:
+          "AIツールのサブドメインの Cache Storage（「transformers-cache」）。ワークフロースタジオがモデルを実行した場合は tools.yunedia.com にも作られる",
+        retention:
+          "AIツールのページ（このオリジン分は上のセクション）でキャッシュを削除するか、ブラウザのサイトデータを消去するまで。",
+      },
+      {
+        category: "あなたが作成した日程調整イベント",
+        where:
+          "当方のサーバー（Cloudflare Durable Object）： イベント名、候補日時、回答者の名前と回答",
+        retention: "イベント作成から90日後に自動で削除される。",
+      },
+      {
+        category: "共有ルーム： ファイル、カメラ、位置情報、チャット",
+        where:
+          "ルームのデータは Cloudflare Durable Object に保持される。ファイル、カメラ映像、位置情報は WebRTC でブラウザ同士が直接やり取りし、サーバーには保存されない。チャットメッセージはサーバーを中継し、ルーム内に保持されるのは直近100件まで",
+        retention:
+          "ファイル共有ルームは30分、カメラ・位置情報ルームは15〜60分、チャットルームは15分〜24時間（ルーム作成時に選択）で期限切れになり、ルーム内のデータはすべて削除される。",
+      },
+    ],
+    neverHeading: "決して収集しないもの",
+    neverItems: [
+      "アカウント： Yunedia Toolsには登録機能がないため、氏名、メールアドレス、パスワードを当方が保持することはない。",
+      "ツールへの入力内容が、保存や分析のためにアップロードされることは決してなく、広告にも使われない。当方のサーバーに保持されるのは、あなたが日程調整イベントや共有ルームで明示的に作成したデータだけ（上の表を参照）。",
+      "サイトをまたぐ追跡、端末のフィンガープリンティング、個人データの販売や共有は行わない。",
+      "カメラ画像と位置情報が保存されることは決してない。録音は、レコーダーツールであなた自身が録音して保存した場合にだけ存在し、端末内にとどまる。",
+    ],
+    otherOriginsHeading: "他のツール用サブドメインに保存されているデータ",
+    otherOriginsIntro:
+      "各ツールのサブドメインは独自のストレージを持ち、このページからは読み取りも消去もできない。データの確認や削除はツールを開いて行うか、ブラウザでそのサブドメインのサイトデータを消去すること。その他のツールも同様に、それぞれのサブドメインに自身の設定を保存している。",
+    otherOrigins: [
+      { toolId: "memo", note: "メモ、チェックリスト、カウンター。IndexedDB（データベース「yunedia-notes」）。" },
+      { toolId: "flashcards", note: "暗記カードのデッキと復習の進捗。IndexedDB（データベース「yunedia-study」）。" },
+      { toolId: "closet", note: "クローゼットのアイテムとその写真。IndexedDB（データベース「yunedia-closet」）。" },
+      { toolId: "asset-tracker", note: "資産の記録。IndexedDB（データベース「yunedia-finance」）。" },
+      { toolId: "map", note: "保存した地点。IndexedDB（データベース「yunedia-map」）。" },
+      { toolId: "audio-recorder", note: "あなたが保存した録音。IndexedDB（データベース「yunedia-sensors」）。" },
+      { toolId: "paint", note: "キャンバスのスナップショットと履歴。IndexedDB。" },
+      { toolId: "image-tools", note: "あなたが明示的に保存した画像。IndexedDB。" },
+      { toolId: "ai-transcription", note: "ダウンロード済みのAIモデルファイル。Cache Storage。そのページのモデルセクションから削除できる。" },
+    ],
+  },
+  es: {
+    description:
+      "Consulta y gestiona los datos que Yunedia Tools guarda en este navegador para tools.yunedia.com: qué se almacena, cuánto espacio ocupa y cómo exportarlo o eliminarlo.",
+    intro: [
+      "Esta página mide, en directo en tu navegador, lo que está guardado para tools.yunedia.com, la dirección web del propio portal (su origen). El inventario se calcula en tu dispositivo y nunca se nos envía.",
+      "El almacenamiento del navegador está separado por origen, por lo que esta página no puede ver ni eliminar los datos que las herramientas guardaron en sus propios subdominios (por ejemplo, memo.yunedia.com). La última sección de esta página enlaza a las herramientas que contienen esos datos.",
+    ],
+    thisDeviceHeading: "Guardado para este origen",
+    loadingLabel: "Leyendo el almacenamiento de este navegador…",
+    estimateLabel: "Almacenamiento usado por este origen (estimación del navegador): {usage} de {quota}",
+    estimateUnavailable: "Este navegador no informa de una estimación de almacenamiento.",
+    localHeading: "Almacenamiento local",
+    groupToolState: "Ajustes de herramientas y trabajo en curso",
+    groupWorkspace: "Datos del espacio de trabajo (favoritos, nota, tareas, flujos guardados)",
+    groupSearchMisses: "Búsquedas sin resultados",
+    groupOther: "Otras entradas",
+    sessionHeading: "Almacenamiento de sesión",
+    sessionNote: "El navegador borra el almacenamiento de sesión al cerrar la pestaña.",
+    emptyLabel: "No hay nada guardado.",
+    emptyAllLabel:
+      "Ahora mismo no hay nada guardado para este origen. Las herramientas que guarden ajustes o trabajo en tools.yunedia.com añadirán entradas aquí.",
+    deleteLabel: "Eliminar",
+    confirmDeleteLabel: "Haz clic de nuevo para confirmar",
+    exportLabel: "Exportar el almacenamiento local como JSON",
+    clearAllLabel: "Eliminar todos los datos de este origen",
+    confirmClearAllLabel: "Haz clic de nuevo para eliminarlo todo",
+    clearedLabel: "Eliminado. Las listas siguientes se han actualizado.",
+    indexedDbHeading: "Bases de datos IndexedDB",
+    indexedDbNote:
+      "Bases de datos de este origen. Al eliminar una, se borran los registros que contiene.",
+    indexedDbUnsupported:
+      "Este navegador no permite que las páginas enumeren sus bases de datos IndexedDB, por lo que no pueden mostrarse aquí. Borrar los datos del sitio en tu navegador las elimina igualmente.",
+    cacheHeading: "Archivos en caché (Cache Storage)",
+    cacheNote:
+      "Cachés de este origen, por ejemplo los archivos de modelos de IA en el dispositivo que el Estudio de flujos descarga para transcribir audio. Eliminar una caché solo borra esos archivos; se descargan de nuevo en el próximo uso.",
+    cacheEntriesLabel: "{count} archivos",
+    classificationHeading: "Qué datos existen y dónde se guardan",
+    classificationIntro:
+      "Yunedia Tools está diseñado para que casi todo permanezca en tu dispositivo. La tabla siguiente enumera cada categoría de datos que crea la plataforma, dónde se guarda y durante cuánto tiempo.",
+    tableCategory: "Datos",
+    tableWhere: "Dónde se guardan",
+    tableRetention: "Cuánto tiempo se conservan",
+    rows: [
+      {
+        category: "Ajustes de herramientas y trabajo en curso",
+        where:
+          "Solo en tu dispositivo: en localStorage, sessionStorage o IndexedDB del subdominio propio de cada herramienta (por ejemplo, clock.yunedia.com o calc.yunedia.com)",
+        retention:
+          "Hasta que los elimines o borres los datos del sitio. El almacenamiento de sesión desaparece al cerrar la pestaña.",
+      },
+      {
+        category:
+          "Datos del espacio de trabajo del portal: favoritos, la nota y las tareas del espacio de trabajo, definiciones de flujos guardadas",
+        where: "Solo en tu dispositivo: en el localStorage de tools.yunedia.com",
+        retention: "Hasta que los elimines en la lista anterior o borres los datos del sitio.",
+      },
+      {
+        category: "Ajustes de idioma y tema",
+        where:
+          "Una cookie de origen propio llamada «yunedia-tools-prefs», compartida en *.yunedia.com; el tema también se guarda en localStorage como respaldo",
+        retention: "La cookie se conserva 1 año y contiene solo los dos ajustes que elegiste.",
+      },
+      {
+        category: "Herramientas usadas recientemente",
+        where: "Una cookie de origen propio llamada «yunedia-tools-recents», compartida en *.yunedia.com",
+        retention: "Se conserva 30 días. Contiene solo ID de herramientas (hasta 8), nunca tus datos de entrada.",
+      },
+      {
+        category: "Búsquedas sin resultados",
+        where: "Solo en tu dispositivo: en el localStorage de tools.yunedia.com (clave «yt-search-misses»)",
+        retention:
+          "Hasta 50 consultas, las más recientes primero. Nunca se envían a ningún sitio; existen solo para poder revisar las búsquedas fallidas en el propio dispositivo.",
+      },
+      {
+        category: "Archivos de modelos de IA descargados",
+        where:
+          "En Cache Storage («transformers-cache») de los subdominios de las herramientas de IA, y en tools.yunedia.com cuando el Estudio de flujos ejecuta un modelo",
+        retention:
+          "Hasta que elimines la caché (en las páginas de las herramientas de IA, o arriba para este origen) o borres los datos del sitio.",
+      },
+      {
+        category: "Eventos de programación que creas",
+        where:
+          "En nuestro servidor, en un Durable Object de Cloudflare: el título del evento, las franjas horarias y los nombres y respuestas de quienes responden",
+        retention: "Se eliminan automáticamente 90 días después de crear el evento.",
+      },
+      {
+        category: "Salas de compartición: archivos, cámara, ubicación y chat",
+        where:
+          "Los datos de la sala se guardan en un Durable Object de Cloudflare. Los archivos, el vídeo de la cámara y la ubicación se mueven directamente entre navegadores por WebRTC y no se almacenan en el servidor; los mensajes del chat pasan por el servidor y en la sala solo se conservan los últimos 100",
+        retention:
+          "Las salas de archivos caducan a los 30 minutos, las de cámara y ubicación a los 15–60 minutos, y las de chat entre 15 minutos y 24 horas (se elige al crear la sala). Todo lo que hay en una sala se elimina cuando caduca.",
+      },
+    ],
+    neverHeading: "Lo que nunca recopilamos",
+    neverItems: [
+      "Cuentas: Yunedia Tools no tiene registro, así que no guardamos nombres, correos electrónicos ni contraseñas.",
+      "Los datos que introduces en las herramientas nunca se suben para almacenarlos o analizarlos, y nunca se usan para publicidad. Los únicos datos en nuestro servidor son los que creas explícitamente en un evento de programación o una sala de compartición (consulta la tabla anterior).",
+      "Sin rastreo entre sitios, sin huella digital del dispositivo y sin venta ni cesión de datos personales.",
+      "Las imágenes de la cámara y los datos de ubicación nunca se guardan en ningún sitio. Las grabaciones solo existen si tú las grabas y guardas en la herramienta de grabación, y permanecen en tu dispositivo.",
+    ],
+    otherOriginsHeading: "Datos guardados en otros subdominios de herramientas",
+    otherOriginsIntro:
+      "Cada subdominio de herramienta tiene su propio almacenamiento, que esta página no puede leer ni borrar. Abre la herramienta para ver o eliminar sus datos allí, o borra los datos del sitio de ese subdominio en tu navegador. El resto de herramientas también guardan sus propios ajustes en su propio subdominio.",
+    otherOrigins: [
+      { toolId: "memo", note: "Notas, listas de verificación y contadores, en IndexedDB (base de datos «yunedia-notes»)." },
+      { toolId: "flashcards", note: "Mazos de tarjetas y progreso de repaso, en IndexedDB (base de datos «yunedia-study»)." },
+      { toolId: "closet", note: "Artículos del armario y sus fotos, en IndexedDB (base de datos «yunedia-closet»)." },
+      { toolId: "asset-tracker", note: "Registros de activos, en IndexedDB (base de datos «yunedia-finance»)." },
+      { toolId: "map", note: "Lugares guardados, en IndexedDB (base de datos «yunedia-map»)." },
+      { toolId: "audio-recorder", note: "Grabaciones que guardaste, en IndexedDB (base de datos «yunedia-sensors»)." },
+      { toolId: "paint", note: "Copias del lienzo e historial, en IndexedDB." },
+      { toolId: "image-tools", note: "Imágenes que guardaste explícitamente, en IndexedDB." },
+      { toolId: "ai-transcription", note: "Archivos de modelos de IA descargados, en Cache Storage; la sección de modelos de esa página puede eliminarlos." },
+    ],
+  },
+  fr: {
+    description:
+      "Consultez et gérez les données que Yunedia Tools enregistre dans ce navigateur pour tools.yunedia.com : ce qui est stocké, l'espace occupé et comment l'exporter ou le supprimer.",
+    intro: [
+      "Cette page mesure, en direct dans votre navigateur, ce qui est enregistré pour tools.yunedia.com — l'adresse web du portail lui-même (son origine). L'inventaire est calculé sur votre appareil et ne nous est jamais envoyé.",
+      "Le stockage du navigateur est séparé par origine : cette page ne peut donc ni voir ni supprimer les données que les outils ont enregistrées sous leurs propres sous-domaines (par exemple memo.yunedia.com). La dernière section de cette page renvoie vers les outils qui détiennent ces données.",
+    ],
+    thisDeviceHeading: "Enregistré pour cette origine",
+    loadingLabel: "Lecture du stockage de ce navigateur…",
+    estimateLabel: "Stockage utilisé par cette origine (estimation du navigateur) : {usage} sur {quota}",
+    estimateUnavailable: "Ce navigateur ne fournit pas d'estimation de stockage.",
+    localHeading: "Stockage local",
+    groupToolState: "Réglages des outils et travail en cours",
+    groupWorkspace: "Données de l'espace de travail (favoris, mémo, tâches, flux enregistrés)",
+    groupSearchMisses: "Recherches sans résultat",
+    groupOther: "Autres entrées",
+    sessionHeading: "Stockage de session",
+    sessionNote: "Le stockage de session est effacé par le navigateur à la fermeture de l'onglet.",
+    emptyLabel: "Rien n'est enregistré.",
+    emptyAllLabel:
+      "Rien n'est enregistré pour cette origine pour le moment. Les outils qui enregistrent des réglages ou du travail sur tools.yunedia.com ajouteront des entrées ici.",
+    deleteLabel: "Supprimer",
+    confirmDeleteLabel: "Cliquez à nouveau pour confirmer",
+    exportLabel: "Exporter le stockage local en JSON",
+    clearAllLabel: "Supprimer toutes les données de cette origine",
+    confirmClearAllLabel: "Cliquez à nouveau pour tout supprimer",
+    clearedLabel: "Supprimé. Les listes ci-dessous ont été actualisées.",
+    indexedDbHeading: "Bases de données IndexedDB",
+    indexedDbNote:
+      "Bases de données détenues sur cette origine. En supprimer une efface les enregistrements qu'elle contient.",
+    indexedDbUnsupported:
+      "Ce navigateur ne permet pas aux pages de lister leurs bases de données IndexedDB ; elles ne peuvent donc pas être affichées ici. Effacer les données du site dans votre navigateur les supprime tout de même.",
+    cacheHeading: "Fichiers en cache (Cache Storage)",
+    cacheNote:
+      "Caches détenus sur cette origine — par exemple les fichiers de modèles d'IA sur l'appareil que le Studio de flux télécharge pour transcrire l'audio. Supprimer un cache ne retire que ces fichiers ; ils sont téléchargés à nouveau lors de la prochaine utilisation.",
+    cacheEntriesLabel: "{count} fichiers",
+    classificationHeading: "Quelles données existent, et où elles vivent",
+    classificationIntro:
+      "Yunedia Tools est conçu pour que presque tout reste sur votre appareil. Le tableau ci-dessous liste chaque catégorie de données créée par la plateforme, où elle est conservée et combien de temps.",
+    tableCategory: "Données",
+    tableWhere: "Où elles sont conservées",
+    tableRetention: "Durée de conservation",
+    rows: [
+      {
+        category: "Réglages des outils et travail en cours",
+        where:
+          "Sur votre appareil uniquement — dans localStorage, sessionStorage ou IndexedDB, sur le sous-domaine propre à chaque outil (par exemple clock.yunedia.com ou calc.yunedia.com)",
+        retention:
+          "Jusqu'à ce que vous les supprimiez ou effaciez les données du site. Le stockage de session disparaît à la fermeture de l'onglet.",
+      },
+      {
+        category:
+          "Données de l'espace de travail du portail : favoris, mémo et tâches de l'espace de travail, définitions de flux enregistrées",
+        where: "Sur votre appareil uniquement — dans le localStorage de tools.yunedia.com",
+        retention: "Jusqu'à ce que vous les supprimiez dans la liste ci-dessus ou effaciez les données du site.",
+      },
+      {
+        category: "Réglages de langue et de thème",
+        where:
+          "Un cookie de première partie nommé « yunedia-tools-prefs », partagé sur *.yunedia.com ; le thème est aussi conservé dans localStorage en secours",
+        retention: "Le cookie est conservé 1 an et ne contient que les deux réglages que vous avez choisis.",
+      },
+      {
+        category: "Outils récemment utilisés",
+        where: "Un cookie de première partie nommé « yunedia-tools-recents », partagé sur *.yunedia.com",
+        retention: "Conservé 30 jours. Il ne contient que des identifiants d'outils (8 au maximum) — jamais vos saisies.",
+      },
+      {
+        category: "Recherches sans résultat",
+        where: "Sur votre appareil uniquement — dans le localStorage de tools.yunedia.com (clé « yt-search-misses »)",
+        retention:
+          "Jusqu'à 50 requêtes, les plus récentes d'abord. Jamais envoyées nulle part ; elles existent uniquement pour pouvoir examiner les recherches infructueuses sur l'appareil lui-même.",
+      },
+      {
+        category: "Fichiers de modèles d'IA téléchargés",
+        where:
+          "Dans Cache Storage (« transformers-cache ») sur les sous-domaines des outils d'IA — et sur tools.yunedia.com lorsque le Studio de flux exécute un modèle",
+        retention:
+          "Jusqu'à ce que vous supprimiez le cache (sur les pages des outils d'IA, ou ci-dessus pour cette origine) ou effaciez les données du site.",
+      },
+      {
+        category: "Événements de planification que vous créez",
+        where:
+          "Sur notre serveur, dans un Durable Object de Cloudflare : le titre de l'événement, les créneaux horaires, ainsi que les noms et réponses des participants",
+        retention: "Supprimés automatiquement 90 jours après la création de l'événement.",
+      },
+      {
+        category: "Salons de partage : fichiers, caméra, localisation et chat",
+        where:
+          "Les données du salon sont conservées dans un Durable Object de Cloudflare. Les fichiers, la vidéo de la caméra et la localisation circulent directement entre navigateurs via WebRTC et ne sont pas stockés sur le serveur ; les messages du chat transitent par le serveur et seuls les 100 derniers sont conservés dans le salon",
+        retention:
+          "Les salons de fichiers expirent après 30 minutes, ceux de caméra et de localisation après 15 à 60 minutes, et ceux de chat après 15 minutes à 24 heures (choisi à la création du salon). Tout le contenu d'un salon est supprimé à son expiration.",
+      },
+    ],
+    neverHeading: "Ce que nous ne collectons jamais",
+    neverItems: [
+      "Comptes : Yunedia Tools n'a pas d'inscription ; nous ne détenons donc ni noms, ni adresses e-mail, ni mots de passe.",
+      "Vos saisies dans les outils ne sont jamais envoyées pour stockage ou analyse, et ne sont jamais utilisées pour la publicité. Les seules données sur notre serveur sont celles que vous créez explicitement dans un événement de planification ou un salon de partage (voir le tableau ci-dessus).",
+      "Aucun suivi entre sites, aucune empreinte de l'appareil, et aucune vente ni partage de données personnelles.",
+      "Les images de la caméra et les données de localisation ne sont jamais enregistrées nulle part. Les enregistrements n'existent que si vous les réalisez et les enregistrez vous-même dans l'outil d'enregistrement, et ils restent sur votre appareil.",
+    ],
+    otherOriginsHeading: "Données enregistrées sur d'autres sous-domaines d'outils",
+    otherOriginsIntro:
+      "Chaque sous-domaine d'outil possède son propre stockage, que cette page ne peut ni lire ni effacer. Ouvrez l'outil pour y voir ou supprimer ses données, ou effacez les données de site de ce sous-domaine dans votre navigateur. Tous les autres outils conservent également leurs propres réglages sur leur propre sous-domaine.",
+    otherOrigins: [
+      { toolId: "memo", note: "Mémos, listes et compteurs, dans IndexedDB (base « yunedia-notes »)." },
+      { toolId: "flashcards", note: "Jeux de cartes et progression des révisions, dans IndexedDB (base « yunedia-study »)." },
+      { toolId: "closet", note: "Articles du dressing et leurs photos, dans IndexedDB (base « yunedia-closet »)." },
+      { toolId: "asset-tracker", note: "Registres d'actifs, dans IndexedDB (base « yunedia-finance »)." },
+      { toolId: "map", note: "Lieux enregistrés, dans IndexedDB (base « yunedia-map »)." },
+      { toolId: "audio-recorder", note: "Enregistrements que vous avez sauvegardés, dans IndexedDB (base « yunedia-sensors »)." },
+      { toolId: "paint", note: "Instantanés du canevas et historique, dans IndexedDB." },
+      { toolId: "image-tools", note: "Images que vous avez explicitement enregistrées, dans IndexedDB." },
+      { toolId: "ai-transcription", note: "Fichiers de modèles d'IA téléchargés, dans Cache Storage — la section modèle de cette page peut les supprimer." },
+    ],
+  },
+  de: {
+    description:
+      "Sehen und verwalten Sie die Daten, die Yunedia Tools in diesem Browser für tools.yunedia.com speichert: was gespeichert ist, wie viel Platz es belegt und wie Sie es exportieren oder löschen.",
+    intro: [
+      "Diese Seite misst live in Ihrem Browser, was für tools.yunedia.com gespeichert ist — die Webadresse des Portals selbst (sein Origin). Die Übersicht wird auf Ihrem Gerät berechnet und niemals an uns gesendet.",
+      "Der Browserspeicher ist pro Origin getrennt. Diese Seite kann daher Daten, die Tools unter ihren eigenen Subdomains gespeichert haben (zum Beispiel memo.yunedia.com), weder sehen noch löschen. Der letzte Abschnitt dieser Seite verlinkt auf die Tools, die diese Daten enthalten.",
+    ],
+    thisDeviceHeading: "Für diesen Origin gespeichert",
+    loadingLabel: "Der Speicher dieses Browsers wird gelesen…",
+    estimateLabel: "Von diesem Origin genutzter Speicher (Schätzung des Browsers): {usage} von {quota}",
+    estimateUnavailable: "Dieser Browser meldet keine Speicherschätzung.",
+    localHeading: "Lokaler Speicher (localStorage)",
+    groupToolState: "Tool-Einstellungen und laufende Arbeit",
+    groupWorkspace: "Workspace-Daten (Favoriten, Memo, Aufgaben, gespeicherte Workflows)",
+    groupSearchMisses: "Suchen ohne Treffer",
+    groupOther: "Andere Einträge",
+    sessionHeading: "Sitzungsspeicher (sessionStorage)",
+    sessionNote: "Der Sitzungsspeicher wird vom Browser gelöscht, wenn der Tab geschlossen wird.",
+    emptyLabel: "Nichts gespeichert.",
+    emptyAllLabel:
+      "Für diesen Origin ist derzeit nichts gespeichert. Tools, die auf tools.yunedia.com Einstellungen oder Arbeit speichern, fügen hier Einträge hinzu.",
+    deleteLabel: "Löschen",
+    confirmDeleteLabel: "Zum Bestätigen erneut klicken",
+    exportLabel: "Lokalen Speicher als JSON exportieren",
+    clearAllLabel: "Alle Daten für diesen Origin löschen",
+    confirmClearAllLabel: "Erneut klicken, um alles zu löschen",
+    clearedLabel: "Gelöscht. Die Listen unten wurden aktualisiert.",
+    indexedDbHeading: "IndexedDB-Datenbanken",
+    indexedDbNote:
+      "Datenbanken auf diesem Origin. Beim Löschen einer Datenbank werden auch die darin gespeicherten Datensätze entfernt.",
+    indexedDbUnsupported:
+      "Dieser Browser erlaubt Seiten nicht, ihre IndexedDB-Datenbanken aufzulisten, daher können sie hier nicht angezeigt werden. Das Löschen der Website-Daten in Ihrem Browser entfernt sie trotzdem.",
+    cacheHeading: "Zwischengespeicherte Dateien (Cache Storage)",
+    cacheNote:
+      "Caches auf diesem Origin — zum Beispiel die On-Device-KI-Modelldateien, die das Workflow-Studio zur Audiotranskription herunterlädt. Beim Löschen eines Caches werden nur diese Dateien entfernt; sie werden bei der nächsten Nutzung erneut heruntergeladen.",
+    cacheEntriesLabel: "{count} Dateien",
+    classificationHeading: "Welche Daten es gibt und wo sie liegen",
+    classificationIntro:
+      "Yunedia Tools ist so gebaut, dass fast alles auf Ihrem Gerät bleibt. Die folgende Tabelle listet jede Datenkategorie der Plattform auf, wo sie aufbewahrt wird und wie lange.",
+    tableCategory: "Daten",
+    tableWhere: "Aufbewahrungsort",
+    tableRetention: "Aufbewahrungsdauer",
+    rows: [
+      {
+        category: "Tool-Einstellungen und laufende Arbeit",
+        where:
+          "Nur auf Ihrem Gerät — in localStorage, sessionStorage oder IndexedDB auf der eigenen Subdomain jedes Tools (zum Beispiel clock.yunedia.com oder calc.yunedia.com)",
+        retention:
+          "Bis Sie sie löschen oder die Website-Daten löschen. Der Sitzungsspeicher verschwindet, wenn der Tab geschlossen wird.",
+      },
+      {
+        category:
+          "Workspace-Daten des Portals: Favoriten, Workspace-Memo und Aufgaben, gespeicherte Workflow-Definitionen",
+        where: "Nur auf Ihrem Gerät — in localStorage auf tools.yunedia.com",
+        retention: "Bis Sie sie in der Liste oben löschen oder die Website-Daten löschen.",
+      },
+      {
+        category: "Sprach- und Theme-Einstellungen",
+        where:
+          "Ein First-Party-Cookie namens „yunedia-tools-prefs“, geteilt über *.yunedia.com; das Theme wird zusätzlich als Fallback in localStorage gehalten",
+        retention: "Das Cookie wird 1 Jahr aufbewahrt und enthält nur die zwei von Ihnen gewählten Einstellungen.",
+      },
+      {
+        category: "Zuletzt verwendete Tools",
+        where: "Ein First-Party-Cookie namens „yunedia-tools-recents“, geteilt über *.yunedia.com",
+        retention: "30 Tage aufbewahrt. Es enthält nur Tool-IDs (bis zu 8) — niemals Ihre Eingaben.",
+      },
+      {
+        category: "Suchen ohne Treffer",
+        where: "Nur auf Ihrem Gerät — in localStorage auf tools.yunedia.com (Schlüssel „yt-search-misses“)",
+        retention:
+          "Bis zu 50 Suchanfragen, neueste zuerst. Wird nirgendwohin gesendet; es existiert nur, damit fehlgeschlagene Suchen auf dem Gerät selbst geprüft werden können.",
+      },
+      {
+        category: "Heruntergeladene KI-Modelldateien",
+        where:
+          "In Cache Storage („transformers-cache“) auf den Subdomains der KI-Tools — und auf tools.yunedia.com, wenn das Workflow-Studio ein Modell ausführt",
+        retention:
+          "Bis Sie den Cache löschen (auf den Seiten der KI-Tools oder oben für diesen Origin) oder die Website-Daten löschen.",
+      },
+      {
+        category: "Von Ihnen erstellte Termin-Events",
+        where:
+          "Auf unserem Server, in einem Cloudflare Durable Object: der Eventtitel, die Zeitfenster sowie Namen und Antworten der Teilnehmenden",
+        retention: "Wird 90 Tage nach Erstellung des Events automatisch gelöscht.",
+      },
+      {
+        category: "Freigaberäume: Datei, Kamera, Standort und Chat",
+        where:
+          "Die Raumdaten liegen in einem Cloudflare Durable Object. Dateien, Kameravideo und Standort bewegen sich per WebRTC direkt zwischen Browsern und werden nicht auf dem Server gespeichert; Chatnachrichten laufen über den Server, und im Raum werden nur die letzten 100 aufbewahrt",
+        retention:
+          "Dateiräume laufen nach 30 Minuten ab, Kamera- und Standorträume nach 15–60 Minuten und Chaträume nach 15 Minuten bis 24 Stunden (bei der Erstellung gewählt). Alles in einem Raum wird bei Ablauf gelöscht.",
+      },
+    ],
+    neverHeading: "Was wir niemals erheben",
+    neverItems: [
+      "Konten: Yunedia Tools hat keine Registrierung, daher liegen bei uns keine Namen, E-Mail-Adressen oder Passwörter.",
+      "Ihre Eingaben in Tools werden niemals zur Speicherung oder Analyse hochgeladen und niemals für Werbung verwendet. Die einzigen Daten auf unserem Server sind die, die Sie ausdrücklich in einem Termin-Event oder einem Freigaberaum erstellen (siehe Tabelle oben).",
+      "Kein seitenübergreifendes Tracking, kein Geräte-Fingerprinting und kein Verkauf oder Teilen personenbezogener Daten.",
+      "Kamerabilder und Standortdaten werden nirgendwo gespeichert. Aufnahmen existieren nur, wenn Sie sie im Recorder-Tool selbst aufnehmen und speichern, und sie bleiben auf Ihrem Gerät.",
+    ],
+    otherOriginsHeading: "Daten auf anderen Tool-Subdomains",
+    otherOriginsIntro:
+      "Jede Tool-Subdomain hat ihren eigenen Speicher, den diese Seite weder lesen noch löschen kann. Öffnen Sie das Tool, um seine Daten dort anzusehen oder zu löschen, oder löschen Sie die Website-Daten dieser Subdomain in Ihrem Browser. Jedes andere Tool bewahrt seine Einstellungen ebenfalls auf seiner eigenen Subdomain.",
+    otherOrigins: [
+      { toolId: "memo", note: "Memos, Checklisten und Zähler, in IndexedDB (Datenbank „yunedia-notes“)." },
+      { toolId: "flashcards", note: "Karteikarten-Decks und Lernfortschritt, in IndexedDB (Datenbank „yunedia-study“)." },
+      { toolId: "closet", note: "Kleidungsstücke und ihre Fotos, in IndexedDB (Datenbank „yunedia-closet“)." },
+      { toolId: "asset-tracker", note: "Vermögensdatensätze, in IndexedDB (Datenbank „yunedia-finance“)." },
+      { toolId: "map", note: "Gespeicherte Orte, in IndexedDB (Datenbank „yunedia-map“)." },
+      { toolId: "audio-recorder", note: "Von Ihnen gespeicherte Aufnahmen, in IndexedDB (Datenbank „yunedia-sensors“)." },
+      { toolId: "paint", note: "Canvas-Schnappschüsse und Verlauf, in IndexedDB." },
+      { toolId: "image-tools", note: "Von Ihnen ausdrücklich gespeicherte Bilder, in IndexedDB." },
+      { toolId: "ai-transcription", note: "Heruntergeladene KI-Modelldateien, in Cache Storage — der Modellbereich auf dieser Seite kann sie löschen." },
+    ],
+  },
+  "pt-BR": {
+    description:
+      "Veja e gerencie os dados que o Yunedia Tools guarda neste navegador para tools.yunedia.com: o que é armazenado, quanto espaço ocupa e como exportar ou excluir.",
+    intro: [
+      "Esta página mede, ao vivo no seu navegador, o que está guardado para tools.yunedia.com — o endereço web do próprio portal (sua origem). O inventário é calculado no seu dispositivo e nunca é enviado para nós.",
+      "O armazenamento do navegador é separado por origem, então esta página não pode ver nem excluir dados que as ferramentas salvaram em seus próprios subdomínios (por exemplo, memo.yunedia.com). A última seção desta página traz links para as ferramentas que contêm esses dados.",
+    ],
+    thisDeviceHeading: "Armazenado para esta origem",
+    loadingLabel: "Lendo o armazenamento deste navegador…",
+    estimateLabel: "Armazenamento usado por esta origem (estimativa do navegador): {usage} de {quota}",
+    estimateUnavailable: "Este navegador não informa uma estimativa de armazenamento.",
+    localHeading: "Armazenamento local",
+    groupToolState: "Configurações das ferramentas e trabalho em andamento",
+    groupWorkspace: "Dados do espaço de trabalho (favoritos, memorando, tarefas, fluxos salvos)",
+    groupSearchMisses: "Pesquisas sem resultados",
+    groupOther: "Outras entradas",
+    sessionHeading: "Armazenamento de sessão",
+    sessionNote: "O armazenamento de sessão é apagado pelo navegador quando a guia é fechada.",
+    emptyLabel: "Nada armazenado.",
+    emptyAllLabel:
+      "Nada está armazenado para esta origem no momento. Ferramentas que salvam configurações ou trabalho em tools.yunedia.com adicionarão entradas aqui.",
+    deleteLabel: "Excluir",
+    confirmDeleteLabel: "Clique novamente para confirmar",
+    exportLabel: "Exportar o armazenamento local como JSON",
+    clearAllLabel: "Excluir todos os dados desta origem",
+    confirmClearAllLabel: "Clique novamente para excluir tudo",
+    clearedLabel: "Excluído. As listas abaixo foram atualizadas.",
+    indexedDbHeading: "Bancos de dados IndexedDB",
+    indexedDbNote:
+      "Bancos de dados mantidos nesta origem. Excluir um deles remove os registros guardados nele.",
+    indexedDbUnsupported:
+      "Este navegador não permite que as páginas listem seus bancos de dados IndexedDB, então eles não podem ser exibidos aqui. Limpar os dados do site no navegador ainda os remove.",
+    cacheHeading: "Arquivos em cache (Cache Storage)",
+    cacheNote:
+      "Caches mantidos nesta origem — por exemplo, os arquivos de modelos de IA no dispositivo que o Estúdio de fluxos baixa para transcrever áudio. Excluir um cache remove apenas esses arquivos; eles são baixados novamente no próximo uso.",
+    cacheEntriesLabel: "{count} arquivos",
+    classificationHeading: "Quais dados existem e onde ficam",
+    classificationIntro:
+      "O Yunedia Tools foi feito para que quase tudo permaneça no seu dispositivo. A tabela abaixo lista cada categoria de dados que a plataforma cria, onde é guardada e por quanto tempo.",
+    tableCategory: "Dados",
+    tableWhere: "Onde ficam",
+    tableRetention: "Por quanto tempo ficam",
+    rows: [
+      {
+        category: "Configurações das ferramentas e trabalho em andamento",
+        where:
+          "Somente no seu dispositivo — em localStorage, sessionStorage ou IndexedDB no subdomínio próprio de cada ferramenta (por exemplo, clock.yunedia.com ou calc.yunedia.com)",
+        retention:
+          "Até você excluir ou limpar os dados do site. O armazenamento de sessão desaparece quando a guia é fechada.",
+      },
+      {
+        category:
+          "Dados do espaço de trabalho do portal: favoritos, o memorando e as tarefas do espaço de trabalho, definições de fluxos salvas",
+        where: "Somente no seu dispositivo — no localStorage de tools.yunedia.com",
+        retention: "Até você excluir na lista acima ou limpar os dados do site.",
+      },
+      {
+        category: "Configurações de idioma e tema",
+        where:
+          "Um cookie primário chamado “yunedia-tools-prefs”, compartilhado em *.yunedia.com; o tema também é mantido no localStorage como reserva",
+        retention: "O cookie é mantido por 1 ano e contém apenas as duas configurações que você escolheu.",
+      },
+      {
+        category: "Ferramentas usadas recentemente",
+        where: "Um cookie primário chamado “yunedia-tools-recents”, compartilhado em *.yunedia.com",
+        retention: "Mantido por 30 dias. Contém apenas IDs de ferramentas (até 8) — nunca o que você digitou.",
+      },
+      {
+        category: "Pesquisas sem resultados",
+        where: "Somente no seu dispositivo — no localStorage de tools.yunedia.com (chave “yt-search-misses”)",
+        retention:
+          "Até 50 pesquisas, as mais recentes primeiro. Nunca são enviadas a lugar nenhum; existem apenas para que pesquisas sem resultado possam ser inspecionadas no próprio dispositivo.",
+      },
+      {
+        category: "Arquivos de modelos de IA baixados",
+        where:
+          "No Cache Storage (“transformers-cache”) dos subdomínios das ferramentas de IA — e em tools.yunedia.com quando o Estúdio de fluxos executa um modelo",
+        retention:
+          "Até você excluir o cache (nas páginas das ferramentas de IA, ou acima para esta origem) ou limpar os dados do site.",
+      },
+      {
+        category: "Eventos de agendamento que você cria",
+        where:
+          "No nosso servidor, em um Durable Object da Cloudflare: o título do evento, os horários e os nomes e respostas de quem responde",
+        retention: "Excluídos automaticamente 90 dias após a criação do evento.",
+      },
+      {
+        category: "Salas de compartilhamento: arquivos, câmera, localização e chat",
+        where:
+          "Os dados da sala ficam em um Durable Object da Cloudflare. Arquivos, vídeo da câmera e localização se movem diretamente entre navegadores via WebRTC e não são armazenados no servidor; as mensagens do chat passam pelo servidor e apenas as últimas 100 são mantidas na sala",
+        retention:
+          "Salas de arquivos expiram em 30 minutos, salas de câmera e localização em 15–60 minutos e salas de chat entre 15 minutos e 24 horas (escolhido na criação da sala). Tudo na sala é excluído quando ela expira.",
+      },
+    ],
+    neverHeading: "O que nunca coletamos",
+    neverItems: [
+      "Contas: o Yunedia Tools não tem cadastro, então não guardamos nomes, e-mails nem senhas.",
+      "O que você digita nas ferramentas nunca é enviado para armazenamento ou análise, e nunca é usado para publicidade. Os únicos dados no nosso servidor são os que você cria explicitamente em um evento de agendamento ou em uma sala de compartilhamento (veja a tabela acima).",
+      "Sem rastreamento entre sites, sem impressão digital do dispositivo e sem venda ou compartilhamento de dados pessoais.",
+      "Imagens da câmera e dados de localização nunca são salvos em lugar nenhum. Gravações só existem se você as gravar e salvar na ferramenta de gravação, e ficam no seu dispositivo.",
+    ],
+    otherOriginsHeading: "Dados armazenados em outros subdomínios de ferramentas",
+    otherOriginsIntro:
+      "Cada subdomínio de ferramenta tem seu próprio armazenamento, que esta página não pode ler nem apagar. Abra a ferramenta para ver ou excluir os dados dela, ou limpe os dados do site daquele subdomínio no navegador. Todas as outras ferramentas também mantêm suas próprias configurações em seu próprio subdomínio.",
+    otherOrigins: [
+      { toolId: "memo", note: "Memorandos, listas de verificação e contadores, no IndexedDB (banco de dados “yunedia-notes”)." },
+      { toolId: "flashcards", note: "Baralhos de flashcards e progresso de revisão, no IndexedDB (banco de dados “yunedia-study”)." },
+      { toolId: "closet", note: "Itens do armário e suas fotos, no IndexedDB (banco de dados “yunedia-closet”)." },
+      { toolId: "asset-tracker", note: "Registros de ativos, no IndexedDB (banco de dados “yunedia-finance”)." },
+      { toolId: "map", note: "Lugares salvos, no IndexedDB (banco de dados “yunedia-map”)." },
+      { toolId: "audio-recorder", note: "Gravações que você salvou, no IndexedDB (banco de dados “yunedia-sensors”)." },
+      { toolId: "paint", note: "Instantâneos da tela e histórico, no IndexedDB." },
+      { toolId: "image-tools", note: "Imagens que você salvou explicitamente, no IndexedDB." },
+      { toolId: "ai-transcription", note: "Arquivos de modelos de IA baixados, no Cache Storage — a seção de modelos daquela página pode excluí-los." },
+    ],
+  },
+  ko: {
+    description:
+      "Yunedia Tools가 이 브라우저의 tools.yunedia.com용으로 저장한 데이터를 확인하고 관리합니다. 무엇이 저장되어 있고, 얼마나 공간을 차지하며, 어떻게 내보내거나 삭제할 수 있는지 보여줍니다.",
+    intro: [
+      "이 페이지는 포털 자체의 웹 주소(오리진)인 tools.yunedia.com용으로 저장된 내용을 사용자의 브라우저에서 실시간으로 측정해 보여줍니다. 이 목록은 기기에서 계산되며 당사에 전송되지 않습니다.",
+      "브라우저 저장소는 오리진별로 분리되어 있어, 도구가 자체 서브도메인(예: memo.yunedia.com)에 저장한 데이터는 이 페이지에서 보거나 삭제할 수 없습니다. 이 페이지의 마지막 섹션에 해당 데이터를 보유한 도구로의 링크가 있습니다.",
+    ],
+    thisDeviceHeading: "이 오리진에 저장된 데이터",
+    loadingLabel: "이 브라우저의 저장소를 읽는 중…",
+    estimateLabel: "이 오리진이 사용하는 저장 공간(브라우저 추정): {quota} 중 {usage}",
+    estimateUnavailable: "이 브라우저는 저장 공간 추정치를 제공하지 않습니다.",
+    localHeading: "로컬 저장소",
+    groupToolState: "도구 설정 및 작업 중인 내용",
+    groupWorkspace: "워크스페이스 데이터(즐겨찾기, 메모, 할 일, 저장된 워크플로)",
+    groupSearchMisses: "결과가 없었던 검색",
+    groupOther: "기타 항목",
+    sessionHeading: "세션 저장소",
+    sessionNote: "세션 저장소는 탭을 닫으면 브라우저가 지웁니다.",
+    emptyLabel: "저장된 것이 없습니다.",
+    emptyAllLabel:
+      "현재 이 오리진에 저장된 데이터가 없습니다. tools.yunedia.com에서 설정이나 작업을 저장하는 도구를 사용하면 여기에 항목이 추가됩니다.",
+    deleteLabel: "삭제",
+    confirmDeleteLabel: "한 번 더 누르면 삭제됩니다",
+    exportLabel: "로컬 저장소를 JSON으로 내보내기",
+    clearAllLabel: "이 오리진의 데이터 모두 삭제",
+    confirmClearAllLabel: "한 번 더 누르면 모두 삭제됩니다",
+    clearedLabel: "삭제했습니다. 아래 목록이 새로고침되었습니다.",
+    indexedDbHeading: "IndexedDB 데이터베이스",
+    indexedDbNote: "이 오리진에 있는 데이터베이스입니다. 삭제하면 그 안의 기록도 함께 삭제됩니다.",
+    indexedDbUnsupported:
+      "이 브라우저는 페이지가 IndexedDB 데이터베이스 목록을 조회하는 것을 허용하지 않아 여기에 표시할 수 없습니다. 브라우저에서 사이트 데이터를 지우면 함께 삭제됩니다.",
+    cacheHeading: "캐시된 파일(Cache Storage)",
+    cacheNote:
+      "이 오리진에 있는 캐시입니다. 예를 들어 워크플로 스튜디오가 오디오 전사를 위해 다운로드하는 온디바이스 AI 모델 파일이 있습니다. 캐시를 삭제하면 해당 파일만 제거되며, 다음 사용 시 다시 다운로드됩니다.",
+    cacheEntriesLabel: "파일 {count}개",
+    classificationHeading: "어떤 데이터가 있고, 어디에 저장되는가",
+    classificationIntro:
+      "Yunedia Tools는 거의 모든 데이터가 사용자의 기기에 남도록 설계되었습니다. 아래 표는 플랫폼이 만드는 데이터의 종류별로 보관 장소와 보관 기간을 정리한 것입니다.",
+    tableCategory: "데이터",
+    tableWhere: "보관 장소",
+    tableRetention: "보관 기간",
+    rows: [
+      {
+        category: "도구 설정 및 작업 중인 내용",
+        where:
+          "사용자의 기기에만 저장됩니다. 각 도구 자체 서브도메인(예: clock.yunedia.com, calc.yunedia.com)의 localStorage, sessionStorage 또는 IndexedDB",
+        retention:
+          "사용자가 삭제하거나 브라우저의 사이트 데이터를 지울 때까지. 세션 저장소는 탭을 닫으면 사라집니다.",
+      },
+      {
+        category: "포털 워크스페이스 데이터: 즐겨찾기, 워크스페이스 메모와 할 일, 저장된 워크플로 정의",
+        where: "사용자의 기기에만 저장됩니다. tools.yunedia.com의 localStorage",
+        retention: "위의 목록에서 삭제하거나 브라우저의 사이트 데이터를 지울 때까지.",
+      },
+      {
+        category: "언어 및 테마 설정",
+        where:
+          "“yunedia-tools-prefs”라는 퍼스트파티 쿠키로 *.yunedia.com 전체에서 공유되며, 테마는 예비로 localStorage에도 보관됩니다",
+        retention: "쿠키는 1년간 보관되며, 사용자가 선택한 두 가지 설정만 들어 있습니다.",
+      },
+      {
+        category: "최근 사용한 도구",
+        where: "“yunedia-tools-recents”라는 퍼스트파티 쿠키로 *.yunedia.com 전체에서 공유됩니다",
+        retention: "30일간 보관됩니다. 도구 ID(최대 8개)만 들어 있으며 입력 내용은 포함되지 않습니다.",
+      },
+      {
+        category: "결과가 없었던 검색",
+        where: "사용자의 기기에만 저장됩니다. tools.yunedia.com의 localStorage(키 “yt-search-misses”)",
+        retention:
+          "최대 50개, 최신순. 어디에도 전송되지 않으며, 실패한 검색을 기기 자체에서 확인할 수 있도록만 존재합니다.",
+      },
+      {
+        category: "다운로드된 AI 모델 파일",
+        where:
+          "AI 도구 서브도메인의 Cache Storage(“transformers-cache”). 워크플로 스튜디오가 모델을 실행한 경우 tools.yunedia.com에도 생깁니다",
+        retention:
+          "AI 도구 페이지에서(또는 이 오리진의 경우 위 섹션에서) 캐시를 삭제하거나 브라우저의 사이트 데이터를 지울 때까지.",
+      },
+      {
+        category: "사용자가 만든 일정 조율 이벤트",
+        where: "당사 서버의 Cloudflare Durable Object: 이벤트 제목, 시간대, 응답자의 이름과 답변",
+        retention: "이벤트 생성 후 90일이 지나면 자동으로 삭제됩니다.",
+      },
+      {
+        category: "공유 룸: 파일, 카메라, 위치, 채팅",
+        where:
+          "룸 데이터는 Cloudflare Durable Object에 보관됩니다. 파일, 카메라 영상, 위치는 WebRTC로 브라우저끼리 직접 주고받으며 서버에 저장되지 않습니다. 채팅 메시지는 서버를 경유하고, 룸에는 최근 100개까지만 보관됩니다",
+        retention:
+          "파일 룸은 30분, 카메라·위치 룸은 15~60분, 채팅 룸은 15분~24시간(룸 생성 시 선택) 후 만료되며, 룸 안의 모든 데이터가 삭제됩니다.",
+      },
+    ],
+    neverHeading: "절대 수집하지 않는 것",
+    neverItems: [
+      "계정: Yunedia Tools에는 가입 기능이 없어 당사가 이름, 이메일 주소, 비밀번호를 보유하지 않습니다.",
+      "도구에 입력한 내용은 저장이나 분석을 위해 업로드되지 않으며 광고에도 사용되지 않습니다. 당사 서버에 보관되는 것은 일정 이벤트나 공유 룸에서 사용자가 명시적으로 만든 데이터뿐입니다(위 표 참조).",
+      "사이트 간 추적, 기기 지문 수집, 개인 데이터의 판매나 공유를 하지 않습니다.",
+      "카메라 이미지와 위치 데이터는 어디에도 저장되지 않습니다. 녹음은 녹음 도구에서 사용자 본인이 녹음하고 저장한 경우에만 존재하며 기기에만 남습니다.",
+    ],
+    otherOriginsHeading: "다른 도구 서브도메인에 저장된 데이터",
+    otherOriginsIntro:
+      "각 도구 서브도메인은 자체 저장소를 가지고 있어 이 페이지에서는 읽거나 지울 수 없습니다. 데이터를 확인하거나 삭제하려면 해당 도구를 열거나, 브라우저에서 그 서브도메인의 사이트 데이터를 지우세요. 다른 모든 도구도 각자의 서브도메인에 자체 설정을 보관합니다.",
+    otherOrigins: [
+      { toolId: "memo", note: "메모, 체크리스트, 카운터. IndexedDB(데이터베이스 “yunedia-notes”)." },
+      { toolId: "flashcards", note: "플래시카드 덱과 복습 진도. IndexedDB(데이터베이스 “yunedia-study”)." },
+      { toolId: "closet", note: "옷장 아이템과 사진. IndexedDB(데이터베이스 “yunedia-closet”)." },
+      { toolId: "asset-tracker", note: "자산 기록. IndexedDB(데이터베이스 “yunedia-finance”)." },
+      { toolId: "map", note: "저장한 장소. IndexedDB(데이터베이스 “yunedia-map”)." },
+      { toolId: "audio-recorder", note: "사용자가 저장한 녹음. IndexedDB(데이터베이스 “yunedia-sensors”)." },
+      { toolId: "paint", note: "캔버스 스냅샷과 기록. IndexedDB." },
+      { toolId: "image-tools", note: "사용자가 명시적으로 저장한 이미지. IndexedDB." },
+      { toolId: "ai-transcription", note: "다운로드된 AI 모델 파일. Cache Storage — 해당 페이지의 모델 섹션에서 삭제할 수 있습니다." },
+    ],
+  },
+  "zh-Hans": {
+    description:
+      "查看并管理 Yunedia Tools 在此浏览器中为 tools.yunedia.com 保存的数据：保存了什么、占用多少空间，以及如何导出或删除。",
+    intro: [
+      "本页会在你的浏览器中实时测量为 tools.yunedia.com（门户自身的网址，即其来源）保存的内容。这份清单在你的设备上计算，绝不会发送给我们。",
+      "浏览器存储按来源隔离，因此本页无法查看或删除工具保存在其各自子域名下的数据（例如 memo.yunedia.com）。本页最后一个部分链接到保存这些数据的工具。",
+    ],
+    thisDeviceHeading: "为此来源保存的数据",
+    loadingLabel: "正在读取此浏览器的存储…",
+    estimateLabel: "此来源使用的存储空间（浏览器估算）：{usage} / {quota}",
+    estimateUnavailable: "此浏览器不提供存储空间估算。",
+    localHeading: "本地存储",
+    groupToolState: "工具设置和进行中的工作",
+    groupWorkspace: "工作区数据（收藏、备忘录、待办事项、已保存的工作流）",
+    groupSearchMisses: "没有结果的搜索",
+    groupOther: "其他条目",
+    sessionHeading: "会话存储",
+    sessionNote: "会话存储会在标签页关闭时被浏览器清除。",
+    emptyLabel: "没有保存任何内容。",
+    emptyAllLabel:
+      "目前此来源没有保存任何数据。在 tools.yunedia.com 上保存设置或工作的工具会在这里添加条目。",
+    deleteLabel: "删除",
+    confirmDeleteLabel: "再次点击确认",
+    exportLabel: "将本地存储导出为 JSON",
+    clearAllLabel: "删除此来源的全部数据",
+    confirmClearAllLabel: "再次点击删除全部",
+    clearedLabel: "已删除。下方列表已刷新。",
+    indexedDbHeading: "IndexedDB 数据库",
+    indexedDbNote: "此来源上的数据库。删除某个数据库会同时删除其中的记录。",
+    indexedDbUnsupported:
+      "此浏览器不允许页面列出其 IndexedDB 数据库，因此无法在此显示。在浏览器中清除站点数据仍会删除它们。",
+    cacheHeading: "缓存文件（Cache Storage）",
+    cacheNote:
+      "此来源上的缓存——例如工作流工作室为转录音频而下载的设备端 AI 模型文件。删除缓存只会删除这些文件；下次使用时会重新下载。",
+    cacheEntriesLabel: "{count} 个文件",
+    classificationHeading: "存在哪些数据，保存在哪里",
+    classificationIntro:
+      "Yunedia Tools 的设计让几乎所有数据都留在你的设备上。下表列出平台产生的每一类数据、保存位置和保存时长。",
+    tableCategory: "数据",
+    tableWhere: "保存位置",
+    tableRetention: "保存时长",
+    rows: [
+      {
+        category: "工具设置和进行中的工作",
+        where:
+          "仅保存在你的设备上——位于每个工具自身子域名（例如 clock.yunedia.com 或 calc.yunedia.com）的 localStorage、sessionStorage 或 IndexedDB 中",
+        retention: "直到你删除它或清除站点数据。会话存储会在标签页关闭时消失。",
+      },
+      {
+        category: "门户工作区数据：收藏、工作区备忘录和待办事项、已保存的工作流定义",
+        where: "仅保存在你的设备上——位于 tools.yunedia.com 的 localStorage 中",
+        retention: "直到你在上方列表中删除它或清除站点数据。",
+      },
+      {
+        category: "语言和主题设置",
+        where:
+          "名为“yunedia-tools-prefs”的第一方 Cookie，在 *.yunedia.com 之间共享；主题同时保存在 localStorage 中作为备用",
+        retention: "该 Cookie 保存 1 年，且只包含你选择的两项设置。",
+      },
+      {
+        category: "最近使用的工具",
+        where: "名为“yunedia-tools-recents”的第一方 Cookie，在 *.yunedia.com 之间共享",
+        retention: "保存 30 天。只包含工具 ID（最多 8 个）——绝不包含你的输入内容。",
+      },
+      {
+        category: "没有结果的搜索",
+        where: "仅保存在你的设备上——位于 tools.yunedia.com 的 localStorage 中（键“yt-search-misses”）",
+        retention:
+          "最多 50 条，最新在前。绝不会发送到任何地方；它仅用于在设备本身上查看失败的搜索。",
+      },
+      {
+        category: "已下载的 AI 模型文件",
+        where:
+          "位于 AI 工具子域名的 Cache Storage（“transformers-cache”）中——当工作流工作室运行模型时，也会出现在 tools.yunedia.com 上",
+        retention:
+          "直到你在 AI 工具页面删除缓存（此来源可在上方删除）或清除站点数据。",
+      },
+      {
+        category: "你创建的日程协调活动",
+        where: "在我们的服务器上，位于 Cloudflare Durable Object 中：活动标题、时间段，以及回答者的姓名和回答",
+        retention: "在活动创建 90 天后自动删除。",
+      },
+      {
+        category: "共享房间：文件、摄像头、位置和聊天",
+        where:
+          "房间数据保存在 Cloudflare Durable Object 中。文件、摄像头视频和位置通过 WebRTC 在浏览器之间直接传输，不保存在服务器上；聊天消息经过服务器中转，房间中只保留最近 100 条",
+        retention:
+          "文件房间在 30 分钟后过期，摄像头和位置房间在 15–60 分钟后过期，聊天房间在 15 分钟到 24 小时后过期（创建房间时选择）。房间过期时，其中的一切都会被删除。",
+      },
+    ],
+    neverHeading: "我们绝不收集的内容",
+    neverItems: [
+      "账户：Yunedia Tools 没有注册功能，因此我们不持有你的姓名、电子邮件地址或密码。",
+      "你输入到工具中的内容绝不会被上传用于存储或分析，也绝不会用于广告。我们服务器上唯一的数据，是你明确在日程活动或共享房间中创建的内容（见上表）。",
+      "不进行跨站跟踪、不采集设备指纹、不出售或分享个人数据。",
+      "摄像头图像和位置数据绝不会保存在任何地方。录音仅在你使用录音工具亲自录制并保存时存在，且只留在你的设备上。",
+    ],
+    otherOriginsHeading: "保存在其他工具子域名上的数据",
+    otherOriginsIntro:
+      "每个工具子域名都有自己的存储空间，本页无法读取或清除。请打开相应工具在那里查看或删除其数据，或在浏览器中清除该子域名的站点数据。其他每个工具同样在自己的子域名上保存自己的设置。",
+    otherOrigins: [
+      { toolId: "memo", note: "备忘录、清单和计数器，位于 IndexedDB（数据库“yunedia-notes”）。" },
+      { toolId: "flashcards", note: "抽认卡卡组和复习进度，位于 IndexedDB（数据库“yunedia-study”）。" },
+      { toolId: "closet", note: "衣橱物品及其照片，位于 IndexedDB（数据库“yunedia-closet”）。" },
+      { toolId: "asset-tracker", note: "资产记录，位于 IndexedDB（数据库“yunedia-finance”）。" },
+      { toolId: "map", note: "保存的地点，位于 IndexedDB（数据库“yunedia-map”）。" },
+      { toolId: "audio-recorder", note: "你保存的录音，位于 IndexedDB（数据库“yunedia-sensors”）。" },
+      { toolId: "paint", note: "画布快照和历史记录，位于 IndexedDB。" },
+      { toolId: "image-tools", note: "你明确保存的图片，位于 IndexedDB。" },
+      { toolId: "ai-transcription", note: "已下载的 AI 模型文件，位于 Cache Storage——该页面的模型部分可以删除它们。" },
+    ],
+  },
+  "zh-Hant": {
+    description:
+      "查看並管理 Yunedia Tools 在此瀏覽器中為 tools.yunedia.com 儲存的資料：儲存了什麼、佔用多少空間，以及如何匯出或刪除。",
+    intro: [
+      "本頁會在你的瀏覽器中即時測量為 tools.yunedia.com（入口網站自身的網址，即其來源）儲存的內容。這份清單在你的裝置上計算，絕不會傳送給我們。",
+      "瀏覽器儲存空間依來源隔離，因此本頁無法查看或刪除工具保存在其各自子網域下的資料（例如 memo.yunedia.com）。本頁最後一個部分連結到保存這些資料的工具。",
+    ],
+    thisDeviceHeading: "為此來源儲存的資料",
+    loadingLabel: "正在讀取此瀏覽器的儲存空間…",
+    estimateLabel: "此來源使用的儲存空間（瀏覽器估算）：{usage} / {quota}",
+    estimateUnavailable: "此瀏覽器不提供儲存空間估算。",
+    localHeading: "本機儲存空間",
+    groupToolState: "工具設定和進行中的工作",
+    groupWorkspace: "工作區資料（收藏、備忘錄、待辦事項、已儲存的工作流程）",
+    groupSearchMisses: "沒有結果的搜尋",
+    groupOther: "其他條目",
+    sessionHeading: "工作階段儲存空間",
+    sessionNote: "工作階段儲存空間會在分頁關閉時被瀏覽器清除。",
+    emptyLabel: "沒有儲存任何內容。",
+    emptyAllLabel:
+      "目前此來源沒有儲存任何資料。在 tools.yunedia.com 上儲存設定或工作的工具會在這裡新增條目。",
+    deleteLabel: "刪除",
+    confirmDeleteLabel: "再次點擊確認",
+    exportLabel: "將本機儲存空間匯出為 JSON",
+    clearAllLabel: "刪除此來源的全部資料",
+    confirmClearAllLabel: "再次點擊刪除全部",
+    clearedLabel: "已刪除。下方列表已重新整理。",
+    indexedDbHeading: "IndexedDB 資料庫",
+    indexedDbNote: "此來源上的資料庫。刪除某個資料庫會同時刪除其中的記錄。",
+    indexedDbUnsupported:
+      "此瀏覽器不允許頁面列出其 IndexedDB 資料庫，因此無法在此顯示。在瀏覽器中清除網站資料仍會刪除它們。",
+    cacheHeading: "快取檔案（Cache Storage）",
+    cacheNote:
+      "此來源上的快取——例如工作流程工作室為轉錄音訊而下載的裝置端 AI 模型檔案。刪除快取只會刪除這些檔案；下次使用時會重新下載。",
+    cacheEntriesLabel: "{count} 個檔案",
+    classificationHeading: "存在哪些資料，保存在哪裡",
+    classificationIntro:
+      "Yunedia Tools 的設計讓幾乎所有資料都留在你的裝置上。下表列出平台產生的每一類資料、保存位置和保存時間。",
+    tableCategory: "資料",
+    tableWhere: "保存位置",
+    tableRetention: "保存時間",
+    rows: [
+      {
+        category: "工具設定和進行中的工作",
+        where:
+          "僅保存在你的裝置上——位於每個工具自身子網域（例如 clock.yunedia.com 或 calc.yunedia.com）的 localStorage、sessionStorage 或 IndexedDB 中",
+        retention: "直到你刪除它或清除網站資料。工作階段儲存空間會在分頁關閉時消失。",
+      },
+      {
+        category: "入口網站工作區資料：收藏、工作區備忘錄和待辦事項、已儲存的工作流程定義",
+        where: "僅保存在你的裝置上——位於 tools.yunedia.com 的 localStorage 中",
+        retention: "直到你在上方列表中刪除它或清除網站資料。",
+      },
+      {
+        category: "語言和主題設定",
+        where:
+          "名為「yunedia-tools-prefs」的第一方 Cookie，在 *.yunedia.com 之間共享；主題同時保存在 localStorage 中作為備用",
+        retention: "該 Cookie 保存 1 年，且只包含你選擇的兩項設定。",
+      },
+      {
+        category: "最近使用的工具",
+        where: "名為「yunedia-tools-recents」的第一方 Cookie，在 *.yunedia.com 之間共享",
+        retention: "保存 30 天。只包含工具 ID（最多 8 個）——絕不包含你的輸入內容。",
+      },
+      {
+        category: "沒有結果的搜尋",
+        where: "僅保存在你的裝置上——位於 tools.yunedia.com 的 localStorage 中（鍵「yt-search-misses」）",
+        retention:
+          "最多 50 條，最新在前。絕不會傳送到任何地方；它僅用於在裝置本身上查看失敗的搜尋。",
+      },
+      {
+        category: "已下載的 AI 模型檔案",
+        where:
+          "位於 AI 工具子網域的 Cache Storage（「transformers-cache」）中——當工作流程工作室執行模型時，也會出現在 tools.yunedia.com 上",
+        retention:
+          "直到你在 AI 工具頁面刪除快取（此來源可在上方刪除）或清除網站資料。",
+      },
+      {
+        category: "你建立的日程協調活動",
+        where: "在我們的伺服器上，位於 Cloudflare Durable Object 中：活動標題、時段，以及回答者的姓名和回答",
+        retention: "在活動建立 90 天後自動刪除。",
+      },
+      {
+        category: "共享房間：檔案、攝影機、位置和聊天",
+        where:
+          "房間資料保存在 Cloudflare Durable Object 中。檔案、攝影機視訊和位置透過 WebRTC 在瀏覽器之間直接傳輸，不保存在伺服器上；聊天訊息經過伺服器中轉，房間中只保留最近 100 條",
+        retention:
+          "檔案房間在 30 分鐘後過期，攝影機和位置房間在 15–60 分鐘後過期，聊天房間在 15 分鐘到 24 小時後過期（建立房間時選擇）。房間過期時，其中的一切都會被刪除。",
+      },
+    ],
+    neverHeading: "我們絕不收集的內容",
+    neverItems: [
+      "帳戶：Yunedia Tools 沒有註冊功能，因此我們不持有你的姓名、電子郵件地址或密碼。",
+      "你輸入到工具中的內容絕不會被上傳用於儲存或分析，也絕不會用於廣告。我們伺服器上唯一的資料，是你明確在日程活動或共享房間中建立的內容（見上表）。",
+      "不進行跨站追蹤、不採集裝置指紋、不出售或分享個人資料。",
+      "攝影機影像和位置資料絕不會保存在任何地方。錄音僅在你使用錄音工具親自錄製並保存時存在，且只留在你的裝置上。",
+    ],
+    otherOriginsHeading: "保存在其他工具子網域上的資料",
+    otherOriginsIntro:
+      "每個工具子網域都有自己的儲存空間，本頁無法讀取或清除。請開啟相應工具在那裡查看或刪除其資料，或在瀏覽器中清除該子網域的網站資料。其他每個工具同樣在自己的子網域上保存自己的設定。",
+    otherOrigins: [
+      { toolId: "memo", note: "備忘錄、清單和計數器，位於 IndexedDB（資料庫「yunedia-notes」）。" },
+      { toolId: "flashcards", note: "抽認卡卡組和複習進度，位於 IndexedDB（資料庫「yunedia-study」）。" },
+      { toolId: "closet", note: "衣櫥物品及其照片，位於 IndexedDB（資料庫「yunedia-closet」）。" },
+      { toolId: "asset-tracker", note: "資產記錄，位於 IndexedDB（資料庫「yunedia-finance」）。" },
+      { toolId: "map", note: "保存的地點，位於 IndexedDB（資料庫「yunedia-map」）。" },
+      { toolId: "audio-recorder", note: "你保存的錄音，位於 IndexedDB（資料庫「yunedia-sensors」）。" },
+      { toolId: "paint", note: "畫布快照和歷史記錄，位於 IndexedDB。" },
+      { toolId: "image-tools", note: "你明確保存的圖片，位於 IndexedDB。" },
+      { toolId: "ai-transcription", note: "已下載的 AI 模型檔案，位於 Cache Storage——該頁面的模型部分可以刪除它們。" },
+    ],
+  },
+  hi: {
+    description:
+      "देखें और प्रबंधित करें कि Yunedia Tools इस ब्राउज़र में tools.yunedia.com के लिए क्या डेटा सहेजता है: क्या संग्रहीत है, वह कितनी जगह लेता है, और उसे कैसे निर्यात या हटाया जाए।",
+    intro: [
+      "यह पृष्ठ आपके ब्राउज़र में लाइव मापता है कि tools.yunedia.com — पोर्टल के अपने वेब पते (उसके ऑरिजिन) — के लिए क्या संग्रहीत है। यह सूची आपके डिवाइस पर ही गणना की जाती है और हमें कभी नहीं भेजी जाती।",
+      "ब्राउज़र संग्रहण ऑरिजिन के अनुसार अलग होता है, इसलिए यह पृष्ठ उन डेटा को न देख सकता है और न हटा सकता है जो टूल ने अपने उपडोमेन (उदाहरण के लिए memo.yunedia.com) में सहेजे हैं। इस पृष्ठ का अंतिम भाग उन टूल से जोड़ता है जिनके पास वह डेटा है।",
+    ],
+    thisDeviceHeading: "इस ऑरिजिन के लिए संग्रहीत",
+    loadingLabel: "इस ब्राउज़र का संग्रहण पढ़ा जा रहा है…",
+    estimateLabel: "इस ऑरिजिन द्वारा उपयोग किया गया संग्रहण (ब्राउज़र अनुमान): {quota} में से {usage}",
+    estimateUnavailable: "यह ब्राउज़र संग्रहण का अनुमान नहीं देता।",
+    localHeading: "स्थानीय संग्रहण",
+    groupToolState: "टूल सेटिंग और चल रहा कार्य",
+    groupWorkspace: "कार्यक्षेत्र डेटा (पसंदीदा, मेमो, कार्य-सूची, सहेजे गए वर्कफ़्लो)",
+    groupSearchMisses: "बिना परिणाम वाली खोजें",
+    groupOther: "अन्य प्रविष्टियाँ",
+    sessionHeading: "सत्र संग्रहण",
+    sessionNote: "टैब बंद होने पर ब्राउज़र सत्र संग्रहण मिटा देता है।",
+    emptyLabel: "कुछ भी संग्रहीत नहीं है।",
+    emptyAllLabel:
+      "इस समय इस ऑरिजिन के लिए कुछ भी संग्रहीत नहीं है। tools.yunedia.com पर सेटिंग या कार्य सहेजने वाले टूल यहाँ प्रविष्टियाँ जोड़ेंगे।",
+    deleteLabel: "हटाएँ",
+    confirmDeleteLabel: "पुष्टि करने के लिए फिर से क्लिक करें",
+    exportLabel: "स्थानीय संग्रहण को JSON के रूप में निर्यात करें",
+    clearAllLabel: "इस ऑरिजिन का सारा डेटा हटाएँ",
+    confirmClearAllLabel: "सब कुछ हटाने के लिए फिर से क्लिक करें",
+    clearedLabel: "हटा दिया गया। नीचे की सूचियाँ ताज़ा कर दी गई हैं।",
+    indexedDbHeading: "IndexedDB डेटाबेस",
+    indexedDbNote: "इस ऑरिजिन पर मौजूद डेटाबेस। किसी एक को हटाने से उसमें संग्रहीत रिकॉर्ड भी हट जाते हैं।",
+    indexedDbUnsupported:
+      "यह ब्राउज़र पृष्ठों को अपने IndexedDB डेटाबेस सूचीबद्ध करने नहीं देता, इसलिए वे यहाँ नहीं दिखाए जा सकते। ब्राउज़र में साइट डेटा साफ़ करने से वे फिर भी हट जाते हैं।",
+    cacheHeading: "कैश की गई फ़ाइलें (Cache Storage)",
+    cacheNote:
+      "इस ऑरिजिन पर मौजूद कैश — उदाहरण के लिए, ऑन-डिवाइस AI मॉडल फ़ाइलें जो वर्कफ़्लो स्टूडियो ऑडियो ट्रांसक्राइब करने के लिए डाउनलोड करता है। कैश हटाने से केवल वे फ़ाइलें हटती हैं; अगले उपयोग पर वे फिर से डाउनलोड हो जाती हैं।",
+    cacheEntriesLabel: "{count} फ़ाइलें",
+    classificationHeading: "कौन सा डेटा मौजूद है, और वह कहाँ रहता है",
+    classificationIntro:
+      "Yunedia Tools इस तरह बनाया गया है कि लगभग सब कुछ आपके डिवाइस पर ही रहता है। नीचे दी गई तालिका प्लेटफ़ॉर्म द्वारा बनाए जाने वाले डेटा की हर श्रेणी, उसे कहाँ रखा जाता है, और कितने समय तक रखा जाता है, यह सूचीबद्ध करती है।",
+    tableCategory: "डेटा",
+    tableWhere: "कहाँ रखा जाता है",
+    tableRetention: "कितने समय तक रखा जाता है",
+    rows: [
+      {
+        category: "टूल सेटिंग और चल रहा कार्य",
+        where:
+          "केवल आपके डिवाइस पर — प्रत्येक टूल के अपने उपडोमेन (उदाहरण के लिए clock.yunedia.com या calc.yunedia.com) के localStorage, sessionStorage या IndexedDB में",
+        retention:
+          "जब तक आप उसे हटाएँ नहीं या साइट डेटा साफ़ न करें। टैब बंद होने पर सत्र संग्रहण गायब हो जाता है।",
+      },
+      {
+        category: "पोर्टल कार्यक्षेत्र डेटा: पसंदीदा, कार्यक्षेत्र का मेमो और कार्य-सूची, सहेजी गई वर्कफ़्लो परिभाषाएँ",
+        where: "केवल आपके डिवाइस पर — tools.yunedia.com के localStorage में",
+        retention: "जब तक आप उसे ऊपर की सूची में हटाएँ नहीं या साइट डेटा साफ़ न करें।",
+      },
+      {
+        category: "भाषा और थीम सेटिंग",
+        where:
+          "“yunedia-tools-prefs” नाम की प्रथम-पक्ष कुकी, *.yunedia.com पर साझा; थीम विकल्प के रूप में localStorage में भी रखी जाती है",
+        retention: "कुकी 1 वर्ष तक रखी जाती है और इसमें केवल आपकी चुनी हुई दो सेटिंग होती हैं।",
+      },
+      {
+        category: "हाल ही में उपयोग किए गए टूल",
+        where: "“yunedia-tools-recents” नाम की प्रथम-पक्ष कुकी, *.yunedia.com पर साझा",
+        retention: "30 दिनों तक रखी जाती है। इसमें केवल टूल ID (अधिकतम 8) होते हैं — आपका इनपुट कभी नहीं।",
+      },
+      {
+        category: "बिना परिणाम वाली खोजें",
+        where: "केवल आपके डिवाइस पर — tools.yunedia.com के localStorage में (कुंजी “yt-search-misses”)",
+        retention:
+          "अधिकतम 50 खोजें, सबसे नई पहले। कहीं नहीं भेजी जातीं; वे केवल इसलिए मौजूद हैं ताकि विफल खोजों को डिवाइस पर ही देखा जा सके।",
+      },
+      {
+        category: "डाउनलोड की गई AI मॉडल फ़ाइलें",
+        where:
+          "AI टूल के उपडोमेन पर Cache Storage (“transformers-cache”) में — और जब वर्कफ़्लो स्टूडियो कोई मॉडल चलाता है तो tools.yunedia.com पर भी",
+        retention:
+          "जब तक आप कैश हटाएँ नहीं (AI टूल पृष्ठों पर, या इस ऑरिजिन के लिए ऊपर) या साइट डेटा साफ़ न करें।",
+      },
+      {
+        category: "आपके द्वारा बनाए गए शेड्यूल इवेंट",
+        where:
+          "हमारे सर्वर पर, Cloudflare Durable Object में: इवेंट का शीर्षक, समय स्लॉट, और उत्तरदाताओं के नाम व उत्तर",
+        retention: "इवेंट बनाए जाने के 90 दिन बाद स्वचालित रूप से हटा दिया जाता है।",
+      },
+      {
+        category: "शेयर रूम: फ़ाइल, कैमरा, स्थान और चैट",
+        where:
+          "रूम डेटा Cloudflare Durable Object में रखा जाता है। फ़ाइलें, कैमरा वीडियो और स्थान WebRTC के माध्यम से ब्राउज़रों के बीच सीधे चलते हैं और सर्वर पर संग्रहीत नहीं होते; चैट संदेश सर्वर से होकर गुज़रते हैं और रूम में केवल अंतिम 100 रखे जाते हैं",
+        retention:
+          "फ़ाइल रूम 30 मिनट बाद, कैमरा और स्थान रूम 15–60 मिनट बाद, और चैट रूम 15 मिनट से 24 घंटे बाद (रूम बनाते समय चुना जाता है) समाप्त हो जाते हैं। रूम के समाप्त होने पर उसमें मौजूद सब कुछ हटा दिया जाता है।",
+      },
+    ],
+    neverHeading: "हम कभी क्या एकत्र नहीं करते",
+    neverItems: [
+      "खाते: Yunedia Tools में साइन-अप नहीं है, इसलिए हम आपके नाम, ईमेल पते या पासवर्ड नहीं रखते।",
+      "टूल में आपका इनपुट कभी भी संग्रहण या विश्लेषण के लिए अपलोड नहीं किया जाता, और विज्ञापन के लिए कभी उपयोग नहीं होता। हमारे सर्वर पर एकमात्र डेटा वही है जो आप स्पष्ट रूप से किसी शेड्यूल इवेंट या शेयर रूम में बनाते हैं (ऊपर की तालिका देखें)।",
+      "कोई क्रॉस-साइट ट्रैकिंग नहीं, कोई डिवाइस फ़िंगरप्रिंटिंग नहीं, और व्यक्तिगत डेटा की कोई बिक्री या साझाकरण नहीं।",
+      "कैमरा छवियाँ और स्थान डेटा कभी कहीं सहेजे नहीं जाते। रिकॉर्डिंग केवल तभी मौजूद होती हैं जब आप रिकॉर्डर टूल में उन्हें स्वयं रिकॉर्ड करके सहेजते हैं, और वे आपके डिवाइस पर ही रहती हैं।",
+    ],
+    otherOriginsHeading: "अन्य टूल उपडोमेन पर संग्रहीत डेटा",
+    otherOriginsIntro:
+      "प्रत्येक टूल उपडोमेन का अपना संग्रहण होता है, जिसे यह पृष्ठ न पढ़ सकता है और न मिटा सकता है। वहाँ उसका डेटा देखने या हटाने के लिए टूल खोलें, या अपने ब्राउज़र में उस उपडोमेन का साइट डेटा साफ़ करें। हर अन्य टूल भी अपनी सेटिंग अपने ही उपडोमेन पर रखता है।",
+    otherOrigins: [
+      { toolId: "memo", note: "मेमो, चेकलिस्ट और काउंटर, IndexedDB में (डेटाबेस “yunedia-notes”)।" },
+      { toolId: "flashcards", note: "फ़्लैशकार्ड डेक और समीक्षा प्रगति, IndexedDB में (डेटाबेस “yunedia-study”)।" },
+      { toolId: "closet", note: "अलमारी की वस्तुएँ और उनकी तस्वीरें, IndexedDB में (डेटाबेस “yunedia-closet”)।" },
+      { toolId: "asset-tracker", note: "संपत्ति रिकॉर्ड, IndexedDB में (डेटाबेस “yunedia-finance”)।" },
+      { toolId: "map", note: "सहेजे गए स्थान, IndexedDB में (डेटाबेस “yunedia-map”)।" },
+      { toolId: "audio-recorder", note: "आपके द्वारा सहेजी गई रिकॉर्डिंग, IndexedDB में (डेटाबेस “yunedia-sensors”)।" },
+      { toolId: "paint", note: "कैनवास स्नैपशॉट और इतिहास, IndexedDB में।" },
+      { toolId: "image-tools", note: "आपके द्वारा स्पष्ट रूप से सहेजी गई छवियाँ, IndexedDB में।" },
+      { toolId: "ai-transcription", note: "डाउनलोड की गई AI मॉडल फ़ाइलें, Cache Storage में — उस पृष्ठ का मॉडल भाग उन्हें हटा सकता है।" },
+    ],
+  },
+  ar: {
+    description:
+      "اعرض وأدر البيانات التي يخزنها Yunedia Tools في هذا المتصفح لصالح tools.yunedia.com: ما الذي يُخزَّن، وكم من المساحة يشغل، وكيف تصدّره أو تحذفه.",
+    intro: [
+      "تقيس هذه الصفحة، مباشرة في متصفحك، ما هو مخزَّن لصالح tools.yunedia.com — عنوان الويب الخاص بالبوابة نفسها (أصلها). تُحسب القائمة على جهازك ولا تُرسل إلينا أبدًا.",
+      "تخزين المتصفح منفصل بحسب الأصل، لذا لا تستطيع هذه الصفحة رؤية أو حذف البيانات التي حفظتها الأدوات ضمن نطاقاتها الفرعية الخاصة (مثل memo.yunedia.com). يربط القسم الأخير من هذه الصفحة بالأدوات التي تحتفظ بتلك البيانات.",
+    ],
+    thisDeviceHeading: "المخزَّن لهذا الأصل",
+    loadingLabel: "جارٍ قراءة تخزين هذا المتصفح…",
+    estimateLabel: "التخزين الذي يستخدمه هذا الأصل (تقدير المتصفح): {usage} من {quota}",
+    estimateUnavailable: "هذا المتصفح لا يقدم تقديرًا للتخزين.",
+    localHeading: "التخزين المحلي",
+    groupToolState: "إعدادات الأدوات والعمل الجاري",
+    groupWorkspace: "بيانات مساحة العمل (المفضلة والمذكرة والمهام وسير العمل المحفوظ)",
+    groupSearchMisses: "عمليات بحث بلا نتائج",
+    groupOther: "إدخالات أخرى",
+    sessionHeading: "تخزين الجلسة",
+    sessionNote: "يمحو المتصفح تخزين الجلسة عند إغلاق علامة التبويب.",
+    emptyLabel: "لا شيء مخزَّن.",
+    emptyAllLabel:
+      "لا يوجد شيء مخزَّن لهذا الأصل الآن. الأدوات التي تحفظ الإعدادات أو العمل على tools.yunedia.com ستضيف إدخالات هنا.",
+    deleteLabel: "حذف",
+    confirmDeleteLabel: "انقر مرة أخرى للتأكيد",
+    exportLabel: "تصدير التخزين المحلي كـ JSON",
+    clearAllLabel: "حذف كل بيانات هذا الأصل",
+    confirmClearAllLabel: "انقر مرة أخرى لحذف كل شيء",
+    clearedLabel: "تم الحذف. تم تحديث القوائم أدناه.",
+    indexedDbHeading: "قواعد بيانات IndexedDB",
+    indexedDbNote: "قواعد البيانات الموجودة على هذا الأصل. حذف إحداها يزيل السجلات المخزنة فيها.",
+    indexedDbUnsupported:
+      "هذا المتصفح لا يسمح للصفحات بسرد قواعد بيانات IndexedDB الخاصة بها، لذا لا يمكن عرضها هنا. مسح بيانات الموقع في متصفحك يزيلها على أي حال.",
+    cacheHeading: "الملفات المخزنة مؤقتًا (Cache Storage)",
+    cacheNote:
+      "ذواكر التخزين المؤقت على هذا الأصل — على سبيل المثال ملفات نماذج الذكاء الاصطناعي على الجهاز التي ينزّلها استوديو سير العمل لنسخ الصوت. حذف ذاكرة مؤقتة يزيل تلك الملفات فقط؛ وتُنزَّل مجددًا عند الاستخدام التالي.",
+    cacheEntriesLabel: "{count} ملف",
+    classificationHeading: "ما البيانات الموجودة، وأين تعيش",
+    classificationIntro:
+      "صُمم Yunedia Tools بحيث يبقى كل شيء تقريبًا على جهازك. يسرد الجدول أدناه كل فئة من البيانات التي تنشئها المنصة، وأين تُحفظ، وكم تبقى.",
+    tableCategory: "البيانات",
+    tableWhere: "أين تُحفظ",
+    tableRetention: "كم تبقى",
+    rows: [
+      {
+        category: "إعدادات الأدوات والعمل الجاري",
+        where:
+          "على جهازك فقط — في localStorage أو sessionStorage أو IndexedDB على النطاق الفرعي الخاص بكل أداة (مثل clock.yunedia.com أو calc.yunedia.com)",
+        retention:
+          "حتى تحذفها أو تمسح بيانات الموقع. يختفي تخزين الجلسة عند إغلاق علامة التبويب.",
+      },
+      {
+        category: "بيانات مساحة عمل البوابة: المفضلة ومذكرة مساحة العمل ومهامها وتعريفات سير العمل المحفوظة",
+        where: "على جهازك فقط — في localStorage على tools.yunedia.com",
+        retention: "حتى تحذفها في القائمة أعلاه أو تمسح بيانات الموقع.",
+      },
+      {
+        category: "إعدادات اللغة والمظهر",
+        where:
+          "ملف تعريف ارتباط من الطرف الأول باسم «yunedia-tools-prefs»، مشترك عبر *.yunedia.com؛ ويُحفظ المظهر أيضًا في localStorage كاحتياط",
+        retention: "يُحفظ ملف تعريف الارتباط لمدة سنة واحدة ولا يحتوي إلا على الإعدادين اللذين اخترتهما.",
+      },
+      {
+        category: "الأدوات المستخدمة مؤخرًا",
+        where: "ملف تعريف ارتباط من الطرف الأول باسم «yunedia-tools-recents»، مشترك عبر *.yunedia.com",
+        retention: "يُحفظ لمدة 30 يومًا. يحتوي فقط على معرّفات الأدوات (حتى 8) — ولا يحتوي أبدًا على مدخلاتك.",
+      },
+      {
+        category: "عمليات بحث بلا نتائج",
+        where: "على جهازك فقط — في localStorage على tools.yunedia.com (المفتاح «yt-search-misses»)",
+        retention:
+          "حتى 50 عملية بحث، الأحدث أولًا. لا تُرسل إلى أي مكان أبدًا؛ وُضعت فقط لكي يمكن فحص عمليات البحث الفاشلة على الجهاز نفسه.",
+      },
+      {
+        category: "ملفات نماذج الذكاء الاصطناعي المنزَّلة",
+        where:
+          "في Cache Storage («transformers-cache») على النطاقات الفرعية لأدوات الذكاء الاصطناعي — وعلى tools.yunedia.com عندما يشغّل استوديو سير العمل نموذجًا",
+        retention:
+          "حتى تحذف ذاكرة التخزين المؤقت (في صفحات أدوات الذكاء الاصطناعي، أو أعلاه لهذا الأصل) أو تمسح بيانات الموقع.",
+      },
+      {
+        category: "أحداث الجدولة التي تنشئها",
+        where:
+          "على خادمنا، في Cloudflare Durable Object: عنوان الحدث والفترات الزمنية وأسماء المجيبين وإجاباتهم",
+        retention: "تُحذف تلقائيًا بعد 90 يومًا من إنشاء الحدث.",
+      },
+      {
+        category: "غرف المشاركة: الملفات والكاميرا والموقع والدردشة",
+        where:
+          "تُحفظ بيانات الغرفة في Cloudflare Durable Object. تنتقل الملفات وفيديو الكاميرا والموقع مباشرة بين المتصفحات عبر WebRTC ولا تُخزَّن على الخادم؛ تمر رسائل الدردشة عبر الخادم ويُحتفظ فقط بآخر 100 رسالة في الغرفة",
+        retention:
+          "تنتهي غرف الملفات بعد 30 دقيقة، وغرف الكاميرا والموقع بعد 15–60 دقيقة، وغرف الدردشة بعد 15 دقيقة إلى 24 ساعة (يُختار عند إنشاء الغرفة). يُحذف كل ما في الغرفة عند انتهائها.",
+      },
+    ],
+    neverHeading: "ما لا نجمعه أبدًا",
+    neverItems: [
+      "الحسابات: لا يوجد تسجيل في Yunedia Tools، لذا لا نحتفظ بأسماء أو عناوين بريد إلكتروني أو كلمات مرور.",
+      "لا تُرفع مدخلاتك في الأدوات أبدًا للتخزين أو التحليل، ولا تُستخدم أبدًا للإعلانات. البيانات الوحيدة على خادمنا هي ما تنشئه صراحة في حدث جدولة أو غرفة مشاركة (راجع الجدول أعلاه).",
+      "لا تتبع عبر المواقع، ولا بصمة للجهاز، ولا بيع أو مشاركة للبيانات الشخصية.",
+      "لا تُحفظ صور الكاميرا وبيانات الموقع في أي مكان أبدًا. لا توجد التسجيلات إلا عندما تسجّلها وتحفظها بنفسك في أداة التسجيل، وتبقى على جهازك.",
+    ],
+    otherOriginsHeading: "بيانات مخزنة على نطاقات فرعية أخرى للأدوات",
+    otherOriginsIntro:
+      "لكل نطاق فرعي لأداة تخزينه الخاص، الذي لا تستطيع هذه الصفحة قراءته أو مسحه. افتح الأداة لعرض بياناتها أو حذفها هناك، أو امسح بيانات موقع ذلك النطاق الفرعي في متصفحك. وكل أداة أخرى تحتفظ كذلك بإعداداتها على نطاقها الفرعي الخاص.",
+    otherOrigins: [
+      { toolId: "memo", note: "المذكرات وقوائم التحقق والعدادات، في IndexedDB (قاعدة البيانات «yunedia-notes»)." },
+      { toolId: "flashcards", note: "مجموعات البطاقات وتقدم المراجعة، في IndexedDB (قاعدة البيانات «yunedia-study»)." },
+      { toolId: "closet", note: "عناصر الخزانة وصورها، في IndexedDB (قاعدة البيانات «yunedia-closet»)." },
+      { toolId: "asset-tracker", note: "سجلات الأصول، في IndexedDB (قاعدة البيانات «yunedia-finance»)." },
+      { toolId: "map", note: "الأماكن المحفوظة، في IndexedDB (قاعدة البيانات «yunedia-map»)." },
+      { toolId: "audio-recorder", note: "التسجيلات التي حفظتها، في IndexedDB (قاعدة البيانات «yunedia-sensors»)." },
+      { toolId: "paint", note: "لقطات اللوحة والسجل، في IndexedDB." },
+      { toolId: "image-tools", note: "الصور التي حفظتها صراحة، في IndexedDB." },
+      { toolId: "ai-transcription", note: "ملفات نماذج الذكاء الاصطناعي المنزَّلة، في Cache Storage — يمكن لقسم النماذج في تلك الصفحة حذفها." },
+    ],
+  },
+  id: {
+    description:
+      "Lihat dan kelola data yang disimpan Yunedia Tools di browser ini untuk tools.yunedia.com: apa yang disimpan, berapa ruang yang dipakai, dan cara mengekspor atau menghapusnya.",
+    intro: [
+      "Halaman ini mengukur, secara langsung di browser Anda, apa yang tersimpan untuk tools.yunedia.com — alamat web portal itu sendiri (origin-nya). Inventaris ini dihitung di perangkat Anda dan tidak pernah dikirim kepada kami.",
+      "Penyimpanan browser dipisahkan per origin, jadi halaman ini tidak dapat melihat atau menghapus data yang disimpan alat di subdomain mereka sendiri (misalnya memo.yunedia.com). Bagian terakhir halaman ini menautkan ke alat yang menyimpan data tersebut.",
+    ],
+    thisDeviceHeading: "Tersimpan untuk origin ini",
+    loadingLabel: "Membaca penyimpanan browser ini…",
+    estimateLabel: "Penyimpanan yang digunakan origin ini (perkiraan browser): {usage} dari {quota}",
+    estimateUnavailable: "Browser ini tidak melaporkan perkiraan penyimpanan.",
+    localHeading: "Penyimpanan lokal",
+    groupToolState: "Pengaturan alat dan pekerjaan yang sedang berlangsung",
+    groupWorkspace: "Data ruang kerja (favorit, memo, tugas, alur kerja tersimpan)",
+    groupSearchMisses: "Pencarian tanpa hasil",
+    groupOther: "Entri lain",
+    sessionHeading: "Penyimpanan sesi",
+    sessionNote: "Penyimpanan sesi dihapus oleh browser saat tab ditutup.",
+    emptyLabel: "Tidak ada yang tersimpan.",
+    emptyAllLabel:
+      "Saat ini tidak ada yang tersimpan untuk origin ini. Alat yang menyimpan pengaturan atau pekerjaan di tools.yunedia.com akan menambahkan entri di sini.",
+    deleteLabel: "Hapus",
+    confirmDeleteLabel: "Klik lagi untuk mengonfirmasi",
+    exportLabel: "Ekspor penyimpanan lokal sebagai JSON",
+    clearAllLabel: "Hapus semua data untuk origin ini",
+    confirmClearAllLabel: "Klik lagi untuk menghapus semuanya",
+    clearedLabel: "Terhapus. Daftar di bawah telah diperbarui.",
+    indexedDbHeading: "Database IndexedDB",
+    indexedDbNote: "Database yang ada di origin ini. Menghapus satu database akan menghapus catatan di dalamnya.",
+    indexedDbUnsupported:
+      "Browser ini tidak mengizinkan halaman mencantumkan database IndexedDB-nya, jadi database tersebut tidak dapat ditampilkan di sini. Menghapus data situs di browser Anda tetap akan menghapusnya.",
+    cacheHeading: "File dalam cache (Cache Storage)",
+    cacheNote:
+      "Cache yang ada di origin ini — misalnya file model AI di perangkat yang diunduh Studio Alur Kerja untuk mentranskripsikan audio. Menghapus cache hanya menghapus file-file tersebut; file akan diunduh lagi pada penggunaan berikutnya.",
+    cacheEntriesLabel: "{count} file",
+    classificationHeading: "Data apa saja yang ada, dan di mana disimpan",
+    classificationIntro:
+      "Yunedia Tools dirancang agar hampir semuanya tetap berada di perangkat Anda. Tabel di bawah mencantumkan setiap kategori data yang dibuat platform, di mana data itu disimpan, dan berapa lama.",
+    tableCategory: "Data",
+    tableWhere: "Di mana disimpan",
+    tableRetention: "Berapa lama disimpan",
+    rows: [
+      {
+        category: "Pengaturan alat dan pekerjaan yang sedang berlangsung",
+        where:
+          "Hanya di perangkat Anda — di localStorage, sessionStorage, atau IndexedDB pada subdomain masing-masing alat (misalnya clock.yunedia.com atau calc.yunedia.com)",
+        retention:
+          "Sampai Anda menghapusnya atau menghapus data situs. Penyimpanan sesi hilang saat tab ditutup.",
+      },
+      {
+        category: "Data ruang kerja portal: favorit, memo dan tugas ruang kerja, definisi alur kerja tersimpan",
+        where: "Hanya di perangkat Anda — di localStorage pada tools.yunedia.com",
+        retention: "Sampai Anda menghapusnya di daftar di atas atau menghapus data situs.",
+      },
+      {
+        category: "Pengaturan bahasa dan tema",
+        where:
+          "Cookie pihak pertama bernama “yunedia-tools-prefs”, dibagikan di *.yunedia.com; tema juga disimpan di localStorage sebagai cadangan",
+        retention: "Cookie disimpan selama 1 tahun dan hanya berisi dua pengaturan yang Anda pilih.",
+      },
+      {
+        category: "Alat yang baru digunakan",
+        where: "Cookie pihak pertama bernama “yunedia-tools-recents”, dibagikan di *.yunedia.com",
+        retention: "Disimpan selama 30 hari. Isinya hanya ID alat (maksimal 8) — tidak pernah masukan Anda.",
+      },
+      {
+        category: "Pencarian tanpa hasil",
+        where: "Hanya di perangkat Anda — di localStorage pada tools.yunedia.com (kunci “yt-search-misses”)",
+        retention:
+          "Hingga 50 pencarian, yang terbaru di depan. Tidak pernah dikirim ke mana pun; ada hanya agar pencarian yang gagal dapat diperiksa di perangkat itu sendiri.",
+      },
+      {
+        category: "File model AI yang diunduh",
+        where:
+          "Di Cache Storage (“transformers-cache”) pada subdomain alat AI — dan di tools.yunedia.com saat Studio Alur Kerja menjalankan model",
+        retention:
+          "Sampai Anda menghapus cache (di halaman alat AI, atau di atas untuk origin ini) atau menghapus data situs.",
+      },
+      {
+        category: "Acara penjadwalan yang Anda buat",
+        where:
+          "Di server kami, dalam Cloudflare Durable Object: judul acara, slot waktu, serta nama dan jawaban responden",
+        retention: "Dihapus otomatis 90 hari setelah acara dibuat.",
+      },
+      {
+        category: "Ruang berbagi: file, kamera, lokasi, dan obrolan",
+        where:
+          "Data ruang disimpan dalam Cloudflare Durable Object. File, video kamera, dan lokasi berpindah langsung antar browser melalui WebRTC dan tidak disimpan di server; pesan obrolan melewati server dan hanya 100 pesan terakhir yang disimpan di ruang",
+        retention:
+          "Ruang file berakhir setelah 30 menit, ruang kamera dan lokasi setelah 15–60 menit, dan ruang obrolan setelah 15 menit hingga 24 jam (dipilih saat ruang dibuat). Semua isi ruang dihapus saat ruang berakhir.",
+      },
+    ],
+    neverHeading: "Yang tidak pernah kami kumpulkan",
+    neverItems: [
+      "Akun: Yunedia Tools tidak memiliki pendaftaran, jadi kami tidak menyimpan nama, alamat email, atau kata sandi Anda.",
+      "Masukan Anda ke alat tidak pernah diunggah untuk penyimpanan atau analisis, dan tidak pernah digunakan untuk iklan. Satu-satunya data di server kami adalah yang Anda buat secara eksplisit dalam acara penjadwalan atau ruang berbagi (lihat tabel di atas).",
+      "Tidak ada pelacakan lintas situs, tidak ada sidik jari perangkat, dan tidak ada penjualan atau pembagian data pribadi.",
+      "Gambar kamera dan data lokasi tidak pernah disimpan di mana pun. Rekaman hanya ada jika Anda merekam dan menyimpannya sendiri di alat perekam, dan tetap berada di perangkat Anda.",
+    ],
+    otherOriginsHeading: "Data yang tersimpan di subdomain alat lain",
+    otherOriginsIntro:
+      "Setiap subdomain alat memiliki penyimpanannya sendiri, yang tidak dapat dibaca atau dihapus oleh halaman ini. Buka alat tersebut untuk melihat atau menghapus datanya di sana, atau hapus data situs subdomain itu di browser Anda. Setiap alat lain juga menyimpan pengaturannya sendiri di subdomain-nya sendiri.",
+    otherOrigins: [
+      { toolId: "memo", note: "Memo, daftar periksa, dan penghitung, di IndexedDB (database “yunedia-notes”)." },
+      { toolId: "flashcards", note: "Dek kartu flash dan kemajuan tinjauan, di IndexedDB (database “yunedia-study”)." },
+      { toolId: "closet", note: "Item lemari dan fotonya, di IndexedDB (database “yunedia-closet”)." },
+      { toolId: "asset-tracker", note: "Catatan aset, di IndexedDB (database “yunedia-finance”)." },
+      { toolId: "map", note: "Tempat tersimpan, di IndexedDB (database “yunedia-map”)." },
+      { toolId: "audio-recorder", note: "Rekaman yang Anda simpan, di IndexedDB (database “yunedia-sensors”)." },
+      { toolId: "paint", note: "Cuplikan kanvas dan riwayat, di IndexedDB." },
+      { toolId: "image-tools", note: "Gambar yang Anda simpan secara eksplisit, di IndexedDB." },
+      { toolId: "ai-transcription", note: "File model AI yang diunduh, di Cache Storage — bagian model di halaman itu dapat menghapusnya." },
+    ],
+  },
+};
+
+export interface StatusContent {
+  description: string;
+  intro: string[];
+  generatedNote: string;
+  generatedLabel: string;
+  gitHeadLabel: string;
+  overviewHeading: string;
+  toolsLabel: string;
+  deployedLabel: string;
+  blockedLabel: string;
+  publishedUrlsLabel: string;
+  localesLabel: string;
+  statusHeading: string;
+  statusColumn: string;
+  countColumn: string;
+  statusNotStarted: string;
+  statusInProgress: string;
+  statusImplemented: string;
+  statusVerified: string;
+  statusDeployed: string;
+  statusBlocked: string;
+  budgetsHeading: string;
+  budgetsNote: string;
+  appColumn: string;
+  budgetColumn: string;
+  portalHomeHtmlLabel: string;
+  tokenCounterLabel: string;
+  blockedHeading: string;
+  blockedIntro: string;
+  reasonLabel: string;
+  unblockLabel: string;
+}
+
+export const statusContent: Record<Locale, StatusContent> = {
+  en: {
+    description:
+      "Live counts from the Yunedia Tools source repository: how many tools exist, how many are deployed, the published URL count, the performance budgets the automated checks enforce, and what is blocked and why.",
+    intro: [
+      "This page is generated from the source repository every time the portal is built. The numbers below are counts and limits taken from the tool registry, the sitemap rules and the check scripts — not analytics estimates.",
+    ],
+    generatedNote:
+      "Generated at build time from the repository. If a number here disagrees with the live site, the live site is older than the source.",
+    generatedLabel: "Generated",
+    gitHeadLabel: "Source revision",
+    overviewHeading: "Overview",
+    toolsLabel: "Tools in the registry",
+    deployedLabel: "Deployed",
+    blockedLabel: "Blocked",
+    publishedUrlsLabel: "Published URLs (all sitemaps, all locales)",
+    localesLabel: "Locales",
+    statusHeading: "Tools by status",
+    statusColumn: "Status",
+    countColumn: "Count",
+    statusNotStarted: "Not started",
+    statusInProgress: "In progress",
+    statusImplemented: "Implemented",
+    statusVerified: "Verified",
+    statusDeployed: "Deployed",
+    statusBlocked: "Blocked",
+    budgetsHeading: "Performance budgets",
+    budgetsNote:
+      "These are budgets — the maximum sizes the automated checks allow — not measurements of the current pages. The weekly audit fails when a page exceeds its budget.",
+    appColumn: "App",
+    budgetColumn: "Initial JS budget",
+    portalHomeHtmlLabel: "Portal home page (HTML)",
+    tokenCounterLabel: "Token counter page (initial JS)",
+    blockedHeading: "Blocked tools",
+    blockedIntro:
+      "These tools cannot be built yet because of an external dependency. Each entry states the reason and what would unblock it.",
+    reasonLabel: "Reason",
+    unblockLabel: "Unblocked when",
+  },
+  ja: {
+    description:
+      "Yunedia Toolsのソースリポジトリから生成した実数：ツール数、公開済み数、公開URL数、自動チェックが強制する性能予算、そしてブロック中のツールとその理由。",
+    intro: [
+      "このページはポータルをビルドするたびにソースリポジトリから生成される。以下の数字は、ツールレジストリ、サイトマップの規則、チェックスクリプトから取得した件数と上限値であり、アクセス解析による推定値ではない。",
+    ],
+    generatedNote:
+      "ビルド時にリポジトリから生成。ここの数字と実際のサイトが食い違う場合、サイト側がソースより古い。",
+    generatedLabel: "生成日時",
+    gitHeadLabel: "ソースのリビジョン",
+    overviewHeading: "概要",
+    toolsLabel: "レジストリ内のツール数",
+    deployedLabel: "公開済み",
+    blockedLabel: "ブロック中",
+    publishedUrlsLabel: "公開URL数（全サイトマップ・全言語）",
+    localesLabel: "言語数",
+    statusHeading: "状態別ツール数",
+    statusColumn: "状態",
+    countColumn: "件数",
+    statusNotStarted: "未着手",
+    statusInProgress: "作業中",
+    statusImplemented: "実装済み",
+    statusVerified: "検証済み",
+    statusDeployed: "公開済み",
+    statusBlocked: "ブロック中",
+    budgetsHeading: "性能予算",
+    budgetsNote:
+      "これは予算、つまり自動チェックが許容する上限値であり、現在のページの実測値ではない。ページが予算を超えると週次監査が失敗する。",
+    appColumn: "アプリ",
+    budgetColumn: "初期JS予算",
+    portalHomeHtmlLabel: "ポータル トップページ（HTML）",
+    tokenCounterLabel: "トークンカウンター（初期JS）",
+    blockedHeading: "ブロック中のツール",
+    blockedIntro:
+      "外部の依存条件のため、まだ作れないツール。各項目に理由と解除条件を示す。",
+    reasonLabel: "理由",
+    unblockLabel: "解除条件",
+  },
+  es: {
+    description:
+      "Cifras reales del repositorio de código de Yunedia Tools: cuántas herramientas hay, cuántas están publicadas, el número de URL publicadas, los presupuestos de rendimiento que aplican las comprobaciones automáticas y qué está bloqueado y por qué.",
+    intro: [
+      "Esta página se genera desde el repositorio de código cada vez que se compila el portal. Las cifras siguientes son recuentos y límites tomados del registro de herramientas, las reglas de los mapas del sitio y los scripts de comprobación, no estimaciones de analítica.",
+    ],
+    generatedNote:
+      "Generado en tiempo de compilación desde el repositorio. Si una cifra no coincide con el sitio en vivo, el sitio es más antiguo que el código.",
+    generatedLabel: "Generado",
+    gitHeadLabel: "Revisión del código",
+    overviewHeading: "Resumen",
+    toolsLabel: "Herramientas en el registro",
+    deployedLabel: "Publicadas",
+    blockedLabel: "Bloqueadas",
+    publishedUrlsLabel: "URL publicadas (todos los mapas del sitio, todos los idiomas)",
+    localesLabel: "Idiomas",
+    statusHeading: "Herramientas por estado",
+    statusColumn: "Estado",
+    countColumn: "Cantidad",
+    statusNotStarted: "Sin empezar",
+    statusInProgress: "En curso",
+    statusImplemented: "Implementada",
+    statusVerified: "Verificada",
+    statusDeployed: "Publicada",
+    statusBlocked: "Bloqueada",
+    budgetsHeading: "Presupuestos de rendimiento",
+    budgetsNote:
+      "Son presupuestos —los tamaños máximos que permiten las comprobaciones automáticas—, no mediciones de las páginas actuales. La auditoría semanal falla cuando una página supera su presupuesto.",
+    appColumn: "Aplicación",
+    budgetColumn: "Presupuesto de JS inicial",
+    portalHomeHtmlLabel: "Página principal del portal (HTML)",
+    tokenCounterLabel: "Contador de tokens (JS inicial)",
+    blockedHeading: "Herramientas bloqueadas",
+    blockedIntro:
+      "Estas herramientas aún no pueden construirse por una dependencia externa. Cada entrada indica el motivo y qué lo desbloquearía.",
+    reasonLabel: "Motivo",
+    unblockLabel: "Se desbloquea cuando",
+  },
+  fr: {
+    description:
+      "Chiffres réels issus du dépôt source de Yunedia Tools : nombre d'outils, nombre d'outils publiés, nombre d'URL publiées, budgets de performance appliqués par les contrôles automatiques, et ce qui est bloqué et pourquoi.",
+    intro: [
+      "Cette page est générée depuis le dépôt source à chaque compilation du portail. Les chiffres ci-dessous sont des comptes et des limites tirés du registre d'outils, des règles des plans de site et des scripts de contrôle — pas des estimations d'audience.",
+    ],
+    generatedNote:
+      "Généré au moment de la compilation depuis le dépôt. Si un chiffre diffère du site en ligne, le site est plus ancien que le code source.",
+    generatedLabel: "Généré le",
+    gitHeadLabel: "Révision du code",
+    overviewHeading: "Aperçu",
+    toolsLabel: "Outils dans le registre",
+    deployedLabel: "Publiés",
+    blockedLabel: "Bloqués",
+    publishedUrlsLabel: "URL publiées (tous les plans de site, toutes les langues)",
+    localesLabel: "Langues",
+    statusHeading: "Outils par statut",
+    statusColumn: "Statut",
+    countColumn: "Nombre",
+    statusNotStarted: "Non commencé",
+    statusInProgress: "En cours",
+    statusImplemented: "Implémenté",
+    statusVerified: "Vérifié",
+    statusDeployed: "Publié",
+    statusBlocked: "Bloqué",
+    budgetsHeading: "Budgets de performance",
+    budgetsNote:
+      "Ce sont des budgets — les tailles maximales autorisées par les contrôles automatiques — et non des mesures des pages actuelles. L'audit hebdomadaire échoue quand une page dépasse son budget.",
+    appColumn: "Application",
+    budgetColumn: "Budget JS initial",
+    portalHomeHtmlLabel: "Page d'accueil du portail (HTML)",
+    tokenCounterLabel: "Compteur de tokens (JS initial)",
+    blockedHeading: "Outils bloqués",
+    blockedIntro:
+      "Ces outils ne peuvent pas encore être construits à cause d'une dépendance externe. Chaque entrée indique la raison et ce qui lèverait le blocage.",
+    reasonLabel: "Raison",
+    unblockLabel: "Déblocage",
+  },
+  de: {
+    description:
+      "Echte Zahlen aus dem Quellcode-Repository von Yunedia Tools: wie viele Tools es gibt, wie viele veröffentlicht sind, die Zahl der veröffentlichten URLs, die Leistungsbudgets der automatischen Prüfungen und was blockiert ist und warum.",
+    intro: [
+      "Diese Seite wird bei jedem Build des Portals aus dem Quellcode-Repository erzeugt. Die folgenden Zahlen sind Zählwerte und Grenzwerte aus der Tool-Registry, den Sitemap-Regeln und den Prüfskripten — keine Analytics-Schätzungen.",
+    ],
+    generatedNote:
+      "Beim Build aus dem Repository erzeugt. Weicht eine Zahl von der Live-Site ab, ist die Site älter als der Quellcode.",
+    generatedLabel: "Erzeugt",
+    gitHeadLabel: "Quellcode-Revision",
+    overviewHeading: "Überblick",
+    toolsLabel: "Tools in der Registry",
+    deployedLabel: "Veröffentlicht",
+    blockedLabel: "Blockiert",
+    publishedUrlsLabel: "Veröffentlichte URLs (alle Sitemaps, alle Sprachen)",
+    localesLabel: "Sprachen",
+    statusHeading: "Tools nach Status",
+    statusColumn: "Status",
+    countColumn: "Anzahl",
+    statusNotStarted: "Nicht begonnen",
+    statusInProgress: "In Arbeit",
+    statusImplemented: "Implementiert",
+    statusVerified: "Verifiziert",
+    statusDeployed: "Veröffentlicht",
+    statusBlocked: "Blockiert",
+    budgetsHeading: "Leistungsbudgets",
+    budgetsNote:
+      "Dies sind Budgets — die maximalen Größen, die die automatischen Prüfungen erlauben — keine Messwerte der aktuellen Seiten. Das wöchentliche Audit schlägt fehl, wenn eine Seite ihr Budget überschreitet.",
+    appColumn: "App",
+    budgetColumn: "Budget für initiales JS",
+    portalHomeHtmlLabel: "Portal-Startseite (HTML)",
+    tokenCounterLabel: "Tokenzähler (initiales JS)",
+    blockedHeading: "Blockierte Tools",
+    blockedIntro:
+      "Diese Tools können wegen einer externen Abhängigkeit noch nicht gebaut werden. Jeder Eintrag nennt den Grund und die Bedingung zur Freigabe.",
+    reasonLabel: "Grund",
+    unblockLabel: "Freigabe, wenn",
+  },
+  "pt-BR": {
+    description:
+      "Números reais do repositório de código do Yunedia Tools: quantas ferramentas existem, quantas estão publicadas, a contagem de URLs publicadas, os orçamentos de desempenho aplicados pelas verificações automáticas e o que está bloqueado e por quê.",
+    intro: [
+      "Esta página é gerada a partir do repositório de código a cada build do portal. Os números abaixo são contagens e limites obtidos do registro de ferramentas, das regras dos sitemaps e dos scripts de verificação — não estimativas de analytics.",
+    ],
+    generatedNote:
+      "Gerado em tempo de build a partir do repositório. Se um número diferir do site no ar, o site está mais antigo que o código.",
+    generatedLabel: "Gerado em",
+    gitHeadLabel: "Revisão do código",
+    overviewHeading: "Visão geral",
+    toolsLabel: "Ferramentas no registro",
+    deployedLabel: "Publicadas",
+    blockedLabel: "Bloqueadas",
+    publishedUrlsLabel: "URLs publicadas (todos os sitemaps, todos os idiomas)",
+    localesLabel: "Idiomas",
+    statusHeading: "Ferramentas por status",
+    statusColumn: "Status",
+    countColumn: "Quantidade",
+    statusNotStarted: "Não iniciada",
+    statusInProgress: "Em andamento",
+    statusImplemented: "Implementada",
+    statusVerified: "Verificada",
+    statusDeployed: "Publicada",
+    statusBlocked: "Bloqueada",
+    budgetsHeading: "Orçamentos de desempenho",
+    budgetsNote:
+      "São orçamentos — os tamanhos máximos permitidos pelas verificações automáticas —, não medições das páginas atuais. A auditoria semanal falha quando uma página excede seu orçamento.",
+    appColumn: "Aplicativo",
+    budgetColumn: "Orçamento de JS inicial",
+    portalHomeHtmlLabel: "Página inicial do portal (HTML)",
+    tokenCounterLabel: "Contador de tokens (JS inicial)",
+    blockedHeading: "Ferramentas bloqueadas",
+    blockedIntro:
+      "Estas ferramentas ainda não podem ser construídas por causa de uma dependência externa. Cada item indica o motivo e o que o desbloquearia.",
+    reasonLabel: "Motivo",
+    unblockLabel: "Desbloqueio quando",
+  },
+  ko: {
+    description:
+      "Yunedia Tools 소스 저장소에서 가져온 실제 수치: 도구 수, 배포된 도구 수, 게시된 URL 수, 자동 검사가 적용하는 성능 예산, 그리고 차단된 도구와 그 이유.",
+    intro: [
+      "이 페이지는 포털을 빌드할 때마다 소스 저장소에서 생성됩니다. 아래 숫자는 도구 레지스트리, 사이트맵 규칙, 검사 스크립트에서 가져온 개수와 한도이며, 애널리틱스 추정치가 아닙니다.",
+    ],
+    generatedNote:
+      "빌드 시점에 저장소에서 생성됩니다. 여기의 숫자가 실제 사이트와 다르면 사이트가 소스보다 오래된 것입니다.",
+    generatedLabel: "생성 시각",
+    gitHeadLabel: "소스 리비전",
+    overviewHeading: "개요",
+    toolsLabel: "레지스트리의 도구 수",
+    deployedLabel: "배포됨",
+    blockedLabel: "차단됨",
+    publishedUrlsLabel: "게시된 URL (모든 사이트맵, 모든 언어)",
+    localesLabel: "언어 수",
+    statusHeading: "상태별 도구 수",
+    statusColumn: "상태",
+    countColumn: "개수",
+    statusNotStarted: "시작 안 함",
+    statusInProgress: "진행 중",
+    statusImplemented: "구현됨",
+    statusVerified: "검증됨",
+    statusDeployed: "배포됨",
+    statusBlocked: "차단됨",
+    budgetsHeading: "성능 예산",
+    budgetsNote:
+      "이것은 예산, 즉 자동 검사가 허용하는 최대 크기이며 현재 페이지의 측정값이 아닙니다. 페이지가 예산을 초과하면 주간 감사가 실패합니다.",
+    appColumn: "앱",
+    budgetColumn: "초기 JS 예산",
+    portalHomeHtmlLabel: "포털 홈 페이지 (HTML)",
+    tokenCounterLabel: "토큰 카운터 (초기 JS)",
+    blockedHeading: "차단된 도구",
+    blockedIntro:
+      "외부 의존성 때문에 아직 만들 수 없는 도구입니다. 각 항목에 이유와 해제 조건이 적혀 있습니다.",
+    reasonLabel: "이유",
+    unblockLabel: "해제 조건",
+  },
+  "zh-Hans": {
+    description:
+      "来自 Yunedia Tools 源代码仓库的真实数字：工具总数、已发布数量、已发布 URL 数量、自动检查所执行的性能预算，以及被阻塞的工具及其原因。",
+    intro: [
+      "本页在每次构建门户时从源代码仓库生成。以下数字是来自工具注册表、站点地图规则和检查脚本的计数与上限，并非分析估算值。",
+    ],
+    generatedNote:
+      "在构建时从仓库生成。如果这里的数字与线上站点不一致，说明站点比源代码旧。",
+    generatedLabel: "生成时间",
+    gitHeadLabel: "源代码版本",
+    overviewHeading: "概览",
+    toolsLabel: "注册表中的工具数",
+    deployedLabel: "已发布",
+    blockedLabel: "已阻塞",
+    publishedUrlsLabel: "已发布 URL（所有站点地图、所有语言）",
+    localesLabel: "语言数",
+    statusHeading: "按状态统计的工具",
+    statusColumn: "状态",
+    countColumn: "数量",
+    statusNotStarted: "未开始",
+    statusInProgress: "进行中",
+    statusImplemented: "已实现",
+    statusVerified: "已验证",
+    statusDeployed: "已发布",
+    statusBlocked: "已阻塞",
+    budgetsHeading: "性能预算",
+    budgetsNote:
+      "这些是预算——自动检查允许的最大大小——而不是当前页面的测量值。当页面超出预算时，每周审计会失败。",
+    appColumn: "应用",
+    budgetColumn: "初始 JS 预算",
+    portalHomeHtmlLabel: "门户首页 (HTML)",
+    tokenCounterLabel: "Token 计数器（初始 JS）",
+    blockedHeading: "被阻塞的工具",
+    blockedIntro: "这些工具因外部依赖尚无法构建。每项都说明了原因和解除条件。",
+    reasonLabel: "原因",
+    unblockLabel: "解除条件",
+  },
+  "zh-Hant": {
+    description:
+      "來自 Yunedia Tools 原始碼儲存庫的真實數字：工具總數、已發布數量、已發布 URL 數量、自動檢查所執行的效能預算，以及被封鎖的工具及其原因。",
+    intro: [
+      "本頁在每次建置入口網站時從原始碼儲存庫產生。以下數字是來自工具註冊表、網站地圖規則和檢查指令碼的計數與上限，並非分析估計值。",
+    ],
+    generatedNote:
+      "在建置時從儲存庫產生。如果這裡的數字與線上網站不一致，表示網站比原始碼舊。",
+    generatedLabel: "產生時間",
+    gitHeadLabel: "原始碼版本",
+    overviewHeading: "概覽",
+    toolsLabel: "註冊表中的工具數",
+    deployedLabel: "已發布",
+    blockedLabel: "已封鎖",
+    publishedUrlsLabel: "已發布 URL（所有網站地圖、所有語言）",
+    localesLabel: "語言數",
+    statusHeading: "按狀態統計的工具",
+    statusColumn: "狀態",
+    countColumn: "數量",
+    statusNotStarted: "未開始",
+    statusInProgress: "進行中",
+    statusImplemented: "已實作",
+    statusVerified: "已驗證",
+    statusDeployed: "已發布",
+    statusBlocked: "已封鎖",
+    budgetsHeading: "效能預算",
+    budgetsNote:
+      "這些是預算——自動檢查允許的最大大小——而不是目前頁面的測量值。當頁面超出預算時，每週稽核會失敗。",
+    appColumn: "應用程式",
+    budgetColumn: "初始 JS 預算",
+    portalHomeHtmlLabel: "入口網站首頁 (HTML)",
+    tokenCounterLabel: "Token 計數器（初始 JS）",
+    blockedHeading: "被封鎖的工具",
+    blockedIntro: "這些工具因外部依賴尚無法建置。每項都說明了原因和解除條件。",
+    reasonLabel: "原因",
+    unblockLabel: "解除條件",
+  },
+  hi: {
+    description:
+      "Yunedia Tools के स्रोत रिपॉज़िटरी से वास्तविक संख्याएँ: कितने टूल हैं, कितने प्रकाशित हैं, प्रकाशित URL की संख्या, स्वचालित जाँचों द्वारा लागू प्रदर्शन बजट, और क्या अवरुद्ध है और क्यों।",
+    intro: [
+      "यह पृष्ठ पोर्टल के हर बिल्ड पर स्रोत रिपॉज़िटरी से बनाया जाता है। नीचे की संख्याएँ टूल रजिस्ट्री, साइटमैप नियमों और जाँच स्क्रिप्ट से ली गई गिनती और सीमाएँ हैं — एनालिटिक्स अनुमान नहीं।",
+    ],
+    generatedNote:
+      "बिल्ड समय पर रिपॉज़िटरी से बनाया गया। यदि यहाँ की कोई संख्या लाइव साइट से मेल नहीं खाती, तो साइट स्रोत से पुरानी है।",
+    generatedLabel: "बनाया गया",
+    gitHeadLabel: "स्रोत संशोधन",
+    overviewHeading: "अवलोकन",
+    toolsLabel: "रजिस्ट्री में टूल",
+    deployedLabel: "प्रकाशित",
+    blockedLabel: "अवरुद्ध",
+    publishedUrlsLabel: "प्रकाशित URL (सभी साइटमैप, सभी भाषाएँ)",
+    localesLabel: "भाषाएँ",
+    statusHeading: "स्थिति अनुसार टूल",
+    statusColumn: "स्थिति",
+    countColumn: "संख्या",
+    statusNotStarted: "शुरू नहीं हुआ",
+    statusInProgress: "प्रगति पर",
+    statusImplemented: "लागू किया गया",
+    statusVerified: "सत्यापित",
+    statusDeployed: "प्रकाशित",
+    statusBlocked: "अवरुद्ध",
+    budgetsHeading: "प्रदर्शन बजट",
+    budgetsNote:
+      "ये बजट हैं — स्वचालित जाँचों द्वारा अनुमत अधिकतम आकार — वर्तमान पृष्ठों के माप नहीं। जब कोई पृष्ठ अपने बजट से अधिक हो जाता है तो साप्ताहिक ऑडिट विफल हो जाता है।",
+    appColumn: "ऐप",
+    budgetColumn: "प्रारंभिक JS बजट",
+    portalHomeHtmlLabel: "पोर्टल मुखपृष्ठ (HTML)",
+    tokenCounterLabel: "टोकन काउंटर (प्रारंभिक JS)",
+    blockedHeading: "अवरुद्ध टूल",
+    blockedIntro:
+      "ये टूल किसी बाहरी निर्भरता के कारण अभी नहीं बनाए जा सकते। प्रत्येक प्रविष्टि में कारण और अनब्लॉक करने की शर्त दी गई है।",
+    reasonLabel: "कारण",
+    unblockLabel: "अनब्लॉक जब",
+  },
+  ar: {
+    description:
+      "أرقام حقيقية من مستودع شيفرة Yunedia Tools: عدد الأدوات، وعدد المنشور منها، وعدد عناوين URL المنشورة، وميزانيات الأداء التي تفرضها الفحوصات التلقائية، وما هو محظور ولماذا.",
+    intro: [
+      "تُنشأ هذه الصفحة من مستودع الشيفرة في كل مرة يُبنى فيها البوابة. الأرقام أدناه هي أعداد وحدود مأخوذة من سجل الأدوات وقواعد خرائط الموقع وبرامج الفحص — وليست تقديرات تحليلية.",
+    ],
+    generatedNote:
+      "أُنشئت وقت البناء من المستودع. إذا اختلف رقم هنا عن الموقع الحي، فالموقع أقدم من الشيفرة.",
+    generatedLabel: "أُنشئت في",
+    gitHeadLabel: "مراجعة الشيفرة",
+    overviewHeading: "نظرة عامة",
+    toolsLabel: "الأدوات في السجل",
+    deployedLabel: "منشورة",
+    blockedLabel: "محظورة",
+    publishedUrlsLabel: "عناوين URL المنشورة (كل خرائط الموقع، كل اللغات)",
+    localesLabel: "اللغات",
+    statusHeading: "الأدوات حسب الحالة",
+    statusColumn: "الحالة",
+    countColumn: "العدد",
+    statusNotStarted: "لم تبدأ",
+    statusInProgress: "قيد التنفيذ",
+    statusImplemented: "منفذة",
+    statusVerified: "تم التحقق منها",
+    statusDeployed: "منشورة",
+    statusBlocked: "محظورة",
+    budgetsHeading: "ميزانيات الأداء",
+    budgetsNote:
+      "هذه ميزانيات — الأحجام القصوى التي تسمح بها الفحوصات التلقائية — وليست قياسات للصفحات الحالية. يفشل التدقيق الأسبوعي عندما تتجاوز صفحة ميزانيتها.",
+    appColumn: "التطبيق",
+    budgetColumn: "ميزانية JS الأولية",
+    portalHomeHtmlLabel: "الصفحة الرئيسية للبوابة (HTML)",
+    tokenCounterLabel: "عداد الرموز (JS الأولية)",
+    blockedHeading: "الأدوات المحظورة",
+    blockedIntro:
+      "لا يمكن بناء هذه الأدوات بعد بسبب تبعية خارجية. يذكر كل إدخال السبب وما الذي يرفع الحظر.",
+    reasonLabel: "السبب",
+    unblockLabel: "يُرفع الحظر عندما",
+  },
+  id: {
+    description:
+      "Angka nyata dari repositori kode Yunedia Tools: berapa banyak alat yang ada, berapa yang diterbitkan, jumlah URL yang diterbitkan, anggaran kinerja yang diberlakukan pemeriksaan otomatis, dan apa yang terblokir beserta alasannya.",
+    intro: [
+      "Halaman ini dibuat dari repositori kode setiap kali portal dibangun. Angka-angka di bawah adalah hitungan dan batas yang diambil dari registri alat, aturan sitemap, dan skrip pemeriksaan — bukan perkiraan analitik.",
+    ],
+    generatedNote:
+      "Dibuat pada waktu build dari repositori. Jika angka di sini berbeda dari situs live, situs tersebut lebih lama dari kodenya.",
+    generatedLabel: "Dibuat pada",
+    gitHeadLabel: "Revisi kode",
+    overviewHeading: "Ringkasan",
+    toolsLabel: "Alat dalam registri",
+    deployedLabel: "Diterbitkan",
+    blockedLabel: "Terblokir",
+    publishedUrlsLabel: "URL diterbitkan (semua sitemap, semua bahasa)",
+    localesLabel: "Bahasa",
+    statusHeading: "Alat menurut status",
+    statusColumn: "Status",
+    countColumn: "Jumlah",
+    statusNotStarted: "Belum dimulai",
+    statusInProgress: "Sedang berlangsung",
+    statusImplemented: "Diimplementasikan",
+    statusVerified: "Terverifikasi",
+    statusDeployed: "Diterbitkan",
+    statusBlocked: "Terblokir",
+    budgetsHeading: "Anggaran kinerja",
+    budgetsNote:
+      "Ini adalah anggaran — ukuran maksimum yang diizinkan pemeriksaan otomatis — bukan pengukuran halaman saat ini. Audit mingguan gagal ketika halaman melebihi anggarannya.",
+    appColumn: "Aplikasi",
+    budgetColumn: "Anggaran JS awal",
+    portalHomeHtmlLabel: "Halaman utama portal (HTML)",
+    tokenCounterLabel: "Penghitung token (JS awal)",
+    blockedHeading: "Alat yang terblokir",
+    blockedIntro:
+      "Alat-alat ini belum dapat dibuat karena dependensi eksternal. Setiap entri menyebutkan alasan dan syarat pembukaannya.",
+    reasonLabel: "Alasan",
+    unblockLabel: "Terbuka ketika",
+  },
+};

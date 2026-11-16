@@ -1,0 +1,220 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import DocumentScan from "../DocumentScan";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("document-scan")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Choose or drop a photo of the document.",
+      "Drag the four corner handles onto the edges of the page. The tool first tries to estimate the corners automatically; treat that as a starting guess and adjust any corner that is off.",
+      "Pick an enhancement: Document (grayscale with contrast and sharpening) or Black & white, then press \"Create scan\".",
+      "Download the scan as JPEG or PNG, or use \"Add to PDF\" to collect several pages and download them as one PDF.",
+    ],
+    notes: "Everything runs on your device: the photo is never uploaded, and nothing about the scan is stored — leaving the page discards it, so download what you want to keep. The automatic corner estimate looks for the strongest rectangular outline in the photo; it works best when the page contrasts with the background, and it can miss on busy or low-contrast photos. In that case the corners simply start at an inset rectangle for you to drag by hand.",
+    faq: [
+      { q: "The automatic corners are wrong. What should I do?", a: "Drag each handle onto the real corner of the page. Zoom the page with your browser if the corners are hard to hit, and prefer photos taken in even light with the whole page in frame." },
+      { q: "Which enhancement should I choose?", a: "\"Document\" keeps gray shading and is best for most pages and photos of whiteboards. \"Black & white\" produces a stark two-tone result that suits clean printed text but can drop light pencil or faint print." },
+      { q: "Can I scan a multi-page document?", a: "Yes. Scan one page, press \"Add to PDF\", then load the next photo with \"New photo\" and repeat. \"Download PDF\" then saves all collected pages as a single file." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "文書の写真を選択するか、ドロップする。",
+      "4つの角のハンドルをページの端までドラッグする。最初に角の自動推定を試みるが、あくまで出発点として扱い、ずれている角は手で調整すること。",
+      "補正（ドキュメント＝グレースケール＋コントラスト＋シャープ、白黒）を選び、「スキャンを作成」を押す。",
+      "JPEGまたはPNGでダウンロードするか、「PDFに追加」で複数ページを集めて1つのPDFとしてダウンロードする。",
+    ],
+    notes: "処理はすべて端末上で行われ、写真がアップロードされることはない。スキャン内容は保存されないため、ページを離れると消える。残したいものはダウンロードすること。角の自動推定は写真の中で最も強い矩形の輪郭を探す方式で、ページと背景のコントラストがはっきりしている場合にうまく働く。背景が煩雑だったりコントラストが低かったりすると見つけられないことがあり、その場合は角が内側の矩形から始まるので手でドラッグして合わせる。",
+    faq: [
+      { q: "自動検出の角がずれている場合は？", a: "各ハンドルを実際のページの角までドラッグする。角が合わせにくい場合はブラウザで拡大するとよい。ページ全体が写り、均一な光で撮られた写真ほど精度が上がる。" },
+      { q: "どの補正を選べばよい？", a: "「ドキュメント」はグレーの濃淡を残すため、ほとんどのページやホワイトボードの写真に適する。「白黒」は2階調の強い結果になり、きれいに印刷された文字には向くが、薄い鉛筆書きやかすれた印刷は消えることがある。" },
+      { q: "複数ページの文書もスキャンできる？", a: "できる。1ページをスキャンして「PDFに追加」を押し、「別の写真を使う」で次の写真を読み込んで繰り返す。最後に「PDFをダウンロード」で全ページが1ファイルにまとまる。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige o suelta una foto del documento.",
+      "Arrastra los cuatro tiradores de las esquinas hasta los bordes de la página. La herramienta intenta primero estimar las esquinas automáticamente; tómalo como un punto de partida y ajusta cualquier esquina que esté desviada.",
+      "Elige una mejora: Documento (escala de grises con contraste y nitidez) o Blanco y negro, y pulsa «Crear escaneo».",
+      "Descarga el escaneo como JPEG o PNG, o usa «Añadir al PDF» para reunir varias páginas y descargarlas como un solo PDF.",
+    ],
+    notes: "Todo se ejecuta en tu dispositivo: la foto nunca se sube y nada del escaneo se guarda; si sales de la página, se descarta, así que descarga lo que quieras conservar. La estimación automática de esquinas busca el contorno rectangular más marcado de la foto; funciona mejor cuando la página contrasta con el fondo y puede fallar con fotos desordenadas o de bajo contraste. En ese caso, las esquinas simplemente parten de un rectángulo interior para que las arrastres a mano.",
+    faq: [
+      { q: "Las esquinas automáticas están mal. ¿Qué hago?", a: "Arrastra cada tirador hasta la esquina real de la página. Amplía la página con tu navegador si las esquinas son difíciles de acertar, y prefiere fotos con luz uniforme y la página completa en el encuadre." },
+      { q: "¿Qué mejora debo elegir?", a: "«Documento» conserva los tonos grises y es lo mejor para la mayoría de las páginas y fotos de pizarras. «Blanco y negro» produce un resultado bitonal marcado, adecuado para texto impreso limpio, pero puede perder lápiz claro o impresión tenue." },
+      { q: "¿Puedo escanear un documento de varias páginas?", a: "Sí. Escanea una página, pulsa «Añadir al PDF», luego carga la siguiente foto con «Nueva foto» y repite. «Descargar PDF» guarda todas las páginas reunidas en un solo archivo." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez ou déposez une photo du document.",
+      "Faites glisser les quatre poignées d'angle sur les bords de la page. L'outil essaie d'abord d'estimer les coins automatiquement ; considérez cela comme un point de départ et ajustez tout coin décalé.",
+      "Choisissez une amélioration : Document (niveaux de gris avec contraste et netteté) ou Noir et blanc, puis appuyez sur « Créer le scan ».",
+      "Téléchargez le scan en JPEG ou PNG, ou utilisez « Ajouter au PDF » pour rassembler plusieurs pages et les télécharger en un seul PDF.",
+    ],
+    notes: "Tout s'exécute sur votre appareil : la photo n'est jamais envoyée et rien du scan n'est conservé — quitter la page le supprime, donc téléchargez ce que vous voulez garder. L'estimation automatique des coins cherche le contour rectangulaire le plus marqué de la photo ; elle fonctionne mieux lorsque la page contraste avec l'arrière-plan et peut échouer sur des photos chargées ou peu contrastées. Dans ce cas, les coins partent simplement d'un rectangle intérieur à faire glisser à la main.",
+    faq: [
+      { q: "Les coins automatiques sont faux. Que faire ?", a: "Faites glisser chaque poignée sur le coin réel de la page. Zoomez avec votre navigateur si les coins sont difficiles à viser, et préférez des photos à lumière uniforme avec la page entière dans le cadre." },
+      { q: "Quelle amélioration choisir ?", a: "« Document » conserve les nuances de gris et convient à la plupart des pages et aux photos de tableaux blancs. « Noir et blanc » donne un résultat deux tons marqué, adapté au texte imprimé propre, mais peut faire disparaître le crayon clair ou l'impression pâle." },
+      { q: "Puis-je scanner un document de plusieurs pages ?", a: "Oui. Scannez une page, appuyez sur « Ajouter au PDF », puis chargez la photo suivante avec « Nouvelle photo » et répétez. « Télécharger le PDF » enregistre ensuite toutes les pages rassemblées dans un seul fichier." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wähle ein Foto des Dokuments aus oder ziehe es hierher.",
+      "Ziehe die vier Eckgriffe auf die Kanten der Seite. Das Tool schätzt die Ecken zuerst automatisch; betrachte das als Ausgangspunkt und passe jede Ecke an, die nicht stimmt.",
+      "Wähle eine Verbesserung: Dokument (Graustufen mit Kontrast und Schärfung) oder Schwarz & Weiß, und drücke „Scan erstellen“.",
+      "Lade den Scan als JPEG oder PNG herunter oder sammle mit „Zum PDF hinzufügen“ mehrere Seiten und lade sie als ein PDF herunter.",
+    ],
+    notes: "Alles läuft auf deinem Gerät: Das Foto wird nie hochgeladen, und vom Scan wird nichts gespeichert — beim Verlassen der Seite wird er verworfen, also lade herunter, was du behalten willst. Die automatische Eckenschätzung sucht die stärkste rechteckige Kontur im Foto; sie funktioniert am besten, wenn sich die Seite vom Hintergrund abhebt, und kann bei unruhigen oder kontrastarmen Fotos danebenliegen. Dann beginnen die Ecken einfach an einem inneren Rechteck, das du von Hand ziehst.",
+    faq: [
+      { q: "Die automatischen Ecken sind falsch. Was tun?", a: "Ziehe jeden Griff auf die echte Ecke der Seite. Zoome im Browser, wenn die Ecken schwer zu treffen sind, und bevorzuge Fotos mit gleichmäßigem Licht und der ganzen Seite im Bild." },
+      { q: "Welche Verbesserung soll ich wählen?", a: "„Dokument“ behält die Grauabstufungen und ist für die meisten Seiten und Whiteboard-Fotos am besten. „Schwarz & Weiß“ ergibt ein hartes Zwei-Ton-Ergebnis, das zu sauberem Drucktext passt, aber hellen Bleistift oder blassen Druck verlieren kann." },
+      { q: "Kann ich ein mehrseitiges Dokument scannen?", a: "Ja. Scanne eine Seite, drücke „Zum PDF hinzufügen“, lade dann mit „Neues Foto“ das nächste Foto und wiederhole das Ganze. „PDF herunterladen“ speichert alle gesammelten Seiten in einer Datei." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha ou solte uma foto do documento.",
+      "Arraste as quatro alças dos cantos até as bordas da página. A ferramenta primeiro tenta estimar os cantos automaticamente; trate isso como um ponto de partida e ajuste qualquer canto que esteja fora do lugar.",
+      "Escolha um aprimoramento: Documento (escala de cinza com contraste e nitidez) ou Preto e branco, e pressione \"Criar digitalização\".",
+      "Baixe a digitalização como JPEG ou PNG, ou use \"Adicionar ao PDF\" para reunir várias páginas e baixá-las como um único PDF.",
+    ],
+    notes: "Tudo roda no seu dispositivo: a foto nunca é enviada e nada da digitalização é armazenado — sair da página a descarta, então baixe o que quiser manter. A estimativa automática de cantos procura o contorno retangular mais forte na foto; funciona melhor quando a página contrasta com o fundo e pode falhar em fotos confusas ou de baixo contraste. Nesse caso, os cantos simplesmente começam em um retângulo interno para você arrastar manualmente.",
+    faq: [
+      { q: "Os cantos automáticos estão errados. O que fazer?", a: "Arraste cada alça até o canto real da página. Amplie a página no navegador se os cantos forem difíceis de acertar e prefira fotos com luz uniforme e a página inteira no enquadramento." },
+      { q: "Qual aprimoramento devo escolher?", a: "\"Documento\" mantém os tons de cinza e é melhor para a maioria das páginas e fotos de quadros brancos. \"Preto e branco\" produz um resultado de dois tons bem marcado, adequado para texto impresso limpo, mas pode apagar lápis claro ou impressão fraca." },
+      { q: "Posso digitalizar um documento de várias páginas?", a: "Sim. Digitalize uma página, pressione \"Adicionar ao PDF\", depois carregue a próxima foto com \"Nova foto\" e repita. \"Baixar PDF\" salva todas as páginas reunidas em um único arquivo." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "문서 사진을 선택하거나 끌어다 놓으세요.",
+      "네 모서리 핸들을 페이지 가장자리로 드래그하세요. 도구가 먼저 모서리를 자동으로 추정합니다. 이는 시작점으로만 여기고, 어긋난 모서리는 직접 조정하세요.",
+      "보정(문서: 그레이스케일+대비+선명도, 또는 흑백)을 선택하고 \"스캔 만들기\"를 누르세요.",
+      "스캔을 JPEG나 PNG로 다운로드하거나, \"PDF에 추가\"로 여러 페이지를 모아 하나의 PDF로 다운로드하세요.",
+    ],
+    notes: "모든 처리는 기기에서 이루어집니다. 사진이 업로드되지 않으며 스캔 내용은 저장되지 않습니다. 페이지를 떠나면 사라지므로 보관할 것은 다운로드하세요. 모서리 자동 추정은 사진에서 가장 강한 직사각형 윤곽을 찾는 방식입니다. 페이지와 배경의 대비가 뚜렷할 때 가장 잘 작동하고, 배경이 복잡하거나 대비가 낮은 사진에서는 찾지 못할 수 있습니다. 그 경우 모서리는 안쪽 직사각형에서 시작하므로 손으로 드래그해 맞추면 됩니다.",
+    faq: [
+      { q: "자동 모서리가 틀렸어요. 어떻게 하나요?", a: "각 핸들을 실제 페이지 모서리로 드래그하세요. 모서리를 맞추기 어려우면 브라우저로 페이지를 확대하세요. 페이지 전체가 들어오고 빛이 고른 사진일수록 정확합니다." },
+      { q: "어떤 보정을 선택해야 하나요?", a: "\"문서\"는 회색 음영을 유지해 대부분의 페이지와 화이트보드 사진에 가장 좋습니다. \"흑백\"은 또렷한 2톤 결과를 만들어 깨끗한 인쇄 텍스트에 적합하지만, 연한 연필 글씨나 흐린 인쇄는 사라질 수 있습니다." },
+      { q: "여러 페이지 문서를 스캔할 수 있나요?", a: "네. 한 페이지를 스캔하고 \"PDF에 추가\"를 누른 뒤, \"새 사진\"으로 다음 사진을 불러와 반복하세요. \"PDF 다운로드\"를 누르면 모은 페이지 전부가 하나의 파일로 저장됩니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择或拖放一张文档照片。",
+      "将四个角的拖柄拖到页面边缘。工具会先尝试自动估计角点；请把它当作起点，对偏离的角点进行调整。",
+      "选择一种增强：文档（灰度 + 对比度 + 锐化）或黑白，然后点击“创建扫描件”。",
+      "将扫描件下载为 JPEG 或 PNG，或使用“添加到 PDF”收集多页并下载为一个 PDF。",
+    ],
+    notes: "所有处理都在您的设备上运行：照片不会被上传，扫描内容也不会被保存——离开页面即会丢弃，因此请下载您想保留的内容。自动角点估计会在照片中寻找最强的矩形轮廓；当页面与背景对比明显时效果最好，在背景杂乱或对比度低的照片上可能找不到。在这种情况下，角点会从一个内缩矩形开始，供您手动拖动。",
+    faq: [
+      { q: "自动角点不准怎么办？", a: "将每个拖柄拖到页面的真实角上。如果角点难以对准，可用浏览器放大页面；光线均匀、页面完整入镜的照片效果更好。" },
+      { q: "应该选择哪种增强？", a: "“文档”保留灰色层次，适合大多数页面和白板照片。“黑白”产生鲜明的双色结果，适合干净的印刷文字，但可能丢失浅色铅笔字或淡印。" },
+      { q: "可以扫描多页文档吗？", a: "可以。扫描一页后点击“添加到 PDF”，再用“换一张照片”加载下一张并重复。最后点击“下载 PDF”即可将所有收集的页面保存为一个文件。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇或拖放一張文件照片。",
+      "將四個角的拖柄拖到頁面邊緣。工具會先嘗試自動估算角點；請把它當作起點，對偏離的角點進行調整。",
+      "選擇一種增強：文件（灰階 + 對比度 + 銳化）或黑白，然後按下「建立掃描件」。",
+      "將掃描件下載為 JPEG 或 PNG，或使用「加入 PDF」收集多頁並下載為一個 PDF。",
+    ],
+    notes: "所有處理都在您的裝置上執行：照片不會被上傳，掃描內容也不會被保存——離開頁面即會捨棄，因此請下載您想保留的內容。自動角點估算會在照片中尋找最強的矩形輪廓；當頁面與背景對比明顯時效果最好，在背景雜亂或對比度低的照片上可能找不到。在這種情況下，角點會從一個內縮矩形開始，供您手動拖曳。",
+    faq: [
+      { q: "自動角點不準怎麼辦？", a: "將每個拖柄拖到頁面的真實角上。如果角點難以對準，可用瀏覽器放大頁面；光線均勻、頁面完整入鏡的照片效果更好。" },
+      { q: "應該選擇哪種增強？", a: "「文件」保留灰色層次，適合大多數頁面和白板照片。「黑白」產生鮮明的雙色結果，適合乾淨的印刷文字，但可能遺失淺色鉛筆字或淡印。" },
+      { q: "可以掃描多頁文件嗎？", a: "可以。掃描一頁後按下「加入 PDF」，再用「換一張照片」載入下一張並重複。最後按下「下載 PDF」即可將所有收集的頁面保存為一個檔案。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "दस्तावेज़ की फ़ोटो चुनें या छोड़ें।",
+      "चारों कोनों के हैंडल को पेज के किनारों पर खींचें। टूल पहले कोनों का स्वचालित अनुमान लगाने की कोशिश करता है; इसे शुरुआती बिंदु मानें और जो कोना गलत हो उसे समायोजित करें।",
+      "एक बेहतर बनाना चुनें: दस्तावेज़ (कंट्रास्ट और शार्पनिंग के साथ ग्रेस्केल) या श्वेत-श्याम, फिर \"स्कैन बनाएँ\" दबाएँ।",
+      "स्कैन को JPEG या PNG के रूप में डाउनलोड करें, या \"PDF में जोड़ें\" का उपयोग करके कई पेज इकट्ठा करें और उन्हें एक PDF के रूप में डाउनलोड करें।",
+    ],
+    notes: "सब कुछ आपके डिवाइस पर चलता है: फ़ोटो कभी अपलोड नहीं होती और स्कैन का कुछ भी संग्रहीत नहीं होता — पेज छोड़ने पर वह मिट जाता है, इसलिए जो रखना है उसे डाउनलोड करें। स्वचालित कोना अनुमान फ़ोटो में सबसे मज़बूत आयताकार रूपरेखा खोजता है; यह तब सबसे अच्छा काम करता है जब पेज पृष्ठभूमि से अलग दिखता है, और अव्यवस्थित या कम-कंट्रास्ट वाली फ़ोटो में विफल हो सकता है। उस स्थिति में कोने बस एक अंदरूनी आयत से शुरू होते हैं जिन्हें आप हाथ से खींच सकते हैं।",
+    faq: [
+      { q: "स्वचालित कोने गलत हैं। क्या करूँ?", a: "प्रत्येक हैंडल को पेज के असली कोने पर खींचें। यदि कोने पकड़ना कठिन हो तो ब्राउज़र से पेज को ज़ूम करें, और समान रोशनी व पूरे पेज वाली फ़ोटो को प्राथमिकता दें।" },
+      { q: "कौन सा बेहतर बनाना चुनूँ?", a: "\"दस्तावेज़\" ग्रे शेड बनाए रखता है और अधिकांश पेजों व व्हाइटबोर्ड की फ़ोटो के लिए सबसे अच्छा है। \"श्वेत-श्याम\" एक तीखा दो-टोन परिणाम देता है जो साफ़ छपे टेक्स्ट के लिए उपयुक्त है, लेकिन हल्की पेंसिल या धुंधली छपाई मिटा सकता है।" },
+      { q: "क्या मैं कई पेजों वाला दस्तावेज़ स्कैन कर सकता हूँ?", a: "हाँ। एक पेज स्कैन करें, \"PDF में जोड़ें\" दबाएँ, फिर \"नई फ़ोटो\" से अगली फ़ोटो लोड करें और दोहराएँ। \"PDF डाउनलोड करें\" फिर सभी इकट्ठे पेजों को एक फ़ाइल में सहेजता है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر صورة للمستند أو أسقطها.",
+      "اسحب مقابض الزوايا الأربع إلى حواف الصفحة. تحاول الأداة أولًا تقدير الزوايا تلقائيًا؛ اعتبر ذلك نقطة بداية وعدّل أي زاوية غير دقيقة.",
+      "اختر تحسينًا: مستند (تدرج رمادي مع تباين وحدّة) أو أبيض وأسود، ثم اضغط على \"إنشاء المسح\".",
+      "نزّل المسح بصيغة JPEG أو PNG، أو استخدم \"إضافة إلى PDF\" لجمع عدة صفحات وتنزيلها كملف PDF واحد.",
+    ],
+    notes: "كل شيء يعمل على جهازك: لا تُرفع الصورة أبدًا، ولا يُخزَّن أي شيء من المسح — مغادرة الصفحة تحذفه، لذا نزّل ما تريد الاحتفاظ به. يبحث تقدير الزوايا التلقائي عن أقوى مخطط مستطيل في الصورة؛ ويعمل بشكل أفضل عندما تتباين الصفحة مع الخلفية، وقد يفشل في الصور المزدحمة أو منخفضة التباين. في هذه الحالة تبدأ الزوايا ببساطة من مستطيل داخلي لتسحبه يدويًا.",
+    faq: [
+      { q: "الزوايا التلقائية خاطئة. ماذا أفعل؟", a: "اسحب كل مقبض إلى الزاوية الحقيقية للصفحة. كبّر الصفحة في متصفحك إذا كان إصابة الزوايا صعبًا، وفضّل الصور ذات الإضاءة المتساوية والصفحة كاملة في الإطار." },
+      { q: "أي تحسين أختار؟", a: "\"مستند\" يحتفظ بتدرجات الرمادي وهو الأفضل لمعظم الصفحات وصور السبورات البيضاء. \"أبيض وأسود\" يعطي نتيجة ثنائية اللون حادة تناسب النص المطبوع النظيف، لكنه قد يفقد القلم الرصاص الفاتح أو الطباعة الباهتة." },
+      { q: "هل يمكنني مسح مستند متعدد الصفحات؟", a: "نعم. امسح صفحة واحدة، واضغط على \"إضافة إلى PDF\"، ثم حمّل الصورة التالية باستخدام \"صورة جديدة\" وكرر. ثم يحفظ \"تنزيل PDF\" جميع الصفحات المجمعة في ملف واحد." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih atau jatuhkan foto dokumen.",
+      "Seret keempat gagang sudut ke tepi halaman. Alat ini pertama-tama mencoba memperkirakan sudut secara otomatis; anggap itu sebagai titik awal dan sesuaikan sudut mana pun yang meleset.",
+      "Pilih peningkatan: Dokumen (skala abu-abu dengan kontras dan ketajaman) atau Hitam & putih, lalu tekan \"Buat pindaian\".",
+      "Unduh pindaian sebagai JPEG atau PNG, atau gunakan \"Tambahkan ke PDF\" untuk mengumpulkan beberapa halaman dan mengunduhnya sebagai satu PDF.",
+    ],
+    notes: "Semuanya berjalan di perangkat Anda: foto tidak pernah diunggah, dan tidak ada bagian pindaian yang disimpan — meninggalkan halaman akan membuangnya, jadi unduh apa yang ingin Anda simpan. Perkiraan sudut otomatis mencari garis luar persegi panjang terkuat dalam foto; cara ini bekerja paling baik saat halaman kontras dengan latar belakang, dan dapat gagal pada foto yang ramai atau berkontras rendah. Dalam kasus itu, sudut hanya dimulai dari persegi panjang dalam untuk Anda seret secara manual.",
+    faq: [
+      { q: "Sudut otomatisnya salah. Apa yang harus saya lakukan?", a: "Seret setiap gagang ke sudut halaman yang sebenarnya. Perbesar halaman dengan browser Anda jika sudut sulit dikenai, dan utamakan foto dengan cahaya merata dan seluruh halaman masuk bingkai." },
+      { q: "Peningkatan mana yang harus saya pilih?", a: "\"Dokumen\" mempertahankan gradasi abu-abu dan terbaik untuk sebagian besar halaman serta foto papan tulis. \"Hitam & putih\" menghasilkan hasil dua nada yang tegas, cocok untuk teks cetak yang bersih, tetapi dapat menghilangkan pensil terang atau cetakan pudar." },
+      { q: "Bisakah saya memindai dokumen multi-halaman?", a: "Ya. Pindai satu halaman, tekan \"Tambahkan ke PDF\", lalu muat foto berikutnya dengan \"Foto baru\" dan ulangi. \"Unduh PDF\" kemudian menyimpan semua halaman yang terkumpul sebagai satu file." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <DocumentScan client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

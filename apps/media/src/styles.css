@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@yunedia/ui/global.css";
+@source "../../../packages/ui/src";
+
+/* Media app additions: checkerboard backdrop for transparency previews,
+   thumbnail grids and progress bars. */
+.yt-checkerboard {
+  --yt-checker: color-mix(in srgb, var(--yt-text) 16%, var(--yt-surface));
+  background-color: var(--yt-surface);
+  background-image:
+    linear-gradient(45deg, var(--yt-checker) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--yt-checker) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--yt-checker) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--yt-checker) 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius);
+}
+.yt-thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.yt-thumb {
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius);
+  padding: 8px;
+  background: var(--yt-surface);
+  box-shadow: var(--yt-shadow-sm);
+  text-align: center;
+}
+.yt-thumb img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.yt-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--yt-bg-soft);
+  border: 1px solid var(--yt-border);
+  overflow: hidden;
+}
+.yt-progress > div {
+  height: 100%;
+  background: var(--yt-accent);
+  transition: width 0.2s ease;
+}
+.yt-file-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+.yt-file-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--yt-border);
+  font-size: 0.92rem;
+}
+.yt-preview-img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+/* The base .yt-dropzone look comes from the shared design system
+   (@yunedia/ui global.css); only the drag-active state is added here. */
+.yt-dropzone[data-active="true"] {
+  border-color: var(--yt-accent);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+}

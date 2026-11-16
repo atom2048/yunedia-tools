@@ -1,0 +1,40 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { createTranslator, localePath, type Locale } from "@yunedia/i18n";
+import { pick, privacyContent } from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(privacyContent, locale);
+const render = (paragraph: string) =>
+  paragraph.replaceAll("__CONTACT__", localePath(locale, "/contact"));
+---
+
+<BaseLayout
+  title={`${t("legal.privacy.title")} — ${t("site.name")}`}
+  description={content.description}
+  locale={locale}
+  path="/privacy"
+  site={site}
+>
+  <section class="yt-section">
+    <h1>{t("legal.privacy.title")}</h1>
+    {content.intro.map((paragraph) => <p set:html={render(paragraph)} />)}
+    {
+      content.sections.map((section) => (
+        <>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => (
+            <p set:html={render(paragraph)} />
+          ))}
+        </>
+      ))
+    }
+  </section>
+</BaseLayout>

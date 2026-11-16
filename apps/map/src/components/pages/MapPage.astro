@@ -1,0 +1,425 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MapApp from "../MapApp";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("map")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Type a place name or address in the search box and press Search. Matches appear in the side panel (below the map on narrow screens).",
+      "Click a result to fly the map there and drop a marker, then use \"Save this place\" to store it with a name and an optional note.",
+      "Press \"My location\" to read your position once, with your browser's permission, and fly the map to it.",
+      "You can also click anywhere on the map to drop a marker on an arbitrary point and save it.",
+      "Saved places are listed in the panel: click one to fly to it, or delete it from the same list.",
+    ],
+    notes: [
+      "Map tiles are loaded from OpenStreetMap. As with any web map, the tile servers can see your IP address and the map area you are viewing. Place searches are sent to Nominatim, the OpenStreetMap Foundation's search service, only when you press Search. Saved places are stored only in this browser's IndexedDB and are never sent to a server. Your location is read once, only when you press \"My location\"; it is never tracked. If you save that point as a place, its coordinates stay in this browser as part of that saved place.",
+    ],
+    faq: [
+      {
+        q: "Does it offer directions or routing?",
+        a: "This version has no directions. It does place search, map display and saving points — nothing more.",
+      },
+      {
+        q: "Do saved places sync across devices?",
+        a: "No. They live only in this browser's IndexedDB, and clearing the browser's site data deletes them.",
+      },
+      {
+        q: "Why are some places missing from search?",
+        a: "Search is based on OpenStreetMap data, whose detail varies by region. Unregistered facilities and brand-new buildings may not be found.",
+      },
+      {
+        q: "Who can see what I search for?",
+        a: "Your query is sent to Nominatim, run by the OpenStreetMap Foundation, and map tiles are fetched from OpenStreetMap's servers for the area you view. Neither your searches nor your saved places are sent to Yunedia Tools' servers.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "検索欄に場所の名前や住所を入力し、「検索」を押す。候補が右側（狭い画面では下）のパネルに表示される。",
+      "候補をクリックすると地図がその場所へ移動し、マーカーが立つ。「この場所を保存」で名前とメモを付けて保存できる。",
+      "「現在地」を押すと、ブラウザの許可を得て現在地を一度だけ取得し、地図を移動する。",
+      "地図をクリックしても任意の地点にマーカーを立てて保存できる。",
+      "保存した場所はパネルに一覧表示され、クリックで地図が移動し、削除もここから行える。",
+    ],
+    notes: [
+      "地図タイルは OpenStreetMap から読み込まれる。どのWeb地図でも同じだが、タイル配信サーバーにはあなたのIPアドレスと表示中の地図範囲が見える。場所の検索は、検索ボタンを押したときに限り、OpenStreetMap財団の検索サービス Nominatim へ検索文字列が送信される。保存した場所はこのブラウザの IndexedDB にのみ保存され、サーバーへ送信されることはない。現在地は「現在地」ボタンを押したときに一度だけ取得され、追跡はしない。取得した地点を保存した場合に限り、その座標が保存した場所としてブラウザ内に残る。",
+    ],
+    faq: [
+      {
+        q: "経路案内（ルート検索）はある？",
+        a: "このバージョンに経路案内はない。場所の検索・表示と、地点の保存だけを行う。",
+      },
+      {
+        q: "保存した場所は他の端末と同期される？",
+        a: "同期されない。保存先はこのブラウザの IndexedDB のみで、ブラウザのデータを削除すると一緒に消える。",
+      },
+      {
+        q: "検索で見つからない場所があるのはなぜ？",
+        a: "検索は OpenStreetMap のデータに基づいており、地域によって収録の細かさが異なる。登録されていない施設や新しい建物は見つからないことがある。",
+      },
+      {
+        q: "検索した内容は誰に見られる？",
+        a: "検索文字列は Nominatim（OpenStreetMap財団）に送信される。地図タイルの取得では、表示範囲のタイルが OpenStreetMap のサーバーから読み込まれる。Yunedia Tools のサーバーには検索内容も保存した場所も送信されない。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Escribe el nombre de un lugar o una dirección en el cuadro de búsqueda y pulsa Buscar. Las coincidencias aparecen en el panel lateral (debajo del mapa en pantallas estrechas).",
+      "Haz clic en un resultado para desplazar el mapa hasta allí y colocar un marcador; luego usa «Guardar este lugar» para guardarlo con un nombre y una nota opcional.",
+      "Pulsa «Mi ubicación» para leer tu posición una sola vez, con el permiso de tu navegador, y desplazar el mapa hasta ella.",
+      "También puedes hacer clic en cualquier parte del mapa para colocar un marcador en un punto cualquiera y guardarlo.",
+      "Los lugares guardados aparecen en el panel: haz clic en uno para ir hasta él o elimínalo desde la misma lista.",
+    ],
+    notes: [
+      "Los mosaicos del mapa se cargan desde OpenStreetMap. Como en cualquier mapa web, los servidores de mosaicos pueden ver tu dirección IP y la zona del mapa que estás viendo. Las búsquedas de lugares se envían a Nominatim, el servicio de búsqueda de la Fundación OpenStreetMap, solo cuando pulsas Buscar. Los lugares guardados se almacenan únicamente en el IndexedDB de este navegador y nunca se envían a un servidor. Tu ubicación se lee una sola vez, solo cuando pulsas «Mi ubicación»; nunca se rastrea. Si guardas ese punto como un lugar, sus coordenadas permanecen en este navegador como parte de ese lugar guardado.",
+    ],
+    faq: [
+      {
+        q: "¿Ofrece indicaciones o rutas?",
+        a: "Esta versión no tiene indicaciones. Solo hace búsqueda de lugares, visualización del mapa y guardado de puntos, nada más.",
+      },
+      {
+        q: "¿Los lugares guardados se sincronizan entre dispositivos?",
+        a: "No. Solo existen en el IndexedDB de este navegador, y al borrar los datos del sitio del navegador se eliminan.",
+      },
+      {
+        q: "¿Por qué faltan algunos lugares en la búsqueda?",
+        a: "La búsqueda se basa en los datos de OpenStreetMap, cuyo nivel de detalle varía según la región. Es posible que no se encuentren instalaciones no registradas o edificios muy nuevos.",
+      },
+      {
+        q: "¿Quién puede ver lo que busco?",
+        a: "Tu consulta se envía a Nominatim, gestionado por la Fundación OpenStreetMap, y los mosaicos del mapa se obtienen de los servidores de OpenStreetMap para la zona que ves. Ni tus búsquedas ni tus lugares guardados se envían a los servidores de Yunedia Tools.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez le nom d'un lieu ou une adresse dans le champ de recherche et appuyez sur Rechercher. Les résultats s'affichent dans le panneau latéral (sous la carte sur les écrans étroits).",
+      "Cliquez sur un résultat pour déplacer la carte jusqu'à cet endroit et y placer un marqueur, puis utilisez « Enregistrer ce lieu » pour le conserver avec un nom et une note facultative.",
+      "Appuyez sur « Ma position » pour lire votre position une seule fois, avec l'autorisation de votre navigateur, et y déplacer la carte.",
+      "Vous pouvez aussi cliquer n'importe où sur la carte pour placer un marqueur sur un point quelconque et l'enregistrer.",
+      "Les lieux enregistrés sont listés dans le panneau : cliquez sur l'un d'eux pour vous y rendre, ou supprimez-le depuis la même liste.",
+    ],
+    notes: [
+      "Les tuiles de la carte sont chargées depuis OpenStreetMap. Comme pour toute carte web, les serveurs de tuiles peuvent voir votre adresse IP et la zone de la carte que vous consultez. Les recherches de lieux sont envoyées à Nominatim, le service de recherche de la Fondation OpenStreetMap, uniquement lorsque vous appuyez sur Rechercher. Les lieux enregistrés sont stockés uniquement dans l'IndexedDB de ce navigateur et ne sont jamais envoyés à un serveur. Votre position est lue une seule fois, uniquement lorsque vous appuyez sur « Ma position » ; elle n'est jamais suivie. Si vous enregistrez ce point comme lieu, ses coordonnées restent dans ce navigateur au sein de ce lieu enregistré.",
+    ],
+    faq: [
+      {
+        q: "Propose-t-il des itinéraires ?",
+        a: "Cette version ne propose pas d'itinéraires. Elle fait uniquement la recherche de lieux, l'affichage de la carte et l'enregistrement de points.",
+      },
+      {
+        q: "Les lieux enregistrés se synchronisent-ils entre appareils ?",
+        a: "Non. Ils existent uniquement dans l'IndexedDB de ce navigateur, et l'effacement des données du site dans le navigateur les supprime.",
+      },
+      {
+        q: "Pourquoi certains lieux sont-ils absents de la recherche ?",
+        a: "La recherche repose sur les données d'OpenStreetMap, dont le niveau de détail varie selon les régions. Les établissements non répertoriés et les bâtiments très récents peuvent ne pas être trouvés.",
+      },
+      {
+        q: "Qui peut voir ce que je recherche ?",
+        a: "Votre requête est envoyée à Nominatim, géré par la Fondation OpenStreetMap, et les tuiles de la carte sont récupérées depuis les serveurs d'OpenStreetMap pour la zone que vous consultez. Ni vos recherches ni vos lieux enregistrés ne sont envoyés aux serveurs de Yunedia Tools.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Geben Sie einen Ortsnamen oder eine Adresse in das Suchfeld ein und drücken Sie auf „Suchen“. Treffer erscheinen im Seitenbereich (auf schmalen Bildschirmen unter der Karte).",
+      "Klicken Sie auf ein Ergebnis, um die Karte dorthin zu bewegen und einen Marker zu setzen. Mit „Diesen Ort speichern“ speichern Sie ihn mit Namen und optionaler Notiz.",
+      "Drücken Sie „Mein Standort“, um Ihre Position einmalig – mit Erlaubnis Ihres Browsers – zu lesen und die Karte dorthin zu bewegen.",
+      "Sie können auch beliebig auf die Karte klicken, um an einem beliebigen Punkt einen Marker zu setzen und ihn zu speichern.",
+      "Gespeicherte Orte werden im Bereich aufgelistet: Klicken Sie auf einen, um dorthin zu springen, oder löschen Sie ihn aus derselben Liste.",
+    ],
+    notes: [
+      "Die Kartenkacheln werden von OpenStreetMap geladen. Wie bei jeder Webkarte können die Kachelserver Ihre IP-Adresse und den angezeigten Kartenbereich sehen. Ortssuchen werden nur dann an Nominatim, den Suchdienst der OpenStreetMap Foundation, gesendet, wenn Sie auf „Suchen“ drücken. Gespeicherte Orte werden ausschließlich in der IndexedDB dieses Browsers gespeichert und niemals an einen Server gesendet. Ihr Standort wird nur einmal gelesen, und nur, wenn Sie „Mein Standort“ drücken; er wird niemals verfolgt. Wenn Sie diesen Punkt als Ort speichern, bleiben seine Koordinaten als Teil dieses gespeicherten Orts in diesem Browser.",
+    ],
+    faq: [
+      {
+        q: "Gibt es Wegbeschreibungen oder Routenplanung?",
+        a: "Diese Version bietet keine Wegbeschreibungen. Sie kann nur Orte suchen, die Karte anzeigen und Punkte speichern – mehr nicht.",
+      },
+      {
+        q: "Werden gespeicherte Orte zwischen Geräten synchronisiert?",
+        a: "Nein. Sie liegen nur in der IndexedDB dieses Browsers, und das Löschen der Website-Daten im Browser entfernt sie.",
+      },
+      {
+        q: "Warum fehlen manche Orte in der Suche?",
+        a: "Die Suche basiert auf OpenStreetMap-Daten, deren Detailgrad je nach Region unterschiedlich ist. Nicht erfasste Einrichtungen und ganz neue Gebäude werden möglicherweise nicht gefunden.",
+      },
+      {
+        q: "Wer kann sehen, wonach ich suche?",
+        a: "Ihre Anfrage wird an Nominatim gesendet, betrieben von der OpenStreetMap Foundation, und die Kartenkacheln werden für den angezeigten Bereich von den OpenStreetMap-Servern geladen. Weder Ihre Suchen noch Ihre gespeicherten Orte werden an die Server von Yunedia Tools gesendet.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Digite o nome de um lugar ou um endereço na caixa de pesquisa e pressione Pesquisar. Os resultados aparecem no painel lateral (abaixo do mapa em telas estreitas).",
+      "Clique em um resultado para mover o mapa até lá e colocar um marcador; depois, use “Salvar este lugar” para guardá-lo com um nome e uma nota opcional.",
+      "Pressione “Minha localização” para ler sua posição uma única vez, com a permissão do navegador, e mover o mapa até ela.",
+      "Você também pode clicar em qualquer ponto do mapa para colocar um marcador em um local arbitrário e salvá-lo.",
+      "Os lugares salvos aparecem no painel: clique em um para ir até ele ou exclua-o na mesma lista.",
+    ],
+    notes: [
+      "Os blocos do mapa são carregados do OpenStreetMap. Como em qualquer mapa na web, os servidores de blocos podem ver seu endereço IP e a área do mapa que você está visualizando. As pesquisas de lugares são enviadas ao Nominatim, o serviço de pesquisa da Fundação OpenStreetMap, somente quando você pressiona Pesquisar. Os lugares salvos ficam armazenados apenas no IndexedDB deste navegador e nunca são enviados a um servidor. Sua localização é lida uma única vez, somente quando você pressiona “Minha localização”; ela nunca é rastreada. Se você salvar esse ponto como um lugar, suas coordenadas permanecem neste navegador como parte desse lugar salvo.",
+    ],
+    faq: [
+      {
+        q: "Ele oferece rotas ou direções?",
+        a: "Esta versão não tem direções. Ela faz apenas pesquisa de lugares, exibição do mapa e salvamento de pontos — nada mais.",
+      },
+      {
+        q: "Os lugares salvos são sincronizados entre dispositivos?",
+        a: "Não. Eles existem apenas no IndexedDB deste navegador, e limpar os dados do site no navegador os apaga.",
+      },
+      {
+        q: "Por que alguns lugares não aparecem na pesquisa?",
+        a: "A pesquisa é baseada nos dados do OpenStreetMap, cujo nível de detalhe varia por região. Estabelecimentos não cadastrados e prédios muito novos podem não ser encontrados.",
+      },
+      {
+        q: "Quem pode ver o que eu pesquiso?",
+        a: "Sua consulta é enviada ao Nominatim, mantido pela Fundação OpenStreetMap, e os blocos do mapa são buscados nos servidores do OpenStreetMap para a área exibida. Nem suas pesquisas nem seus lugares salvos são enviados aos servidores do Yunedia Tools.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "검색창에 장소 이름이나 주소를 입력하고 \"검색\"을 누르세요. 결과는 옆 패널(좁은 화면에서는 지도 아래)에 표시됩니다.",
+      "결과를 클릭하면 지도가 그 장소로 이동하고 마커가 표시됩니다. \"이 장소 저장\"으로 이름과 메모(선택 사항)를 붙여 저장할 수 있습니다.",
+      "\"내 위치\"를 누르면 브라우저의 허가를 받아 현재 위치를 한 번만 읽어 지도를 이동합니다.",
+      "지도의 아무 곳이나 클릭해 임의의 지점에 마커를 놓고 저장할 수도 있습니다.",
+      "저장한 장소는 패널에 목록으로 표시됩니다. 클릭하면 지도가 이동하고, 같은 목록에서 삭제할 수도 있습니다.",
+    ],
+    notes: [
+      "지도 타일은 OpenStreetMap에서 불러옵니다. 모든 웹 지도와 마찬가지로 타일 서버는 사용자의 IP 주소와 보고 있는 지도 범위를 볼 수 있습니다. 장소 검색은 \"검색\"을 눌렀을 때만 OpenStreetMap 재단의 검색 서비스인 Nominatim으로 검색어가 전송됩니다. 저장한 장소는 이 브라우저의 IndexedDB에만 저장되며 서버로 전송되지 않습니다. 현재 위치는 \"내 위치\"를 눌렀을 때 한 번만 읽으며, 추적하지 않습니다. 그 지점을 장소로 저장한 경우에만 해당 좌표가 저장한 장소의 일부로 이 브라우저에 남습니다.",
+    ],
+    faq: [
+      {
+        q: "길찾기(경로 안내)가 있나요?",
+        a: "이 버전에는 길찾기가 없습니다. 장소 검색, 지도 표시, 지점 저장만 제공합니다.",
+      },
+      {
+        q: "저장한 장소가 다른 기기와 동기화되나요?",
+        a: "아니요. 이 브라우저의 IndexedDB에만 저장되며, 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다.",
+      },
+      {
+        q: "검색에서 찾을 수 없는 장소가 있는 이유는 무엇인가요?",
+        a: "검색은 OpenStreetMap 데이터를 기반으로 하며, 지역마다 수록된 상세 수준이 다릅니다. 등록되지 않은 시설이나 새로 지은 건물은 찾지 못할 수 있습니다.",
+      },
+      {
+        q: "내가 검색한 내용을 누가 볼 수 있나요?",
+        a: "검색어는 OpenStreetMap 재단이 운영하는 Nominatim으로 전송되고, 지도 타일은 보고 있는 범위에 대해 OpenStreetMap 서버에서 가져옵니다. 검색 내용도 저장한 장소도 Yunedia Tools의 서버로 전송되지 않습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在搜索框中输入地点名称或地址，然后按“搜索”。匹配结果会显示在侧边面板中（在窄屏幕上位于地图下方）。",
+      "点击某个结果，地图会飞到该地点并放置标记，然后使用“保存此地点”将其连同名称和可选备注一起保存。",
+      "按“我的位置”可在获得浏览器许可后一次性读取你的位置，并将地图移动到该处。",
+      "你也可以点击地图上的任意位置，在任意点放置标记并保存。",
+      "已保存的地点会列在面板中：点击即可飞到该地点，或在同一列表中将其删除。",
+    ],
+    notes: [
+      "地图瓦片从 OpenStreetMap 加载。与任何网络地图一样，瓦片服务器可以看到你的 IP 地址和你正在查看的地图区域。地点搜索仅在你按下“搜索”时，才会将搜索内容发送到 OpenStreetMap 基金会的搜索服务 Nominatim。已保存的地点仅存储在此浏览器的 IndexedDB 中，绝不会发送到服务器。你的位置仅在你按下“我的位置”时读取一次，绝不会被跟踪。如果你将该点保存为地点，其坐标会作为该已保存地点的一部分留在此浏览器中。",
+    ],
+    faq: [
+      {
+        q: "它提供路线规划或导航吗？",
+        a: "此版本没有导航功能。它只提供地点搜索、地图显示和保存地点，没有其他功能。",
+      },
+      {
+        q: "已保存的地点会在设备之间同步吗？",
+        a: "不会。它们仅存在于此浏览器的 IndexedDB 中，清除浏览器的网站数据会将它们一并删除。",
+      },
+      {
+        q: "为什么有些地点在搜索中找不到？",
+        a: "搜索基于 OpenStreetMap 数据，其详细程度因地区而异。未登记的设施和全新的建筑可能找不到。",
+      },
+      {
+        q: "谁能看到我搜索的内容？",
+        a: "你的查询会发送到由 OpenStreetMap 基金会运营的 Nominatim，地图瓦片会从 OpenStreetMap 的服务器获取你所查看区域的部分。你的搜索内容和已保存的地点都不会发送到 Yunedia Tools 的服务器。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在搜尋框中輸入地點名稱或地址，然後按「搜尋」。符合的結果會顯示在側邊面板中（在窄螢幕上位於地圖下方）。",
+      "點按某個結果，地圖會飛到該地點並放置標記，接著使用「儲存此地點」將其連同名稱和可選備註一起儲存。",
+      "按「我的位置」可在取得瀏覽器許可後一次性讀取你的位置，並將地圖移到該處。",
+      "你也可以點按地圖上的任意位置，在任意一點放置標記並儲存。",
+      "已儲存的地點會列在面板中：點按即可飛到該地點，或在同一清單中將其刪除。",
+    ],
+    notes: [
+      "地圖圖磚從 OpenStreetMap 載入。與任何網路地圖一樣，圖磚伺服器可以看到你的 IP 位址和你正在檢視的地圖區域。地點搜尋僅在你按下「搜尋」時，才會將搜尋內容傳送到 OpenStreetMap 基金會的搜尋服務 Nominatim。已儲存的地點僅儲存在此瀏覽器的 IndexedDB 中，絕不會傳送到伺服器。你的位置僅在你按下「我的位置」時讀取一次，絕不會被追蹤。如果你將該點儲存為地點，其座標會作為該已儲存地點的一部分留在此瀏覽器中。",
+    ],
+    faq: [
+      {
+        q: "它提供路線規劃或導航嗎？",
+        a: "此版本沒有導航功能。它只提供地點搜尋、地圖顯示和儲存地點，沒有其他功能。",
+      },
+      {
+        q: "已儲存的地點會在裝置之間同步嗎？",
+        a: "不會。它們僅存在於此瀏覽器的 IndexedDB 中，清除瀏覽器的網站資料會將它們一併刪除。",
+      },
+      {
+        q: "為什麼有些地點在搜尋中找不到？",
+        a: "搜尋是以 OpenStreetMap 資料為基礎，其詳細程度因地區而異。未登記的設施和全新的建築可能找不到。",
+      },
+      {
+        q: "誰能看到我搜尋的內容？",
+        a: "你的查詢會傳送到由 OpenStreetMap 基金會營運的 Nominatim，地圖圖磚會從 OpenStreetMap 的伺服器取得你所檢視區域的部分。你的搜尋內容和已儲存的地點都不會傳送到 Yunedia Tools 的伺服器。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "खोज बॉक्स में किसी स्थान का नाम या पता लिखें और \"खोजें\" दबाएं। मिलान साइड पैनल में दिखाई देते हैं (संकीर्ण स्क्रीन पर मानचित्र के नीचे)।",
+      "किसी परिणाम पर क्लिक करें ताकि मानचित्र वहां जाए और मार्कर लगे, फिर \"यह स्थान सहेजें\" का उपयोग करके उसे नाम और वैकल्पिक नोट के साथ सहेजें।",
+      "\"मेरा स्थान\" दबाएं ताकि ब्राउज़र की अनुमति से आपकी स्थिति एक बार पढ़ी जाए और मानचित्र वहां ले जाया जाए।",
+      "आप मानचित्र पर कहीं भी क्लिक करके किसी भी बिंदु पर मार्कर लगाकर उसे सहेज भी सकते हैं।",
+      "सहेजे गए स्थान पैनल में सूचीबद्ध होते हैं: किसी पर क्लिक करने से मानचित्र वहां जाता है, या उसी सूची से उसे हटा सकते हैं।",
+    ],
+    notes: [
+      "मानचित्र टाइलें OpenStreetMap से लोड होती हैं। किसी भी वेब मानचित्र की तरह, टाइल सर्वर आपका IP पता और आप जो मानचित्र क्षेत्र देख रहे हैं, वह देख सकते हैं। स्थान खोजें केवल तब Nominatim — OpenStreetMap Foundation की खोज सेवा — को भेजी जाती हैं, जब आप \"खोजें\" दबाते हैं। सहेजे गए स्थान केवल इस ब्राउज़र के IndexedDB में संग्रहीत होते हैं और कभी किसी सर्वर को नहीं भेजे जाते। आपका स्थान केवल एक बार पढ़ा जाता है, और केवल तब जब आप \"मेरा स्थान\" दबाते हैं; इसे कभी ट्रैक नहीं किया जाता। यदि आप उस बिंदु को स्थान के रूप में सहेजते हैं, तो उसके निर्देशांक उस सहेजे गए स्थान के हिस्से के रूप में इस ब्राउज़र में रहते हैं।",
+    ],
+    faq: [
+      {
+        q: "क्या यह दिशा-निर्देश या मार्ग (रूटिंग) देता है?",
+        a: "इस संस्करण में दिशा-निर्देश नहीं हैं। यह केवल स्थान खोज, मानचित्र प्रदर्शन और बिंदु सहेजना करता है — इससे अधिक कुछ नहीं।",
+      },
+      {
+        q: "क्या सहेजे गए स्थान डिवाइसों के बीच सिंक होते हैं?",
+        a: "नहीं। वे केवल इस ब्राउज़र के IndexedDB में रहते हैं, और ब्राउज़र का साइट डेटा साफ़ करने से वे हट जाते हैं।",
+      },
+      {
+        q: "कुछ स्थान खोज में क्यों नहीं मिलते?",
+        a: "खोज OpenStreetMap डेटा पर आधारित है, जिसका विवरण क्षेत्र के अनुसार अलग-अलग होता है। अपंजीकृत सुविधाएं और बिल्कुल नई इमारतें शायद न मिलें।",
+      },
+      {
+        q: "मैं जो खोजता हूं, उसे कौन देख सकता है?",
+        a: "आपकी क्वेरी Nominatim को भेजी जाती है, जो OpenStreetMap Foundation द्वारा संचालित है, और मानचित्र टाइलें आपके देखे जा रहे क्षेत्र के लिए OpenStreetMap के सर्वरों से लाई जाती हैं। न आपकी खोजें और न ही आपके सहेजे गए स्थान Yunedia Tools के सर्वरों को भेजे जाते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اكتب اسم مكان أو عنوانًا في مربع البحث واضغط «بحث». تظهر النتائج في اللوحة الجانبية (أسفل الخريطة على الشاشات الضيقة).",
+      "انقر على نتيجة لتنتقل الخريطة إلى هناك وتوضع علامة، ثم استخدم «حفظ هذا المكان» لحفظه مع اسم وملاحظة اختيارية.",
+      "اضغط «موقعي» لقراءة موقعك مرة واحدة، بإذن متصفحك، ونقل الخريطة إليه.",
+      "يمكنك أيضًا النقر في أي مكان على الخريطة لوضع علامة على نقطة عشوائية وحفظها.",
+      "تُدرج الأماكن المحفوظة في اللوحة: انقر على أحدها للانتقال إليه، أو احذفه من القائمة نفسها.",
+    ],
+    notes: [
+      "تُحمَّل بلاطات الخريطة من OpenStreetMap. وكما هو الحال مع أي خريطة ويب، يمكن لخوادم البلاطات رؤية عنوان IP الخاص بك ومنطقة الخريطة التي تعرضها. تُرسل عمليات البحث عن الأماكن إلى Nominatim، خدمة البحث التابعة لمؤسسة OpenStreetMap، فقط عندما تضغط «بحث». تُحفظ الأماكن المحفوظة فقط في IndexedDB الخاص بهذا المتصفح ولا تُرسل أبدًا إلى خادم. يُقرأ موقعك مرة واحدة فقط، وفقط عندما تضغط «موقعي»؛ ولا يتم تتبعه أبدًا. إذا حفظت تلك النقطة كمكان، تبقى إحداثياتها في هذا المتصفح كجزء من ذلك المكان المحفوظ.",
+    ],
+    faq: [
+      {
+        q: "هل يوفر اتجاهات أو مسارات؟",
+        a: "لا توجد اتجاهات في هذا الإصدار. يقتصر على البحث عن الأماكن وعرض الخريطة وحفظ النقاط — لا شيء أكثر من ذلك.",
+      },
+      {
+        q: "هل تتم مزامنة الأماكن المحفوظة عبر الأجهزة؟",
+        a: "لا. فهي موجودة فقط في IndexedDB الخاص بهذا المتصفح، ومسح بيانات الموقع في المتصفح يحذفها.",
+      },
+      {
+        q: "لماذا بعض الأماكن مفقودة من البحث؟",
+        a: "يعتمد البحث على بيانات OpenStreetMap، التي يختلف مستوى تفاصيلها حسب المنطقة. قد لا يتم العثور على المرافق غير المسجلة والمباني الجديدة تمامًا.",
+      },
+      {
+        q: "من يمكنه رؤية ما أبحث عنه؟",
+        a: "يُرسل استعلامك إلى Nominatim، الذي تديره مؤسسة OpenStreetMap، وتُجلب بلاطات الخريطة من خوادم OpenStreetMap للمنطقة التي تعرضها. لا تُرسل عمليات بحثك ولا أماكنك المحفوظة إلى خوادم Yunedia Tools.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Ketik nama tempat atau alamat di kotak pencarian dan tekan Cari. Hasilnya muncul di panel samping (di bawah peta pada layar sempit).",
+      "Klik hasil untuk menerbangkan peta ke sana dan memasang penanda, lalu gunakan \"Simpan tempat ini\" untuk menyimpannya dengan nama dan catatan opsional.",
+      "Tekan \"Lokasi saya\" untuk membaca posisi Anda sekali saja, dengan izin browser, dan menerbangkan peta ke sana.",
+      "Anda juga dapat mengklik di mana saja pada peta untuk memasang penanda pada titik sembarang dan menyimpannya.",
+      "Tempat tersimpan tercantum di panel: klik salah satu untuk terbang ke sana, atau hapus dari daftar yang sama.",
+    ],
+    notes: [
+      "Ubin peta dimuat dari OpenStreetMap. Seperti peta web lainnya, server ubin dapat melihat alamat IP Anda dan area peta yang Anda lihat. Pencarian tempat dikirim ke Nominatim, layanan pencarian OpenStreetMap Foundation, hanya saat Anda menekan Cari. Tempat tersimpan hanya disimpan di IndexedDB browser ini dan tidak pernah dikirim ke server. Lokasi Anda dibaca sekali saja, hanya saat Anda menekan \"Lokasi saya\"; lokasi tidak pernah dilacak. Jika Anda menyimpan titik itu sebagai tempat, koordinatnya tetap berada di browser ini sebagai bagian dari tempat tersimpan tersebut.",
+    ],
+    faq: [
+      {
+        q: "Apakah ada petunjuk arah atau rute?",
+        a: "Versi ini tidak memiliki petunjuk arah. Hanya pencarian tempat, tampilan peta, dan penyimpanan titik — tidak lebih.",
+      },
+      {
+        q: "Apakah tempat tersimpan tersinkron antar perangkat?",
+        a: "Tidak. Tempat hanya ada di IndexedDB browser ini, dan menghapus data situs browser akan menghapusnya.",
+      },
+      {
+        q: "Mengapa beberapa tempat tidak ditemukan dalam pencarian?",
+        a: "Pencarian didasarkan pada data OpenStreetMap, yang tingkat detailnya berbeda-beda menurut wilayah. Fasilitas yang belum terdaftar dan bangunan yang sangat baru mungkin tidak ditemukan.",
+      },
+      {
+        q: "Siapa yang dapat melihat apa yang saya cari?",
+        a: "Kueri Anda dikirim ke Nominatim, yang dikelola oleh OpenStreetMap Foundation, dan ubin peta diambil dari server OpenStreetMap untuk area yang Anda lihat. Baik pencarian maupun tempat tersimpan Anda tidak dikirim ke server Yunedia Tools.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MapApp client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      {c.notes.map((p) => <p set:html={p} />)}
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd set:html={item.a} />
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,196 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ImageOcr from "../ImageOcr";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("image-ocr")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Choose an image that contains the text you want.",
+      "Select the recognition language: English, Japanese, or both.",
+      "Press \"Recognize text\". The first run takes a little longer while the OCR engine and language data download. You can edit the result in place, copy it, or download it as a .txt file.",
+    ],
+    notes: "Recognition runs with Tesseract.js inside a Web Worker in your browser. Your image is never uploaded to any server. One honest caveat: on the first run only, the OCR engine and the language data are downloaded from the Tesseract CDN (jsDelivr). They are cached by your browser afterwards, so later runs start fast. The recognized text never leaves this page either.",
+    faq: [
+      { q: "How can I improve accuracy?", a: "Use images with large, high-contrast text. Straighten tilted photos and avoid shadows and glare. Handwriting is poorly supported and results are not guaranteed." },
+      { q: "Does it work offline?", a: "Not on its own. Once this page is open and the engine and language data are cached, recognition runs entirely on your device. But the page itself needs a connection to open — it has no offline mode. Clearing the browser cache means the engine will be downloaded again." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "文字を読み取りたい画像を選ぶ。",
+      "認識言語（英語 / 日本語 / 英語＋日本語）を選ぶ。",
+      "「テキストを認識」を押す。初回はOCRエンジンと言語データのダウンロードに少し時間がかかる。結果はその場で編集でき、コピーや .txt ダウンロードができる。",
+    ],
+    notes: "認識処理は Tesseract.js を使い、ブラウザ内の Web Worker で実行される。画像がサーバーに送信されることは一切ない。ただし初回実行時のみ、OCRエンジン本体と言語データが Tesseract の CDN（jsDelivr）からダウンロードされる。これらはブラウザにキャッシュされ、2回目以降は高速に起動する。認識したテキストが外部に送られることもない。",
+    faq: [
+      { q: "認識精度を上げるには？", a: "文字が大きく、コントラストがはっきりした画像ほど精度が上がる。傾いた写真はまっすぐにし、影や反射を避けるとよい。手書き文字の認識は苦手で、結果は保証されない。" },
+      { q: "オフラインでも使える？", a: "そのままでは使えない。このページが開いていて、エンジンと言語データがキャッシュされた後は、認識はすべて端末上で実行される。しかしページ自体にオフラインモードはなく、開くには接続が必要。キャッシュを消去するとエンジンの再ダウンロードが必要になる。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige una imagen que contenga el texto que quieres.",
+      "Selecciona el idioma de reconocimiento: inglés, japonés o ambos.",
+      "Pulsa «Reconocer texto». La primera ejecución tarda un poco más mientras se descargan el motor OCR y los datos de idioma. Puedes editar el resultado en el sitio, copiarlo o descargarlo como archivo .txt.",
+    ],
+    notes: "El reconocimiento se ejecuta con Tesseract.js dentro de un Web Worker en tu navegador. Tu imagen nunca se sube a ningún servidor. Una salvedad honesta: solo en la primera ejecución, el motor OCR y los datos de idioma se descargan desde la CDN de Tesseract (jsDelivr). Después quedan en caché en tu navegador, por lo que las siguientes ejecuciones se inician rápido. El texto reconocido tampoco sale nunca de esta página.",
+    faq: [
+      { q: "¿Cómo puedo mejorar la precisión?", a: "Usa imágenes con texto grande y de alto contraste. Endereza las fotos inclinadas y evita sombras y reflejos. La escritura a mano tiene poco soporte y los resultados no están garantizados." },
+      { q: "¿Funciona sin conexión?", a: "No por sí solo. Una vez que esta página está abierta y el motor y los datos de idioma están en caché, el reconocimiento se ejecuta por completo en tu dispositivo. Pero la página en sí necesita conexión para abrirse: no tiene modo sin conexión. Si borras la caché del navegador, el motor se descargará de nuevo." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez une image contenant le texte souhaité.",
+      "Sélectionnez la langue de reconnaissance : anglais, japonais ou les deux.",
+      "Appuyez sur « Reconnaître le texte ». La première exécution prend un peu plus de temps pendant le téléchargement du moteur OCR et des données de langue. Vous pouvez modifier le résultat sur place, le copier ou le télécharger au format .txt.",
+    ],
+    notes: "La reconnaissance s'exécute avec Tesseract.js dans un Web Worker de votre navigateur. Votre image n'est jamais envoyée vers un serveur. Une réserve honnête : lors de la première exécution uniquement, le moteur OCR et les données de langue sont téléchargés depuis le CDN de Tesseract (jsDelivr). Ils sont ensuite mis en cache par votre navigateur, donc les exécutions suivantes démarrent vite. Le texte reconnu ne quitte jamais cette page non plus.",
+    faq: [
+      { q: "Comment améliorer la précision ?", a: "Utilisez des images avec un texte grand et très contrasté. Redressez les photos inclinées et évitez les ombres et les reflets. L'écriture manuscrite est mal prise en charge et les résultats ne sont pas garantis." },
+      { q: "Cela fonctionne-t-il hors ligne ?", a: "Pas à lui seul. Une fois cette page ouverte et le moteur et les données de langue mis en cache, la reconnaissance s'exécute entièrement sur votre appareil. Mais la page elle-même a besoin d'une connexion pour s'ouvrir : elle n'a pas de mode hors ligne. Effacer le cache du navigateur signifie que le moteur sera téléchargé à nouveau." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie ein Bild aus, das den gewünschten Text enthält.",
+      "Wählen Sie die Erkennungssprache: Englisch, Japanisch oder beides.",
+      "Drücken Sie „Text erkennen“. Der erste Lauf dauert etwas länger, während die OCR-Engine und die Sprachdaten heruntergeladen werden. Sie können das Ergebnis direkt bearbeiten, kopieren oder als .txt-Datei herunterladen.",
+    ],
+    notes: "Die Erkennung läuft mit Tesseract.js in einem Web Worker in Ihrem Browser. Ihr Bild wird niemals auf einen Server hochgeladen. Ein ehrlicher Hinweis: Nur beim ersten Lauf werden die OCR-Engine und die Sprachdaten von der Tesseract CDN (jsDelivr) heruntergeladen. Sie werden danach von Ihrem Browser zwischengespeichert, sodass spätere Läufe schnell starten. Auch der erkannte Text verlässt diese Seite niemals.",
+    faq: [
+      { q: "Wie kann ich die Genauigkeit verbessern?", a: "Verwenden Sie Bilder mit großem, kontrastreichem Text. Begradigen Sie schräge Fotos und vermeiden Sie Schatten und Blendung. Handschrift wird nur schlecht unterstützt und Ergebnisse sind nicht garantiert." },
+      { q: "Funktioniert es offline?", a: "Nicht für sich allein. Sobald diese Seite geöffnet ist und Engine und Sprachdaten zwischengespeichert sind, läuft die Erkennung vollständig auf Ihrem Gerät. Die Seite selbst braucht jedoch eine Verbindung zum Öffnen — sie hat keinen Offline-Modus. Beim Leeren des Browser-Caches muss die Engine erneut heruntergeladen werden." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma imagem que contenha o texto desejado.",
+      "Selecione o idioma de reconhecimento: inglês, japonês ou ambos.",
+      "Pressione \"Reconhecer texto\". A primeira execução demora um pouco mais enquanto o mecanismo de OCR e os dados de idioma são baixados. Você pode editar o resultado no local, copiá-lo ou baixá-lo como arquivo .txt.",
+    ],
+    notes: "O reconhecimento é executado com Tesseract.js dentro de um Web Worker no seu navegador. Sua imagem nunca é enviada para nenhum servidor. Uma ressalva honesta: somente na primeira execução, o mecanismo de OCR e os dados de idioma são baixados da CDN do Tesseract (jsDelivr). Depois, eles ficam em cache no seu navegador, então as execuções seguintes começam rápido. O texto reconhecido também nunca sai desta página.",
+    faq: [
+      { q: "Como posso melhorar a precisão?", a: "Use imagens com texto grande e de alto contraste. Endireite fotos inclinadas e evite sombras e reflexos. A caligrafia tem suporte ruim e os resultados não são garantidos." },
+      { q: "Funciona offline?", a: "Não por conta própria. Depois que esta página está aberta e o mecanismo e os dados de idioma estão em cache, o reconhecimento é executado inteiramente no seu dispositivo. Mas a página em si precisa de conexão para abrir — ela não tem modo offline. Limpar o cache do navegador significa que o mecanismo será baixado novamente." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "읽고 싶은 텍스트가 포함된 이미지를 선택하세요.",
+      "인식 언어(영어, 일본어 또는 둘 다)를 선택하세요.",
+      "\"텍스트 인식\"을 누르세요. 첫 실행 시 OCR 엔진과 언어 데이터를 다운로드하느라 조금 더 걸립니다. 결과는 그 자리에서 편집하거나 복사하거나 .txt 파일로 다운로드할 수 있습니다.",
+    ],
+    notes: "인식은 브라우저 내 Web Worker에서 Tesseract.js로 실행됩니다. 이미지가 서버에 업로드되는 일은 절대 없습니다. 한 가지 솔직한 주의사항: 첫 실행 시에만 OCR 엔진과 언어 데이터가 Tesseract CDN(jsDelivr)에서 다운로드됩니다. 이후에는 브라우저에 캐시되어 다음 실행부터 빠르게 시작합니다. 인식된 텍스트도 이 페이지를 벗어나지 않습니다.",
+    faq: [
+      { q: "정확도를 높이려면 어떻게 해야 하나요?", a: "글자가 크고 대비가 뚜렷한 이미지를 사용하세요. 기울어진 사진은 바로잡고 그림자와 반사를 피하세요. 손글씨는 제대로 지원되지 않으며 결과가 보장되지 않습니다." },
+      { q: "오프라인에서도 작동하나요?", a: "그 자체로는 사용할 수 없습니다. 이 페이지가 열려 있고 엔진과 언어 데이터가 캐시된 후에는 인식이 전적으로 기기에서 실행됩니다. 하지만 페이지 자체는 열려면 연결이 필요합니다. 오프라인 모드가 없습니다. 브라우저 캐시를 지우면 엔진을 다시 다운로드해야 합니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择一张包含所需文字的图片。",
+      "选择识别语言：英语、日语或两者。",
+      "点击“识别文字”。首次运行时需要下载 OCR 引擎和语言数据，会稍慢一些。您可以就地编辑结果、复制它，或将其下载为 .txt 文件。",
+    ],
+    notes: "识别在浏览器内的 Web Worker 中使用 Tesseract.js 运行。您的图片绝不会上传到任何服务器。一个诚实的说明：仅在首次运行时，OCR 引擎和语言数据会从 Tesseract CDN（jsDelivr）下载。之后它们会被浏览器缓存，因此后续运行启动很快。识别出的文字也不会离开此页面。",
+    faq: [
+      { q: "如何提高准确率？", a: "使用文字大、对比度高的图片。把倾斜的照片摆正，并避免阴影和反光。手写文字支持较差，且不保证结果。" },
+      { q: "可以离线使用吗？", a: "不能单独离线使用。本页打开且引擎和语言数据被缓存后，识别完全在您的设备上运行。但页面本身需要网络连接才能打开，它没有离线模式。清除浏览器缓存意味着需要重新下载引擎。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇一張包含所需文字的圖片。",
+      "選擇辨識語言：英語、日語或兩者。",
+      "按下「辨識文字」。首次執行時需要下載 OCR 引擎和語言資料，會稍慢一些。您可以就地編輯結果、複製它，或將其下載為 .txt 檔案。",
+    ],
+    notes: "辨識在瀏覽器內的 Web Worker 中使用 Tesseract.js 執行。您的圖片絕不會上傳到任何伺服器。一個誠實的說明：僅在首次執行時，OCR 引擎和語言資料會從 Tesseract CDN（jsDelivr）下載。之後它們會被瀏覽器快取，因此後續執行啟動很快。辨識出的文字也不會離開此頁面。",
+    faq: [
+      { q: "如何提高準確率？", a: "使用文字大、對比度高的圖片。把傾斜的照片擺正，並避免陰影和反光。手寫文字支援較差，且不保證結果。" },
+      { q: "可以離線使用嗎？", a: "不能單獨離線使用。本頁開啟且引擎和語言資料被快取後，辨識完全在您的裝置上執行。但頁面本身需要網路連線才能開啟，它沒有離線模式。清除瀏覽器快取意味著需要重新下載引擎。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "ऐसी इमेज चुनें जिसमें वह टेक्स्ट हो जो आप चाहते हैं।",
+      "पहचान भाषा चुनें: अंग्रेज़ी, जापानी या दोनों।",
+      "\"टेक्स्ट पहचानें\" दबाएँ। पहली बार चलाने में थोड़ा अधिक समय लगता है क्योंकि OCR इंजन और भाषा डेटा डाउनलोड होता है। आप परिणाम को वहीं संपादित कर सकते हैं, कॉपी कर सकते हैं या .txt फ़ाइल के रूप में डाउनलोड कर सकते हैं।",
+    ],
+    notes: "पहचान आपके ब्राउज़र में एक Web Worker के अंदर Tesseract.js से चलती है। आपकी इमेज कभी किसी सर्वर पर अपलोड नहीं होती। एक ईमानदार चेतावनी: केवल पहली बार चलाने पर OCR इंजन और भाषा डेटा Tesseract CDN (jsDelivr) से डाउनलोड होते हैं। इसके बाद वे आपके ब्राउज़र द्वारा कैश कर लिए जाते हैं, इसलिए बाद की बार तेज़ी से शुरू होती है। पहचाना गया टेक्स्ट भी इस पेज से बाहर कभी नहीं जाता।",
+    faq: [
+      { q: "मैं सटीकता कैसे सुधार सकता हूँ?", a: "बड़े, उच्च-कंट्रास्ट वाले टेक्स्ट वाली इमेज का उपयोग करें। झुकी हुई फ़ोटो को सीधा करें और छाया व चमक से बचें। हस्तलेखन का समर्थन खराब है और परिणामों की गारंटी नहीं है।" },
+      { q: "क्या यह ऑफ़लाइन काम करता है?", a: "अपने आप नहीं। यह पेज खुल जाने और इंजन व भाषा डेटा कैश हो जाने के बाद, पहचान पूरी तरह आपके डिवाइस पर चलती है। लेकिन पेज को खोलने के लिए कनेक्शन ज़रूरी है — इसका कोई ऑफ़लाइन मोड नहीं है। ब्राउज़र कैश साफ़ करने का मतलब है कि इंजन फिर से डाउनलोड होगा।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر صورة تحتوي على النص الذي تريده.",
+      "حدد لغة التعرف: الإنجليزية أو اليابانية أو كليهما.",
+      "اضغط على \"التعرف على النص\". تستغرق المرة الأولى وقتًا أطول قليلًا أثناء تنزيل محرك OCR وبيانات اللغة. يمكنك تحرير النتيجة في مكانها أو نسخها أو تنزيلها كملف .txt.",
+    ],
+    notes: "يعمل التعرف باستخدام Tesseract.js داخل Web Worker في متصفحك. لا تُرفع صورتك أبدًا إلى أي خادم. تنبيه صادق واحد: في المرة الأولى فقط، يتم تنزيل محرك OCR وبيانات اللغة من CDN الخاص بـ Tesseract (jsDelivr). يتم تخزينها مؤقتًا في متصفحك بعد ذلك، لذا تبدأ المرات اللاحقة بسرعة. النص المتعرف عليه أيضًا لا يغادر هذه الصفحة أبدًا.",
+    faq: [
+      { q: "كيف يمكنني تحسين الدقة؟", a: "استخدم صورًا بنص كبير عالي التباين. قم بتقويم الصور المائلة وتجنب الظلال والوهج. الكتابة اليدوية مدعومة بشكل ضعيف والنتائج غير مضمونة." },
+      { q: "هل يعمل دون اتصال بالإنترنت؟", a: "ليس بمفرده. بمجرد فتح هذه الصفحة وتخزين المحرك وبيانات اللغة مؤقتًا، يعمل التعرف بالكامل على جهازك. لكن الصفحة نفسها تحتاج إلى اتصال لفتحها — فليس لها وضع دون اتصال. مسح ذاكرة التخزين المؤقت للمتصفح يعني أنه سيتم تنزيل المحرك مرة أخرى." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih gambar yang berisi teks yang Anda inginkan.",
+      "Pilih bahasa pengenalan: Inggris, Jepang, atau keduanya.",
+      "Tekan \"Kenali teks\". Proses pertama memakan waktu sedikit lebih lama saat mesin OCR dan data bahasa diunduh. Anda dapat mengedit hasilnya di tempat, menyalinnya, atau mengunduhnya sebagai file .txt.",
+    ],
+    notes: "Pengenalan berjalan dengan Tesseract.js di dalam Web Worker di browser Anda. Gambar Anda tidak pernah diunggah ke server mana pun. Satu catatan jujur: hanya pada proses pertama, mesin OCR dan data bahasa diunduh dari CDN Tesseract (jsDelivr). Setelah itu, keduanya disimpan dalam cache oleh browser Anda, sehingga proses berikutnya dimulai dengan cepat. Teks yang dikenali juga tidak pernah meninggalkan halaman ini.",
+    faq: [
+      { q: "Bagaimana cara meningkatkan akurasi?", a: "Gunakan gambar dengan teks besar dan kontras tinggi. Luruskan foto yang miring dan hindari bayangan dan silau. Tulisan tangan kurang didukung dan hasilnya tidak dijamin." },
+      { q: "Apakah bisa digunakan offline?", a: "Tidak dengan sendirinya. Setelah halaman ini terbuka dan mesin serta data bahasa tersimpan dalam cache, pengenalan berjalan sepenuhnya di perangkat Anda. Namun halaman itu sendiri memerlukan koneksi untuk dibuka — tidak ada mode offline. Menghapus cache browser berarti mesin akan diunduh lagi." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ImageOcr client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "@yunedia/ui/global.css";
+@source "../../../packages/ui/src";
+
+/* Map workspace (apps/map). Leaflet's own stylesheet is loaded lazily by the
+   island together with the library, so only the app-specific pieces live here.
+   The map container's frame (border, radius, shadow, background) comes from
+   the shared .yt-surface-frame class; this rule only keeps the positioning
+   context Leaflet needs. */
+.yt-map-wrap {
+  position: relative;
+  z-index: 0;
+}
+
+/* Search form: input grows on desktop; on narrow screens the input takes the
+   full row and the two buttons share the next row without collapsing. */
+.yt-map-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.yt-map-search .yt-input {
+  flex: 1 1 220px;
+}
+@media (max-width: 640px) {
+  .yt-map-search .yt-input {
+    flex: 1 1 100%;
+  }
+  .yt-map-search .yt-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+/* Search result rows keep a comfortable tap target. */
+.yt-map-result {
+  min-height: 44px;
+}
+
+/* Saved-place rows: shared border/radius tokens, a hover state, and a
+   full-row tap target of at least 44px for the place button. */
+.yt-map-place {
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius);
+  background: var(--yt-surface);
+  padding: 0.35rem 0.75rem 0.6rem;
+  margin-bottom: 0.5rem;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.yt-map-place:hover {
+  border-color: var(--yt-accent);
+  background: var(--yt-bg-soft);
+}
+.yt-map-place-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+.yt-map-place .yt-btn {
+  min-height: 40px;
+}
+
+/* Markers are Leaflet divIcons: the wrapper must not paint its own box. */
+.yt-map-div-icon {
+  background: transparent;
+  border: none;
+}
+
+.yt-map-pin {
+  display: block;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: var(--yt-accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
+.yt-map-pin-saved {
+  background: #f59e0b;
+}
+
+.yt-map-pin-you {
+  background: var(--yt-success);
+}

@@ -1,0 +1,409 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CounterApp from "../CounterApp";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("counter");
+if (!tool) throw new Error("Tool registry is missing 'counter'");
+const site = `https://${tool.subdomain}.yunedia.com`;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Add counters with \"Add counter\" and give each one a meaningful name.",
+      "Count with the +step and −step buttons. Change the step field to adjust how much each press adds or removes.",
+      "The total of all counters is shown at the top.",
+      "Open \"History\" on a counter to see when each value was recorded.",
+      "Use \"Export CSV\" to download the full history of every counter as a CSV file.",
+    ],
+    notes: [
+      "Counters are stored only in this browser on this device (localStorage). Nothing is sent to a server.",
+      "History keeps the latest 200 changes per counter; older entries roll off. Export a CSV to keep a permanent record.",
+      "Resets are recorded in the history too. Clearing your browser data removes your counters.",
+    ],
+    faq: [
+      {
+        q: "Can a counter go below zero?",
+        a: "Yes. Keep pressing −step and the value goes negative.",
+      },
+      {
+        q: "What does the CSV contain?",
+        a: "Three columns — counter name, ISO timestamp and value — covering the history of every counter.",
+      },
+      {
+        q: "Do counters survive closing the page?",
+        a: "Yes. They are kept in localStorage, so reopening the page in the same browser picks up where you left off.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「カウンターを追加」でカウンターを増やし、名前欄で分かりやすい名前を付ける。",
+      "「+ステップ」「−ステップ」ボタンで数える。ステップ欄で1回の増減量を変更できる。",
+      "画面上部に全カウンターの合計が表示される。",
+      "各カウンターの「履歴」を開くと、いつ・いくつになったかの記録が見られる。",
+      "「CSVで書き出す」で全カウンターの履歴をCSVファイルに保存できる。",
+    ],
+    notes: [
+      "カウンターはこの端末のブラウザ内（localStorage）にのみ保存される。サーバーへ送信されることはない。",
+      "履歴は各カウンター最大200件までで、古い記録から消える。残したい記録はCSVで書き出すこと。",
+      "リセットも履歴に記録される。ブラウザのデータを消去するとカウンターも消える。",
+    ],
+    faq: [
+      {
+        q: "負の数も数えられますか？",
+        a: "はい。「−ステップ」を押し続けると0未満にもなります。",
+      },
+      {
+        q: "CSVはどのような形式ですか？",
+        a: "カウンター名、ISO形式の時刻、値の3列で、全カウンターの履歴をまとめて出力します。",
+      },
+      {
+        q: "ページを閉じても残りますか？",
+        a: "はい。localStorageに保存されるため、同じブラウザで開き直せば続きから使えます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Añade contadores con «Añadir contador» y dale a cada uno un nombre descriptivo.",
+      "Cuenta con los botones +paso y −paso. Cambia el campo de paso para ajustar cuánto suma o resta cada pulsación.",
+      "El total de todos los contadores se muestra en la parte superior.",
+      "Abre «Historial» en un contador para ver cuándo se registró cada valor.",
+      "Usa «Exportar CSV» para descargar el historial completo de cada contador como un archivo CSV.",
+    ],
+    notes: [
+      "Los contadores se guardan solo en este navegador de este dispositivo (localStorage). Nada se envía a un servidor.",
+      "El historial conserva los últimos 200 cambios por contador; las entradas más antiguas se eliminan. Exporta un CSV para conservar un registro permanente.",
+      "Los restablecimientos también se registran en el historial. Borrar los datos del navegador elimina tus contadores.",
+    ],
+    faq: [
+      {
+        q: "¿Puede un contador bajar de cero?",
+        a: "Sí. Sigue pulsando −paso y el valor se volverá negativo.",
+      },
+      {
+        q: "¿Qué contiene el CSV?",
+        a: "Tres columnas — nombre del contador, marca de tiempo ISO y valor — que cubren el historial de cada contador.",
+      },
+      {
+        q: "¿Los contadores se conservan al cerrar la página?",
+        a: "Sí. Se guardan en localStorage, así que al reabrir la página en el mismo navegador continuarás donde lo dejaste.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Ajoutez des compteurs avec « Ajouter un compteur » et donnez à chacun un nom parlant.",
+      "Comptez avec les boutons +pas et −pas. Modifiez le champ de pas pour ajuster ce que chaque pression ajoute ou retire.",
+      "Le total de tous les compteurs s'affiche en haut.",
+      "Ouvrez « Historique » sur un compteur pour voir quand chaque valeur a été enregistrée.",
+      "Utilisez « Exporter en CSV » pour télécharger l'historique complet de chaque compteur sous forme de fichier CSV.",
+    ],
+    notes: [
+      "Les compteurs sont enregistrés uniquement dans ce navigateur sur cet appareil (localStorage). Rien n'est envoyé à un serveur.",
+      "L'historique conserve les 200 derniers changements par compteur ; les entrées plus anciennes disparaissent. Exportez un CSV pour garder un enregistrement permanent.",
+      "Les réinitialisations sont aussi enregistrées dans l'historique. Effacer les données de votre navigateur supprime vos compteurs.",
+    ],
+    faq: [
+      {
+        q: "Un compteur peut-il passer sous zéro ?",
+        a: "Oui. Continuez d'appuyer sur −pas et la valeur devient négative.",
+      },
+      {
+        q: "Que contient le CSV ?",
+        a: "Trois colonnes — nom du compteur, horodatage ISO et valeur — couvrant l'historique de chaque compteur.",
+      },
+      {
+        q: "Les compteurs survivent-ils à la fermeture de la page ?",
+        a: "Oui. Ils sont conservés dans localStorage, donc rouvrir la page dans le même navigateur reprend là où vous étiez.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Fügen Sie mit \"Zähler hinzufügen\" Zähler hinzu und geben Sie jedem einen aussagekräftigen Namen.",
+      "Zählen Sie mit den Schaltflächen +Schritt und −Schritt. Ändern Sie das Schritt-Feld, um anzupassen, wie viel jeder Druck addiert oder abzieht.",
+      "Die Summe aller Zähler wird oben angezeigt.",
+      "Öffnen Sie bei einem Zähler den \"Verlauf\", um zu sehen, wann jeder Wert aufgezeichnet wurde.",
+      "Verwenden Sie \"Als CSV exportieren\", um den vollständigen Verlauf aller Zähler als CSV-Datei herunterzuladen.",
+    ],
+    notes: [
+      "Zähler werden nur in diesem Browser auf diesem Gerät gespeichert (localStorage). Nichts wird an einen Server gesendet.",
+      "Der Verlauf behält die letzten 200 Änderungen pro Zähler; ältere Einträge fallen weg. Exportieren Sie eine CSV, um eine dauerhafte Aufzeichnung zu behalten.",
+      "Zurücksetzungen werden ebenfalls im Verlauf aufgezeichnet. Wenn Sie Ihre Browserdaten löschen, werden Ihre Zähler entfernt.",
+    ],
+    faq: [
+      {
+        q: "Kann ein Zähler unter null gehen?",
+        a: "Ja. Drücken Sie weiter −Schritt und der Wert wird negativ.",
+      },
+      {
+        q: "Was enthält die CSV?",
+        a: "Drei Spalten — Zählername, ISO-Zeitstempel und Wert — mit dem Verlauf jedes Zählers.",
+      },
+      {
+        q: "Bleiben Zähler erhalten, wenn ich die Seite schließe?",
+        a: "Ja. Sie werden in localStorage gespeichert, sodass das erneute Öffnen der Seite im selben Browser dort weitergeht, wo Sie aufgehört haben.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Adicione contadores com \"Adicionar contador\" e dê a cada um um nome significativo.",
+      "Conte com os botões +passo e −passo. Altere o campo de passo para ajustar quanto cada toque adiciona ou remove.",
+      "O total de todos os contadores é exibido na parte superior.",
+      "Abra \"Histórico\" em um contador para ver quando cada valor foi registrado.",
+      "Use \"Exportar CSV\" para baixar o histórico completo de todos os contadores como um arquivo CSV.",
+    ],
+    notes: [
+      "Os contadores são salvos apenas neste navegador, neste dispositivo (localStorage). Nada é enviado a um servidor.",
+      "O histórico mantém as últimas 200 alterações por contador; as entradas mais antigas são descartadas. Exporte um CSV para manter um registro permanente.",
+      "As redefinições também são registradas no histórico. Limpar os dados do navegador remove seus contadores.",
+    ],
+    faq: [
+      {
+        q: "Um contador pode ficar abaixo de zero?",
+        a: "Sim. Continue pressionando −passo e o valor ficará negativo.",
+      },
+      {
+        q: "O que o CSV contém?",
+        a: "Três colunas — nome do contador, carimbo de data/hora ISO e valor — cobrindo o histórico de todos os contadores.",
+      },
+      {
+        q: "Os contadores permanecem ao fechar a página?",
+        a: "Sim. Eles ficam no localStorage, então reabrir a página no mesmo navegador continua de onde você parou.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "\"카운터 추가\"로 카운터를 늘리고, 각 카운터에 알맞은 이름을 붙입니다.",
+      "+단계, −단계 버튼으로 셉니다. 단계 입력란에서 한 번의 증감량을 변경할 수 있습니다.",
+      "화면 상단에 모든 카운터의 합계가 표시됩니다.",
+      "카운터의 \"기록\"을 열면 값이 언제 기록되었는지 볼 수 있습니다.",
+      "\"CSV로 내보내기\"로 모든 카운터의 전체 기록을 CSV 파일로 다운로드할 수 있습니다.",
+    ],
+    notes: [
+      "카운터는 이 기기의 이 브라우저 안에만(localStorage) 저장됩니다. 서버로 전송되는 것은 없습니다.",
+      "기록은 카운터당 최근 200건의 변경만 유지되며, 오래된 기록부터 사라집니다. 영구 기록은 CSV로 내보내세요.",
+      "초기화도 기록에 남습니다. 브라우저 데이터를 지우면 카운터도 사라집니다.",
+    ],
+    faq: [
+      {
+        q: "카운터가 0 미만이 될 수 있나요?",
+        a: "네. −단계를 계속 누르면 음수가 됩니다.",
+      },
+      {
+        q: "CSV에는 무엇이 들어 있나요?",
+        a: "카운터 이름, ISO 형식 시각, 값의 3열로, 모든 카운터의 기록을 한꺼번에 출력합니다.",
+      },
+      {
+        q: "페이지를 닫아도 유지되나요?",
+        a: "네. localStorage에 저장되므로 같은 브라우저에서 다시 열면 이어서 사용할 수 있습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "使用“添加计数器”增加计数器，并为每个计数器取一个有意义的名称。",
+      "使用 +步长 和 −步长 按钮计数。修改步长字段可调整每次按压增减的量。",
+      "所有计数器的总计显示在顶部。",
+      "打开某个计数器的“历史记录”，可查看每个值的记录时间。",
+      "使用“导出 CSV”将每个计数器的完整历史记录下载为 CSV 文件。",
+    ],
+    notes: [
+      "计数器仅保存在此设备的此浏览器中（localStorage）。不会向服务器发送任何内容。",
+      "每个计数器的历史记录保留最近 200 次变更，较早的记录会被移除。导出 CSV 可保留永久记录。",
+      "重置也会记录在历史中。清除浏览器数据会删除计数器。",
+    ],
+    faq: [
+      {
+        q: "计数器可以小于零吗？",
+        a: "可以。持续按 −步长，值会变成负数。",
+      },
+      {
+        q: "CSV 是什么格式？",
+        a: "共三列——计数器名称、ISO 格式时间和值——汇总输出所有计数器的历史记录。",
+      },
+      {
+        q: "关闭页面后还会保留吗？",
+        a: "会。数据保存在 localStorage 中，在同一浏览器重新打开即可继续使用。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "使用「新增計數器」增加計數器，並為每個計數器取一個有意義的名稱。",
+      "使用 +步進 和 −步進 按鈕計數。修改步進欄位可調整每次按壓增減的量。",
+      "所有計數器的總計顯示在頂部。",
+      "開啟某個計數器的「歷史記錄」，可查看每個值的記錄時間。",
+      "使用「匯出 CSV」將每個計數器的完整歷史記錄下載為 CSV 檔案。",
+    ],
+    notes: [
+      "計數器僅儲存在此裝置的此瀏覽器中（localStorage）。不會向伺服器傳送任何內容。",
+      "每個計數器的歷史記錄保留最近 200 次變更，較早的記錄會被移除。匯出 CSV 可保留永久記錄。",
+      "重設也會記錄在歷史中。清除瀏覽器資料會刪除計數器。",
+    ],
+    faq: [
+      {
+        q: "計數器可以小於零嗎？",
+        a: "可以。持續按 −步進，值會變成負數。",
+      },
+      {
+        q: "CSV 是什麼格式？",
+        a: "共三欄——計數器名稱、ISO 格式時間和值——彙總輸出所有計數器的歷史記錄。",
+      },
+      {
+        q: "關閉頁面後還會保留嗎？",
+        a: "會。資料儲存在 localStorage 中，在同一瀏覽器重新開啟即可繼續使用。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "\"काउंटर जोड़ें\" से काउंटर जोड़ें और प्रत्येक को अर्थपूर्ण नाम दें।",
+      "+चरण और −चरण बटनों से गिनें। प्रत्येक दबाव पर कितना जुड़ेगा या घटेगा, यह चरण फ़ील्ड बदलकर समायोजित करें।",
+      "सभी काउंटरों का कुल ऊपर दिखाया जाता है।",
+      "किसी काउंटर पर \"इतिहास\" खोलकर देखें कि प्रत्येक मान कब दर्ज किया गया।",
+      "हर काउंटर का पूरा इतिहास CSV फ़ाइल के रूप में डाउनलोड करने के लिए \"CSV निर्यात करें\" का उपयोग करें।",
+    ],
+    notes: [
+      "काउंटर केवल इस डिवाइस के इस ब्राउज़र में ही सहेजे जाते हैं (localStorage)। सर्वर पर कुछ नहीं भेजा जाता।",
+      "इतिहास प्रति काउंटर नवीनतम 200 परिवर्तन रखता है; पुरानी प्रविष्टियाँ हट जाती हैं। स्थायी रिकॉर्ड रखने के लिए CSV निर्यात करें।",
+      "रीसेट भी इतिहास में दर्ज होते हैं। ब्राउज़र डेटा साफ़ करने से आपके काउंटर हट जाते हैं।",
+    ],
+    faq: [
+      {
+        q: "क्या काउंटर शून्य से नीचे जा सकता है?",
+        a: "हाँ। −चरण दबाते रहें और मान ऋणात्मक हो जाएगा।",
+      },
+      {
+        q: "CSV में क्या होता है?",
+        a: "तीन कॉलम — काउंटर का नाम, ISO टाइमस्टैम्प और मान — जो हर काउंटर का इतिहास कवर करते हैं।",
+      },
+      {
+        q: "क्या पेज बंद करने पर काउंटर बने रहते हैं?",
+        a: "हाँ। वे localStorage में रखे जाते हैं, इसलिए उसी ब्राउज़र में पेज फिर से खोलने पर वहीं से जारी रहता है जहाँ आपने छोड़ा था।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أضف العدّادات باستخدام «إضافة عدّاد» وأعطِ كلًا منها اسمًا واضحًا.",
+      "عُدّ باستخدام الزرين +الخطوة و −الخطوة. غيّر حقل الخطوة لضبط مقدار ما تضيفه أو تطرحه كل ضغطة.",
+      "يظهر مجموع جميع العدّادات في الأعلى.",
+      "افتح «السجل» على عدّاد لترى متى سُجّلت كل قيمة.",
+      "استخدم «تصدير CSV» لتنزيل السجل الكامل لكل عدّاد كملف CSV.",
+    ],
+    notes: [
+      "تُحفظ العدّادات فقط في هذا المتصفح على هذا الجهاز (localStorage). لا يُرسل أي شيء إلى خادم.",
+      "يحتفظ السجل بآخر 200 تغيير لكل عدّاد؛ وتختفي الإدخالات الأقدم. صدّر ملف CSV للاحتفاظ بسجل دائم.",
+      "تُسجَّل عمليات إعادة التعيين في السجل أيضًا. يؤدي مسح بيانات المتصفح إلى إزالة عدّاداتك.",
+    ],
+    faq: [
+      {
+        q: "هل يمكن أن ينخفض العدّاد عن الصفر؟",
+        a: "نعم. واصل الضغط على −الخطوة وستصبح القيمة سالبة.",
+      },
+      {
+        q: "ماذا يحتوي ملف CSV؟",
+        a: "ثلاثة أعمدة — اسم العدّاد والطابع الزمني بصيغة ISO والقيمة — تغطي سجل كل عدّاد.",
+      },
+      {
+        q: "هل تبقى العدّادات بعد إغلاق الصفحة؟",
+        a: "نعم. تُحفظ في localStorage، لذا فإن إعادة فتح الصفحة في المتصفح نفسه تستأنف من حيث توقفت.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tambahkan penghitung dengan \"Tambah penghitung\" dan beri masing-masing nama yang bermakna.",
+      "Hitung dengan tombol +langkah dan −langkah. Ubah kolom langkah untuk menyesuaikan berapa banyak yang ditambah atau dikurangi setiap kali ditekan.",
+      "Total semua penghitung ditampilkan di bagian atas.",
+      "Buka \"Riwayat\" pada sebuah penghitung untuk melihat kapan setiap nilai dicatat.",
+      "Gunakan \"Ekspor CSV\" untuk mengunduh riwayat lengkap setiap penghitung sebagai file CSV.",
+    ],
+    notes: [
+      "Penghitung hanya disimpan di browser ini pada perangkat ini (localStorage). Tidak ada yang dikirim ke server.",
+      "Riwayat menyimpan 200 perubahan terakhir per penghitung; entri yang lebih lama akan hilang. Ekspor CSV untuk menyimpan catatan permanen.",
+      "Pengaturan ulang juga tercatat dalam riwayat. Menghapus data browser akan menghapus penghitung Anda.",
+    ],
+    faq: [
+      {
+        q: "Bisakah penghitung turun di bawah nol?",
+        a: "Ya. Terus tekan −langkah dan nilainya akan menjadi negatif.",
+      },
+      {
+        q: "Apa isi CSV-nya?",
+        a: "Tiga kolom — nama penghitung, stempel waktu ISO, dan nilai — yang mencakup riwayat setiap penghitung.",
+      },
+      {
+        q: "Apakah penghitung tetap ada setelah halaman ditutup?",
+        a: "Ya. Penghitung disimpan di localStorage, jadi membuka kembali halaman di browser yang sama akan melanjutkan dari posisi terakhir.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CounterApp client:load locale={locale} />
+
+    <div slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </div>
+
+    <div slot="notes">
+      <ul>
+        {c.notes.map((item) => <li set:html={item} />)}
+      </ul>
+    </div>
+
+    <div slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <Fragment>
+              <dt set:html={item.q} />
+              <dd set:html={item.a} />
+            </Fragment>
+          ))
+        }
+      </dl>
+    </div>
+  </ToolShell>
+</BaseLayout>

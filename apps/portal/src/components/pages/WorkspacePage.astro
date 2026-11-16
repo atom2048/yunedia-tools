@@ -1,0 +1,154 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import Workspace, {
+  type WorkspaceCategory,
+  type WorkspaceTool,
+} from "../Workspace";
+import CommandPalette from "../CommandPalette";
+import WorkflowStudio from "../WorkflowStudio";
+import {
+  categories,
+  getTool,
+  lt,
+  tools,
+  toolUrl,
+  type ToolDef,
+} from "@yunedia/tool-registry";
+import { createTranslator, localePath, localeTag, type Locale } from "@yunedia/i18n";
+import {
+  pick,
+  studioContent,
+  workspacePageContent,
+  workspaceWorkflowsContent,
+} from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+
+const tool = getTool("workspace")!;
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+
+const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
+const isAvailable = (entry: ToolDef) => AVAILABLE.has(entry.status);
+
+const workspaceTools: WorkspaceTool[] = tools.map((entry) => ({
+  id: entry.id,
+  name: entry.name,
+  description: entry.description,
+  category: entry.category,
+  url: toolUrl(entry, locale),
+  available: isAvailable(entry),
+  status: entry.status,
+}));
+
+const workspaceCategories: WorkspaceCategory[] = categories.map((cat) => ({
+  id: cat.id,
+  name: cat.name,
+}));
+
+const content = pick(workspacePageContent, locale);
+const workflowsContent = pick(workspaceWorkflowsContent, locale);
+const studio = pick(studioContent, locale);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, "/workspace")}`,
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  inLanguage: localeTag(locale),
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} — ${t("site.name")}`}
+  description={description}
+  locale={locale}
+  path="/workspace"
+  site={site}
+  jsonLd={jsonLd}
+>
+  <section class="yt-section">
+    <h1>{name}</h1>
+    <p>{description}</p>
+    <p class="yt-muted">{content.storageNote}</p>
+    <p>
+      <a href={localePath(locale, "/privacy-data")}>{t("footer.privacyData")}</a>
+    </p>
+  </section>
+
+  <Workspace
+    client:load
+    tools={workspaceTools}
+    categories={workspaceCategories}
+    locale={locale}
+    inProgressLabel={t("status.inProgress")}
+    notStartedLabel={t("status.notStarted")}
+  />
+
+  <CommandPalette
+    client:load
+    locale={locale}
+    placeholder={t("nav.search.placeholder")}
+    noResults={t("home.noResults")}
+    didYouMeanLabel={t("home.didYouMean")}
+    browseLabel={t("home.browseCategory")}
+    recentLabel={t("nav.recent")}
+    resultsLabel={t("home.resultsLabel")}
+    inProgressLabel={t("status.inProgress")}
+    notStartedLabel={t("status.notStarted")}
+  />
+
+  <section class="yt-section">
+    <h2>{studio.title}</h2>
+    <p class="yt-muted">{studio.subtitle}</p>
+    <WorkflowStudio client:load locale={locale} strings={studio} />
+  </section>
+
+  <section class="yt-section">
+    <h2>{workflowsContent.heading}</h2>
+    <p class="yt-muted">{workflowsContent.intro}</p>
+    <div class="yt-grid">
+      {workflowsContent.workflows.map((workflow) => (
+        <div class="yt-card">
+          <h3>{workflow.title}</h3>
+          <ol>
+            {workflow.steps.map((step) => {
+              const stepTool = getTool(step.tool);
+              return (
+                <li>
+                  {stepTool ? (
+                    <a href={toolUrl(stepTool, locale)}>
+                      {lt(stepTool.name, locale)}
+                    </a>
+                  ) : (
+                    step.tool
+                  )}
+                  {" — "}
+                  {step.action}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.howHeading}</h2>
+    <ul>
+      {content.howItems.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+</BaseLayout>

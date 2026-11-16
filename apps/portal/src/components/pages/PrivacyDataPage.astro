@@ -1,0 +1,86 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import PrivacyData from "../PrivacyData";
+import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { pick, privacyDataContent } from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(privacyDataContent, locale);
+
+const otherOrigins = content.otherOrigins.flatMap((entry) => {
+  const tool = getTool(entry.toolId);
+  if (!tool) return [];
+  return [{ name: lt(tool.name, locale), url: toolUrl(tool, locale), note: entry.note }];
+});
+---
+
+<BaseLayout
+  title={`${t("legal.privacyData.title")} — ${t("site.name")}`}
+  description={content.description}
+  locale={locale}
+  path="/privacy-data"
+  site={site}
+>
+  <section class="yt-section">
+    <h1>{t("legal.privacyData.title")}</h1>
+    {content.intro.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
+
+  <PrivacyData client:load strings={content} />
+
+  <section class="yt-section">
+    <h2>{content.classificationHeading}</h2>
+    <p>{content.classificationIntro}</p>
+    <table class="yt-table">
+      <thead>
+        <tr>
+          <th>{content.tableCategory}</th>
+          <th>{content.tableWhere}</th>
+          <th>{content.tableRetention}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          content.rows.map((row) => (
+            <tr>
+              <td>{row.category}</td>
+              <td>{row.where}</td>
+              <td>{row.retention}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.neverHeading}</h2>
+    <ul>
+      {content.neverItems.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section class="yt-section">
+    <h2>{content.otherOriginsHeading}</h2>
+    <p>{content.otherOriginsIntro}</p>
+    <ul>
+      {
+        otherOrigins.map((entry) => (
+          <li>
+            <a href={entry.url}>{entry.name}</a>
+            {" — "}
+            {entry.note}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

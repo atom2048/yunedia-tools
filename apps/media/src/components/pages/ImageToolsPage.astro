@@ -1,0 +1,196 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ImageTools from "../ImageTools";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("image-tools")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Choose an image file, or drop one onto the panel.",
+      "Resize by width and height, then apply rotation, flips and a filter as needed. The preview updates immediately and shows the real output size.",
+      "Pick the output format (PNG / JPEG / WebP) and quality, then download the result.",
+    ],
+    notes: "All editing happens on a browser canvas: your image is never sent to a server. The preview is scaled to fit the screen, but processing runs at full resolution internally. JPEG cannot store transparency, so transparent areas come out black; choose PNG or WebP to keep an alpha channel.",
+    faq: [
+      { q: "What does the quality slider change?", a: "It sets the compression level for JPEG and WebP output. Lower values mean smaller files with more artifacts. PNG is lossless and ignores this setting." },
+      { q: "Why is the output size shown before downloading?", a: "Because the image is actually re-encoded on every settings change, the byte count shown is the exact size of the file you will download." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "画像ファイルを選ぶか、このページにドロップする。",
+      "幅と高さでリサイズし、回転・反転・フィルターを必要に応じて適用する。プレビューは即座に更新され、出力サイズも表示される。",
+      "出力形式（PNG / JPEG / WebP）と画質を選び、「結果をダウンロード」を押す。",
+    ],
+    notes: "編集はすべてブラウザの Canvas で行われ、画像がサーバーに送信されることはない。プレビューは画面幅に合わせて表示されるが、内部ではフル解像度で処理している。JPEGは透明度を持てないため、透明な部分は黒で塗りつぶされる。透明度を保ちたい場合はPNGかWebPを選ぶこと。",
+    faq: [
+      { q: "画質スライダーは何を変える？", a: "JPEGとWebPの圧縮率を変える。数値が低いほどファイルは小さくなるが劣化が増える。PNGは可逆圧縮のため、この設定の影響を受けない。" },
+      { q: "出力サイズがその場で分かるのはなぜ？", a: "設定が変わるたびに実際にエンコードして、正確なバイト数を表示しているため。表示されるサイズがそのままダウンロードされるファイルのサイズになる。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige un archivo de imagen o suéltalo en el panel.",
+      "Cambia el tamaño por ancho y alto, y luego aplica rotación, volteos y un filtro según sea necesario. La vista previa se actualiza al instante y muestra el tamaño real de salida.",
+      "Elige el formato de salida (PNG / JPEG / WebP) y la calidad, y luego descarga el resultado.",
+    ],
+    notes: "Toda la edición se realiza en un lienzo del navegador: tu imagen nunca se envía a un servidor. La vista previa se escala para ajustarse a la pantalla, pero el procesamiento se ejecuta internamente a resolución completa. JPEG no puede almacenar transparencia, por lo que las áreas transparentes salen en negro; elige PNG o WebP para conservar un canal alfa.",
+    faq: [
+      { q: "¿Qué cambia el control deslizante de calidad?", a: "Establece el nivel de compresión para la salida JPEG y WebP. Los valores más bajos significan archivos más pequeños con más artefactos. PNG no tiene pérdida e ignora este ajuste." },
+      { q: "¿Por qué se muestra el tamaño de salida antes de descargar?", a: "Porque la imagen se vuelve a codificar realmente con cada cambio de ajuste, el número de bytes mostrado es el tamaño exacto del archivo que descargarás." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez un fichier image ou déposez-en un sur le panneau.",
+      "Redimensionnez par largeur et hauteur, puis appliquez rotation, retournements et filtre selon vos besoins. L'aperçu se met à jour immédiatement et affiche la taille réelle de sortie.",
+      "Choisissez le format de sortie (PNG / JPEG / WebP) et la qualité, puis téléchargez le résultat.",
+    ],
+    notes: "Toute l'édition se fait sur un canvas du navigateur : votre image n'est jamais envoyée vers un serveur. L'aperçu est mis à l'échelle pour s'adapter à l'écran, mais le traitement s'exécute en interne en pleine résolution. JPEG ne peut pas stocker la transparence, donc les zones transparentes ressortent en noir ; choisissez PNG ou WebP pour conserver un canal alpha.",
+    faq: [
+      { q: "Que modifie le curseur de qualité ?", a: "Il définit le niveau de compression pour la sortie JPEG et WebP. Des valeurs plus faibles signifient des fichiers plus petits avec plus d'artefacts. PNG est sans perte et ignore ce réglage." },
+      { q: "Pourquoi la taille de sortie est-elle affichée avant le téléchargement ?", a: "Parce que l'image est réellement réencodée à chaque changement de réglage, le nombre d'octets affiché correspond exactement à la taille du fichier que vous téléchargerez." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie eine Bilddatei aus oder ziehen Sie eine auf das Panel.",
+      "Ändern Sie die Größe über Breite und Höhe und wenden Sie dann bei Bedarf Drehung, Spiegelung und einen Filter an. Die Vorschau wird sofort aktualisiert und zeigt die echte Ausgabegröße.",
+      "Wählen Sie das Ausgabeformat (PNG / JPEG / WebP) und die Qualität und laden Sie dann das Ergebnis herunter.",
+    ],
+    notes: "Die gesamte Bearbeitung erfolgt auf einer Browser-Canvas: Ihr Bild wird niemals an einen Server gesendet. Die Vorschau wird an den Bildschirm angepasst, die Verarbeitung läuft intern jedoch in voller Auflösung. JPEG kann keine Transparenz speichern, sodass transparente Bereiche schwarz erscheinen; wählen Sie PNG oder WebP, um einen Alphakanal zu behalten.",
+    faq: [
+      { q: "Was ändert der Qualitätsregler?", a: "Er legt die Kompressionsstufe für die JPEG- und WebP-Ausgabe fest. Niedrigere Werte bedeuten kleinere Dateien mit mehr Artefakten. PNG ist verlustfrei und ignoriert diese Einstellung." },
+      { q: "Warum wird die Ausgabegröße vor dem Herunterladen angezeigt?", a: "Weil das Bild bei jeder Einstellungsänderung tatsächlich neu kodiert wird, entspricht die angezeigte Bytezahl genau der Größe der Datei, die Sie herunterladen werden." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha um arquivo de imagem ou solte um no painel.",
+      "Redimensione por largura e altura e depois aplique rotação, inversões e um filtro conforme necessário. A prévia é atualizada imediatamente e mostra o tamanho real de saída.",
+      "Escolha o formato de saída (PNG / JPEG / WebP) e a qualidade e baixe o resultado.",
+    ],
+    notes: "Toda a edição acontece em um canvas do navegador: sua imagem nunca é enviada para um servidor. A prévia é dimensionada para caber na tela, mas o processamento é executado internamente em resolução total. JPEG não pode armazenar transparência, portanto as áreas transparentes saem pretas; escolha PNG ou WebP para manter um canal alfa.",
+    faq: [
+      { q: "O que o controle deslizante de qualidade altera?", a: "Ele define o nível de compressão para a saída JPEG e WebP. Valores mais baixos significam arquivos menores com mais artefatos. PNG é sem perdas e ignora essa configuração." },
+      { q: "Por que o tamanho de saída é mostrado antes do download?", a: "Como a imagem é realmente recodificada a cada alteração de configuração, a contagem de bytes exibida é o tamanho exato do arquivo que você baixará." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "이미지 파일을 선택하거나 패널에 드롭하세요.",
+      "너비와 높이로 크기를 조정하고 필요에 따라 회전, 뒤집기, 필터를 적용하세요. 미리보기가 즉시 업데이트되며 실제 출력 크기가 표시됩니다.",
+      "출력 형식(PNG / JPEG / WebP)과 품질을 선택한 뒤 결과를 다운로드하세요.",
+    ],
+    notes: "모든 편집은 브라우저 캔버스에서 이루어지며, 이미지가 서버로 전송되는 일은 없습니다. 미리보기는 화면에 맞게 축소되어 표시되지만 내부적으로는 전체 해상도로 처리합니다. JPEG는 투명도를 저장할 수 없어 투명한 영역이 검게 나옵니다. 알파 채널을 유지하려면 PNG 또는 WebP를 선택하세요.",
+    faq: [
+      { q: "품질 슬라이더는 무엇을 바꾸나요?", a: "JPEG 및 WebP 출력의 압축 수준을 설정합니다. 값이 낮을수록 파일은 작아지지만 아티팩트가 늘어납니다. PNG는 무손실이라 이 설정의 영향을 받지 않습니다." },
+      { q: "다운로드 전에 출력 크기가 표시되는 이유는 무엇인가요?", a: "설정이 바뀔 때마다 실제로 이미지를 다시 인코딩하기 때문에 표시되는 바이트 수가 다운로드할 파일의 정확한 크기와 같습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择一个图片文件，或将其拖放到面板上。",
+      "通过宽度和高度调整大小，然后根据需要应用旋转、翻转和滤镜。预览会立即更新，并显示真实的输出大小。",
+      "选择输出格式（PNG / JPEG / WebP）和质量，然后下载结果。",
+    ],
+    notes: "所有编辑都在浏览器画布上进行：您的图片绝不会发送到服务器。预览会缩放以适应屏幕，但内部以全分辨率处理。JPEG 无法存储透明度，因此透明区域会显示为黑色；如需保留 alpha 通道，请选择 PNG 或 WebP。",
+    faq: [
+      { q: "质量滑块会改变什么？", a: "它设置 JPEG 和 WebP 输出的压缩级别。数值越低，文件越小但瑕疵越多。PNG 为无损格式，会忽略此设置。" },
+      { q: "为什么下载前就显示输出大小？", a: "因为每次更改设置时都会实际重新编码图片，所以显示的字节数就是您将下载的文件的准确大小。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇一個圖片檔案，或將其拖放到面板上。",
+      "透過寬度和高度調整大小，然後視需要套用旋轉、翻轉和濾鏡。預覽會立即更新，並顯示真實的輸出大小。",
+      "選擇輸出格式（PNG / JPEG / WebP）和品質，然後下載結果。",
+    ],
+    notes: "所有編輯都在瀏覽器畫布上進行：您的圖片絕不會傳送到伺服器。預覽會縮放以符合螢幕，但內部以完整解析度處理。JPEG 無法儲存透明度，因此透明區域會顯示為黑色；如需保留 alpha 通道，請選擇 PNG 或 WebP。",
+    faq: [
+      { q: "品質滑桿會改變什麼？", a: "它設定 JPEG 和 WebP 輸出的壓縮等級。數值越低，檔案越小但瑕疵越多。PNG 為無損格式，會忽略此設定。" },
+      { q: "為什麼下載前就顯示輸出大小？", a: "因為每次更改設定時都會實際重新編碼圖片，所以顯示的位元組數就是您將下載的檔案的準確大小。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "कोई इमेज फ़ाइल चुनें या उसे पैनल पर छोड़ें।",
+      "चौड़ाई और ऊँचाई से आकार बदलें, फिर आवश्यकता अनुसार रोटेशन, फ़्लिप और फ़िल्टर लागू करें। प्रीव्यू तुरंत अपडेट होता है और वास्तविक आउटपुट आकार दिखाता है।",
+      "आउटपुट फ़ॉर्मैट (PNG / JPEG / WebP) और गुणवत्ता चुनें, फिर परिणाम डाउनलोड करें।",
+    ],
+    notes: "सभी संपादन ब्राउज़र कैनवास पर होता है: आपकी इमेज कभी किसी सर्वर पर नहीं भेजी जाती। प्रीव्यू स्क्रीन के अनुसार स्केल किया जाता है, लेकिन प्रोसेसिंग आंतरिक रूप से पूर्ण रिज़ॉल्यूशन पर चलती है। JPEG पारदर्शिता संग्रहीत नहीं कर सकता, इसलिए पारदर्शी क्षेत्र काले निकलते हैं; अल्फ़ा चैनल बनाए रखने के लिए PNG या WebP चुनें।",
+    faq: [
+      { q: "गुणवत्ता स्लाइडर क्या बदलता है?", a: "यह JPEG और WebP आउटपुट के लिए संपीड़न स्तर सेट करता है। कम मान का मतलब है छोटी फ़ाइलें लेकिन अधिक आर्टिफ़ैक्ट। PNG लॉसलेस है और इस सेटिंग को अनदेखा करता है।" },
+      { q: "डाउनलोड से पहले आउटपुट आकार क्यों दिखाया जाता है?", a: "क्योंकि हर सेटिंग बदलाव पर इमेज वास्तव में फिर से एन्कोड होती है, इसलिए दिखाया गया बाइट काउंट ठीक उसी फ़ाइल का आकार है जिसे आप डाउनलोड करेंगे।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر ملف صورة أو أسقطه على اللوحة.",
+      "غيّر الحجم بالعرض والارتفاع، ثم طبّق التدوير والقلب ومرشحًا حسب الحاجة. تُحدّث المعاينة فورًا وتُظهر حجم الإخراج الحقيقي.",
+      "اختر تنسيق الإخراج (PNG / JPEG / WebP) والجودة، ثم نزّل النتيجة.",
+    ],
+    notes: "تتم جميع عمليات التحرير على لوحة رسم في المتصفح: لا تُرسل صورتك أبدًا إلى خادم. تُصغّر المعاينة لتناسب الشاشة، لكن المعالجة تتم داخليًا بالدقة الكاملة. لا يستطيع JPEG تخزين الشفافية، لذا تظهر المناطق الشفافة باللون الأسود؛ اختر PNG أو WebP للاحتفاظ بقناة ألفا.",
+    faq: [
+      { q: "ماذا يغيّر منزلق الجودة؟", a: "يحدد مستوى الضغط لإخراج JPEG وWebP. القيم المنخفضة تعني ملفات أصغر مع عيوب أكثر. PNG بدون فقدان ويتجاهل هذا الإعداد." },
+      { q: "لماذا يظهر حجم الإخراج قبل التنزيل؟", a: "لأن الصورة تُعاد ترميزها فعليًا عند كل تغيير في الإعدادات، فإن عدد البايتات المعروض هو الحجم الدقيق للملف الذي ستنزّله." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih file gambar, atau jatuhkan ke panel.",
+      "Ubah ukuran berdasarkan lebar dan tinggi, lalu terapkan rotasi, pembalikan, dan filter sesuai kebutuhan. Pratinjau diperbarui seketika dan menunjukkan ukuran output sebenarnya.",
+      "Pilih format output (PNG / JPEG / WebP) dan kualitas, lalu unduh hasilnya.",
+    ],
+    notes: "Semua pengeditan dilakukan di canvas browser: gambar Anda tidak pernah dikirim ke server. Pratinjau diskalakan agar sesuai dengan layar, tetapi pemrosesan berjalan pada resolusi penuh secara internal. JPEG tidak dapat menyimpan transparansi, sehingga area transparan menjadi hitam; pilih PNG atau WebP untuk mempertahankan saluran alfa.",
+    faq: [
+      { q: "Apa yang diubah penggeser kualitas?", a: "Penggeser ini mengatur tingkat kompresi untuk output JPEG dan WebP. Nilai yang lebih rendah berarti file lebih kecil dengan lebih banyak artefak. PNG bersifat lossless dan mengabaikan pengaturan ini." },
+      { q: "Mengapa ukuran output ditampilkan sebelum mengunduh?", a: "Karena gambar benar-benar dikodekan ulang pada setiap perubahan pengaturan, jumlah byte yang ditampilkan adalah ukuran pasti file yang akan Anda unduh." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ImageTools client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

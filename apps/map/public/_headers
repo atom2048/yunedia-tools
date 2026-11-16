@@ -1,0 +1,36 @@
+# Security headers for every Yunedia Tools app (red-team finding C1).
+# NOTE: with this repo's Direct Upload deploy flow, an uploaded _headers
+# file is served as a plain file and its rules are NOT applied (verified
+# live 2026-11-16). The headers below are enforced by the host-routing
+# worker generated in infra/deploy.py (SECURITY_HEADERS, run_worker_first);
+# this file mirrors the same set for direct asset serving.
+#
+# Why the CSP allowances exist (evidence from the codebase, kept minimal):
+# - script-src / style-src 'unsafe-inline': Astro emits inline bootstrap
+#   and hydration scripts plus a critical-CSS <style> block on every page;
+#   per-page hashes are impractical across ~3,000 generated pages.
+# - script-src 'wasm-unsafe-eval': the on-device AI tools
+#   (@huggingface/transformers / onnxruntime) compile WebAssembly. This
+#   does NOT allow JavaScript eval.
+# - img-src tile.openstreetmap.org: map tiles only. Leaflet itself is
+#   bundled from npm; no CDN scripts or styles are used anywhere.
+# - connect-src https: / wss:: the dev HTTP checker and SEO tools fetch
+#   arbitrary user-supplied URLs by design, so an origin allowlist would
+#   break them. The same directive covers the live API and WebSocket
+#   rooms (live.yunedia.com), Hugging Face model downloads
+#   (huggingface.co, *.hf.co, cdn-lfs.huggingface.co), Nominatim
+#   geocoding and the Crossref DOI lookup. Script execution stays
+#   locked to 'self' via script-src, which is the main XSS barrier.
+# - worker-src / child-src blob:: pdf.js, tesseract and transformers
+#   spawn blob: workers; pdf.js also loads its worker from 'self'.
+# - media-src / img-src blob: and data:: in-browser previews, generated
+#   downloads, QR codes and canvas exports never leave the device.
+# - No advertising origins are listed: AdSense is disabled platform-wide
+#   and no ad host is added speculatively.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self' blob: data:; manifest-src 'self'

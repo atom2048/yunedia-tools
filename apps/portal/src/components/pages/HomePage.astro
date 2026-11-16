@@ -1,0 +1,121 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolCard from "@yunedia/ui/ToolCard.astro";
+import ToolSearch from "../ToolSearch";
+import CommandPalette from "../CommandPalette";
+import HomePersonal from "../HomePersonal";
+import {
+  categories,
+  lt,
+  toolsByCategory,
+  toolUrl,
+  type ToolDef,
+} from "@yunedia/tool-registry";
+import { createTranslator, localePath, localeTag, type Locale } from "@yunedia/i18n";
+import { homeAbout, pick } from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+
+const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
+const isAvailable = (tool: ToolDef) => AVAILABLE.has(tool.status);
+
+const about = pick(homeAbout, locale);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: t("site.name"),
+  url: `${site}${localePath(locale, "/")}`,
+  description: t("site.tagline"),
+  inLanguage: localeTag(locale),
+};
+---
+
+<BaseLayout
+  title={`${t("site.name")} — ${t("site.tagline")}`}
+  description={t("site.tagline")}
+  locale={locale}
+  path="/"
+  site={site}
+  jsonLd={jsonLd}
+>
+  <section class="yt-section">
+    <h1>{t("site.name")}</h1>
+    <p>{t("site.tagline")}</p>
+    <ToolSearch
+      client:load
+      locale={locale}
+      placeholder={t("nav.search.placeholder")}
+      allLabel={t("nav.allTools")}
+      noResults={t("home.noResults")}
+      didYouMeanLabel={t("home.didYouMean")}
+      browseLabel={t("home.browseCategory")}
+      resultsLabel={t("home.resultsLabel")}
+      inProgressLabel={t("status.inProgress")}
+      notStartedLabel={t("status.notStarted")}
+    />
+    <CommandPalette
+      client:load
+      locale={locale}
+      placeholder={t("nav.search.placeholder")}
+      noResults={t("home.noResults")}
+      didYouMeanLabel={t("home.didYouMean")}
+      browseLabel={t("home.browseCategory")}
+      recentLabel={t("nav.recent")}
+      resultsLabel={t("home.resultsLabel")}
+      inProgressLabel={t("status.inProgress")}
+      notStartedLabel={t("status.notStarted")}
+    />
+  </section>
+
+  <HomePersonal
+    client:load
+    locale={locale}
+    recentLabel={t("nav.recent")}
+    favoritesLabel={t("nav.favorites")}
+    inProgressLabel={t("status.inProgress")}
+    notStartedLabel={t("status.notStarted")}
+  />
+
+  <section class="yt-section">
+    <h2>{t("home.browseCategory")}</h2>
+    {
+      categories.map((cat) => (
+        <section class="yt-section" id={`category-${cat.id}`}>
+          <h3>{lt(cat.name, locale)}</h3>
+          <div class="yt-grid">
+            {toolsByCategory(cat.id).map((tool) =>
+              isAvailable(tool) ? (
+                <ToolCard tool={tool} locale={locale} href={toolUrl(tool, locale)} />
+              ) : (
+                <div class="yt-card" aria-disabled="true">
+                  <span class="yt-badge">{tool.subdomain}.yunedia.com</span>
+                  <h3>{lt(tool.name, locale)}</h3>
+                  <p>{lt(tool.description, locale)}</p>
+                  <p class="yt-muted">
+                    {tool.status === "IN_PROGRESS"
+                      ? t("status.inProgress")
+                      : t("status.notStarted")}
+                  </p>
+                </div>
+              ),
+            )}
+          </div>
+        </section>
+      ))
+    }
+  </section>
+
+  <section class="yt-section">
+    <h2>{about.heading}</h2>
+    <p>{about.text}</p>
+    <p><a href={localePath(locale, "/about")}>{t("footer.about")}</a></p>
+  </section>
+</BaseLayout>

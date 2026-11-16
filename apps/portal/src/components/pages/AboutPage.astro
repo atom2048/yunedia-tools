@@ -1,0 +1,38 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { categories, lt, totalTools } from "@yunedia/tool-registry";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { aboutContent, pick } from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(aboutContent, locale);
+const intro = content.intro.replaceAll("__TOTAL__", String(totalTools));
+---
+
+<BaseLayout
+  title={`${t("legal.about.title")} — ${t("site.name")}`}
+  description={content.description}
+  locale={locale}
+  path="/about"
+  site={site}
+>
+  <section class="yt-section">
+    <h1>{t("legal.about.title")}</h1>
+    <p set:html={intro} />
+    <h2>{content.builtHeading}</h2>
+    {content.builtParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+    <h2>{content.categoriesHeading}</h2>
+    <ul>
+      {categories.map((cat) => <li>{lt(cat.name, locale)}</li>)}
+    </ul>
+    <h2>{content.projectHeading}</h2>
+    <p set:html={content.projectParagraph} />
+  </section>
+</BaseLayout>

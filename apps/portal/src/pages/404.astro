@@ -1,0 +1,31 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { notFoundLines } from "../i18n/content";
+import "../styles.css";
+---
+
+<BaseLayout
+  title="Page not found — Yunedia Tools"
+  description="The page you requested does not exist on Yunedia Tools."
+  locale="en"
+  path="/404"
+  site="https://tools.yunedia.com"
+>
+  <section class="yt-section">
+    <h1>Page not found</h1>
+    <p>
+      The page you are looking for does not exist or has been moved.
+      <a href="/">Back to the Yunedia Tools home page</a>.
+    </p>
+    <p class="yt-muted">
+      お探しのページは存在しないか、移動しました。<a href="/ja/">日本語のホームページへ戻る</a>
+    </p>
+    {
+      Object.entries(notFoundLines).map(([loc, line]) => (
+        <p class="yt-muted">
+          {line!.text} <a href={`/${loc}/`}>{line!.home}</a>
+        </p>
+      ))
+    }
+  </section>
+</BaseLayout>

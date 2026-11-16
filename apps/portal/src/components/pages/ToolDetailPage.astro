@@ -1,0 +1,149 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import {
+  categories,
+  getTool,
+  lt,
+  toolUrl,
+  type ToolDef,
+} from "@yunedia/tool-registry";
+import { createTranslator, localePath, localeTag, type Locale } from "@yunedia/i18n";
+import { pick, toolDetailLabels } from "../../i18n/content";
+import CommandPalette from "../CommandPalette";
+import "../../styles.css";
+
+interface Props {
+  tool: ToolDef;
+  locale: Locale;
+}
+
+const { tool, locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const path = `/tools/${tool.id}`;
+
+const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
+const available = AVAILABLE.has(tool.status);
+
+const name = lt(tool.name, locale);
+const description = lt(tool.description, locale);
+const category = categories.find((cat) => cat.id === tool.category);
+const categoryName = category ? lt(category.name, locale) : tool.category;
+const canonical = toolUrl(tool, locale);
+
+const labels = pick(toolDetailLabels, locale);
+
+const statusLabel =
+  tool.status === "IN_PROGRESS"
+    ? t("status.inProgress")
+    : tool.status === "NOT_STARTED"
+      ? t("status.notStarted")
+      : tool.status === "BLOCKED"
+        ? labels.onHold
+        : t("status.available");
+
+const related = tool.related
+  .map((id) => getTool(id))
+  .filter((entry): entry is ToolDef => entry !== undefined);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: canonical,
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  inLanguage: localeTag(locale),
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} — ${t("site.name")}`}
+  description={description}
+  locale={locale}
+  path={path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href={localePath(locale, "/")}>{labels.home}</a></li>
+      <li>{categoryName}</li>
+      <li aria-current="page">{name}</li>
+    </ol>
+  </nav>
+
+  <section class="yt-section">
+    <h1>{name}</h1>
+    <p>{description}</p>
+
+    {
+      available ? (
+        <p>
+          <a class="yt-btn yt-btn-primary" href={canonical}>
+            {t("tool.open")}
+          </a>
+        </p>
+      ) : (
+        <p class="yt-muted">{labels.unavailableNotice}</p>
+      )
+    }
+
+    <table class="yt-table">
+      <tbody>
+        <tr>
+          <th scope="row">{labels.category}</th>
+          <td>{categoryName}</td>
+        </tr>
+        <tr>
+          <th scope="row">{labels.website}</th>
+          <td>
+            {
+              available ? (
+                <a href={canonical}>{canonical}</a>
+              ) : (
+                <span>{canonical}</span>
+              )
+            }
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">{labels.status}</th>
+          <td>{available ? t("status.available") : statusLabel}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <CommandPalette
+    client:load
+    locale={locale}
+    placeholder={t("nav.search.placeholder")}
+    noResults={t("home.noResults")}
+    didYouMeanLabel={t("home.didYouMean")}
+    browseLabel={t("home.browseCategory")}
+    recentLabel={t("nav.recent")}
+    resultsLabel={t("home.resultsLabel")}
+    inProgressLabel={t("status.inProgress")}
+    notStartedLabel={t("status.notStarted")}
+  />
+
+  {
+    related.length > 0 && (
+      <section class="yt-section">
+        <h2>{t("tool.related")}</h2>
+        <ul>
+          {related.map((entry) => (
+            <li>
+              <a href={localePath(locale, `/tools/${entry.id}`)}>{lt(entry.name, locale)}</a>
+              {" — "}
+              {lt(entry.description, locale)}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@yunedia/ui/global.css";
+@source "../../../packages/ui/src";
+
+/* Rendered Markdown inside the memo preview. */
+.yt-md-preview {
+  overflow-wrap: break-word;
+}
+.yt-md-preview h1,
+.yt-md-preview h2,
+.yt-md-preview h3 {
+  line-height: 1.3;
+}
+.yt-md-preview pre {
+  background: var(--yt-bg-soft);
+  border: 1px solid var(--yt-border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+}
+.yt-md-preview code {
+  font-family: var(--yt-font-mono);
+  font-size: 0.9em;
+}
+.yt-md-preview table {
+  border-collapse: collapse;
+}
+.yt-md-preview th,
+.yt-md-preview td {
+  border: 1px solid var(--yt-border);
+  padding: 4px 8px;
+}
+.yt-md-preview blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--yt-border);
+  color: var(--yt-text-soft);
+}

@@ -1,0 +1,409 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MemoApp from "../MemoApp";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tool = getTool("memo");
+if (!tool) throw new Error("Tool registry is missing 'memo'");
+const site = `https://${tool.subdomain}.yunedia.com`;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  description,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const content = {
+  en: {
+    howto: [
+      "Click \"New note\" and type a title and body. The body accepts Markdown.",
+      "Notes save automatically about half a second after you stop typing; the save time appears under the editor.",
+      "Use the search box to filter notes by title or body text.",
+      "Toggle Preview to read the rendered Markdown, and export the current note as a .md file.",
+      "Use \"Export all (JSON)\" for a full backup and \"Import JSON\" to restore it.",
+    ],
+    notes: [
+      "Notes are stored only in this browser on this device (IndexedDB). Nothing is sent to a server, and Yunedia cannot read your notes.",
+      "Storage is separate per browser and per subdomain, so notes do not appear in other browsers or on other devices. Export a JSON backup before switching devices.",
+      "Clearing your browser data, or pressing \"Delete all data\", permanently removes your notes. There is no undo.",
+    ],
+    faq: [
+      {
+        q: "Do I need an account?",
+        a: "No. The memo works immediately, with no sign-up.",
+      },
+      {
+        q: "Can I recover a deleted note?",
+        a: "No. Deletion is permanent and immediate, so export anything important first.",
+      },
+      {
+        q: "Which Markdown is supported?",
+        a: "CommonMark-style Markdown via marked. Output is sanitized with DOMPurify before display, so embedded scripts are stripped.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「新規メモ」を押してメモを作り、タイトルと本文を入力する。本文はMarkdownで書ける。",
+      "入力を止めて約0.5秒で自動保存され、エディター下に保存時刻が表示される。",
+      "検索欄でタイトルと本文からメモを絞り込める。",
+      "「プレビュー」でMarkdownの表示を確認でき、「.mdで書き出す」で現在のメモをファイルに保存できる。",
+      "「すべて書き出す (JSON)」で全メモのバックアップ、「JSONを読み込む」で復元ができる。",
+    ],
+    notes: [
+      "メモはこの端末のブラウザ内（IndexedDB）にのみ保存される。サーバーへ送信されることはなく、Yunediaが内容を読むこともない。",
+      "保存先はブラウザとサブドメインごとに分かれるため、別のブラウザや端末では表示されない。端末を変える前にJSONバックアップを書き出すこと。",
+      "ブラウザのデータを消去するか「全データを削除」を押すと、メモは完全に消える。元に戻せない。",
+    ],
+    faq: [
+      {
+        q: "アカウント登録は必要ですか？",
+        a: "不要です。登録なしでそのまま使えます。",
+      },
+      {
+        q: "削除したメモは復元できますか？",
+        a: "できません。削除は即時に確定します。大事なメモは事前に書き出してください。",
+      },
+      {
+        q: "対応するMarkdownの範囲は？",
+        a: "markedによるCommonMark準拠の記法です。表示前にDOMPurifyでサニタイズされるため、埋め込んだスクリプト等は除去されます。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Haz clic en «Nota nueva» y escribe un título y un texto. El texto admite Markdown.",
+      "Las notas se guardan automáticamente aproximadamente medio segundo después de que dejas de escribir; la hora de guardado aparece debajo del editor.",
+      "Usa el cuadro de búsqueda para filtrar las notas por título o por texto.",
+      "Activa la vista previa para leer el Markdown renderizado y exporta la nota actual como un archivo .md.",
+      "Usa «Exportar todo (JSON)» para una copia de seguridad completa y «Importar JSON» para restaurarla.",
+    ],
+    notes: [
+      "Las notas se guardan solo en este navegador de este dispositivo (IndexedDB). Nada se envía a un servidor y Yunedia no puede leer tus notas.",
+      "El almacenamiento es independiente por navegador y por subdominio, por lo que las notas no aparecen en otros navegadores ni en otros dispositivos. Exporta una copia de seguridad en JSON antes de cambiar de dispositivo.",
+      "Borrar los datos del navegador, o pulsar «Eliminar todos los datos», elimina tus notas de forma permanente. No se puede deshacer.",
+    ],
+    faq: [
+      {
+        q: "¿Necesito una cuenta?",
+        a: "No. El bloc de notas funciona al instante, sin registro.",
+      },
+      {
+        q: "¿Puedo recuperar una nota eliminada?",
+        a: "No. La eliminación es permanente e inmediata, así que exporta antes todo lo importante.",
+      },
+      {
+        q: "¿Qué Markdown es compatible?",
+        a: "Markdown de estilo CommonMark mediante marked. El resultado se desinfecta con DOMPurify antes de mostrarse, por lo que los scripts incrustados se eliminan.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Cliquez sur « Nouvelle note » et saisissez un titre et un contenu. Le contenu accepte le Markdown.",
+      "Les notes s'enregistrent automatiquement environ une demi-seconde après que vous arrêtez de taper ; l'heure d'enregistrement apparaît sous l'éditeur.",
+      "Utilisez le champ de recherche pour filtrer les notes par titre ou par contenu.",
+      "Activez l'aperçu pour lire le Markdown rendu, et exportez la note actuelle au format .md.",
+      "Utilisez « Tout exporter (JSON) » pour une sauvegarde complète et « Importer un JSON » pour la restaurer.",
+    ],
+    notes: [
+      "Les notes sont enregistrées uniquement dans ce navigateur sur cet appareil (IndexedDB). Rien n'est envoyé à un serveur, et Yunedia ne peut pas lire vos notes.",
+      "Le stockage est distinct pour chaque navigateur et chaque sous-domaine, donc les notes n'apparaissent pas dans d'autres navigateurs ni sur d'autres appareils. Exportez une sauvegarde JSON avant de changer d'appareil.",
+      "Effacer les données de votre navigateur, ou appuyer sur « Supprimer toutes les données », supprime définitivement vos notes. Il n'y a pas d'annulation possible.",
+    ],
+    faq: [
+      {
+        q: "Ai-je besoin d'un compte ?",
+        a: "Non. Le bloc-notes fonctionne immédiatement, sans inscription.",
+      },
+      {
+        q: "Puis-je récupérer une note supprimée ?",
+        a: "Non. La suppression est définitive et immédiate, exportez donc d'abord tout ce qui est important.",
+      },
+      {
+        q: "Quel Markdown est pris en charge ?",
+        a: "Le Markdown de style CommonMark via marked. Le résultat est nettoyé avec DOMPurify avant l'affichage, donc les scripts intégrés sont supprimés.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Klicken Sie auf \"Neue Notiz\" und geben Sie einen Titel und einen Text ein. Der Text unterstützt Markdown.",
+      "Notizen werden automatisch etwa eine halbe Sekunde nach dem Tippen gespeichert; die Speicherzeit erscheint unter dem Editor.",
+      "Verwenden Sie das Suchfeld, um Notizen nach Titel oder Text zu filtern.",
+      "Schalten Sie die Vorschau ein, um das gerenderte Markdown zu lesen, und exportieren Sie die aktuelle Notiz als .md-Datei.",
+      "Verwenden Sie \"Alles exportieren (JSON)\" für eine vollständige Sicherung und \"JSON importieren\" zum Wiederherstellen.",
+    ],
+    notes: [
+      "Notizen werden nur in diesem Browser auf diesem Gerät gespeichert (IndexedDB). Nichts wird an einen Server gesendet, und Yunedia kann Ihre Notizen nicht lesen.",
+      "Der Speicher ist pro Browser und pro Subdomain getrennt, daher erscheinen Notizen nicht in anderen Browsern oder auf anderen Geräten. Exportieren Sie vor einem Gerätewechsel eine JSON-Sicherung.",
+      "Wenn Sie Ihre Browserdaten löschen oder auf \"Alle Daten löschen\" klicken, werden Ihre Notizen dauerhaft entfernt. Es gibt kein Rückgängigmachen.",
+    ],
+    faq: [
+      {
+        q: "Brauche ich ein Konto?",
+        a: "Nein. Der Notizblock funktioniert sofort, ohne Registrierung.",
+      },
+      {
+        q: "Kann ich eine gelöschte Notiz wiederherstellen?",
+        a: "Nein. Das Löschen ist dauerhaft und sofort wirksam; exportieren Sie Wichtiges daher vorher.",
+      },
+      {
+        q: "Welches Markdown wird unterstützt?",
+        a: "CommonMark-artiges Markdown über marked. Die Ausgabe wird vor der Anzeige mit DOMPurify bereinigt, sodass eingebettete Skripte entfernt werden.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Clique em \"Nova nota\" e digite um título e um texto. O texto aceita Markdown.",
+      "As notas são salvas automaticamente cerca de meio segundo depois que você para de digitar; o horário do salvamento aparece abaixo do editor.",
+      "Use a caixa de pesquisa para filtrar notas por título ou texto.",
+      "Ative a visualização para ler o Markdown renderizado e exporte a nota atual como um arquivo .md.",
+      "Use \"Exportar tudo (JSON)\" para um backup completo e \"Importar JSON\" para restaurá-lo.",
+    ],
+    notes: [
+      "As notas são salvas apenas neste navegador, neste dispositivo (IndexedDB). Nada é enviado a um servidor, e a Yunedia não pode ler suas notas.",
+      "O armazenamento é separado por navegador e por subdomínio, portanto as notas não aparecem em outros navegadores ou dispositivos. Exporte um backup em JSON antes de trocar de dispositivo.",
+      "Limpar os dados do navegador, ou pressionar \"Excluir todos os dados\", remove suas notas permanentemente. Não há como desfazer.",
+    ],
+    faq: [
+      {
+        q: "Preciso de uma conta?",
+        a: "Não. O bloco de notas funciona imediatamente, sem cadastro.",
+      },
+      {
+        q: "Posso recuperar uma nota excluída?",
+        a: "Não. A exclusão é permanente e imediata, portanto exporte tudo o que for importante antes.",
+      },
+      {
+        q: "Qual Markdown é compatível?",
+        a: "Markdown no estilo CommonMark via marked. A saída é higienizada com DOMPurify antes da exibição, então scripts incorporados são removidos.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "\"새 메모\"를 클릭하고 제목과 본문을 입력합니다. 본문은 Markdown을 지원합니다.",
+      "입력을 멈추면 약 0.5초 뒤에 자동으로 저장되며, 편집기 아래에 저장 시각이 표시됩니다.",
+      "검색란에서 제목이나 본문으로 메모를 필터링할 수 있습니다.",
+      "미리보기를 켜면 렌더링된 Markdown을 확인할 수 있고, 현재 메모를 .md 파일로 내보낼 수 있습니다.",
+      "전체 백업은 \"모두 내보내기 (JSON)\", 복원은 \"JSON 가져오기\"를 사용합니다.",
+    ],
+    notes: [
+      "메모는 이 기기의 이 브라우저 안에만(IndexedDB) 저장됩니다. 서버로 전송되는 것은 없으며, Yunedia가 메모 내용을 읽을 수도 없습니다.",
+      "저장소는 브라우저와 서브도메인별로 분리되어 있어 다른 브라우저나 다른 기기에서는 메모가 표시되지 않습니다. 기기를 바꾸기 전에 JSON 백업을 내보내세요.",
+      "브라우저 데이터를 지우거나 \"모든 데이터 삭제\"를 누르면 메모가 완전히 삭제됩니다. 되돌릴 수 없습니다.",
+    ],
+    faq: [
+      {
+        q: "계정이 필요한가요?",
+        a: "필요 없습니다. 등록 없이 바로 사용할 수 있습니다.",
+      },
+      {
+        q: "삭제한 메모를 복원할 수 있나요?",
+        a: "할 수 없습니다. 삭제는 즉시 확정되므로 중요한 메모는 먼저 내보내세요.",
+      },
+      {
+        q: "어떤 Markdown을 지원하나요?",
+        a: "marked를 통한 CommonMark 방식의 Markdown입니다. 표시 전에 DOMPurify로 살균 처리되므로 삽입된 스크립트 등은 제거됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击“新建备忘录”，输入标题和正文。正文支持 Markdown。",
+      "停止输入约半秒后自动保存，保存时间会显示在编辑器下方。",
+      "使用搜索框按标题或正文筛选备忘录。",
+      "切换到预览可查看渲染后的 Markdown，并可将当前备忘录导出为 .md 文件。",
+      "使用“导出全部 (JSON)”进行完整备份，使用“导入 JSON”恢复。",
+    ],
+    notes: [
+      "备忘录仅保存在此设备的此浏览器中（IndexedDB）。不会向服务器发送任何内容，Yunedia 也无法读取你的备忘录。",
+      "存储按浏览器和子域名分别隔离，因此备忘录不会出现在其他浏览器或其他设备上。更换设备前请导出 JSON 备份。",
+      "清除浏览器数据，或点击“删除所有数据”，都会永久删除备忘录。无法撤销。",
+    ],
+    faq: [
+      {
+        q: "需要账户吗？",
+        a: "不需要。无需注册即可立即使用。",
+      },
+      {
+        q: "删除的备忘录能恢复吗？",
+        a: "不能。删除即刻生效且永久有效，请先导出重要的内容。",
+      },
+      {
+        q: "支持哪种 Markdown？",
+        a: "通过 marked 实现的 CommonMark 风格 Markdown。输出在显示前会经 DOMPurify 净化，嵌入的脚本会被移除。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "點按「新增備忘錄」，輸入標題和內文。內文支援 Markdown。",
+      "停止輸入約半秒後自動儲存，儲存時間會顯示在編輯器下方。",
+      "使用搜尋框依標題或內文篩選備忘錄。",
+      "切換到預覽可查看轉譯後的 Markdown，並可將目前備忘錄匯出為 .md 檔案。",
+      "使用「匯出全部 (JSON)」進行完整備份，使用「匯入 JSON」還原。",
+    ],
+    notes: [
+      "備忘錄僅儲存在此裝置的此瀏覽器中（IndexedDB）。不會向伺服器傳送任何內容，Yunedia 也無法讀取你的備忘錄。",
+      "儲存空間依瀏覽器和子網域分別隔離，因此備忘錄不會出現在其他瀏覽器或其他裝置上。更換裝置前請匯出 JSON 備份。",
+      "清除瀏覽器資料，或點按「刪除所有資料」，都會永久刪除備忘錄。無法復原。",
+    ],
+    faq: [
+      {
+        q: "需要帳戶嗎？",
+        a: "不需要。無需註冊即可立即使用。",
+      },
+      {
+        q: "刪除的備忘錄可以復原嗎？",
+        a: "不可以。刪除即刻生效且為永久刪除，請先匯出重要內容。",
+      },
+      {
+        q: "支援哪種 Markdown？",
+        a: "透過 marked 實作的 CommonMark 風格 Markdown。輸出在顯示前會以 DOMPurify 淨化，嵌入的指令碼會被移除。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "\"नया नोट\" पर क्लिक करें और शीर्षक व मुख्य भाग लिखें। मुख्य भाग में Markdown का उपयोग किया जा सकता है।",
+      "टाइप करना बंद करने के लगभग आधे सेकंड बाद नोट अपने आप सहेज जाते हैं; सहेजने का समय संपादक के नीचे दिखाई देता है।",
+      "शीर्षक या मुख्य भाग के आधार पर नोट छाँटने के लिए खोज बॉक्स का उपयोग करें।",
+      "रेंडर किया गया Markdown पढ़ने के लिए पूर्वावलोकन चालू करें, और वर्तमान नोट को .md फ़ाइल के रूप में निर्यात करें।",
+      "पूर्ण बैकअप के लिए \"सभी निर्यात करें (JSON)\" और पुनर्स्थापित करने के लिए \"JSON आयात करें\" का उपयोग करें।",
+    ],
+    notes: [
+      "नोट केवल इस डिवाइस के इस ब्राउज़र में ही सहेजे जाते हैं (IndexedDB)। सर्वर पर कुछ नहीं भेजा जाता, और Yunedia आपके नोट नहीं पढ़ सकता।",
+      "संग्रहण प्रत्येक ब्राउज़र और प्रत्येक सबडोमेन के लिए अलग होता है, इसलिए नोट अन्य ब्राउज़रों या अन्य डिवाइसों पर दिखाई नहीं देते। डिवाइस बदलने से पहले JSON बैकअप निर्यात करें।",
+      "ब्राउज़र डेटा साफ़ करने, या \"सभी डेटा हटाएँ\" दबाने से आपके नोट स्थायी रूप से हट जाते हैं। इसे पूर्ववत नहीं किया जा सकता।",
+    ],
+    faq: [
+      {
+        q: "क्या मुझे खाता चाहिए?",
+        a: "नहीं। नोटपैड बिना साइन-अप के तुरंत काम करता है।",
+      },
+      {
+        q: "क्या मैं हटाया गया नोट पुनर्प्राप्त कर सकता हूँ?",
+        a: "नहीं। हटाना स्थायी और तत्काल होता है, इसलिए महत्वपूर्ण चीज़ें पहले निर्यात करें।",
+      },
+      {
+        q: "कौन-सा Markdown समर्थित है?",
+        a: "marked के माध्यम से CommonMark-शैली का Markdown। आउटपुट प्रदर्शन से पहले DOMPurify से सैनिटाइज़ किया जाता है, इसलिए एम्बेड किए गए स्क्रिप्ट हटा दिए जाते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "انقر على «مذكرة جديدة» واكتب عنوانًا ونصًا. يدعم النص تنسيق Markdown.",
+      "تُحفظ المذكرات تلقائيًا بعد نحو نصف ثانية من توقفك عن الكتابة؛ ويظهر وقت الحفظ أسفل المحرر.",
+      "استخدم مربع البحث لتصفية المذكرات حسب العنوان أو النص.",
+      "فعّل المعاينة لقراءة Markdown بعد عرضه، وصدّر المذكرة الحالية كملف .md.",
+      "استخدم «تصدير الكل (JSON)» لنسخة احتياطية كاملة و«استيراد JSON» لاستعادتها.",
+    ],
+    notes: [
+      "تُحفظ المذكرات فقط في هذا المتصفح على هذا الجهاز (IndexedDB). لا يُرسل أي شيء إلى خادم، ولا تستطيع Yunedia قراءة مذكراتك.",
+      "التخزين منفصل لكل متصفح ولكل نطاق فرعي، لذلك لا تظهر المذكرات في متصفحات أخرى أو على أجهزة أخرى. صدّر نسخة احتياطية بصيغة JSON قبل تغيير الجهاز.",
+      "يؤدي مسح بيانات المتصفح، أو الضغط على «حذف جميع البيانات»، إلى إزالة مذكراتك نهائيًا. لا يمكن التراجع عن ذلك.",
+    ],
+    faq: [
+      {
+        q: "هل أحتاج إلى حساب؟",
+        a: "لا. تعمل المفكرة فورًا دون تسجيل.",
+      },
+      {
+        q: "هل يمكنني استعادة مذكرة محذوفة؟",
+        a: "لا. الحذف نهائي وفوري، لذا صدّر أي شيء مهم أولًا.",
+      },
+      {
+        q: "ما Markdown المدعوم؟",
+        a: "Markdown بأسلوب CommonMark عبر marked. يُعقَّم الناتج باستخدام DOMPurify قبل العرض، فتُزال البرامج النصية المضمّنة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Klik \"Catatan baru\" lalu ketik judul dan isi. Isi dapat ditulis dalam Markdown.",
+      "Catatan tersimpan otomatis sekitar setengah detik setelah Anda berhenti mengetik; waktu penyimpanan muncul di bawah editor.",
+      "Gunakan kotak pencarian untuk memfilter catatan berdasarkan judul atau isi.",
+      "Aktifkan Pratinjau untuk membaca Markdown yang telah dirender, dan ekspor catatan saat ini sebagai file .md.",
+      "Gunakan \"Ekspor semua (JSON)\" untuk cadangan lengkap dan \"Impor JSON\" untuk memulihkannya.",
+    ],
+    notes: [
+      "Catatan hanya disimpan di browser ini pada perangkat ini (IndexedDB). Tidak ada yang dikirim ke server, dan Yunedia tidak dapat membaca catatan Anda.",
+      "Penyimpanan terpisah untuk setiap browser dan setiap subdomain, sehingga catatan tidak muncul di browser lain atau perangkat lain. Ekspor cadangan JSON sebelum berganti perangkat.",
+      "Menghapus data browser, atau menekan \"Hapus semua data\", akan menghapus catatan Anda secara permanen. Tidak dapat dibatalkan.",
+    ],
+    faq: [
+      {
+        q: "Apakah saya perlu akun?",
+        a: "Tidak. Memo langsung berfungsi tanpa pendaftaran.",
+      },
+      {
+        q: "Bisakah saya memulihkan catatan yang dihapus?",
+        a: "Tidak. Penghapusan bersifat permanen dan langsung, jadi ekspor hal penting terlebih dahulu.",
+      },
+      {
+        q: "Markdown apa yang didukung?",
+        a: "Markdown bergaya CommonMark melalui marked. Keluaran disanitasi dengan DOMPurify sebelum ditampilkan, sehingga skrip yang disematkan akan dihapus.",
+      },
+    ],
+  },
+} as const;
+
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MemoApp client:load locale={locale} />
+
+    <div slot="howto">
+      <ol>
+        {c.howto.map((item) => <li set:html={item} />)}
+      </ol>
+    </div>
+
+    <div slot="notes">
+      <ul>
+        {c.notes.map((item) => <li set:html={item} />)}
+      </ul>
+    </div>
+
+    <div slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <Fragment>
+              <dt set:html={item.q} />
+              <dd set:html={item.a} />
+            </Fragment>
+          ))
+        }
+      </dl>
+    </div>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,196 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import PdfTools from "../PdfTools";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("pdf-tools")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const CONTENT: Record<string, { howto: string[]; notes: string; faq: { q: string; a: string }[] }> = {
+  "en": {
+    howto: [
+      "Pick an operation from the tabs above: merge, split, rotate, extract pages, PDF to images, or images to PDF.",
+      "Add your PDF or image files. For split, rotate and extract, type page ranges such as \"1-3,5\".",
+      "Run the operation and download the resulting file.",
+    ],
+    notes: "Everything runs in your browser: your files are never uploaded to a server. Total input is capped at 50 MB. Merge, split and extract copy pages with pdf-lib, so form field values and some annotations from the source PDFs may not carry over to the result. Password-protected PDFs cannot be opened.",
+    faq: [
+      { q: "What does the render scale mean in PDF to images?", a: "It is the zoom factor used when rasterizing each page. Higher values give sharper but larger PNG files: 2× suits print or zooming in, 1× is usually enough for on-screen checks." },
+      { q: "What page size does Images to PDF produce?", a: "Each image becomes one page whose size in points equals the image's pixel dimensions." },
+    ],
+  },
+  "ja": {
+    howto: [
+      "上のタブから操作（結合・分割・回転・抽出・PDFを画像に・画像をPDFに）を選ぶ。",
+      "PDFまたは画像ファイルを追加する。分割・回転・抽出ではページ範囲を「1-3,5」のように指定する。",
+      "実行ボタンを押すと処理が始まり、結果のファイルがダウンロードできる。",
+    ],
+    notes: "すべての処理はブラウザ内で行われ、ファイルがサーバーにアップロードされることは一切ない。入力ファイルの合計は50 MBまで。結合・分割・抽出は pdf-lib でページをコピーするため、入力PDFのフォーム入力値や一部の注釈は結果に引き継がれない場合がある。パスワード保護されたPDFは開けない。",
+    faq: [
+      { q: "PDFを画像にするときのスケールとは？", a: "ページの描画倍率で、大きいほど高解像度で重いPNGになる。印刷や拡大表示には2×、画面確認には1×で十分なことが多い。" },
+      { q: "画像をPDFにするとページサイズはどうなる？", a: "各画像のピクセル寸法をそのままページサイズ（ポイント）として、1画像1ページで配置する。" },
+    ],
+  },
+  "es": {
+    howto: [
+      "Elige una operación en las pestañas de arriba: combinar, dividir, girar, extraer páginas, PDF a imágenes o imágenes a PDF.",
+      "Añade tus archivos PDF o de imagen. Para dividir, girar y extraer, escribe intervalos de páginas como \"1-3,5\".",
+      "Ejecuta la operación y descarga el archivo resultante.",
+    ],
+    notes: "Todo se ejecuta en tu navegador: tus archivos nunca se suben a un servidor. El total de entrada está limitado a 50 MB. Combinar, dividir y extraer copian páginas con pdf-lib, por lo que los valores de los campos de formulario y algunas anotaciones de los PDF de origen podrían no transferirse al resultado. Los PDF protegidos con contraseña no se pueden abrir.",
+    faq: [
+      { q: "¿Qué significa la escala de renderizado en PDF a imágenes?", a: "Es el factor de zoom utilizado al rasterizar cada página. Los valores más altos producen archivos PNG más nítidos pero más grandes: 2× es adecuado para imprimir o ampliar, 1× suele ser suficiente para comprobar en pantalla." },
+      { q: "¿Qué tamaño de página produce Imágenes a PDF?", a: "Cada imagen se convierte en una página cuyo tamaño en puntos equivale a las dimensiones en píxeles de la imagen." },
+    ],
+  },
+  "fr": {
+    howto: [
+      "Choisissez une opération dans les onglets ci-dessus : fusionner, diviser, faire pivoter, extraire des pages, PDF en images ou images en PDF.",
+      "Ajoutez vos fichiers PDF ou images. Pour diviser, faire pivoter et extraire, saisissez des plages de pages comme \"1-3,5\".",
+      "Lancez l'opération et téléchargez le fichier obtenu.",
+    ],
+    notes: "Tout s'exécute dans votre navigateur : vos fichiers ne sont jamais envoyés vers un serveur. La taille totale en entrée est limitée à 50 MB. La fusion, la division et l'extraction copient les pages avec pdf-lib, de sorte que les valeurs des champs de formulaire et certaines annotations des PDF sources peuvent ne pas être reprises dans le résultat. Les PDF protégés par mot de passe ne peuvent pas être ouverts.",
+    faq: [
+      { q: "Que signifie l'échelle de rendu dans PDF en images ?", a: "C'est le facteur de zoom utilisé lors de la rastérisation de chaque page. Des valeurs plus élevées donnent des fichiers PNG plus nets mais plus lourds : 2× convient à l'impression ou au zoom, 1× suffit généralement pour un contrôle à l'écran." },
+      { q: "Quelle taille de page produit Images en PDF ?", a: "Chaque image devient une page dont la taille en points correspond aux dimensions en pixels de l'image." },
+    ],
+  },
+  "de": {
+    howto: [
+      "Wählen Sie oben über die Tabs einen Vorgang aus: Zusammenführen, Teilen, Drehen, Seiten extrahieren, PDF in Bilder oder Bilder in PDF.",
+      "Fügen Sie Ihre PDF- oder Bilddateien hinzu. Geben Sie zum Teilen, Drehen und Extrahieren Seitenbereiche wie \"1-3,5\" ein.",
+      "Führen Sie den Vorgang aus und laden Sie die resultierende Datei herunter.",
+    ],
+    notes: "Alles läuft in Ihrem Browser: Ihre Dateien werden niemals auf einen Server hochgeladen. Die Eingabe ist insgesamt auf 50 MB begrenzt. Beim Zusammenführen, Teilen und Extrahieren werden Seiten mit pdf-lib kopiert, sodass Formularfeldwerte und einige Anmerkungen aus den Quell-PDFs möglicherweise nicht in das Ergebnis übernommen werden. Passwortgeschützte PDFs können nicht geöffnet werden.",
+    faq: [
+      { q: "Was bedeutet der Render-Maßstab bei PDF in Bilder?", a: "Es ist der Zoomfaktor, mit dem jede Seite gerastert wird. Höhere Werte ergeben schärfere, aber größere PNG-Dateien: 2× eignet sich für Druck oder Vergrößerung, 1× reicht für die Bildschirmprüfung meist aus." },
+      { q: "Welche Seitengröße erzeugt Bilder in PDF?", a: "Jedes Bild wird zu einer Seite, deren Größe in Punkt den Pixelabmessungen des Bildes entspricht." },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma operação nas abas acima: mesclar, dividir, girar, extrair páginas, PDF para imagens ou imagens para PDF.",
+      "Adicione seus arquivos PDF ou de imagem. Para dividir, girar e extrair, digite intervalos de páginas como \"1-3,5\".",
+      "Execute a operação e baixe o arquivo resultante.",
+    ],
+    notes: "Tudo é executado no seu navegador: seus arquivos nunca são enviados para um servidor. O total de entrada é limitado a 50 MB. Mesclar, dividir e extrair copiam páginas com pdf-lib, portanto os valores dos campos de formulário e algumas anotações dos PDFs de origem podem não ser transferidos para o resultado. PDFs protegidos por senha não podem ser abertos.",
+    faq: [
+      { q: "O que significa a escala de renderização em PDF para imagens?", a: "É o fator de zoom usado ao rasterizar cada página. Valores mais altos geram arquivos PNG mais nítidos, porém maiores: 2× é adequado para impressão ou ampliação, 1× geralmente é suficiente para verificação na tela." },
+      { q: "Qual tamanho de página o Imagens para PDF produz?", a: "Cada imagem se torna uma página cujo tamanho em pontos é igual às dimensões em pixels da imagem." },
+    ],
+  },
+  "ko": {
+    howto: [
+      "위 탭에서 병합, 분할, 회전, 페이지 추출, PDF를 이미지로, 이미지를 PDF로 중 하나의 작업을 선택하세요.",
+      "PDF 또는 이미지 파일을 추가하세요. 분할, 회전, 추출에서는 \"1-3,5\"와 같이 페이지 범위를 입력하세요.",
+      "작업을 실행하고 결과 파일을 다운로드하세요.",
+    ],
+    notes: "모든 처리는 브라우저에서 실행되며, 파일이 서버에 업로드되는 일은 절대 없습니다. 입력 파일 합계는 50 MB까지로 제한됩니다. 병합, 분할, 추출은 pdf-lib로 페이지를 복사하므로 원본 PDF의 양식 필드 값과 일부 주석이 결과에 반영되지 않을 수 있습니다. 비밀번호로 보호된 PDF는 열 수 없습니다.",
+    faq: [
+      { q: "PDF를 이미지로 변환할 때 렌더링 배율이란 무엇인가요?", a: "각 페이지를 래스터화할 때 사용하는 확대 배율입니다. 값이 클수록 더 선명하지만 더 큰 PNG 파일이 됩니다. 2×는 인쇄나 확대 보기에 적합하고, 1×는 화면 확인에 보통 충분합니다." },
+      { q: "이미지를 PDF로 변환하면 페이지 크기는 어떻게 되나요?", a: "각 이미지가 하나의 페이지가 되며, 포인트 단위의 페이지 크기는 이미지의 픽셀 크기와 같습니다." },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "从上方标签页中选择一项操作：合并、拆分、旋转、提取页面、PDF 转图片或图片转 PDF。",
+      "添加 PDF 或图片文件。拆分、旋转和提取时，请输入如 \"1-3,5\" 的页面范围。",
+      "运行操作并下载生成的文件。",
+    ],
+    notes: "所有处理都在浏览器中运行：您的文件绝不会上传到服务器。输入文件总大小上限为 50 MB。合并、拆分和提取使用 pdf-lib 复制页面，因此源 PDF 中的表单字段值和部分注释可能不会保留到结果中。受密码保护的 PDF 无法打开。",
+    faq: [
+      { q: "PDF 转图片中的渲染缩放是什么意思？", a: "它是栅格化每一页时使用的缩放系数。数值越大，PNG 越清晰但文件也越大：2× 适合打印或放大查看，1× 通常足以满足屏幕查看需求。" },
+      { q: "图片转 PDF 生成的页面大小是多少？", a: "每张图片成为一页，其以点为单位的页面大小等于图片的像素尺寸。" },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "從上方分頁中選擇一項操作：合併、拆分、旋轉、擷取頁面、PDF 轉圖片或圖片轉 PDF。",
+      "加入 PDF 或圖片檔案。拆分、旋轉和擷取時，請輸入如 \"1-3,5\" 的頁面範圍。",
+      "執行操作並下載產生的檔案。",
+    ],
+    notes: "所有處理都在瀏覽器中執行：您的檔案絕不會上傳到伺服器。輸入檔案總大小上限為 50 MB。合併、拆分和擷取使用 pdf-lib 複製頁面，因此來源 PDF 中的表單欄位值和部分註解可能不會保留到結果中。受密碼保護的 PDF 無法開啟。",
+    faq: [
+      { q: "PDF 轉圖片中的渲染縮放是什麼意思？", a: "它是點陣化每一頁時使用的縮放係數。數值越大，PNG 越清晰但檔案也越大：2× 適合列印或放大檢視，1× 通常足以滿足螢幕檢視需求。" },
+      { q: "圖片轉 PDF 產生的頁面大小是多少？", a: "每張圖片成為一頁，其以點為單位的頁面大小等於圖片的像素尺寸。" },
+    ],
+  },
+  "hi": {
+    howto: [
+      "ऊपर दिए गए टैब से कोई ऑपरेशन चुनें: मर्ज, स्प्लिट, रोटेट, पेज निकालना, PDF से इमेज या इमेज से PDF।",
+      "अपनी PDF या इमेज फ़ाइलें जोड़ें। स्प्लिट, रोटेट और एक्सट्रैक्ट के लिए \"1-3,5\" जैसे पेज रेंज लिखें।",
+      "ऑपरेशन चलाएँ और परिणामी फ़ाइल डाउनलोड करें।",
+    ],
+    notes: "सब कुछ आपके ब्राउज़र में चलता है: आपकी फ़ाइलें कभी किसी सर्वर पर अपलोड नहीं होतीं। कुल इनपुट 50 MB तक सीमित है। मर्ज, स्प्लिट और एक्सट्रैक्ट pdf-lib से पेज कॉपी करते हैं, इसलिए स्रोत PDF के फ़ॉर्म फ़ील्ड मान और कुछ एनोटेशन परिणाम में नहीं आ सकते। पासवर्ड से सुरक्षित PDF खोले नहीं जा सकते।",
+    faq: [
+      { q: "PDF से इमेज में रेंडर स्केल का क्या मतलब है?", a: "यह प्रत्येक पेज को रास्टराइज़ करते समय उपयोग किया जाने वाला ज़ूम फ़ैक्टर है। अधिक मान से अधिक स्पष्ट लेकिन बड़ी PNG फ़ाइलें बनती हैं: 2× प्रिंट या ज़ूम के लिए उपयुक्त है, 1× आमतौर पर स्क्रीन पर जाँच के लिए पर्याप्त होता है।" },
+      { q: "इमेज से PDF किस पेज आकार का निर्माण करता है?", a: "प्रत्येक इमेज एक पेज बन जाती है जिसका पॉइंट में आकार इमेज के पिक्सेल आयामों के बराबर होता है।" },
+    ],
+  },
+  "ar": {
+    howto: [
+      "اختر عملية من علامات التبويب أعلاه: دمج أو تقسيم أو تدوير أو استخراج الصفحات أو تحويل PDF إلى صور أو الصور إلى PDF.",
+      "أضف ملفات PDF أو الصور. للتقسيم والتدوير والاستخراج، اكتب نطاقات الصفحات مثل \"1-3,5\".",
+      "نفّذ العملية ونزّل الملف الناتج.",
+    ],
+    notes: "يتم كل شيء في متصفحك: لا تُرفع ملفاتك أبدًا إلى خادم. إجمالي الإدخال محدود بـ 50 MB. تقوم عمليات الدمج والتقسيم والاستخراج بنسخ الصفحات باستخدام pdf-lib، لذا قد لا تنتقل قيم حقول النماذج وبعض التعليقات التوضيحية من ملفات PDF المصدر إلى النتيجة. لا يمكن فتح ملفات PDF المحمية بكلمة مرور.",
+    faq: [
+      { q: "ماذا يعني مقياس العرض في تحويل PDF إلى صور؟", a: "هو عامل التكبير المستخدم عند تحويل كل صفحة إلى صورة نقطية. القيم الأعلى تعطي ملفات PNG أكثر وضوحًا لكن أكبر حجمًا: 2× مناسب للطباعة أو التكبير، و1× يكفي عادةً للتحقق على الشاشة." },
+      { q: "ما حجم الصفحة الذي ينتجه تحويل الصور إلى PDF؟", a: "تصبح كل صورة صفحة واحدة بحجم بالنقاط يساوي أبعاد الصورة بالبكسل." },
+    ],
+  },
+  "id": {
+    howto: [
+      "Pilih operasi dari tab di atas: gabung, pisah, putar, ekstrak halaman, PDF ke gambar, atau gambar ke PDF.",
+      "Tambahkan file PDF atau gambar Anda. Untuk memisah, memutar, dan mengekstrak, ketik rentang halaman seperti \"1-3,5\".",
+      "Jalankan operasi dan unduh file hasilnya.",
+    ],
+    notes: "Semua berjalan di browser Anda: file Anda tidak pernah diunggah ke server. Total input dibatasi hingga 50 MB. Penggabungan, pemisahan, dan ekstraksi menyalin halaman dengan pdf-lib, sehingga nilai kolom formulir dan beberapa anotasi dari PDF sumber mungkin tidak terbawa ke hasil. PDF yang dilindungi kata sandi tidak dapat dibuka.",
+    faq: [
+      { q: "Apa arti skala render di PDF ke gambar?", a: "Itu adalah faktor zoom yang digunakan saat merasterisasi setiap halaman. Nilai yang lebih tinggi menghasilkan file PNG yang lebih tajam tetapi lebih besar: 2× cocok untuk mencetak atau memperbesar, 1× biasanya cukup untuk pemeriksaan di layar." },
+      { q: "Ukuran halaman apa yang dihasilkan Gambar ke PDF?", a: "Setiap gambar menjadi satu halaman yang ukurannya dalam poin sama dengan dimensi piksel gambar." },
+    ],
+  },
+};
+const content = CONTENT[locale] ?? CONTENT.en;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <PdfTools client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{content.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>{content.faq.map((item) => (<Fragment><dt>{item.q}</dt><dd>{item.a}</dd></Fragment>))}</dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

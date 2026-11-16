@@ -1,0 +1,20 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import "../styles.css";
+---
+
+<BaseLayout offline
+  title="Page not found – Yunedia Tools"
+  description="The page you requested could not be found on Yunedia Tools."
+  locale="en"
+  path="/404"
+  site="https://memo.yunedia.com"
+>
+  <section class="yt-section">
+    <h1>Page not found</h1>
+    <p class="yt-muted">
+      The page you requested does not exist. Head back to
+      <a href="https://tools.yunedia.com/">Yunedia Tools</a> to browse all tools.
+    </p>
+  </section>
+</BaseLayout>
