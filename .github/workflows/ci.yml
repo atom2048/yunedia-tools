@@ -1,0 +1,61 @@
+name: CI
+
+# Build verification for every pull request and every push to main:
+# frozen-lockfile install, typecheck, unit tests, and a full build of
+# all 16 apps from the committed sources.
+#
+# This workflow intentionally has NO deployment steps. Production
+# deploys run through the operator's Cloudflare connector
+# (infra/deploy.py) with operator approval — never through GitHub
+# secrets. Post-deploy smoke coverage is provided by audit.yml, which
+# runs scripts/audit-production.py against the live platform weekly
+# and on demand.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Regenerate dev app speed-test payload
+        # Gitignored; must be exactly 5,242,880 bytes (5 MiB) or the
+        # dev app build ships a wrong-sized speed test.
+        run: head -c 5242880 /dev/urandom > apps/dev/public/speed-payload.bin
+      - name: Typecheck
+        run: pnpm -r typecheck
+      - name: Unit tests
+        run: pnpm -r test
+      - name: Build all apps
+        run: pnpm -r build
+
+  lint:
+    # Runs the root `pnpm lint` script. If the script is missing the
+    # job fails — that is deliberate: a green check must mean lint
+    # actually ran.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
