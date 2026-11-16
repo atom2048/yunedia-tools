@@ -1,0 +1,291 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ClockTool from "../ClockTool";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("clock")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Use the tabs to switch between the digital clock, the analog clock and the world clock.",
+      "In the world clock you can add or remove time zones. Your selection is saved on this device.",
+      "The Full screen button shows only the clock. Press Esc to exit.",
+    ],
+    notes:
+      "The time comes from your device clock and the browser's Intl API, so a wrong device clock means a wrong display. Nothing is sent to a server except that your world-clock selection stays in this browser's local storage.",
+    faq: [
+      {
+        q: "Why does the second hand move in steps?",
+        a: "The display refreshes every 250 ms, so movement is step-wise. Browsers may also throttle updates in background tabs.",
+      },
+      {
+        q: "Is my world clock selection shared anywhere?",
+        a: "No. It is stored only in this device's local storage.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "上のタブでデジタル、アナログ、世界時計を切り替える。",
+      "世界時計ではタイムゾーンを追加・削除できる。選択はこの端末に保存される。",
+      "「全画面」ボタンで時計だけを大きく表示できる。終了は Esc キー。",
+    ],
+    notes:
+      "時刻はこの端末の時計とブラウザの Intl API から取得している。端末の時刻設定がずれていると表示もずれる。世界時計の選択以外、サーバーへは何も送信しない。",
+    faq: [
+      {
+        q: "秒の表示が滑らかでないのはなぜ？",
+        a: "表示は250ミリ秒ごとに更新しているため、ステップ表示になる。バックグラウンドタブではブラウザが更新を間引くことがある。",
+      },
+      {
+        q: "世界時計の選択は共有される？",
+        a: "共有されない。この端末の localStorage にのみ保存される。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Usa las pestañas para cambiar entre el reloj digital, el reloj analógico y el reloj mundial.",
+      "En el reloj mundial puedes añadir o quitar zonas horarias. Tu selección se guarda en este dispositivo.",
+      "El botón de pantalla completa muestra solo el reloj. Pulsa Esc para salir.",
+    ],
+    notes:
+      "La hora procede del reloj de tu dispositivo y de la API Intl del navegador, así que un reloj de dispositivo incorrecto significa una visualización incorrecta. No se envía nada a un servidor; tu selección del reloj mundial solo permanece en el almacenamiento local de este navegador.",
+    faq: [
+      {
+        q: "¿Por qué la aguja de los segundos se mueve a pasos?",
+        a: "La visualización se actualiza cada 250 ms, por lo que el movimiento es escalonado. Los navegadores también pueden reducir las actualizaciones en las pestañas en segundo plano.",
+      },
+      {
+        q: "¿Mi selección del reloj mundial se comparte en algún lugar?",
+        a: "No. Solo se guarda en el almacenamiento local de este dispositivo.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Utilisez les onglets pour basculer entre l'horloge numérique, l'horloge analogique et l'horloge mondiale.",
+      "Dans l'horloge mondiale, vous pouvez ajouter ou retirer des fuseaux horaires. Votre sélection est enregistrée sur cet appareil.",
+      "Le bouton Plein écran n'affiche que l'horloge. Appuyez sur Échap pour quitter.",
+    ],
+    notes:
+      "L'heure provient de l'horloge de votre appareil et de l'API Intl du navigateur : si l'horloge de l'appareil est fausse, l'affichage le sera aussi. Rien n'est envoyé à un serveur ; votre sélection d'horloge mondiale reste uniquement dans le stockage local de ce navigateur.",
+    faq: [
+      {
+        q: "Pourquoi l'aiguille des secondes avance-t-elle par à-coups ?",
+        a: "L'affichage se rafraîchit toutes les 250 ms, le mouvement est donc saccadé. Les navigateurs peuvent aussi limiter les mises à jour dans les onglets en arrière-plan.",
+      },
+      {
+        q: "Ma sélection d'horloge mondiale est-elle partagée quelque part ?",
+        a: "Non. Elle est stockée uniquement dans le stockage local de cet appareil.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wechsle mit den Tabs zwischen Digitaluhr, Analoguhr und Weltuhr.",
+      "In der Weltuhr kannst du Zeitzonen hinzufügen oder entfernen. Deine Auswahl wird auf diesem Gerät gespeichert.",
+      "Die Schaltfläche „Vollbild“ zeigt nur die Uhr. Mit Esc beendest du den Modus.",
+    ],
+    notes:
+      "Die Zeit stammt von der Geräteuhr und der Intl-API des Browsers. Eine falsch eingestellte Geräteuhr bedeutet also eine falsche Anzeige. Es wird nichts an einen Server gesendet; deine Weltuhr-Auswahl bleibt nur im lokalen Speicher dieses Browsers.",
+    faq: [
+      {
+        q: "Warum bewegt sich der Sekundenzeiger schrittweise?",
+        a: "Die Anzeige wird alle 250 ms aktualisiert, daher ist die Bewegung schrittweise. Browser können Aktualisierungen in Hintergrund-Tabs außerdem drosseln.",
+      },
+      {
+        q: "Wird meine Weltuhr-Auswahl irgendwo geteilt?",
+        a: "Nein. Sie wird nur im lokalen Speicher dieses Geräts gespeichert.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Use as abas para alternar entre o relógio digital, o relógio analógico e o relógio mundial.",
+      "No relógio mundial, você pode adicionar ou remover fusos horários. Sua seleção é salva neste dispositivo.",
+      "O botão Tela cheia mostra apenas o relógio. Pressione Esc para sair.",
+    ],
+    notes:
+      "A hora vem do relógio do seu dispositivo e da API Intl do navegador, portanto um relógio de dispositivo errado significa uma exibição errada. Nada é enviado a um servidor; sua seleção do relógio mundial fica apenas no armazenamento local deste navegador.",
+    faq: [
+      {
+        q: "Por que o ponteiro dos segundos se move em passos?",
+        a: "A exibição é atualizada a cada 250 ms, então o movimento é em etapas. Os navegadores também podem limitar as atualizações em abas em segundo plano.",
+      },
+      {
+        q: "Minha seleção do relógio mundial é compartilhada em algum lugar?",
+        a: "Não. Ela é armazenada apenas no armazenamento local deste dispositivo.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "탭을 사용해 디지털 시계, 아날로그 시계, 세계 시계를 전환하세요.",
+      "세계 시계에서는 시간대를 추가하거나 삭제할 수 있습니다. 선택 내용은 이 기기에 저장됩니다.",
+      "전체 화면 버튼을 누르면 시계만 크게 표시됩니다. 종료하려면 Esc 키를 누르세요.",
+    ],
+    notes:
+      "시각은 기기의 시계와 브라우저의 Intl API에서 가져오므로, 기기 시계가 잘못되어 있으면 표시도 잘못됩니다. 서버로 전송되는 것은 없으며, 세계 시계 선택 내용은 이 브라우저의 로컬 스토리지에만 남습니다.",
+    faq: [
+      {
+        q: "초침이 끊기듯 움직이는 이유는 무엇인가요?",
+        a: "표시는 250밀리초마다 새로고침되므로 단계적으로 움직입니다. 브라우저가 백그라운드 탭의 업데이트를 제한할 수도 있습니다.",
+      },
+      {
+        q: "세계 시계 선택 내용이 어디에 공유되나요?",
+        a: "아니요. 이 기기의 로컬 스토리지에만 저장됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "使用标签页在数字时钟、模拟时钟和世界时钟之间切换。",
+      "在世界时钟中可以添加或删除时区。你的选择会保存在此设备上。",
+      "“全屏”按钮只显示时钟。按 Esc 退出。",
+    ],
+    notes:
+      "时间来自你设备的时钟和浏览器的 Intl API，因此设备时钟不准，显示也会不准。任何内容都不会发送到服务器；你的世界时钟选择只保留在此浏览器的本地存储中。",
+    faq: [
+      {
+        q: "为什么秒针是跳着走的？",
+        a: "显示每250毫秒刷新一次，所以走动是步进式的。浏览器也可能对后台标签页的更新进行节流。",
+      },
+      {
+        q: "我的世界时钟选择会被共享吗？",
+        a: "不会。它只保存在此设备的本地存储中。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "使用分頁在數位時鐘、類比時鐘和世界時鐘之間切換。",
+      "在世界時鐘中可以新增或刪除時區。你的選擇會保存在此裝置上。",
+      "「全螢幕」按鈕只顯示時鐘。按 Esc 結束。",
+    ],
+    notes:
+      "時間來自你裝置的時鐘和瀏覽器的 Intl API，因此裝置時鐘不準，顯示也會不準。任何內容都不會傳送到伺服器；你的世界時鐘選擇只保留在此瀏覽器的本機儲存空間中。",
+    faq: [
+      {
+        q: "為什麼秒針是一格一格移動的？",
+        a: "顯示每250毫秒更新一次，所以移動是步進式的。瀏覽器也可能限制背景分頁的更新。",
+      },
+      {
+        q: "我的世界時鐘選擇會被分享嗎？",
+        a: "不會。它只保存在此裝置的本機儲存空間中。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "डिजिटल घड़ी, एनालॉग घड़ी और विश्व घड़ी के बीच स्विच करने के लिए टैब का उपयोग करें।",
+      "विश्व घड़ी में आप समय क्षेत्र जोड़ या हटा सकते हैं। आपका चयन इस डिवाइस पर सहेजा जाता है।",
+      "पूर्ण स्क्रीन बटन केवल घड़ी दिखाता है। बाहर निकलने के लिए Esc दबाएँ।",
+    ],
+    notes:
+      "समय आपके डिवाइस की घड़ी और ब्राउज़र के Intl API से आता है, इसलिए डिवाइस की घड़ी गलत होने पर प्रदर्शन भी गलत होगा। सर्वर पर कुछ भी नहीं भेजा जाता; आपकी विश्व घड़ी पसंद केवल इस ब्राउज़र के स्थानीय संग्रहण में रहती है।",
+    faq: [
+      {
+        q: "सेकंड की सुई कदमों में क्यों चलती है?",
+        a: "प्रदर्शन हर 250 मि.से. में ताज़ा होता है, इसलिए गति चरणबद्ध है। ब्राउज़र पृष्ठभूमि टैब में अपडेट को सीमित भी कर सकते हैं।",
+      },
+      {
+        q: "क्या मेरी विश्व घड़ी पसंद कहीं साझा होती है?",
+        a: "नहीं। यह केवल इस डिवाइस के स्थानीय संग्रहण में रखी जाती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "استخدم علامات التبويب للتبديل بين الساعة الرقمية والساعة التناظرية وساعة العالم.",
+      "في ساعة العالم يمكنك إضافة مناطق زمنية أو إزالتها. يُحفظ اختيارك على هذا الجهاز.",
+      "يعرض زر ملء الشاشة الساعة فقط. اضغط Esc للخروج.",
+    ],
+    notes:
+      "يأتي الوقت من ساعة جهازك وواجهة Intl في المتصفح، لذا فإن ساعة جهاز غير صحيحة تعني عرضًا غير صحيح. لا يُرسل أي شيء إلى خادم؛ يبقى اختيارك لساعة العالم فقط في التخزين المحلي لهذا المتصفح.",
+    faq: [
+      {
+        q: "لماذا يتحرك عقرب الثواني بخطوات؟",
+        a: "تُحدَّث الشاشة كل 250 مللي ثانية، لذا تكون الحركة خطوة بخطوة. قد تُقيّد المتصفحات أيضًا التحديثات في علامات التبويب الخلفية.",
+      },
+      {
+        q: "هل تُشارك اختياراتي لساعة العالم في أي مكان؟",
+        a: "لا. تُحفظ فقط في التخزين المحلي لهذا الجهاز.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Gunakan tab untuk beralih antara jam digital, jam analog, dan jam dunia.",
+      "Di jam dunia Anda dapat menambah atau menghapus zona waktu. Pilihan Anda disimpan di perangkat ini.",
+      "Tombol Layar penuh hanya menampilkan jam. Tekan Esc untuk keluar.",
+    ],
+    notes:
+      "Waktu berasal dari jam perangkat Anda dan API Intl browser, jadi jam perangkat yang salah berarti tampilan yang salah. Tidak ada yang dikirim ke server; pilihan jam dunia Anda hanya tersimpan di penyimpanan lokal browser ini.",
+    faq: [
+      {
+        q: "Mengapa jarum detik bergerak berlangkah?",
+        a: "Tampilan diperbarui setiap 250 md, jadi gerakannya berlangkah. Browser juga dapat membatasi pembaruan di tab latar belakang.",
+      },
+      {
+        q: "Apakah pilihan jam dunia saya dibagikan ke mana pun?",
+        a: "Tidak. Pilihan itu hanya disimpan di penyimpanan lokal perangkat ini.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ClockTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

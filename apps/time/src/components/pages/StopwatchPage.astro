@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Stopwatch from "../Stopwatch";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("stopwatch")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Press Start to begin. While running, press Lap to record a split.",
+      "With two or more laps, the fastest lap is shown in green and the slowest in red.",
+      "Export CSV downloads the lap table as a file, and Copy puts it on your clipboard as text.",
+    ],
+    notes:
+      "Timing is computed from absolute timestamps and displayed to centiseconds. A run in progress and its lap records are kept on this device, so they survive a reload and are still there when you return.",
+    faq: [
+      {
+        q: "What happens past one hour?",
+        a: "Hours are folded into the minutes figure (for example 75:20.50). There is no measurement limit.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「開始」で計測を始める。計測中は「ラップ」で区間時間を記録できる。",
+      "ラップが2つ以上あると、最速ラップが緑、最遅ラップが赤で表示される。",
+      "「CSV出力」でラップ一覧をファイルに保存でき、「コピー」で表をテキストとしてコピーできる。",
+    ],
+    notes:
+      "計測は絶対時刻から算出し、表示は100分の1秒単位だ。計測中の状態とラップ記録はこの端末に保持されるため、リロードしても消えず、戻ってきたときも続きが表示される。",
+    faq: [
+      {
+        q: "1時間を超えると表示はどうなる？",
+        a: "時間は分に繰り上げて表示する（例：75:20.50）。計測自体に上限はない。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Pulsa Iniciar para empezar. Mientras corre, pulsa Vuelta para registrar un parcial.",
+      "Con dos o más vueltas, la vuelta más rápida se muestra en verde y la más lenta en rojo.",
+      "Exportar CSV descarga la tabla de vueltas como archivo, y Copiar la pone en tu portapapeles como texto.",
+    ],
+    notes:
+      "La medición se calcula a partir de marcas de tiempo absolutas y se muestra en centésimas de segundo. Una medición en curso y sus registros de vueltas se guardan en este dispositivo, por lo que sobreviven a una recarga y siguen ahí cuando vuelves.",
+    faq: [
+      {
+        q: "¿Qué pasa después de una hora?",
+        a: "Las horas se incorporan a la cifra de minutos (por ejemplo, 75:20.50). No hay límite de medición.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Appuyez sur Démarrer pour commencer. Pendant la mesure, appuyez sur Tour pour enregistrer un temps intermédiaire.",
+      "Avec deux tours ou plus, le tour le plus rapide s'affiche en vert et le plus lent en rouge.",
+      "Exporter en CSV télécharge le tableau des tours sous forme de fichier, et Copier le place dans votre presse-papiers sous forme de texte.",
+    ],
+    notes:
+      "La mesure est calculée à partir d'horodatages absolus et s'affiche au centième de seconde. Une mesure en cours et ses temps au tour sont conservés sur cet appareil : ils survivent au rechargement et sont toujours là à votre retour.",
+    faq: [
+      {
+        q: "Que se passe-t-il après une heure ?",
+        a: "Les heures sont intégrées au nombre de minutes (par exemple 75:20.50). Il n'y a aucune limite de mesure.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Drücke Start, um zu beginnen. Drücke während der Messung Runde, um eine Zwischenzeit zu erfassen.",
+      "Bei zwei oder mehr Runden wird die schnellste Runde grün und die langsamste rot angezeigt.",
+      "„CSV exportieren“ lädt die Rundentabelle als Datei herunter, und „Kopieren“ legt sie als Text in die Zwischenablage.",
+    ],
+    notes:
+      "Die Zeitmessung wird aus absoluten Zeitstempeln berechnet und in Hundertstelsekunden angezeigt. Eine laufende Messung und ihre Rundenzeiten werden auf diesem Gerät gespeichert, überstehen also ein Neuladen und sind bei deiner Rückkehr noch da.",
+    faq: [
+      {
+        q: "Was passiert nach einer Stunde?",
+        a: "Stunden werden in die Minutenzahl eingerechnet (zum Beispiel 75:20.50). Es gibt keine Messgrenze.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Pressione Iniciar para começar. Enquanto estiver rodando, pressione Volta para registrar uma parcial.",
+      "Com duas ou mais voltas, a volta mais rápida aparece em verde e a mais lenta em vermelho.",
+      "Exportar CSV baixa a tabela de voltas como arquivo, e Copiar a coloca na área de transferência como texto.",
+    ],
+    notes:
+      "A cronometragem é calculada a partir de registros de tempo absolutos e exibida em centésimos de segundo. Uma medição em andamento e seus registros de voltas são mantidos neste dispositivo, portanto sobrevivem à recarga e continuam aqui quando você voltar.",
+    faq: [
+      {
+        q: "O que acontece depois de uma hora?",
+        a: "As horas são incorporadas ao número de minutos (por exemplo, 75:20.50). Não há limite de medição.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "'시작'을 눌러 측정을 시작하세요. 측정 중에는 '랩'을 눌러 구간 기록을 남길 수 있습니다.",
+      "랩이 2개 이상이면 가장 빠른 랩은 초록색, 가장 느린 랩은 빨간색으로 표시됩니다.",
+      "'CSV 내보내기'로 랩 표를 파일로 저장할 수 있고, '복사'로 표를 텍스트로 클립보드에 복사할 수 있습니다.",
+    ],
+    notes:
+      "측정은 절대 타임스탬프로 계산되며 100분의 1초 단위로 표시됩니다. 진행 중인 측정과 랩 기록은 이 기기에 보관되므로 새로고침해도 사라지지 않고 돌아왔을 때도 그대로 있습니다.",
+    faq: [
+      {
+        q: "1시간을 넘기면 표시가 어떻게 되나요?",
+        a: "시간은 분으로 합산되어 표시됩니다 (예: 75:20.50). 측정 자체에는 상한이 없습니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "点击“开始”开始计时。计时过程中点击“计圈”可记录分段时间。",
+      "有两圈或以上时，最快一圈显示为绿色，最慢一圈显示为红色。",
+      "“导出 CSV”可将圈速表下载为文件，“复制”可将表格以文本形式放入剪贴板。",
+    ],
+    notes:
+      "计时根据绝对时间戳计算，显示精确到百分之一秒。进行中的计时及其圈速记录会保存在此设备上，因此重新加载后不会丢失，回来时仍然存在。",
+    faq: [
+      {
+        q: "超过一小时后显示会怎样？",
+        a: "小时会折算进分钟数显示（例如 75:20.50）。计时本身没有上限。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "點擊「開始」開始計時。計時過程中點擊「計圈」可記錄分段時間。",
+      "有兩圈或以上時，最快一圈顯示為綠色，最慢一圈顯示為紅色。",
+      "「匯出 CSV」可將圈速表下載為檔案，「複製」可將表格以文字形式放入剪貼簿。",
+    ],
+    notes:
+      "計時根據絕對時間戳計算，顯示精確到百分之一秒。進行中的計時及其圈速記錄會保存在此裝置上，因此重新載入後不會遺失，回來時仍然存在。",
+    faq: [
+      {
+        q: "超過一小時後顯示會怎樣？",
+        a: "小時會折算進分鐘數顯示（例如 75:20.50）。計時本身沒有上限。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "शुरू करने के लिए 'शुरू करें' दबाएँ। चलते समय, विभाजन दर्ज करने के लिए 'लैप' दबाएँ।",
+      "दो या अधिक लैप होने पर, सबसे तेज़ लैप हरे रंग में और सबसे धीमा लाल रंग में दिखता है।",
+      "'CSV निर्यात करें' लैप तालिका को फ़ाइल के रूप में डाउनलोड करता है, और 'कॉपी करें' इसे टेक्स्ट के रूप में आपके क्लिपबोर्ड पर रखता है।",
+    ],
+    notes:
+      "समय मापन निरपेक्ष टाइमस्टैम्प से गणना किया जाता है और शतांश सेकंड तक दिखाया जाता है। चल रहा मापन और उसके लैप रिकॉर्ड इस डिवाइस पर रखे जाते हैं, इसलिए वे पुनः लोड के बाद भी बने रहते हैं और आपके लौटने पर मौजूद होते हैं।",
+    faq: [
+      {
+        q: "एक घंटे के बाद क्या होता है?",
+        a: "घंटे मिनटों के आंकड़े में जोड़ दिए जाते हैं (उदाहरण के लिए 75:20.50)। मापन की कोई सीमा नहीं है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اضغط 'بدء' للبدء. أثناء التشغيل، اضغط 'لفة' لتسجيل زمن مقطع.",
+      "عند وجود لفتين أو أكثر، تظهر أسرع لفة باللون الأخضر وأبطأ لفة باللون الأحمر.",
+      "يُنزّل 'تصدير CSV' جدول اللفات كملف، ويضع 'نسخ' الجدول في الحافظة كنص.",
+    ],
+    notes:
+      "يُحسب التوقيت من طوابع زمنية مطلقة ويُعرض بأجزاء المئة من الثانية. تُحفظ القياسات الجارية وسجلات لفاتها على هذا الجهاز، فتبقى بعد إعادة التحميل وتكون موجودة عند عودتك.",
+    faq: [
+      {
+        q: "ماذا يحدث بعد ساعة؟",
+        a: "تُدمج الساعات في رقم الدقائق (مثال: 75:20.50). لا يوجد حد للقياس.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Tekan Mulai untuk memulai. Saat berjalan, tekan Putaran untuk mencatat waktu split.",
+      "Dengan dua putaran atau lebih, putaran tercepat ditampilkan hijau dan terlambat merah.",
+      "Ekspor CSV mengunduh tabel putaran sebagai file, dan Salin menaruhnya di papan klip Anda sebagai teks.",
+    ],
+    notes:
+      "Pengukuran waktu dihitung dari stempel waktu absolut dan ditampilkan hingga seperseratus detik. Pengukuran yang sedang berjalan dan catatan putarannya disimpan di perangkat ini, sehingga tetap ada setelah dimuat ulang dan saat Anda kembali.",
+    faq: [
+      {
+        q: "Apa yang terjadi setelah satu jam?",
+        a: "Jam dilipat ke dalam angka menit (misalnya 75:20.50). Tidak ada batas pengukuran.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Stopwatch client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

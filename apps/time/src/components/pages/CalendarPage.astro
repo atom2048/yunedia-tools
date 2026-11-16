@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CalendarTool from "../CalendarTool";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("calendar")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Move between months with the previous/next buttons, and jump back with Today.",
+      "Each row starts with its ISO week number.",
+      "Click any day to see its details below: day of year, ISO week and days remaining in the year.",
+    ],
+    notes:
+      "Weeks start on Sunday and week numbers follow ISO 8601. Public holidays are not marked on this calendar; use the Business Days Calculator in the related tools below when holidays matter.",
+    faq: [
+      {
+        q: "Which week numbering is used?",
+        a: "ISO 8601. Week 1 is the week that contains the first Thursday of the year.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "前月・次月ボタンで月を移動し、「今日」で今月に戻る。",
+      "各行の左端には ISO 週番号が表示される。",
+      "日をクリックすると、その日の詳細（年初からの日数、週番号、年末までの残り日数）が下に表示される。",
+    ],
+    notes:
+      "週は日曜始まり、週番号は ISO 8601 方式だ。祝日は表示していない。営業日の計算には下の関連ツール「営業日計算」を使ってほしい。",
+    faq: [
+      {
+        q: "週番号はどの方式？",
+        a: "ISO 8601 方式だ。その年の最初の木曜日を含む週が第1週になる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Muévete entre meses con los botones anterior/siguiente, y vuelve al mes actual con Hoy.",
+      "Cada fila empieza con su número de semana ISO.",
+      "Haz clic en cualquier día para ver sus detalles abajo: día del año, semana ISO y días restantes del año.",
+    ],
+    notes:
+      "Las semanas empiezan en domingo y los números de semana siguen ISO 8601. Los días festivos no están marcados en este calendario; usa la Calculadora de días laborables en las herramientas relacionadas de abajo cuando los festivos importen.",
+    faq: [
+      {
+        q: "¿Qué numeración de semanas se usa?",
+        a: "ISO 8601. La semana 1 es la semana que contiene el primer jueves del año.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Naviguez entre les mois avec les boutons précédent/suivant, et revenez au mois en cours avec Aujourd'hui.",
+      "Chaque ligne commence par son numéro de semaine ISO.",
+      "Cliquez sur un jour pour voir ses détails ci-dessous : jour de l'année, semaine ISO et jours restants dans l'année.",
+    ],
+    notes:
+      "Les semaines commencent le dimanche et les numéros de semaine suivent ISO 8601. Les jours fériés ne sont pas indiqués sur ce calendrier ; utilisez le Calculateur de jours ouvrés dans les outils associés ci-dessous lorsque les jours fériés comptent.",
+    faq: [
+      {
+        q: "Quelle numérotation de semaine est utilisée ?",
+        a: "ISO 8601. La semaine 1 est celle qui contient le premier jeudi de l'année.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wechsle mit den Schaltflächen für den vorherigen/nächsten Monat zwischen den Monaten und springe mit „Heute“ zurück.",
+      "Jede Zeile beginnt mit ihrer ISO-Kalenderwoche.",
+      "Klicke auf einen Tag, um unten seine Details zu sehen: Tag des Jahres, ISO-Woche und verbleibende Tage im Jahr.",
+    ],
+    notes:
+      "Wochen beginnen am Sonntag und die Wochennummern folgen ISO 8601. Feiertage sind in diesem Kalender nicht markiert; nutze den Arbeitstage-Rechner in den verwandten Tools unten, wenn Feiertage relevant sind.",
+    faq: [
+      {
+        q: "Welche Wochennummerierung wird verwendet?",
+        a: "ISO 8601. Woche 1 ist die Woche, die den ersten Donnerstag des Jahres enthält.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Mova-se entre os meses com os botões anterior/próximo e volte com Hoje.",
+      "Cada linha começa com seu número de semana ISO.",
+      "Clique em qualquer dia para ver os detalhes abaixo: dia do ano, semana ISO e dias restantes no ano.",
+    ],
+    notes:
+      "As semanas começam no domingo e os números de semana seguem a ISO 8601. Feriados não estão marcados neste calendário; use a Calculadora de Dias Úteis nas ferramentas relacionadas abaixo quando os feriados forem importantes.",
+    faq: [
+      {
+        q: "Qual numeração de semana é usada?",
+        a: "ISO 8601. A semana 1 é a semana que contém a primeira quinta-feira do ano.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "이전/다음 버튼으로 달을 이동하고 '오늘'로 이번 달로 돌아오세요.",
+      "각 행의 시작에는 ISO 주차가 표시됩니다.",
+      "날짜를 클릭하면 아래에 그날의 상세 정보(연중 일수, ISO 주차, 올해 남은 일수)가 표시됩니다.",
+    ],
+    notes:
+      "주는 일요일부터 시작하고 주차는 ISO 8601 방식을 따릅니다. 이 달력에는 공휴일이 표시되지 않습니다. 공휴일이 중요하다면 아래 관련 도구의 영업일 계산기를 사용하세요.",
+    faq: [
+      {
+        q: "주차는 어떤 방식을 사용하나요?",
+        a: "ISO 8601 방식입니다. 그해의 첫 번째 목요일을 포함하는 주가 1주차입니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "使用上个月/下个月按钮在月份之间移动，用“今天”跳回本月。",
+      "每行开头显示其 ISO 周数。",
+      "点击任意一天，在下方查看其详情：一年中的第几天、ISO 周数和今年剩余天数。",
+    ],
+    notes:
+      "每周从周日开始，周数遵循 ISO 8601。此日历不标注公共假日；当假日重要时，请使用下方相关工具中的工作日计算器。",
+    faq: [
+      {
+        q: "使用哪种周数编号？",
+        a: "ISO 8601。第1周是包含该年第一个星期四的那一周。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "使用上個月/下個月按鈕在月份之間移動，用「今天」跳回本月。",
+      "每行開頭顯示其 ISO 週數。",
+      "點擊任意一天，在下方查看其詳情：一年中的第幾天、ISO 週數和今年剩餘天數。",
+    ],
+    notes:
+      "每週從週日開始，週數遵循 ISO 8601。此日曆不標註公共假日；當假日重要時，請使用下方相關工具中的工作日計算器。",
+    faq: [
+      {
+        q: "使用哪種週數編號？",
+        a: "ISO 8601。第1週是包含該年第一個星期四的那一週。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "पिछला/अगला बटनों से महीनों के बीच जाएँ, और 'आज' से वर्तमान माह पर वापस आएँ।",
+      "प्रत्येक पंक्ति अपने ISO सप्ताह नंबर से शुरू होती है।",
+      "किसी भी दिन पर क्लिक करके नीचे उसका विवरण देखें: वर्ष का दिन, ISO सप्ताह और वर्ष में शेष दिन।",
+    ],
+    notes:
+      "सप्ताह रविवार से शुरू होते हैं और सप्ताह नंबर ISO 8601 का पालन करते हैं। इस कैलेंडर पर सार्वजनिक अवकाश चिह्नित नहीं हैं; जब अवकाश महत्वपूर्ण हों तो नीचे दिए गए संबंधित टूल में कार्यदिवस कैलकुलेटर का उपयोग करें।",
+    faq: [
+      {
+        q: "कौन-सी सप्ताह संख्या प्रणाली उपयोग होती है?",
+        a: "ISO 8601। सप्ताह 1 वह सप्ताह है जिसमें वर्ष का पहला गुरुवार आता है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "تنقّل بين الأشهر بزرَّي السابق/التالي، وارجع إلى الشهر الحالي بزر 'اليوم'.",
+      "تبدأ كل صف برقم أسبوع ISO الخاص به.",
+      "انقر أي يوم لعرض تفاصيله أدناه: اليوم من السنة، وأسبوع ISO، والأيام المتبقية في السنة.",
+    ],
+    notes:
+      "تبدأ الأسابيع يوم الأحد وتتبع أرقام الأسابيع معيار ISO 8601. لا تُعلَّم العطلات الرسمية في هذا التقويم؛ استخدم حاسبة أيام العمل في الأدوات ذات الصلة أدناه عندما تكون العطلات مهمة.",
+    faq: [
+      {
+        q: "ما ترقيم الأسابيع المستخدم؟",
+        a: "ISO 8601. الأسبوع 1 هو الأسبوع الذي يحتوي على أول خميس في السنة.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Berpindahlah antar bulan dengan tombol sebelumnya/berikutnya, dan kembali dengan Hari ini.",
+      "Setiap baris dimulai dengan nomor minggu ISO-nya.",
+      "Klik hari mana pun untuk melihat detailnya di bawah: hari dalam tahun, minggu ISO, dan sisa hari dalam tahun.",
+    ],
+    notes:
+      "Minggu dimulai pada hari Minggu dan nomor minggu mengikuti ISO 8601. Hari libur nasional tidak ditandai di kalender ini; gunakan Kalkulator Hari Kerja di alat terkait di bawah bila hari libur penting.",
+    faq: [
+      {
+        q: "Penomoran minggu apa yang digunakan?",
+        a: "ISO 8601. Minggu 1 adalah minggu yang berisi Kamis pertama dalam tahun tersebut.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CalendarTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

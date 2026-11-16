@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import GpaCalculatorTool from "../GpaCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("gpa-calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Choose a grade scale: US letter grades, or Japanese grades （秀・優・良・可）.", "Add one row per course and pick the grade and credits. Course names are optional.", "The GPA and credit totals update automatically as you type.", "Your entries are saved in this device's localStorage, so they are still here next time."],
+  ja: ["成績スケールを選ぶ（米国式レターグレード、または日本の秀・優・良・可）。", "科目ごとに行を追加し、成績と単位数を入力する。科目名は任意。", "GPAと合計単位数は入力に合わせて自動で再計算される。", "入力内容はこの端末の localStorage に保存され、次回もそのまま使える。"],
+  es: ["Elige una escala de calificaciones: letras de EE. UU. o calificaciones japonesas （秀・優・良・可）.", "Añade una fila por asignatura y elige la calificación y los créditos. Los nombres de las asignaturas son opcionales.", "El GPA y los totales de créditos se actualizan automáticamente mientras escribes.", "Tus datos se guardan en el localStorage de este dispositivo, así que seguirán aquí la próxima vez."],
+  fr: ["Choisissez un barème : notes en lettres américaines ou notes japonaises （秀・優・良・可）.", "Ajoutez une ligne par matière et choisissez la note et les crédits. Les noms des matières sont facultatifs.", "Le GPA et les totaux de crédits se mettent à jour automatiquement pendant la saisie.", "Vos saisies sont enregistrées dans le localStorage de cet appareil, elles seront donc toujours là la prochaine fois."],
+  de: ["Wähle eine Notenskala: US-Buchstabennoten oder japanische Noten （秀・優・良・可）.", "Füge pro Kurs eine Zeile hinzu und wähle Note und Credits. Kursnamen sind optional.", "GPA und Credit-Summen werden beim Tippen automatisch aktualisiert.", "Deine Eingaben werden im localStorage dieses Geräts gespeichert und sind beim nächsten Mal noch da."],
+  "pt-BR": ["Escolha uma escala de notas: letras dos EUA ou notas japonesas （秀・優・良・可）.", "Adicione uma linha por disciplina e escolha a nota e os créditos. Os nomes das disciplinas são opcionais.", "O GPA e os totais de créditos são atualizados automaticamente enquanto você digita.", "Suas entradas são salvas no localStorage deste dispositivo, então estarão aqui na próxima vez."],
+  ko: ["성적 척도를 선택하세요: 미국식 문자 등급 또는 일본 성적 （秀・優・良・可）.", "과목마다 행을 하나씩 추가하고 성적과 학점을 선택하세요. 과목명은 선택 사항입니다.", "입력하는 동안 GPA와 학점 합계가 자동으로 업데이트됩니다.", "입력 내용은 이 기기의 localStorage에 저장되므로 다음에도 그대로 사용할 수 있습니다."],
+  "zh-Hans": ["选择成绩等级体系：美国字母等级或日本成绩 （秀・優・良・可）。", "每门课程添加一行，并选择成绩和学分。课程名称可选。", "输入时 GPA 和学分总计会自动更新。", "您的条目保存在此设备的 localStorage 中，因此下次仍可使用。"],
+  "zh-Hant": ["選擇成績等級體系：美國字母等級或日本成績 （秀・優・良・可）。", "每門課程新增一行，並選擇成績和學分。課程名稱可選。", "輸入時 GPA 和學分總計會自動更新。", "您的條目儲存在此裝置的 localStorage 中，因此下次仍可使用。"],
+  hi: ["ग्रेड स्केल चुनें: अमेरिकी अक्षर ग्रेड, या जापानी ग्रेड （秀・優・良・可）。", "प्रत्येक पाठ्यक्रम के लिए एक पंक्ति जोड़ें और ग्रेड व क्रेडिट चुनें। पाठ्यक्रम नाम वैकल्पिक हैं।", "टाइप करते ही GPA और क्रेडिट योग अपने आप अपडेट हो जाते हैं।", "आपकी प्रविष्टियाँ इस डिवाइस के localStorage में सहेजी जाती हैं, इसलिए वे अगली बार भी यहाँ होंगी।"],
+  ar: ["اختر مقياس الدرجات: الدرجات الحرفية الأمريكية، أو الدرجات اليابانية （秀・優・良・可）。", "أضف صفًا لكل مقرر واختر الدرجة والساعات. أسماء المقررات اختيارية.", "يُحدّث المعدل وإجماليات الساعات تلقائيًا أثناء الكتابة.", "تُحفظ إدخالاتك في localStorage على هذا الجهاز، لذا ستظل موجودة في المرة القادمة."],
+  id: ["Pilih skala nilai: nilai huruf AS, atau nilai Jepang （秀・優・良・可）.", "Tambahkan satu baris per mata kuliah dan pilih nilai serta SKS. Nama mata kuliah bersifat opsional.", "IPK dan total SKS diperbarui secara otomatis saat Anda mengetik.", "Entri Anda disimpan di localStorage perangkat ini, jadi akan tetap ada saat Anda kembali."],
+};
+const notes: Record<string, string> = {
+  en: "The GPA is the credit-weighted average: the sum of grade points times credits, divided by the total credits. Rows with 0 credits are excluded. Universities differ in their conversion tables and rounding rules, so the result may differ slightly from an official transcript.",
+  ja: "GPA は「成績ポイント × 単位数」の合計を合計単位数で割った加重平均。単位数 0 の行は計算から除外される。大学ごとに換算表や切り捨て・四捨五入の規則が異なるため、公式の成績証明書の値と完全には一致しない場合がある。",
+  es: "El GPA es la media ponderada por créditos: la suma de los puntos de calificación por los créditos, dividida entre el total de créditos. Las filas con 0 créditos se excluyen. Las universidades difieren en sus tablas de conversión y reglas de redondeo, por lo que el resultado puede diferir ligeramente de un expediente oficial.",
+  fr: "Le GPA est la moyenne pondérée par les crédits : la somme des points de note multipliés par les crédits, divisée par le total des crédits. Les lignes avec 0 crédit sont exclues. Les universités diffèrent par leurs tables de conversion et leurs règles d'arrondi, le résultat peut donc différer légèrement d'un relevé officiel.",
+  de: "Der GPA ist der creditgewichtete Durchschnitt: die Summe aus Notenpunkten mal Credits, geteilt durch die Gesamtcredits. Zeilen mit 0 Credits werden ausgeschlossen. Universitäten unterscheiden sich in Umrechnungstabellen und Rundungsregeln, daher kann das Ergebnis leicht von einem offiziellen Zeugnis abweichen.",
+  "pt-BR": "O GPA é a média ponderada por créditos: a soma dos pontos da nota vezes os créditos, dividida pelo total de créditos. Linhas com 0 créditos são excluídas. As universidades diferem em suas tabelas de conversão e regras de arredondamento, por isso o resultado pode diferir ligeiramente de um histórico oficial.",
+  ko: "GPA는 학점 가중 평균입니다. 성적 포인트에 학점을 곱한 합을 전체 학점으로 나눈 값입니다. 학점이 0인 행은 제외됩니다. 대학마다 환산표와 반올림 규칙이 다르므로 공식 성적표와 약간 다를 수 있습니다.",
+  "zh-Hans": "GPA 是学分加权平均值：成绩绩点乘以学分之和，再除以总学分。学分为 0 的行将被排除。各大学的换算表和舍入规则不同，因此结果可能与官方成绩单略有差异。",
+  "zh-Hant": "GPA 是學分加權平均值：成績績點乘以學分之和，再除以總學分。學分為 0 的行將被排除。各大學的換算表和捨入規則不同，因此結果可能與官方成績單略有差異。",
+  hi: "GPA क्रेडिट-भारित औसत है: ग्रेड पॉइंट गुणा क्रेडिट का योग, कुल क्रेडिट से विभाजित। 0 क्रेडिट वाली पंक्तियाँ बाहर रखी जाती हैं। विश्वविद्यालयों की रूपांतरण तालिकाएँ और पूर्णांकन नियम अलग-अलग होते हैं, इसलिए परिणाम आधिकारिक प्रतिलेख से थोड़ा भिन्न हो सकता है।",
+  ar: "المعدل التراكمي هو المتوسط المرجح بالساعات: مجموع نقاط الدرجة مضروبة في الساعات، مقسومًا على إجمالي الساعات. تُستبعد الصفوف ذات 0 ساعة. تختلف الجامعات في جداول التحويل وقواعد التقريب، لذا قد يختلف الناتج قليلًا عن كشف درجات رسمي.",
+  id: "IPK adalah rata-rata tertimbang SKS: jumlah poin nilai dikali SKS, dibagi total SKS. Baris dengan 0 SKS dikecualikan. Universitas berbeda dalam tabel konversi dan aturan pembulatan, sehingga hasilnya mungkin sedikit berbeda dari transkrip resmi.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{"q": "How should I enter pass/fail courses?", "a": "Pass/fail courses are usually excluded from the GPA. Setting the credits to 0 keeps the row listed while excluding it from the GPA calculation; adjust to your school's rules."}, {"q": "Why did my courses disappear?", "a": "Entries are stored in your browser's localStorage. They do not appear in other browsers or devices, and clearing browser data removes them."}],
+  ja: [{"q": "合否のみ（P/F）の科目はどう扱う？", "a": "一般に P/F 科目は GPA に算入されない。単位数を 0 にすると合計単位数には含まれるが GPA 計算からは除外される。学校の規則に合わせて調整してほしい。"}, {"q": "入力した科目が消えたのはなぜ？", "a": "データはブラウザの localStorage に保存される。別のブラウザや端末では表示されず、ブラウザのデータ消去でも失われる。"}],
+  es: [{"q": "¿Cómo debo introducir las asignaturas de aprobado/suspenso?", "a": "Las asignaturas de aprobado/suspenso suelen excluirse del GPA. Poner los créditos a 0 mantiene la fila en la lista y la excluye del cálculo del GPA; ajústalo a las normas de tu centro."}, {"q": "¿Por qué desaparecieron mis asignaturas?", "a": "Los datos se guardan en el localStorage de tu navegador. No aparecen en otros navegadores o dispositivos, y borrar los datos del navegador los elimina."}],
+  fr: [{"q": "Comment saisir les matières en réussite/échec ?", "a": "Les matières en réussite/échec sont généralement exclues du GPA. Mettre les crédits à 0 conserve la ligne dans la liste tout en l'excluant du calcul du GPA ; adaptez selon les règles de votre établissement."}, {"q": "Pourquoi mes matières ont-elles disparu ?", "a": "Les saisies sont stockées dans le localStorage de votre navigateur. Elles n'apparaissent pas dans d'autres navigateurs ou appareils, et l'effacement des données du navigateur les supprime."}],
+  de: [{"q": "Wie trage ich Kurse mit bestanden/nicht bestanden ein?", "a": "Kurse mit bestanden/nicht bestanden werden in der Regel nicht in den GPA einbezogen. Wenn du die Credits auf 0 setzt, bleibt die Zeile aufgeführt, wird aber aus der GPA-Berechnung ausgeschlossen; passe es an die Regeln deiner Hochschule an."}, {"q": "Warum sind meine Kurse verschwunden?", "a": "Einträge werden im localStorage deines Browsers gespeichert. Sie erscheinen nicht in anderen Browsern oder Geräten, und das Löschen der Browserdaten entfernt sie."}],
+  "pt-BR": [{"q": "Como devo inserir disciplinas de aprovado/reprovado?", "a": "Disciplinas de aprovado/reprovado geralmente são excluídas do GPA. Definir os créditos como 0 mantém a linha listada e a exclui do cálculo do GPA; ajuste às regras da sua instituição."}, {"q": "Por que minhas disciplinas desapareceram?", "a": "As entradas são armazenadas no localStorage do seu navegador. Elas não aparecem em outros navegadores ou dispositivos, e limpar os dados do navegador as remove."}],
+  ko: [{"q": "합격/불합격(P/F) 과목은 어떻게 입력하나요?", "a": "P/F 과목은 일반적으로 GPA에 포함되지 않습니다. 학점을 0으로 설정하면 행은 목록에 남지만 GPA 계산에서는 제외됩니다. 학교 규칙에 맞게 조정하세요."}, {"q": "입력한 과목이 사라진 이유는 무엇인가요?", "a": "데이터는 브라우저의 localStorage에 저장됩니다. 다른 브라우저나 기기에서는 표시되지 않으며, 브라우저 데이터를 지우면 사라집니다."}],
+  "zh-Hans": [{"q": "通过/不通过 (P/F) 课程应如何输入？", "a": "P/F 课程通常不计入 GPA。将学分设为 0 可保留该行，同时将其排除在 GPA 计算之外；请根据学校规则调整。"}, {"q": "为什么我的课程消失了？", "a": "条目存储在浏览器的 localStorage 中。它们不会出现在其他浏览器或设备中，清除浏览器数据也会将其删除。"}],
+  "zh-Hant": [{"q": "通過/不通過 (P/F) 課程應如何輸入？", "a": "P/F 課程通常不計入 GPA。將學分設為 0 可保留該行，同時將其排除在 GPA 計算之外；請根據學校規則調整。"}, {"q": "為什麼我的課程消失了？", "a": "條目儲存在瀏覽器的 localStorage 中。它們不會出現在其他瀏覽器或裝置中，清除瀏覽器資料也會將其刪除。"}],
+  hi: [{"q": "पास/फ़ेल पाठ्यक्रम कैसे दर्ज करूँ?", "a": "पास/फ़ेल पाठ्यक्रम आमतौर पर GPA से बाहर रखे जाते हैं। क्रेडिट को 0 पर सेट करने से पंक्ति सूची में बनी रहती है, लेकिन GPA गणना से बाहर हो जाती है; अपने स्कूल के नियमों के अनुसार समायोजित करें।"}, {"q": "मेरे पाठ्यक्रम गायब क्यों हो गए?", "a": "प्रविष्टियाँ आपके ब्राउज़र के localStorage में संग्रहीत होती हैं। वे अन्य ब्राउज़र या डिवाइस में नहीं दिखतीं, और ब्राउज़र डेटा साफ़ करने से वे हट जाती हैं।"}],
+  ar: [{"q": "كيف أدخل مقررات النجاح/الرسوب (P/F)؟", "a": "تُستبعد مقررات النجاح/الرسوب عادةً من المعدل. تعيين الساعات إلى 0 يبقي الصف مدرجًا مع استبعاده من حساب المعدل؛ عدّل وفق قواعد مؤسستك."}, {"q": "لماذا اختفت مقرراتي؟", "a": "تُحفظ الإدخالات في localStorage في متصفحك. لا تظهر في متصفحات أو أجهزة أخرى، ومسح بيانات المتصفح يزيلها."}],
+  id: [{"q": "Bagaimana cara memasukkan mata kuliah lulus/gagal (P/F)?", "a": "Mata kuliah lulus/gagal biasanya dikecualikan dari IPK. Mengatur SKS ke 0 membuat baris tetap tercantum sambil mengecualikannya dari perhitungan IPK; sesuaikan dengan aturan sekolah Anda."}, {"q": "Mengapa mata kuliah saya hilang?", "a": "Entri disimpan di localStorage browser Anda. Entri tidak muncul di browser atau perangkat lain, dan menghapus data browser akan menghapusnya."}],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <GpaCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CreditManagerTool from "../CreditManager";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("credit-manager")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Add requirement categories first (for example: Foreign Languages, Major Courses) with the credits each requires.", "Add courses with their credits, category and status (earned or planned).", "The progress bars show earned (green) and planned (blue) credits per category and overall.", "Click a course's status button to flip it between earned and planned."],
+  ja: ["まず「要件区分」を追加する（例：外国語、専門科目）し、それぞれの必要単位数を設定する。", "科目を追加し、単位数・区分・状態（取得済み／履修予定）を選ぶ。", "進捗バーは区分ごとと全体で、取得済み（緑）と履修予定（青）を示す。", "科目の状態ボタンで取得済みと履修予定を切り替えられる。"],
+  es: ["Añade primero las categorías de requisitos (por ejemplo: Lenguas Extranjeras, Asignaturas Principales) con los créditos que requiere cada una.", "Añade asignaturas con sus créditos, categoría y estado (obtenidos o planificados).", "Las barras de progreso muestran los créditos obtenidos (verde) y planificados (azul) por categoría y en total.", "Haz clic en el botón de estado de una asignatura para cambiarlo entre obtenido y planificado."],
+  fr: ["Ajoutez d'abord les catégories d'exigences (par exemple : Langues étrangères, Matières principales) avec les crédits requis pour chacune.", "Ajoutez les matières avec leurs crédits, leur catégorie et leur statut (obtenus ou prévus).", "Les barres de progression montrent les crédits obtenus (vert) et prévus (bleu) par catégorie et au total.", "Cliquez sur le bouton de statut d'une matière pour le basculer entre obtenu et prévu."],
+  de: ["Füge zuerst Anforderungskategorien hinzu (zum Beispiel: Fremdsprachen, Hauptfächer) mit den jeweils erforderlichen Credits.", "Füge Kurse mit ihren Credits, ihrer Kategorie und ihrem Status (erreicht oder geplant) hinzu.", "Die Fortschrittsbalken zeigen erreichte (grün) und geplante (blau) Credits pro Kategorie und insgesamt.", "Klicke auf die Status-Schaltfläche eines Kurses, um zwischen erreicht und geplant zu wechseln."],
+  "pt-BR": ["Adicione primeiro as categorias de requisitos (por exemplo: Línguas Estrangeiras, Disciplinas Principais) com os créditos que cada uma exige.", "Adicione disciplinas com seus créditos, categoria e status (concluídos ou planejados).", "As barras de progresso mostram os créditos concluídos (verde) e planejados (azul) por categoria e no geral.", "Clique no botão de status de uma disciplina para alterná-lo entre concluído e planejado."],
+  ko: ["먼저 요건 구분(예: 외국어, 전공 과목)을 추가하고 각 구분에 필요한 학점을 설정하세요.", "과목을 추가하고 학점, 구분, 상태(취득 완료/이수 예정)를 선택하세요.", "진행 표시줄은 구분별 및 전체로 취득 완료(녹색)와 이수 예정(파란색) 학점을 보여줍니다.", "과목의 상태 버튼을 클릭하면 취득 완료와 이수 예정 사이를 전환할 수 있습니다."],
+  "zh-Hans": ["首先添加要求类别（例如：外语、专业课程），并设置每个类别所需的学分。", "添加课程，并填写其学分、类别和状态（已获得或已计划）。", "进度条按类别和总计显示已获得（绿色）和已计划（蓝色）的学分。", "点击课程的状态按钮可在已获得和已计划之间切换。"],
+  "zh-Hant": ["首先新增要求類別（例如：外語、專業課程），並設定每個類別所需的學分。", "新增課程，並填寫其學分、類別和狀態（已取得或已規劃）。", "進度條按類別和總計顯示已取得（綠色）和已規劃（藍色）的學分。", "點擊課程的狀態按鈕可在已取得和已規劃之間切換。"],
+  hi: ["पहले आवश्यकता श्रेणियाँ जोड़ें (उदाहरण के लिए: विदेशी भाषाएँ, मुख्य पाठ्यक्रम) और प्रत्येक के लिए आवश्यक क्रेडिट सेट करें।", "पाठ्यक्रम जोड़ें और उनके क्रेडिट, श्रेणी और स्थिति (अर्जित या नियोजित) चुनें।", "प्रगति बार प्रत्येक श्रेणी और कुल मिलाकर अर्जित (हरा) और नियोजित (नीला) क्रेडिट दिखाते हैं।", "किसी पाठ्यक्रम के स्थिति बटन पर क्लिक करके उसे अर्जित और नियोजित के बीच बदलें।"],
+  ar: ["أضف فئات المتطلبات أولًا (على سبيل المثال: اللغات الأجنبية، المقررات الرئيسية) مع الساعات التي تتطلبها كل فئة.", "أضف المقررات مع ساعاتها وفئتها وحالتها (مكتسبة أو مخططة).", "تُظهر أشرطة التقدم الساعات المكتسبة (خضراء) والمخططة (زرقاء) لكل فئة وإجمالًا.", "انقر على زر حالة المقرر للتبديل بين مكتسبة ومخططة."],
+  id: ["Tambahkan kategori persyaratan terlebih dahulu (misalnya: Bahasa Asing, Mata Kuliah Utama) dengan SKS yang dibutuhkan masing-masing.", "Tambahkan mata kuliah dengan SKS, kategori, dan statusnya (diperoleh atau direncanakan).", "Bilah kemajuan menunjukkan SKS yang diperoleh (hijau) dan direncanakan (biru) per kategori dan secara keseluruhan.", "Klik tombol status mata kuliah untuk mengalihkannya antara diperoleh dan direncanakan."],
+};
+const notes: Record<string, string> = {
+  en: "Data is stored only in this device's IndexedDB (database “yunedia-study”) and is never sent to a server. It does not sync across browsers or devices. Deleting a category makes its courses uncategorized; the courses themselves are kept.",
+  ja: "データはこの端末の IndexedDB（データベース名 yunedia-study）にのみ保存され、サーバーへ送信されることはない。別のブラウザや端末とは同期されない。区分を削除すると、その区分の科目は未分類になる（科目自体は消えない）。",
+  es: "Los datos se guardan solo en el IndexedDB de este dispositivo (base de datos «yunedia-study») y nunca se envían a un servidor. No se sincronizan entre navegadores ni dispositivos. Al eliminar una categoría, sus asignaturas quedan sin categoría; las asignaturas en sí se conservan.",
+  fr: "Les données sont stockées uniquement dans l'IndexedDB de cet appareil (base « yunedia-study ») et ne sont jamais envoyées à un serveur. Elles ne se synchronisent pas entre navigateurs ni appareils. Supprimer une catégorie rend ses matières sans catégorie ; les matières elles-mêmes sont conservées.",
+  de: "Daten werden nur in der IndexedDB dieses Geräts (Datenbank „yunedia-study“) gespeichert und nie an einen Server gesendet. Sie werden nicht zwischen Browsern oder Geräten synchronisiert. Beim Löschen einer Kategorie werden ihre Kurse nicht kategorisiert; die Kurse selbst bleiben erhalten.",
+  "pt-BR": "Os dados são armazenados apenas no IndexedDB deste dispositivo (banco de dados “yunedia-study”) e nunca são enviados a um servidor. Eles não sincronizam entre navegadores ou dispositivos. Excluir uma categoria deixa suas disciplinas sem categoria; as disciplinas em si são mantidas.",
+  ko: "데이터는 이 기기의 IndexedDB(데이터베이스 “yunedia-study”)에만 저장되며 서버로 전송되지 않습니다. 브라우저나 기기 간에 동기화되지 않습니다. 구분을 삭제하면 해당 과목은 미분류가 되지만, 과목 자체는 유지됩니다.",
+  "zh-Hans": "数据仅存储在此设备的 IndexedDB（数据库“yunedia-study”）中，绝不会发送到服务器。它不会在浏览器或设备之间同步。删除类别会使其课程变为未分类；课程本身会被保留。",
+  "zh-Hant": "資料僅儲存在此裝置的 IndexedDB（資料庫「yunedia-study」）中，絕不會傳送到伺服器。它不會在瀏覽器或裝置之間同步。刪除類別會使其課程變為未分類；課程本身會被保留。",
+  hi: "डेटा केवल इस डिवाइस के IndexedDB (डेटाबेस “yunedia-study”) में संग्रहीत होता है और कभी किसी सर्वर पर नहीं भेजा जाता। यह ब्राउज़र या डिवाइसों के बीच सिंक नहीं होता। किसी श्रेणी को हटाने से उसके पाठ्यक्रम अवर्गीकृत हो जाते हैं; पाठ्यक्रम स्वयं बने रहते हैं।",
+  ar: "تُحفظ البيانات فقط في IndexedDB على هذا الجهاز (قاعدة البيانات «yunedia-study») ولا تُرسل أبدًا إلى خادم. لا تتزامن عبر المتصفحات أو الأجهزة. حذف فئة يجعل مقرراتها غير مصنفة؛ أما المقررات نفسها فتبقى.",
+  id: "Data hanya disimpan di IndexedDB perangkat ini (basis data “yunedia-study”) dan tidak pernah dikirim ke server. Data tidak tersinkronisasi antar browser atau perangkat. Menghapus kategori membuat mata kuliahnya menjadi tanpa kategori; mata kuliahnya sendiri tetap disimpan.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{"q": "Are graduation requirements loaded automatically?", "a": "No. Requirements differ by university and faculty, so enter the categories and required credits from your own course catalog."}, {"q": "Can I back up my data?", "a": "This tool has no export feature. Clearing your browser data erases the records, so keep important progress noted elsewhere as well."}],
+  ja: [{"q": "卒業要件は自動で読み込まれる？", "a": "読み込まれない。要件は大学・学部ごとに異なるため、自分の履修要覧を見ながら区分と必要単位数を入力してほしい。"}, {"q": "データのバックアップはできる？", "a": "このツールには書き出し機能はない。ブラウザのデータを消去すると記録も消えるため、重要な進捗は別途メモしておくことを勧める。"}],
+  es: [{"q": "¿Los requisitos de graduación se cargan automáticamente?", "a": "No. Los requisitos difieren según la universidad y la facultad, así que introduce las categorías y los créditos requeridos desde tu propio catálogo de cursos."}, {"q": "¿Puedo hacer una copia de seguridad de mis datos?", "a": "Esta herramienta no tiene función de exportación. Borrar los datos de tu navegador elimina los registros, así que anota también el progreso importante en otro lugar."}],
+  fr: [{"q": "Les exigences de diplôme sont-elles chargées automatiquement ?", "a": "Non. Les exigences diffèrent selon l'université et la faculté, saisissez donc les catégories et les crédits requis depuis votre propre catalogue de cours."}, {"q": "Puis-je sauvegarder mes données ?", "a": "Cet outil n'a pas de fonction d'exportation. Effacer les données de votre navigateur supprime les enregistrements, notez donc aussi les progrès importants ailleurs."}],
+  de: [{"q": "Werden Abschlussanforderungen automatisch geladen?", "a": "Nein. Anforderungen unterscheiden sich je nach Universität und Fakultät, gib daher die Kategorien und erforderlichen Credits aus deinem eigenen Kurskatalog ein."}, {"q": "Kann ich meine Daten sichern?", "a": "Dieses Tool hat keine Exportfunktion. Das Löschen deiner Browserdaten löscht die Einträge, halte wichtigen Fortschritt daher auch anderswo fest."}],
+  "pt-BR": [{"q": "Os requisitos de graduação são carregados automaticamente?", "a": "Não. Os requisitos diferem por universidade e faculdade, então insira as categorias e os créditos necessários a partir do seu próprio catálogo de cursos."}, {"q": "Posso fazer backup dos meus dados?", "a": "Esta ferramenta não tem recurso de exportação. Limpar os dados do navegador apaga os registros, então mantenha o progresso importante anotado em outro lugar também."}],
+  ko: [{"q": "졸업 요건이 자동으로 불러와지나요?", "a": "아니요. 요건은 대학과 학부마다 다르므로, 자신의 수강 안내를 보고 구분과 필요 학점을 입력하세요."}, {"q": "데이터를 백업할 수 있나요?", "a": "이 도구에는 내보내기 기능이 없습니다. 브라우저 데이터를 지우면 기록도 사라지므로, 중요한 진행 상황은 다른 곳에도 메모해 두는 것이 좋습니다."}],
+  "zh-Hans": [{"q": "毕业要求会自动加载吗？", "a": "不会。各大学和学院的要求不同，请根据自己的课程目录输入类别和所需学分。"}, {"q": "可以备份我的数据吗？", "a": "此工具没有导出功能。清除浏览器数据会删除记录，因此请将重要进度也记录在其他地方。"}],
+  "zh-Hant": [{"q": "畢業要求會自動載入嗎？", "a": "不會。各大學和學院的要求不同，請根據自己的課程目錄輸入類別和所需學分。"}, {"q": "可以備份我的資料嗎？", "a": "此工具沒有匯出功能。清除瀏覽器資料會刪除記錄，因此請將重要進度也記錄在其他地方。"}],
+  hi: [{"q": "क्या स्नातक आवश्यकताएँ अपने आप लोड हो जाती हैं?", "a": "नहीं। आवश्यकताएँ विश्वविद्यालय और संकाय के अनुसार अलग-अलग होती हैं, इसलिए अपने पाठ्यक्रम कैटलॉग से श्रेणियाँ और आवश्यक क्रेडिट दर्ज करें।"}, {"q": "क्या मैं अपने डेटा का बैकअप ले सकता हूँ?", "a": "इस टूल में निर्यात सुविधा नहीं है। ब्राउज़र डेटा साफ़ करने से रिकॉर्ड मिट जाते हैं, इसलिए महत्वपूर्ण प्रगति को कहीं और भी नोट करके रखें।"}],
+  ar: [{"q": "هل تُحمّل متطلبات التخرج تلقائيًا؟", "a": "لا. تختلف المتطلبات حسب الجامعة والكلية، لذا أدخل الفئات والساعات المطلوبة من كتالوج مقرراتك الخاص."}, {"q": "هل يمكنني نسخ بياناتي احتياطيًا؟", "a": "لا تحتوي هذه الأداة على ميزة تصدير. مسح بيانات المتصفح يمحو السجلات، لذا احتفظ بالتقدم المهم مدونًا في مكان آخر أيضًا."}],
+  id: [{"q": "Apakah persyaratan kelulusan dimuat secara otomatis?", "a": "Tidak. Persyaratan berbeda menurut universitas dan fakultas, jadi masukkan kategori dan SKS yang dibutuhkan dari katalog mata kuliah Anda sendiri."}, {"q": "Bisakah saya mencadangkan data saya?", "a": "Alat ini tidak memiliki fitur ekspor. Menghapus data browser akan menghapus catatan, jadi simpan kemajuan penting yang dicatat di tempat lain juga."}],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CreditManagerTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

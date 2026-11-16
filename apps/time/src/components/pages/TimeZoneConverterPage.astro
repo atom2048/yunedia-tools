@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TimeZoneConverter from "../TimeZoneConverter";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("timezone-converter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter the date and time you want to convert (it starts at the current time).",
+      "Pick the source and target time zones. The result updates immediately.",
+      "Use Swap zones to reverse the conversion direction.",
+    ],
+    notes:
+      "Conversion uses the browser's Intl time zone data, so daylight saving transitions are handled automatically. The date and time you enter never leave your browser.",
+    faq: [
+      {
+        q: "What happens at a daylight saving boundary?",
+        a: "Nonexistent or ambiguous local times follow the browser's Intl rules. For critical scheduling, double-check with an official source.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "変換したい日時を入力する（初期値は現在時刻）。",
+      "変換元と変換先のタイムゾーンを選ぶと、結果がすぐ表示される。",
+      "「ゾーンを入れ替え」で変換方向を逆にできる。",
+    ],
+    notes:
+      "変換はブラウザの Intl API のタイムゾーンデータを使い、夏時間（DST）の切り替わりも自動で処理する。入力した日時はサーバーへ送信されない。",
+    faq: [
+      {
+        q: "夏時間の境目の時刻はどうなる？",
+        a: "存在しない時刻や重複する時刻は、ブラウザの Intl 実装の規則に従って解釈される。重要な予定では公式情報でも確認してほしい。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce la fecha y la hora que quieres convertir (comienza en la hora actual).",
+      "Elige las zonas horarias de origen y destino. El resultado se actualiza de inmediato.",
+      "Usa Intercambiar zonas para invertir la dirección de la conversión.",
+    ],
+    notes:
+      "La conversión usa los datos de zona horaria Intl del navegador, así que las transiciones del horario de verano se gestionan automáticamente. La fecha y la hora que introduces nunca salen de tu navegador.",
+    faq: [
+      {
+        q: "¿Qué ocurre en un límite del horario de verano?",
+        a: "Las horas locales inexistentes o ambiguas siguen las reglas Intl del navegador. Para programaciones críticas, verifícalo con una fuente oficial.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez la date et l'heure à convertir (la valeur initiale est l'heure actuelle).",
+      "Choisissez les fuseaux horaires source et cible. Le résultat se met à jour immédiatement.",
+      "Utilisez Inverser les fuseaux pour inverser le sens de la conversion.",
+    ],
+    notes:
+      "La conversion utilise les données de fuseau horaire Intl du navigateur, donc les transitions d'heure d'été sont gérées automatiquement. La date et l'heure saisies ne quittent jamais votre navigateur.",
+    faq: [
+      {
+        q: "Que se passe-t-il à une frontière d'heure d'été ?",
+        a: "Les heures locales inexistantes ou ambiguës suivent les règles Intl du navigateur. Pour une planification critique, vérifiez auprès d'une source officielle.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib das Datum und die Uhrzeit ein, die du umrechnen willst (Start ist die aktuelle Uhrzeit).",
+      "Wähle die Quell- und Zielzeitzone. Das Ergebnis aktualisiert sich sofort.",
+      "Nutze „Zonen tauschen“, um die Umrechnungsrichtung umzukehren.",
+    ],
+    notes:
+      "Die Umrechnung nutzt die Intl-Zeitzonendaten des Browsers, daher werden Sommerzeit-Übergänge automatisch behandelt. Das eingegebene Datum und die Uhrzeit verlassen deinen Browser nie.",
+    faq: [
+      {
+        q: "Was passiert an einer Sommerzeit-Grenze?",
+        a: "Nicht existierende oder mehrdeutige Ortszeiten folgen den Intl-Regeln des Browsers. Prüfe kritische Termine zusätzlich mit einer offiziellen Quelle.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira a data e a hora que você quer converter (começa na hora atual).",
+      "Escolha os fusos horários de origem e de destino. O resultado é atualizado imediatamente.",
+      "Use Trocar fusos para inverter a direção da conversão.",
+    ],
+    notes:
+      "A conversão usa os dados de fuso horário Intl do navegador, então as transições do horário de verão são tratadas automaticamente. A data e a hora inseridas nunca saem do seu navegador.",
+    faq: [
+      {
+        q: "O que acontece em um limite do horário de verão?",
+        a: "Horários locais inexistentes ou ambíguos seguem as regras Intl do navegador. Para agendamentos críticos, confirme com uma fonte oficial.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "변환할 날짜와 시각을 입력하세요 (초기값은 현재 시각).",
+      "변환 원본과 대상 시간대를 선택하면 결과가 바로 표시됩니다.",
+      "'시간대 교환'으로 변환 방향을 뒤집을 수 있습니다.",
+    ],
+    notes:
+      "변환은 브라우저의 Intl API 시간대 데이터를 사용하므로 서머타임(DST) 전환도 자동으로 처리됩니다. 입력한 날짜와 시각은 서버로 전송되지 않습니다.",
+    faq: [
+      {
+        q: "서머타임 경계의 시각은 어떻게 되나요?",
+        a: "존재하지 않는 시각이나 중복되는 시각은 브라우저의 Intl 구현 규칙에 따라 해석됩니다. 중요한 일정에서는 공식 정보로도 확인하세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入要转换的日期和时间（默认为当前时间）。",
+      "选择源时区和目标时区，结果会立即更新。",
+      "使用“交换时区”可反转转换方向。",
+    ],
+    notes:
+      "转换使用浏览器 Intl 的时区数据，因此夏令时切换会自动处理。你输入的日期和时间绝不会离开浏览器。",
+    faq: [
+      {
+        q: "在夏令时边界会发生什么？",
+        a: "不存在或有歧义的本地时间遵循浏览器的 Intl 规则。对于关键日程，请再用官方来源核对。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入要轉換的日期和時間（預設為目前時間）。",
+      "選擇來源時區和目標時區，結果會立即更新。",
+      "使用「交換時區」可反轉轉換方向。",
+    ],
+    notes:
+      "轉換使用瀏覽器 Intl 的時區資料，因此夏令時間切換會自動處理。你輸入的日期和時間絕不會離開瀏覽器。",
+    faq: [
+      {
+        q: "在夏令時間邊界會發生什麼？",
+        a: "不存在或有歧義的本地時間遵循瀏覽器的 Intl 規則。對於關鍵日程，請再用官方來源核對。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "वह तिथि और समय दर्ज करें जिसे आप बदलना चाहते हैं (यह वर्तमान समय से शुरू होता है)।",
+      "स्रोत और लक्ष्य समय क्षेत्र चुनें। परिणाम तुरंत अपडेट होता है।",
+      "रूपांतरण की दिशा उलटने के लिए 'क्षेत्र बदलें' का उपयोग करें।",
+    ],
+    notes:
+      "रूपांतरण ब्राउज़र के Intl समय क्षेत्र डेटा का उपयोग करता है, इसलिए डेलाइट सेविंग परिवर्तन अपने आप संभाले जाते हैं। आपके द्वारा दर्ज की गई तिथि और समय कभी आपके ब्राउज़र से बाहर नहीं जाते।",
+    faq: [
+      {
+        q: "डेलाइट सेविंग सीमा पर क्या होता है?",
+        a: "अस्तित्वहीन या अस्पष्ट स्थानीय समय ब्राउज़र के Intl नियमों का पालन करते हैं। महत्वपूर्ण समय-निर्धारण के लिए, आधिकारिक स्रोत से दोबारा जाँचें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل التاريخ والوقت اللذين تريد تحويلهما (يبدأ من الوقت الحالي).",
+      "اختر المنطقة الزمنية المصدر والهدف. تُحدَّث النتيجة فورًا.",
+      "استخدم 'تبديل المناطق' لعكس اتجاه التحويل.",
+    ],
+    notes:
+      "يستخدم التحويل بيانات المنطقة الزمنية Intl في المتصفح، لذا تُعالج انتقالات التوقيت الصيفي تلقائيًا. لا يغادر التاريخ والوقت اللذان تدخلهما متصفحك أبدًا.",
+    faq: [
+      {
+        q: "ماذا يحدث عند حد التوقيت الصيفي؟",
+        a: "تتبع الأوقات المحلية غير الموجودة أو الغامضة قواعد Intl في المتصفح. للجدولة الحرجة، تحقق مرة أخرى من مصدر رسمي.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan tanggal dan waktu yang ingin dikonversi (dimulai dari waktu saat ini).",
+      "Pilih zona waktu sumber dan tujuan. Hasil diperbarui seketika.",
+      "Gunakan Tukar zona untuk membalik arah konversi.",
+    ],
+    notes:
+      "Konversi menggunakan data zona waktu Intl browser, jadi transisi daylight saving ditangani secara otomatis. Tanggal dan waktu yang Anda masukkan tidak pernah meninggalkan browser Anda.",
+    faq: [
+      {
+        q: "Apa yang terjadi di batas daylight saving?",
+        a: "Waktu lokal yang tidak ada atau ambigu mengikuti aturan Intl browser. Untuk penjadwalan penting, periksa kembali dengan sumber resmi.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TimeZoneConverter client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

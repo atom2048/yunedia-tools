@@ -1,0 +1,270 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import StatisticsCalculatorTool from "../StatisticsCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("statistics")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: [
+    "For descriptive statistics, paste numbers separated by commas, spaces or new lines.",
+    "Mean, median, mode, variance, standard deviation and quartiles appear instantly.",
+    "For linear regression, enter one “x, y” pair per line to get the regression line and correlation.",
+    "In regression mode you can also predict y for any x.",
+  ],
+  ja: [
+    "記述統計では、数値をカンマ・空白・改行のいずれかで区切って貼り付ける。",
+    "平均・中央値・最頻値・分散・標準偏差・四分位数などが即座に表示される。",
+    "線形回帰では、1行に「x, y」の組を入力すると、回帰直線と相関係数を計算する。",
+    "回帰では、任意の x に対する予測値も求められる。",
+  ],
+  es: [
+    "Para la estadística descriptiva, pega números separados por comas, espacios o saltos de línea.",
+    "La media, la mediana, la moda, la varianza, la desviación estándar y los cuartiles aparecen al instante.",
+    "Para la regresión lineal, introduce un par «x, y» por línea para obtener la recta de regresión y la correlación.",
+    "En el modo de regresión también puedes predecir y para cualquier x.",
+  ],
+  fr: [
+    "Pour les statistiques descriptives, collez des nombres séparés par des virgules, des espaces ou des retours à la ligne.",
+    "La moyenne, la médiane, le mode, la variance, l'écart type et les quartiles apparaissent instantanément.",
+    "Pour la régression linéaire, saisissez une paire « x, y » par ligne pour obtenir la droite de régression et la corrélation.",
+    "En mode régression, vous pouvez aussi prédire y pour n'importe quel x.",
+  ],
+  de: [
+    "Füge für die deskriptive Statistik Zahlen ein, getrennt durch Kommas, Leerzeichen oder Zeilenumbrüche.",
+    "Mittelwert, Median, Modus, Varianz, Standardabweichung und Quartile erscheinen sofort.",
+    "Gib für die lineare Regression ein „x, y“-Paar pro Zeile ein, um die Regressionsgerade und die Korrelation zu erhalten.",
+    "Im Regressionsmodus kannst du auch y für ein beliebiges x vorhersagen.",
+  ],
+  "pt-BR": [
+    "Para estatística descritiva, cole números separados por vírgulas, espaços ou quebras de linha.",
+    "Média, mediana, moda, variância, desvio padrão e quartis aparecem instantaneamente.",
+    "Para regressão linear, insira um par “x, y” por linha para obter a reta de regressão e a correlação.",
+    "No modo de regressão, você também pode prever y para qualquer x.",
+  ],
+  ko: [
+    "기술 통계에서는 쉼표, 공백 또는 줄바꿈으로 구분한 숫자를 붙여넣으세요.",
+    "평균, 중앙값, 최빈값, 분산, 표준편차, 사분위수가 즉시 표시됩니다.",
+    "선형 회귀에서는 한 줄에 “x, y” 쌍을 하나씩 입력하면 회귀직선과 상관계수를 계산합니다.",
+    "회귀 모드에서는 임의의 x에 대한 y 예측값도 구할 수 있습니다.",
+  ],
+  "zh-Hans": [
+    "描述统计：将数字以逗号、空格或换行分隔后粘贴进来。",
+    "平均值、中位数、众数、方差、标准差和四分位数会立即显示。",
+    "线性回归：每行输入一对“x, y”，即可得到回归直线和相关系数。",
+    "在回归模式下，还可以预测任意 x 对应的 y。",
+  ],
+  "zh-Hant": [
+    "描述統計：將數字以逗號、空格或換行分隔後貼上。",
+    "平均值、中位數、眾數、變異數、標準差和四分位數會立即顯示。",
+    "線性迴歸：每行輸入一對「x, y」，即可得到迴歸直線和相關係數。",
+    "在迴歸模式下，也可以預測任意 x 對應的 y。",
+  ],
+  hi: [
+    "वर्णनात्मक सांख्यिकी के लिए, अल्पविराम, रिक्त स्थान या नई पंक्तियों से अलग की गई संख्याएँ चिपकाएँ।",
+    "माध्य, माध्यिका, बहुलक, प्रसरण, मानक विचलन और चतुर्थक तुरंत दिखाई देते हैं।",
+    "रैखिक समाश्रयण के लिए, प्रति पंक्ति एक “x, y” युग्म दर्ज करें ताकि समाश्रयण रेखा और सहसंबंध मिल सके।",
+    "समाश्रयण मोड में आप किसी भी x के लिए y का अनुमान भी लगा सकते हैं।",
+  ],
+  ar: [
+    "للإحصاء الوصفي، الصق الأرقام مفصولة بفواصل أو مسافات أو أسطر جديدة.",
+    "يظهر المتوسط والوسيط والمنوال والتباين والانحراف المعياري والربيعيات فورًا.",
+    "للانحدار الخطي، أدخل زوجًا واحدًا «x, y» في كل سطر للحصول على خط الانحدار والارتباط.",
+    "في وضع الانحدار يمكنك أيضًا توقّع y لأي قيمة x.",
+  ],
+  id: [
+    "Untuk statistik deskriptif, tempel angka yang dipisahkan koma, spasi, atau baris baru.",
+    "Rata-rata, median, modus, varians, simpangan baku, dan kuartil muncul seketika.",
+    "Untuk regresi linear, masukkan satu pasangan “x, y” per baris untuk mendapatkan garis regresi dan korelasi.",
+    "Dalam mode regresi, Anda juga dapat memprediksi y untuk x mana pun.",
+  ],
+};
+const notes: Record<string, string> = {
+  en: "Variance and standard deviation are shown both as population (dividing by n) and sample (dividing by n−1) versions. Quartiles use linear interpolation (the same definition as R's type 7). Entries that are not numbers are ignored and reported. All computation happens in your browser.",
+  ja: "分散と標準偏差は母集団（n で割る）と標本（n−1 で割る）の両方を表示する。四分位数は線形補間による定義（R の type 7 と同じ）を使っている。数値として解釈できない入力は、無視したうえでその旨を表示する。計算はすべてブラウザ内で行われる。",
+  es: "La varianza y la desviación estándar se muestran tanto en versión poblacional (dividiendo por n) como muestral (dividiendo por n−1). Los cuartiles usan interpolación lineal (la misma definición que el tipo 7 de R). Las entradas que no son números se ignoran y se indican. Todo el cálculo se realiza en tu navegador.",
+  fr: "La variance et l'écart type sont affichés à la fois en version population (division par n) et en version échantillon (division par n−1). Les quartiles utilisent l'interpolation linéaire (la même définition que le type 7 de R). Les entrées qui ne sont pas des nombres sont ignorées et signalées. Tous les calculs ont lieu dans votre navigateur.",
+  de: "Varianz und Standardabweichung werden sowohl als Grundgesamtheits- (Teilen durch n) als auch als Stichprobenversion (Teilen durch n−1) angezeigt. Quartile verwenden lineare Interpolation (dieselbe Definition wie Rs Typ 7). Eingaben, die keine Zahlen sind, werden ignoriert und gemeldet. Die gesamte Berechnung erfolgt in deinem Browser.",
+  "pt-BR": "A variância e o desvio padrão são exibidos tanto na versão populacional (dividindo por n) quanto na amostral (dividindo por n−1). Os quartis usam interpolação linear (a mesma definição do tipo 7 do R). Entradas que não são números são ignoradas e informadas. Todo o cálculo acontece no seu navegador.",
+  ko: "분산과 표준편차는 모집단(n으로 나눔)과 표본(n−1로 나눔) 두 가지를 모두 표시합니다. 사분위수는 선형 보간(R의 type 7과 같은 정의)을 사용합니다. 숫자로 해석할 수 없는 입력은 무시하고 그 사실을 표시합니다. 모든 계산은 브라우저에서 수행됩니다.",
+  "zh-Hans": "方差和标准差同时以总体（除以 n）和样本（除以 n−1）两种版本显示。四分位数使用线性插值（与 R 的 type 7 相同的定义）。不是数字的输入会被忽略并提示。所有计算都在你的浏览器中完成。",
+  "zh-Hant": "變異數和標準差同時以母體（除以 n）和樣本（除以 n−1）兩種版本顯示。四分位數使用線性插值（與 R 的 type 7 相同的定義）。不是數字的輸入會被忽略並提示。所有計算都在你的瀏覽器中完成。",
+  hi: "प्रसरण और मानक विचलन समष्टि (n से विभाजित) और प्रतिदर्श (n−1 से विभाजित) दोनों संस्करणों में दिखाए जाते हैं। चतुर्थक रैखिक प्रक्षेप (R के type 7 जैसी ही परिभाषा) का उपयोग करते हैं। जो प्रविष्टियाँ संख्याएँ नहीं हैं, उन्हें अनदेखा करके सूचित किया जाता है। सारी गणना आपके ब्राउज़र में होती है।",
+  ar: "يُعرض التباين والانحراف المعياري بنسختَي المجتمع (القسمة على n) والعينة (القسمة على n−1). تستخدم الربيعيات الاستيفاء الخطي (نفس تعريف النوع 7 في R). تُتجاهل الإدخالات التي ليست أرقامًا ويُبلَّغ عنها. تتم كل العمليات الحسابية في متصفحك.",
+  id: "Varians dan simpangan baku ditampilkan dalam versi populasi (dibagi n) dan sampel (dibagi n−1). Kuartil menggunakan interpolasi linear (definisi yang sama dengan type 7 pada R). Entri yang bukan angka diabaikan dan dilaporkan. Semua perhitungan dilakukan di browser Anda.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [
+    {
+      q: "Why does the mode sometimes say “none”?",
+      a: "If every value occurs only once, no mode exists and the tool says so. Values tied for the highest frequency (at least two occurrences) are all listed.",
+    },
+    {
+      q: "Can it handle large datasets?",
+      a: "A few thousand points are fine, though speed depends on your device. Inferential statistics such as hypothesis tests and confidence intervals are not covered.",
+    },
+  ],
+  ja: [
+    {
+      q: "最頻値が「なし」になるのはなぜ？",
+      a: "すべての値が1回ずつしか現れない場合、最頻値は定義できないため「なし」と表示する。複数回現れる値が最大頻度で並ぶ場合はすべて表示する。",
+    },
+    {
+      q: "大量のデータでも使える？",
+      a: "数千点程度なら問題ないが、計算は端末の性能に依存する。統計的検定や信頼区間などの推測統計は扱っていない。",
+    },
+  ],
+  es: [
+    {
+      q: "¿Por qué la moda a veces dice «ninguna»?",
+      a: "Si cada valor aparece una sola vez, no existe moda y la herramienta lo indica así. Se enumeran todos los valores empatados con la frecuencia más alta (al menos dos apariciones).",
+    },
+    {
+      q: "¿Puede manejar conjuntos de datos grandes?",
+      a: "Unos pocos miles de puntos no suponen problema, aunque la velocidad depende de tu dispositivo. No se incluye estadística inferencial, como pruebas de hipótesis e intervalos de confianza.",
+    },
+  ],
+  fr: [
+    {
+      q: "Pourquoi le mode indique-t-il parfois « aucun » ?",
+      a: "Si chaque valeur n'apparaît qu'une seule fois, aucun mode n'existe et l'outil l'indique. Les valeurs à égalité pour la fréquence la plus élevée (au moins deux occurrences) sont toutes listées.",
+    },
+    {
+      q: "Peut-il traiter de grands jeux de données ?",
+      a: "Quelques milliers de points ne posent pas de problème, même si la vitesse dépend de votre appareil. Les statistiques inférentielles, comme les tests d'hypothèses et les intervalles de confiance, ne sont pas couvertes.",
+    },
+  ],
+  de: [
+    {
+      q: "Warum steht beim Modus manchmal „keiner“?",
+      a: "Wenn jeder Wert nur einmal vorkommt, existiert kein Modus und das Tool zeigt das an. Werte, die bei der höchsten Häufigkeit gleichauf liegen (mindestens zweimal vorkommen), werden alle aufgelistet.",
+    },
+    {
+      q: "Kommt es mit großen Datensätzen zurecht?",
+      a: "Ein paar tausend Punkte sind kein Problem, die Geschwindigkeit hängt aber von deinem Gerät ab. Inferenzstatistik wie Hypothesentests und Konfidenzintervalle wird nicht abgedeckt.",
+    },
+  ],
+  "pt-BR": [
+    {
+      q: "Por que a moda às vezes diz “nenhuma”?",
+      a: "Se cada valor ocorre apenas uma vez, não existe moda e a ferramenta indica isso. Todos os valores empatados na maior frequência (pelo menos duas ocorrências) são listados.",
+    },
+    {
+      q: "Ele lida com conjuntos de dados grandes?",
+      a: "Alguns milhares de pontos funcionam bem, embora a velocidade dependa do seu dispositivo. Estatística inferencial, como testes de hipóteses e intervalos de confiança, não é coberta.",
+    },
+  ],
+  ko: [
+    {
+      q: "최빈값이 “없음”으로 표시되는 이유는?",
+      a: "모든 값이 한 번씩만 나타나면 최빈값을 정의할 수 없어 “없음”으로 표시합니다. 가장 높은 빈도로 동률인 값(두 번 이상 등장)이 있으면 모두 표시합니다.",
+    },
+    {
+      q: "대규모 데이터도 처리할 수 있나요?",
+      a: "수천 개 정도의 데이터는 문제없지만, 속도는 기기 성능에 따라 달라집니다. 가설 검정이나 신뢰구간 같은 추론 통계는 다루지 않습니다.",
+    },
+  ],
+  "zh-Hans": [
+    {
+      q: "为什么众数有时显示“无”？",
+      a: "如果每个值只出现一次，则不存在众数，工具会这样显示。并列最高频率（至少出现两次）的值会全部列出。",
+    },
+    {
+      q: "能处理大型数据集吗？",
+      a: "几千个数据点没有问题，但速度取决于你的设备。不涵盖假设检验、置信区间等推断统计。",
+    },
+  ],
+  "zh-Hant": [
+    {
+      q: "為什麼眾數有時顯示「無」？",
+      a: "如果每個值只出現一次，則不存在眾數，工具會這樣顯示。並列最高頻率（至少出現兩次）的值會全部列出。",
+    },
+    {
+      q: "能處理大型資料集嗎？",
+      a: "幾千個資料點沒有問題，但速度取決於你的裝置。不涵蓋假設檢定、信賴區間等推論統計。",
+    },
+  ],
+  hi: [
+    {
+      q: "बहुलक कभी-कभी “कोई नहीं” क्यों कहता है?",
+      a: "यदि प्रत्येक मान केवल एक बार आता है, तो कोई बहुलक मौजूद नहीं होता और टूल यही बताता है। उच्चतम बारंबारता पर बराबर मान (कम से कम दो बार) सभी सूचीबद्ध होते हैं।",
+    },
+    {
+      q: "क्या यह बड़े डेटासेट संभाल सकता है?",
+      a: "कुछ हज़ार बिंदु ठीक हैं, हालाँकि गति आपके डिवाइस पर निर्भर करती है। परिकल्पना परीक्षण और विश्वास अंतराल जैसी अनुमानात्मक सांख्यिकी शामिल नहीं है।",
+    },
+  ],
+  ar: [
+    {
+      q: "لماذا يقول المنوال أحيانًا «لا يوجد»؟",
+      a: "إذا ظهرت كل قيمة مرة واحدة فقط، فلا يوجد منوال وتشير الأداة إلى ذلك. تُدرج جميع القيم المتعادلة في أعلى تكرار (ظهوران على الأقل).",
+    },
+    {
+      q: "هل يمكنه التعامل مع مجموعات بيانات كبيرة؟",
+      a: "بضعة آلاف من النقاط لا مشكلة فيها، رغم أن السرعة تعتمد على جهازك. لا يشمل الإحصاء الاستدلالي مثل اختبارات الفرضيات وفترات الثقة.",
+    },
+  ],
+  id: [
+    {
+      q: "Mengapa modus terkadang bertuliskan “tidak ada”?",
+      a: "Jika setiap nilai hanya muncul sekali, modus tidak ada dan alat menunjukkannya. Nilai yang seri pada frekuensi tertinggi (setidaknya dua kemunculan) semuanya dicantumkan.",
+    },
+    {
+      q: "Bisakah menangani dataset besar?",
+      a: "Beberapa ribu titik tidak masalah, meskipun kecepatannya bergantung pada perangkat Anda. Statistik inferensial seperti uji hipotesis dan interval kepercayaan tidak dicakup.",
+    },
+  ],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <StatisticsCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

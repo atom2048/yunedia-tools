@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import DoiLookupTool from "../DoiLookup";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("doi-lookup")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const howto: Record<string, string[]> = {
+  en: ["Paste a DOI (for example 10.1038/nphys1170) or a doi.org link.", "Press “Look up” to fetch the bibliographic record from the public Crossref database.", "Along with the title, authors, journal and year, an APA-formatted citation is generated for you to copy."],
+  ja: ["DOI（例：10.1038/nphys1170）または doi.org のリンクを貼り付ける。", "「検索」を押すと、Crossref の公開データベースから書誌情報を取得する。", "タイトル・著者・掲載誌・出版年に加えて、APA形式の引用が生成されるのでコピーして使える。"],
+  es: ["Pega un DOI (por ejemplo 10.1038/nphys1170) o un enlace doi.org.", "Pulsa «Buscar» para obtener el registro bibliográfico de la base de datos pública de Crossref.", "Junto con el título, los autores, la revista y el año, se genera una cita en formato APA para que la copies."],
+  fr: ["Collez un DOI (par exemple 10.1038/nphys1170) ou un lien doi.org.", "Appuyez sur « Rechercher » pour récupérer la notice bibliographique depuis la base publique Crossref.", "Avec le titre, les auteurs, la revue et l'année, une citation au format APA est générée pour que vous la copiiez."],
+  de: ["Füge eine DOI (zum Beispiel 10.1038/nphys1170) oder einen doi.org-Link ein.", "Drücke „Suchen“, um den bibliografischen Eintrag aus der öffentlichen Crossref-Datenbank abzurufen.", "Zusammen mit Titel, Autoren, Zeitschrift und Jahr wird ein APA-formatiertes Zitat zum Kopieren erstellt."],
+  "pt-BR": ["Cole um DOI (por exemplo 10.1038/nphys1170) ou um link doi.org.", "Pressione “Pesquisar” para buscar o registro bibliográfico no banco de dados público do Crossref.", "Junto com o título, os autores, o periódico e o ano, uma citação formatada em APA é gerada para você copiar."],
+  ko: ["DOI(예: 10.1038/nphys1170) 또는 doi.org 링크를 붙여넣으세요.", "'검색'을 누르면 공개 Crossref 데이터베이스에서 서지 레코드를 가져옵니다.", "제목, 저자, 학술지, 연도와 함께 복사할 수 있는 APA 형식 인용이 생성됩니다."],
+  "zh-Hans": ["粘贴 DOI（例如 10.1038/nphys1170）或 doi.org 链接。", "点击“查询”，从公共 Crossref 数据库获取书目记录。", "除标题、作者、期刊和年份外，还会生成一条 APA 格式的引用供您复制。"],
+  "zh-Hant": ["貼上 DOI（例如 10.1038/nphys1170）或 doi.org 連結。", "點按「查詢」，從公共 Crossref 資料庫取得書目記錄。", "除標題、作者、期刊和年份外，還會產生一條 APA 格式的引用供您複製。"],
+  hi: ["एक DOI (उदाहरण 10.1038/nphys1170) या doi.org लिंक पेस्ट करें।", "सार्वजनिक Crossref डेटाबेस से ग्रंथसूची रिकॉर्ड लाने के लिए “खोजें” दबाएँ।", "शीर्षक, लेखकों, जर्नल और वर्ष के साथ, कॉपी करने के लिए APA-स्वरूपित उद्धरण भी बनाया जाता है।"],
+  ar: ["الصق DOI (مثال 10.1038/nphys1170) أو رابط doi.org.", "اضغط على «بحث» لجلب السجل الببليوغرافي من قاعدة بيانات Crossref العامة.", "إلى جانب العنوان والمؤلفين والدورية والسنة، يتم إنشاء استشهاد بتنسيق APA لنسخه."],
+  id: ["Tempel DOI (misalnya 10.1038/nphys1170) atau tautan doi.org.", "Tekan “Cari” untuk mengambil catatan bibliografi dari basis data publik Crossref.", "Bersama judul, penulis, jurnal, dan tahun, kutipan berformat APA dibuat untuk Anda salin."],
+};
+const notes: Record<string, string> = {
+  en: "This is the only tool in Yunedia Tools that makes a network request. Only the DOI you enter is sent, to the public Crossref API (api.crossref.org). Results are the metadata publishers registered with Crossref, so fields a publisher did not register appear empty. Results are not stored.",
+  ja: "これは Yunedia Tools の中で唯一ネットワーク通信を行うツール。送信されるのは入力した DOI だけで、宛先は Crossref の公開 API（api.crossref.org）。検索結果は Crossref に登録されたメタデータそのもので、出版社が登録していない項目は空欄になる。結果は保存されない。",
+  es: "Esta es la única herramienta de Yunedia Tools que realiza una solicitud de red. Solo se envía el DOI que introduces, a la API pública de Crossref (api.crossref.org). Los resultados son los metadatos que los editores registraron en Crossref, por lo que los campos que un editor no registró aparecen vacíos. Los resultados no se guardan.",
+  fr: "C'est le seul outil de Yunedia Tools qui effectue une requête réseau. Seul le DOI saisi est envoyé, à l'API publique Crossref (api.crossref.org). Les résultats sont les métadonnées enregistrées par les éditeurs auprès de Crossref, donc les champs qu'un éditeur n'a pas enregistrés apparaissent vides. Les résultats ne sont pas stockés.",
+  de: "Dies ist das einzige Werkzeug in Yunedia Tools, das eine Netzwerkanfrage stellt. Es wird nur die eingegebene DOI an die öffentliche Crossref-API (api.crossref.org) gesendet. Die Ergebnisse sind die Metadaten, die Verlage bei Crossref registriert haben, daher erscheinen Felder, die ein Verlag nicht registriert hat, leer. Ergebnisse werden nicht gespeichert.",
+  "pt-BR": "Esta é a única ferramenta do Yunedia Tools que faz uma solicitação de rede. Apenas o DOI digitado é enviado, para a API pública do Crossref (api.crossref.org). Os resultados são os metadados que os editores registraram no Crossref, portanto campos que um editor não registrou aparecem vazios. Os resultados não são armazenados.",
+  ko: "이 도구는 Yunedia Tools 중 유일하게 네트워크 요청을 보내는 도구입니다. 전송되는 것은 입력한 DOI뿐이며, 대상은 공개 Crossref API(api.crossref.org)입니다. 결과는 출판사가 Crossref에 등록한 메타데이터이므로, 출판사가 등록하지 않은 항목은 비어 있게 표시됩니다. 결과는 저장되지 않습니다.",
+  "zh-Hans": "这是 Yunedia Tools 中唯一会发出网络请求的工具。发送的内容仅为您输入的 DOI，目标是公共 Crossref API（api.crossref.org）。结果是出版商向 Crossref 注册的元数据，因此出版商未注册的字段将显示为空。结果不会被存储。",
+  "zh-Hant": "這是 Yunedia Tools 中唯一會發出網路請求的工具。傳送的內容僅為您輸入的 DOI，目標是公共 Crossref API（api.crossref.org）。結果是出版商向 Crossref 註冊的中繼資料，因此出版商未註冊的欄位將顯示為空。結果不會被儲存。",
+  hi: "यह Yunedia Tools में एकमात्र टूल है जो नेटवर्क अनुरोध करता है। केवल आपके द्वारा दर्ज किया गया DOI सार्वजनिक Crossref API (api.crossref.org) को भेजा जाता है। परिणाम वे मेटाडेटा हैं जो प्रकाशकों ने Crossref में पंजीकृत किए हैं, इसलिए जो फ़ील्ड प्रकाशक ने पंजीकृत नहीं किए वे खाली दिखाई देते हैं। परिणाम संग्रहीत नहीं किए जाते।",
+  ar: "هذه هي الأداة الوحيدة في Yunedia Tools التي تجري طلب شبكة. يُرسل فقط DOI الذي تدخله، إلى واجهة Crossref العامة (api.crossref.org). النتائج هي البيانات الوصفية التي سجلها الناشرون لدى Crossref، لذا تظهر الحقول التي لم يسجلها الناشر فارغة. لا تُحفظ النتائج.",
+  id: "Ini adalah satu-satunya alat di Yunedia Tools yang membuat permintaan jaringan. Hanya DOI yang Anda masukkan yang dikirim, ke API publik Crossref (api.crossref.org). Hasilnya adalah metadata yang didaftarkan penerbit ke Crossref, jadi kolom yang tidak didaftarkan penerbit akan tampak kosong. Hasil tidak disimpan.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Why can some DOIs not be found?", a: "Crossref is the largest DOI registry, but DOIs minted by other agencies such as DataCite may not exist in Crossref. Try that agency's own search for those." }, { q: "Is the generated citation guaranteed correct?", a: "The citation is generated mechanically from Crossref metadata. Registered metadata occasionally contains errors, so verify against the original for important submissions." }],
+  ja: [{ q: "見つからない DOI があるのはなぜ？", a: "Crossref は最大級の DOI 登録機関だが、DataCite など他の機関が発行した DOI は Crossref に存在しない場合がある。その場合は各機関の検索を試してほしい。" }, { q: "引用の正確さは保証される？", a: "引用は Crossref のメタデータから機械的に生成している。登録データ自体に誤りがある場合もあるため、重要な提出物では原典と照合してほしい。" }],
+  es: [{ q: "¿Por qué algunos DOI no se encuentran?", a: "Crossref es el mayor registro de DOI, pero los DOI creados por otras agencias como DataCite pueden no existir en Crossref. Para esos, prueba la búsqueda de esa agencia." }, { q: "¿Se garantiza que la cita generada sea correcta?", a: "La cita se genera mecánicamente a partir de los metadatos de Crossref. Los metadatos registrados a veces contienen errores, así que verifícala con el original para entregas importantes." }],
+  fr: [{ q: "Pourquoi certains DOI sont-ils introuvables ?", a: "Crossref est le plus grand registre de DOI, mais les DOI créés par d'autres agences comme DataCite peuvent ne pas exister dans Crossref. Pour ceux-là, essayez la recherche de cette agence." }, { q: "La citation générée est-elle garantie exacte ?", a: "La citation est générée mécaniquement à partir des métadonnées Crossref. Les métadonnées enregistrées contiennent parfois des erreurs, vérifiez donc par rapport à l'original pour les soumissions importantes." }],
+  de: [{ q: "Warum werden manche DOIs nicht gefunden?", a: "Crossref ist das größte DOI-Register, aber DOIs, die von anderen Agenturen wie DataCite vergeben wurden, existieren möglicherweise nicht in Crossref. Versuche für diese die eigene Suche jener Agentur." }, { q: "Ist die Richtigkeit des erstellten Zitats garantiert?", a: "Das Zitat wird mechanisch aus Crossref-Metadaten erstellt. Registrierte Metadaten enthalten gelegentlich Fehler, prüfe es daher bei wichtigen Abgaben anhand des Originals." }],
+  "pt-BR": [{ q: "Por que alguns DOIs não são encontrados?", a: "O Crossref é o maior registro de DOI, mas DOIs criados por outras agências, como a DataCite, podem não existir no Crossref. Para esses, experimente a busca da própria agência." }, { q: "A citação gerada tem garantia de estar correta?", a: "A citação é gerada mecanicamente a partir dos metadados do Crossref. Metadados registrados ocasionalmente contêm erros, portanto confira com o original para envios importantes." }],
+  ko: [{ q: "일부 DOI를 찾을 수 없는 이유는 무엇인가요?", a: "Crossref는 가장 큰 DOI 등록 기관이지만, DataCite 등 다른 기관이 발급한 DOI는 Crossref에 없을 수 있습니다. 그런 경우 해당 기관의 자체 검색을 이용해 보세요." }, { q: "생성된 인용의 정확성이 보장되나요?", a: "인용은 Crossref 메타데이터에서 기계적으로 생성됩니다. 등록된 메타데이터에 간혹 오류가 있을 수 있으므로 중요한 제출물에서는 원본과 대조하세요." }],
+  "zh-Hans": [{ q: "为什么有些 DOI 找不到？", a: "Crossref 是最大的 DOI 注册机构，但由 DataCite 等其他机构颁发的 DOI 可能不存在于 Crossref 中。对于这类 DOI，请尝试该机构自己的搜索。" }, { q: "生成的引用能保证正确吗？", a: "引用是根据 Crossref 元数据机械生成的。注册的元数据偶尔会有错误，因此对于重要的提交材料，请与原文核对。" }],
+  "zh-Hant": [{ q: "為什麼有些 DOI 找不到？", a: "Crossref 是最大的 DOI 註冊機構，但由 DataCite 等其他機構頒發的 DOI 可能不存在於 Crossref 中。對於這類 DOI，請嘗試該機構自己的搜尋。" }, { q: "產生的引用能保證正確嗎？", a: "引用是根據 Crossref 中繼資料機械產生的。註冊的中繼資料偶爾會有錯誤，因此對於重要的提交材料，請與原文核對。" }],
+  hi: [{ q: "कुछ DOI क्यों नहीं मिलते?", a: "Crossref सबसे बड़ा DOI रजिस्टर है, लेकिन DataCite जैसी अन्य एजेंसियों द्वारा बनाए गए DOI Crossref में मौजूद नहीं हो सकते हैं। उनके लिए उस एजेंसी की अपनी खोज आज़माएँ।" }, { q: "क्या बनाए गए उद्धरण के सही होने की गारंटी है?", a: "उद्धरण Crossref मेटाडेटा से यांत्रिक रूप से बनाया जाता है। पंजीकृत मेटाडेटा में कभी-कभी त्रुटियाँ होती हैं, इसलिए महत्वपूर्ण प्रस्तुतियों के लिए मूल से सत्यापित करें।" }],
+  ar: [{ q: "لماذا لا يمكن العثور على بعض DOI؟", a: "Crossref هو أكبر سجل DOI، لكن DOI التي أصدرتها وكالات أخرى مثل DataCite قد لا توجد في Crossref. جرّب بحث تلك الوكالة نفسها لتلك الحالات." }, { q: "هل الاستشهاد المُنشأ مضمون الصحة؟", a: "يُنشأ الاستشهاد آليًا من بيانات Crossref الوصفية. تحتوي البيانات المسجلة أحيانًا على أخطاء، لذا تحقق مقابل الأصل في التقديمات المهمة." }],
+  id: [{ q: "Mengapa beberapa DOI tidak dapat ditemukan?", a: "Crossref adalah registri DOI terbesar, tetapi DOI yang diterbitkan oleh lembaga lain seperti DataCite mungkin tidak ada di Crossref. Untuk itu, coba pencarian lembaga tersebut sendiri." }, { q: "Apakah kutipan yang dibuat dijamin benar?", a: "Kutipan dibuat secara mekanis dari metadata Crossref. Metadata terdaftar terkadang mengandung kesalahan, jadi verifikasi dengan aslinya untuk pengiriman penting." }],
+};
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <DoiLookupTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

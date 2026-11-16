@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import FunctionGraphTool from "../FunctionGraph";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("function-graph")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Type a formula in the f(x) field, such as x^2, sin(x) or 2x + 1. Use g(x) and h(x) to overlay up to three curves.", "Set the x range and press Redraw. The y range follows automatically from the aspect ratio.", "The table below lists each function's value at every integer x in the range."],
+  ja: ["f(x) の欄に式を入力する（例：x^2、sin(x)、2x + 1）。g(x)、h(x) にも入れると最大3本を重ねて描ける。", "x の範囲（最小・最大）を決めて「再描画」を押す。y の範囲は縦横比から自動で決まる。", "下の表には、範囲内の整数 x に対する各関数の値が並ぶ。"],
+  es: ["Escribe una fórmula en el campo f(x), como x^2, sin(x) o 2x + 1. Usa g(x) y h(x) para superponer hasta tres curvas.", "Establece el rango de x y pulsa Redibujar. El rango de y se determina automáticamente a partir de la relación de aspecto.", "La tabla siguiente enumera el valor de cada función en cada x entero del rango."],
+  fr: ["Saisissez une formule dans le champ f(x), comme x^2, sin(x) ou 2x + 1. Utilisez g(x) et h(x) pour superposer jusqu'à trois courbes.", "Définissez la plage de x et appuyez sur Redessiner. La plage de y suit automatiquement le rapport d'aspect.", "Le tableau ci-dessous répertorie la valeur de chaque fonction pour chaque x entier de la plage."],
+  de: ["Gib eine Formel in das Feld f(x) ein, z. B. x^2, sin(x) oder 2x + 1. Verwende g(x) und h(x), um bis zu drei Kurven zu überlagern.", "Lege den x-Bereich fest und drücke Neu zeichnen. Der y-Bereich folgt automatisch aus dem Seitenverhältnis.", "Die Tabelle unten listet den Wert jeder Funktion an jedem ganzzahligen x im Bereich auf."],
+  "pt-BR": ["Digite uma fórmula no campo f(x), como x^2, sin(x) ou 2x + 1. Use g(x) e h(x) para sobrepor até três curvas.", "Defina o intervalo de x e pressione Redesenhar. O intervalo de y segue automaticamente a proporção da tela.", "A tabela abaixo lista o valor de cada função em cada x inteiro do intervalo."],
+  ko: ["f(x) 입력란에 x^2, sin(x), 2x + 1 같은 식을 입력하세요. g(x)와 h(x)를 사용하면 최대 3개의 곡선을 겹쳐 그릴 수 있습니다.", "x 범위를 설정하고 '다시 그리기'를 누르세요. y 범위는 종횡비에서 자동으로 결정됩니다.", "아래 표에는 범위 내 모든 정수 x에 대한 각 함수의 값이 나열됩니다."],
+  "zh-Hans": ["在 f(x) 字段中输入公式，如 x^2、sin(x) 或 2x + 1。使用 g(x) 和 h(x) 可叠加最多三条曲线。", "设置 x 范围并按重新绘制。y 范围会根据宽高比自动确定。", "下方的表格列出了范围内每个整数 x 处各函数的值。"],
+  "zh-Hant": ["在 f(x) 欄位中輸入公式，如 x^2、sin(x) 或 2x + 1。使用 g(x) 和 h(x) 可疊加最多三條曲線。", "設定 x 範圍並按重新繪製。y 範圍會根據長寬比自動決定。", "下方的表格列出了範圍內每個整數 x 處各函數的值。"],
+  hi: ["f(x) फ़ील्ड में कोई सूत्र लिखें, जैसे x^2, sin(x) या 2x + 1। g(x) और h(x) का उपयोग करके अधिकतम तीन वक्रों को ओवरले करें।", "x सीमा सेट करें और 'फिर से बनाएँ' दबाएँ। y सीमा स्वतः आस्पेक्ट अनुपात से तय होती है।", "नीचे दी गई तालिका सीमा में प्रत्येक पूर्णांक x पर प्रत्येक फलन का मान सूचीबद्ध करती है।"],
+  ar: ["اكتب صيغة في حقل f(x)، مثل x^2 أو sin(x) أو 2x + 1. استخدم g(x) وh(x) لتراكب ما يصل إلى ثلاث منحنيات.", "حدد نطاق x واضغط إعادة الرسم. يتبع نطاق y تلقائيًا نسبة العرض إلى الارتفاع.", "يسرد الجدول أدناه قيمة كل دالة عند كل x صحيح في النطاق."],
+  id: ["Ketik rumus di bidang f(x), seperti x^2, sin(x), atau 2x + 1. Gunakan g(x) dan h(x) untuk menumpuk hingga tiga kurva.", "Atur rentang x dan tekan Gambar ulang. Rentang y mengikuti secara otomatis dari rasio aspek.", "Tabel di bawah mencantumkan nilai setiap fungsi pada setiap x bilangan bulat dalam rentang."],
+};
+const notes: Record<string, string> = {
+  en: "Formulas are interpreted by a dedicated safe parser — eval is never used. Supported functions are sin, cos, tan, asin, acos, atan, exp, log (natural), sqrt and abs, with constants pi and e and implicit multiplication such as 2x. The line breaks where a function is undefined (division by zero, square root of a negative, and so on). The y range is centered on zero automatically, so functions with large values may leave the visible area.",
+  ja: "式は専用の安全なパーサーで解釈され、eval などは使わない。対応する関数は sin・cos・tan・asin・acos・atan・exp・log（自然対数）・sqrt・abs で、定数 pi と e、暗黙の乗算（2x など）が使える。定義できない点（ゼロ除算や負の数の平方根など）では線が途切れる。y の範囲は原点を中心に自動設定されるため、大きな値の関数は画面外に出る場合がある。",
+  es: "Las fórmulas se interpretan con un analizador seguro dedicado — nunca se usa eval. Las funciones admitidas son sin, cos, tan, asin, acos, atan, exp, log (natural), sqrt y abs, con las constantes pi y e y la multiplicación implícita como 2x. La línea se interrumpe donde la función no está definida (división por cero, raíz cuadrada de un negativo, etc.). El rango de y se centra en cero automáticamente, por lo que las funciones con valores grandes pueden salir del área visible.",
+  fr: "Les formules sont interprétées par un analyseur sûr dédié — eval n'est jamais utilisé. Les fonctions prises en charge sont sin, cos, tan, asin, acos, atan, exp, log (naturel), sqrt et abs, avec les constantes pi et e et la multiplication implicite comme 2x. La ligne se rompt là où une fonction n'est pas définie (division par zéro, racine carrée d'un négatif, etc.). La plage de y est centrée sur zéro automatiquement, donc les fonctions à grandes valeurs peuvent quitter la zone visible.",
+  de: "Formeln werden von einem dedizierten sicheren Parser interpretiert — eval wird nie verwendet. Unterstützte Funktionen sind sin, cos, tan, asin, acos, atan, exp, log (natürlich), sqrt und abs, mit den Konstanten pi und e und impliziter Multiplikation wie 2x. Die Linie bricht dort, wo eine Funktion undefiniert ist (Division durch null, Quadratwurzel aus einer negativen Zahl usw.). Der y-Bereich wird automatisch auf null zentriert, sodass Funktionen mit großen Werten den sichtbaren Bereich verlassen können.",
+  "pt-BR": "As fórmulas são interpretadas por um analisador seguro dedicado — eval nunca é usado. As funções suportadas são sin, cos, tan, asin, acos, atan, exp, log (natural), sqrt e abs, com as constantes pi e e e multiplicação implícita como 2x. A linha se interrompe onde a função é indefinida (divisão por zero, raiz quadrada de negativo etc.). O intervalo de y é centralizado em zero automaticamente, então funções com valores grandes podem sair da área visível.",
+  ko: "식은 전용 안전 파서로 해석되며 eval은 사용하지 않습니다. 지원 함수는 sin·cos·tan·asin·acos·atan·exp·log(자연로그)·sqrt·abs이며, 상수 pi와 e, 2x 같은 암시적 곱셈을 사용할 수 있습니다. 함수가 정의되지 않는 지점(0으로 나누기, 음수의 제곱근 등)에서는 선이 끊깁니다. y 범위는 원점을 중심으로 자동 설정되므로 값이 큰 함수는 화면 밖으로 나갈 수 있습니다.",
+  "zh-Hans": "公式由专用的安全解析器解释 — 从不使用 eval。支持的函数有 sin、cos、tan、asin、acos、atan、exp、log（自然对数）、sqrt 和 abs，常量有 pi 和 e，并支持如 2x 的隐式乘法。函数未定义处（除以零、负数开平方根等）线条会断开。y 范围自动以零为中心，因此值很大的函数可能会超出可见区域。",
+  "zh-Hant": "公式由專用的安全解析器解釋 — 從不使用 eval。支援的函數有 sin、cos、tan、asin、acos、atan、exp、log（自然對數）、sqrt 和 abs，常數有 pi 和 e，並支援如 2x 的隱式乘法。函數未定義處（除以零、負數開平方根等）線條會斷開。y 範圍自動以零為中心，因此值很大的函數可能會超出可見區域。",
+  hi: "सूत्रों की व्याख्या एक समर्पित सुरक्षित पार्सर द्वारा की जाती है — eval का कभी उपयोग नहीं होता। समर्थित फलन sin, cos, tan, asin, acos, atan, exp, log (प्राकृतिक), sqrt और abs हैं, स्थिरांक pi और e तथा 2x जैसी अंतर्निहित गुणा के साथ। जहाँ कोई फलन अपरिभाषित है (शून्य से भाग, ऋणात्मक का वर्गमूल आदि) वहाँ रेखा टूट जाती है। y सीमा स्वतः शून्य पर केंद्रित होती है, इसलिए बड़े मान वाले फलन दृश्य क्षेत्र से बाहर जा सकते हैं।",
+  ar: "تُفسَّر الصيغ بواسطة محلل آمن مخصص — لا يُستخدم eval أبدًا. الدوال المدعومة هي sin وcos وtan وasin وacos وatan وexp وlog (طبيعي) وsqrt وabs، مع الثوابت pi وe والضرب الضمني مثل 2x. ينقطع الخط حيث تكون الدالة غير معرّفة (القسمة على صفر، الجذر التربيعي لعدد سالب، إلخ). يُمركّز نطاق y على الصفر تلقائيًا، لذا قد تخرج الدوال ذات القيم الكبيرة من المنطقة المرئية.",
+  id: "Rumus diinterpretasikan oleh parser aman khusus — eval tidak pernah digunakan. Fungsi yang didukung adalah sin, cos, tan, asin, acos, atan, exp, log (natural), sqrt, dan abs, dengan konstanta pi dan e serta perkalian implisit seperti 2x. Garis terputus di tempat fungsi tidak terdefinisi (pembagian dengan nol, akar kuadrat dari bilangan negatif, dan sebagainya). Rentang y dipusatkan pada nol secara otomatis, sehingga fungsi dengan nilai besar dapat keluar dari area yang terlihat.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can I set the y range myself?", a: "In this version the y range is derived from the x range and the canvas aspect ratio. Adjust the x range to frame the part you want to see." }, { q: "Why does tan(x) show near-vertical segments?", a: "The values jump across its asymptotes. The plotter breaks the line on very large jumps, but some steep segments can remain." }],
+  ja: [{ q: "y の範囲は指定できる？", a: "このバージョンでは y 範囲は x 範囲とキャンバスの縦横比から自動で決まる。見たい部分に合わせて x 範囲を調整してほしい。" }, { q: "tan(x) のグラフに縦線が入るのはなぜ？", a: "漸近線の前後で値が大きく跳ぶため。跳躍が大きい箇所は線を切るようにしているが、完全には取り除けない場合がある。" }],
+  es: [{ q: "¿Puedo establecer yo mismo el rango de y?", a: "En esta versión, el rango de y se deriva del rango de x y de la relación de aspecto del lienzo. Ajusta el rango de x para encuadrar la parte que quieres ver." }, { q: "¿Por qué tan(x) muestra segmentos casi verticales?", a: "Los valores saltan a través de sus asíntotas. El trazador interrumpe la línea en saltos muy grandes, pero pueden quedar algunos segmentos pronunciados." }],
+  fr: [{ q: "Puis-je définir moi-même la plage de y ?", a: "Dans cette version, la plage de y est dérivée de la plage de x et du rapport d'aspect du canevas. Ajustez la plage de x pour cadrer la partie que vous souhaitez voir." }, { q: "Pourquoi tan(x) affiche-t-il des segments presque verticaux ?", a: "Les valeurs sautent à travers ses asymptotes. Le traceur interrompt la ligne lors de très grands sauts, mais certains segments raides peuvent subsister." }],
+  de: [{ q: "Kann ich den y-Bereich selbst festlegen?", a: "In dieser Version wird der y-Bereich aus dem x-Bereich und dem Seitenverhältnis der Leinwand abgeleitet. Passe den x-Bereich an, um den gewünschten Ausschnitt zu sehen." }, { q: "Warum zeigt tan(x) fast vertikale Segmente?", a: "Die Werte springen über ihre Asymptoten. Der Plotter unterbricht die Linie bei sehr großen Sprüngen, aber einige steile Segmente können bleiben." }],
+  "pt-BR": [{ q: "Posso definir o intervalo de y?", a: "Nesta versão, o intervalo de y é derivado do intervalo de x e da proporção do canvas. Ajuste o intervalo de x para enquadrar a parte que você quer ver." }, { q: "Por que tan(x) mostra segmentos quase verticais?", a: "Os valores saltam através de suas assíntotas. O plotter interrompe a linha em saltos muito grandes, mas alguns segmentos íngremes podem permanecer." }],
+  ko: [{ q: "y 범위를 직접 지정할 수 있나요?", a: "이 버전에서는 y 범위가 x 범위와 캔버스의 종횡비에서 자동으로 결정됩니다. 보고 싶은 부분에 맞게 x 범위를 조정하세요." }, { q: "tan(x) 그래프에 거의 수직인 구간이 나타나는 이유는 무엇인가요?", a: "점근선 전후로 값이 크게 뛰기 때문입니다. 값이 크게 뛰는 지점에서는 선을 끊지만, 가파른 구간이 일부 남을 수 있습니다." }],
+  "zh-Hans": [{ q: "可以自己设置 y 范围吗？", a: "在此版本中，y 范围由 x 范围和画布宽高比推导得出。调整 x 范围以框选要查看的部分。" }, { q: "为什么 tan(x) 会显示近乎垂直的线段？", a: "数值在其渐近线两侧发生跳跃。绘图器会在非常大的跳跃处断开线条，但仍可能残留一些陡峭线段。" }],
+  "zh-Hant": [{ q: "可以自己設定 y 範圍嗎？", a: "在此版本中，y 範圍由 x 範圍和畫布長寬比推導得出。調整 x 範圍以框選要查看的部分。" }, { q: "為什麼 tan(x) 會顯示近乎垂直的線段？", a: "數值在其漸近線兩側發生跳躍。繪圖器會在非常大的跳躍處斷開線條，但仍可能殘留一些陡峭線段。" }],
+  hi: [{ q: "क्या मैं y सीमा स्वयं सेट कर सकता हूँ?", a: "इस संस्करण में y सीमा x सीमा और कैनवास के आस्पेक्ट अनुपात से निकाली जाती है। आप जो भाग देखना चाहते हैं उसे फ़्रेम करने के लिए x सीमा समायोजित करें।" }, { q: "tan(x) में लगभग ऊर्ध्वाधर खंड क्यों दिखते हैं?", a: "मान इसके अनंतस्पर्शियों के पार कूदते हैं। प्लॉटर बहुत बड़ी छलांग पर रेखा तोड़ता है, लेकिन कुछ खड़े खंड रह सकते हैं।" }],
+  ar: [{ q: "هل يمكنني تعيين نطاق y بنفسي؟", a: "في هذا الإصدار يُشتق نطاق y من نطاق x ونسبة أبعاد اللوحة. اضبط نطاق x لتأطير الجزء الذي تريد رؤيته." }, { q: "لماذا يُظهر tan(x) مقاطع شبه عمودية؟", a: "تقفز القيم عبر خطوط تقاربه. يقطع الراسم الخط عند القفزات الكبيرة جدًا، لكن قد تبقى بعض المقاطع الحادة." }],
+  id: [{ q: "Bisakah saya mengatur rentang y sendiri?", a: "Dalam versi ini rentang y diturunkan dari rentang x dan rasio aspek kanvas. Sesuaikan rentang x untuk membingkai bagian yang ingin Anda lihat." }, { q: "Mengapa tan(x) menunjukkan segmen hampir vertikal?", a: "Nilainya melompat melintasi asimtotnya. Plotter memutus garis pada lompatan yang sangat besar, tetapi beberapa segmen curam dapat tetap ada." }],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <FunctionGraphTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

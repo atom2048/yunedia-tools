@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MatrixCalculatorTool from "../MatrixCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("matrix")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Set the size of matrix A (and B if needed) and fill in the cells.", "Choose an operation: A + B, A − B, A × B, k·A (scalar), Aᵀ (transpose), det(A) or A⁻¹ (inverse).", "The result appears in the card below. Operations whose shapes do not fit show an error explaining why."],
+  ja: ["行列 A（必要なら B）の行数・列数を選び、各セルに数値を入力する。", "演算ボタンを選ぶ：A + B、A − B、A × B、k·A（スカラー倍）、Aᵀ（転置）、det(A)（行列式）、A⁻¹（逆行列）。", "結果は下のカードに表示される。形が合わない演算は理由つきのエラーになる。"],
+  es: ["Establece el tamaño de la matriz A (y de B si es necesario) y rellena las celdas.", "Elige una operación: A + B, A − B, A × B, k·A (escalar), Aᵀ (transpuesta), det(A) o A⁻¹ (inversa).", "El resultado aparece en la tarjeta de abajo. Las operaciones cuyas formas no encajan muestran un error que explica el motivo."],
+  fr: ["Définissez la taille de la matrice A (et de B si nécessaire) et remplissez les cellules.", "Choisissez une opération : A + B, A − B, A × B, k·A (scalaire), Aᵀ (transposée), det(A) ou A⁻¹ (inverse).", "Le résultat s'affiche dans la carte ci-dessous. Les opérations dont les formes ne correspondent pas affichent une erreur expliquant pourquoi."],
+  de: ["Lege die Größe der Matrix A (und bei Bedarf B) fest und fülle die Zellen aus.", "Wähle eine Operation: A + B, A − B, A × B, k·A (Skalar), Aᵀ (Transponierte), det(A) oder A⁻¹ (Inverse).", "Das Ergebnis erscheint in der Karte unten. Operationen, deren Formen nicht passen, zeigen einen Fehler mit Begründung."],
+  "pt-BR": ["Defina o tamanho da matriz A (e de B, se necessário) e preencha as células.", "Escolha uma operação: A + B, A − B, A × B, k·A (escalar), Aᵀ (transposta), det(A) ou A⁻¹ (inversa).", "O resultado aparece no cartão abaixo. Operações cujas formas não se encaixam mostram um erro explicando o motivo."],
+  ko: ["행렬 A(필요하면 B)의 크기를 설정하고 셀을 채우세요.", "연산을 선택하세요: A + B, A − B, A × B, k·A(스칼라), Aᵀ(전치), det(A) 또는 A⁻¹(역행렬).", "결과는 아래 카드에 표시됩니다. 모양이 맞지 않는 연산은 이유를 설명하는 오류가 표시됩니다."],
+  "zh-Hans": ["设置矩阵 A（以及需要时的 B）的大小，并填写单元格。", "选择一个运算：A + B、A − B、A × B、k·A（标量）、Aᵀ（转置）、det(A) 或 A⁻¹（逆矩阵）。", "结果会显示在下方卡片中。形状不匹配的运算会显示说明原因的错误。"],
+  "zh-Hant": ["設定矩陣 A（以及需要時的 B）的大小，並填寫儲存格。", "選擇一個運算：A + B、A − B、A × B、k·A（純量）、Aᵀ（轉置）、det(A) 或 A⁻¹（逆矩陣）。", "結果會顯示在下方卡片中。形狀不符的運算會顯示說明原因的錯誤。"],
+  hi: ["मैट्रिक्स A (और यदि आवश्यक हो तो B) का आकार सेट करें और सेल भरें।", "कोई संक्रिया चुनें: A + B, A − B, A × B, k·A (अदिश), Aᵀ (परिवर्त), det(A) या A⁻¹ (व्युत्क्रम)।", "परिणाम नीचे कार्ड में दिखाई देता है। जिन संक्रियाओं के आकार मेल नहीं खाते, वे कारण बताने वाली त्रुटि दिखाती हैं।"],
+  ar: ["حدد حجم المصفوفة A (وB إذا لزم الأمر) واملأ الخلايا.", "اختر عملية: A + B، A − B، A × B، k·A (قياسي)، Aᵀ (منقولة)، det(A) أو A⁻¹ (معكوسة).", "تظهر النتيجة في البطاقة أدناه. العمليات التي لا تتناسب أشكالها تعرض خطأ يشرح السبب."],
+  id: ["Atur ukuran matriks A (dan B jika diperlukan) dan isi sel-selnya.", "Pilih operasi: A + B, A − B, A × B, k·A (skalar), Aᵀ (transpos), det(A) atau A⁻¹ (invers).", "Hasil muncul di kartu di bawah. Operasi yang bentuknya tidak sesuai akan menampilkan kesalahan yang menjelaskan alasannya."],
+};
+const notes: Record<string, string> = {
+  en: "Matrices up to 5×5 are supported. The determinant uses cofactor expansion and the inverse is computed from the adjugate; results are displayed rounded to 6 decimal places. A matrix with determinant 0 is singular and has no inverse, which is reported as an error. Cells that are not numbers are treated as 0 and flagged.",
+  ja: "対応サイズは最大 5×5。行列式は余因子展開、逆行列は余因子行列から計算しており、結果は小数第6位までに丸めて表示する。行列式が 0 の行列（特異行列）には逆行列が存在しないためエラーになる。数値でないセルは 0 として扱い、その旨を表示する。",
+  es: "Se admiten matrices de hasta 5×5. El determinante usa la expansión por cofactores y la inversa se calcula a partir de la adjunta; los resultados se muestran redondeados a 6 decimales. Una matriz con determinante 0 es singular y no tiene inversa, lo que se informa como error. Las celdas que no son números se tratan como 0 y se señalan.",
+  fr: "Les matrices jusqu'à 5×5 sont prises en charge. Le déterminant utilise le développement par cofacteurs et l'inverse est calculée à partir de la comatrice ; les résultats sont affichés arrondis à 6 décimales. Une matrice de déterminant 0 est singulière et n'a pas d'inverse, ce qui est signalé comme une erreur. Les cellules qui ne sont pas des nombres sont traitées comme 0 et signalées.",
+  de: "Matrizen bis 5×5 werden unterstützt. Die Determinante verwendet die Entwicklung nach Cofaktoren und die Inverse wird aus der Adjunkten berechnet; Ergebnisse werden auf 6 Dezimalstellen gerundet angezeigt. Eine Matrix mit Determinante 0 ist singulär und hat keine Inverse, was als Fehler gemeldet wird. Zellen, die keine Zahlen sind, werden als 0 behandelt und gekennzeichnet.",
+  "pt-BR": "Matrizes de até 5×5 são suportadas. O determinante usa expansão por cofatores e a inversa é calculada a partir da adjunta; os resultados são exibidos arredondados para 6 casas decimais. Uma matriz com determinante 0 é singular e não tem inversa, o que é relatado como erro. Células que não são números são tratadas como 0 e sinalizadas.",
+  ko: "최대 5×5 행렬까지 지원합니다. 행렬식은 여인자 전개를 사용하고 역행렬은 수반행렬에서 계산합니다. 결과는 소수점 6자리까지 반올림하여 표시합니다. 행렬식이 0인 행렬은 특이행렬이라 역행렬이 없으며 오류로 표시됩니다. 숫자가 아닌 셀은 0으로 처리하고 표시합니다.",
+  "zh-Hans": "支持最大 5×5 的矩阵。行列式使用余子式展开，逆矩阵由伴随矩阵计算；结果四舍五入到小数点后 6 位显示。行列式为 0 的矩阵是奇异矩阵，没有逆矩阵，会报错。不是数字的单元格按 0 处理并会标示。",
+  "zh-Hant": "支援最大 5×5 的矩陣。行列式使用餘子式展開，逆矩陣由伴隨矩陣計算；結果四捨五入到小數點後 6 位顯示。行列式為 0 的矩陣是奇異矩陣，沒有逆矩陣，會報錯。不是數字的儲存格按 0 處理並會標示。",
+  hi: "अधिकतम 5×5 मैट्रिक्स समर्थित हैं। सारणिक सहखंड विस्तार का उपयोग करता है और व्युत्क्रम सहखंडज से गणना की जाती है; परिणाम 6 दशमलव स्थानों तक पूर्णांकित करके दिखाए जाते हैं। सारणिक 0 वाली मैट्रिक्स एकवचन होती है और उसका कोई व्युत्क्रम नहीं होता, जिसे त्रुटि के रूप में बताया जाता है। जो सेल संख्याएँ नहीं हैं, उन्हें 0 माना जाता है और चिह्नित किया जाता है।",
+  ar: "تُدعم المصفوفات حتى 5×5. يستخدم المحدد التوسيع بالعوامل المرافقة ويُحسب المعكوس من المصفوفة المرافقة؛ تُعرض النتائج مقربة إلى 6 منازل عشرية. المصفوفة التي محددها 0 هي مصفوفة شاذة وليس لها معكوس، ويُبلّغ عن ذلك كخطأ. الخلايا التي ليست أرقامًا تُعامل كـ 0 وتُعلّم.",
+  id: "Matriks hingga 5×5 didukung. Determinan menggunakan ekspansi kofaktor dan invers dihitung dari adjoin; hasil ditampilkan dibulatkan hingga 6 tempat desimal. Matriks dengan determinan 0 adalah singular dan tidak memiliki invers, yang dilaporkan sebagai kesalahan. Sel yang bukan angka diperlakukan sebagai 0 dan ditandai.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can it solve systems of equations?", a: "Not directly, but you can compute the inverse of the coefficient matrix A and multiply A⁻¹ by b using the operations provided." }, { q: "Can it compute with exact fractions?", a: "Computation uses floating-point numbers. Decimal inputs such as 0.5 work, but fraction notation like 1/3 cannot be entered." }],
+  ja: [{ q: "連立方程式は解ける？", a: "直接は解けないが、係数行列 A の逆行列を求めて A⁻¹b を掛ける、という手順はこのツールの演算で実行できる。" }, { q: "分数のまま計算できる？", a: "計算は浮動小数点数で行われる。小数の入力（0.5 など）は使えるが、1/3 のような分数表記は入力できない。" }],
+  es: [{ q: "¿Puede resolver sistemas de ecuaciones?", a: "No directamente, pero puedes calcular la inversa de la matriz de coeficientes A y multiplicar A⁻¹ por b usando las operaciones proporcionadas." }, { q: "¿Puede calcular con fracciones exactas?", a: "El cálculo usa números de coma flotante. Las entradas decimales como 0.5 funcionan, pero la notación de fracciones como 1/3 no se puede introducir." }],
+  fr: [{ q: "Peut-il résoudre des systèmes d'équations ?", a: "Pas directement, mais vous pouvez calculer l'inverse de la matrice des coefficients A et multiplier A⁻¹ par b à l'aide des opérations fournies." }, { q: "Peut-il calculer avec des fractions exactes ?", a: "Le calcul utilise des nombres à virgule flottante. Les saisies décimales comme 0.5 fonctionnent, mais la notation fractionnaire comme 1/3 ne peut pas être saisie." }],
+  de: [{ q: "Kann es Gleichungssysteme lösen?", a: "Nicht direkt, aber du kannst die Inverse der Koeffizientenmatrix A berechnen und A⁻¹ mit b multiplizieren, indem du die bereitgestellten Operationen verwendest." }, { q: "Kann es mit exakten Brüchen rechnen?", a: "Die Berechnung verwendet Gleitkommazahlen. Dezimaleingaben wie 0.5 funktionieren, aber Bruchschreibweise wie 1/3 kann nicht eingegeben werden." }],
+  "pt-BR": [{ q: "Ele resolve sistemas de equações?", a: "Não diretamente, mas você pode calcular a inversa da matriz de coeficientes A e multiplicar A⁻¹ por b usando as operações fornecidas." }, { q: "Ele calcula com frações exatas?", a: "O cálculo usa números de ponto flutuante. Entradas decimais como 0.5 funcionam, mas a notação de fração como 1/3 não pode ser inserida." }],
+  ko: [{ q: "연립방정식을 풀 수 있나요?", a: "직접 풀 수는 없지만, 계수 행렬 A의 역행렬을 구하고 A⁻¹에 b를 곱하는 절차는 제공된 연산으로 수행할 수 있습니다." }, { q: "정확한 분수로 계산할 수 있나요?", a: "계산은 부동소수점 수로 수행됩니다. 0.5와 같은 소수 입력은 사용할 수 있지만, 1/3과 같은 분수 표기는 입력할 수 없습니다." }],
+  "zh-Hans": [{ q: "能解方程组吗？", a: "不能直接解，但你可以求系数矩阵 A 的逆矩阵，并使用提供的运算将 A⁻¹ 与 b 相乘。" }, { q: "能用精确分数计算吗？", a: "计算使用浮点数。可以使用 0.5 这样的小数输入，但不能输入 1/3 这样的分数表示法。" }],
+  "zh-Hant": [{ q: "能解方程組嗎？", a: "不能直接解，但你可以求係數矩陣 A 的逆矩陣，並使用提供的運算將 A⁻¹ 與 b 相乘。" }, { q: "能用精確分數計算嗎？", a: "計算使用浮點數。可以使用 0.5 這樣的小數輸入，但不能輸入 1/3 這樣的分數表示法。" }],
+  hi: [{ q: "क्या यह समीकरण प्रणालियों को हल कर सकता है?", a: "सीधे नहीं, लेकिन आप गुणांक मैट्रिक्स A का व्युत्क्रम निकाल सकते हैं और दिए गए संक्रियाओं का उपयोग करके A⁻¹ को b से गुणा कर सकते हैं।" }, { q: "क्या यह सटीक भिन्नों से गणना कर सकता है?", a: "गणना फ़्लोटिंग-पॉइंट संख्याओं का उपयोग करती है। 0.5 जैसे दशमलव इनपुट काम करते हैं, लेकिन 1/3 जैसी भिन्न संकेतन दर्ज नहीं की जा सकती।" }],
+  ar: [{ q: "هل يمكنه حل أنظمة المعادلات؟", a: "ليس مباشرة، لكن يمكنك حساب معكوس مصفوفة المعاملات A وضرب A⁻¹ في b باستخدام العمليات المتوفرة." }, { q: "هل يمكنه الحساب بالكسور الدقيقة؟", a: "يستخدم الحساب أرقام الفاصلة العائمة. تعمل المدخلات العشرية مثل 0.5، لكن لا يمكن إدخال تدوين الكسور مثل 1/3." }],
+  id: [{ q: "Bisakah menyelesaikan sistem persamaan?", a: "Tidak secara langsung, tetapi Anda dapat menghitung invers matriks koefisien A dan mengalikan A⁻¹ dengan b menggunakan operasi yang disediakan." }, { q: "Bisakah menghitung dengan pecahan eksak?", a: "Perhitungan menggunakan bilangan floating-point. Masukan desimal seperti 0.5 dapat digunakan, tetapi notasi pecahan seperti 1/3 tidak dapat dimasukkan." }],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MatrixCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

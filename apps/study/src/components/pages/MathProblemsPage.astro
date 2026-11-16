@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MathProblemsTool from "../MathProblems";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("math-problems")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Pick a problem type (fractions, linear equations, quadratics, percentages, exponents and roots), a difficulty and a count.", "Press “Generate problems” to create a fresh set.", "Solve them first, then turn on “Show answers” to check the answers and the key steps."],
+  ja: ["問題の種類（分数・一次方程式・二次方程式・割合・指数と根号）、難易度、問題数を選ぶ。", "「問題を生成」を押すと、新しい問題セットが作られる。", "まず自分で解いてから、「答えを表示」で答えと解き方の要点を確認する。"],
+  es: ["Elige un tipo de problema (fracciones, ecuaciones lineales, ecuaciones cuadráticas, porcentajes, exponentes y raíces), una dificultad y una cantidad.", "Pulsa «Generar problemas» para crear un conjunto nuevo.", "Resuélvelos primero y luego activa «Mostrar respuestas» para comprobar las respuestas y los pasos clave."],
+  fr: ["Choisissez un type de problème (fractions, équations linéaires, équations quadratiques, pourcentages, exposants et racines), une difficulté et un nombre.", "Appuyez sur « Générer les problèmes » pour créer un nouvel ensemble.", "Résolvez-les d'abord, puis activez « Afficher les réponses » pour vérifier les réponses et les étapes clés."],
+  de: ["Wähle einen Aufgabentyp (Brüche, lineare Gleichungen, quadratische Gleichungen, Prozentrechnung, Potenzen und Wurzeln), einen Schwierigkeitsgrad und eine Anzahl.", "Klicke auf „Aufgaben generieren“, um einen neuen Satz zu erstellen.", "Löse sie zuerst selbst und aktiviere dann „Antworten anzeigen“, um die Antworten und die wichtigsten Schritte zu prüfen."],
+  "pt-BR": ["Escolha um tipo de problema (frações, equações lineares, equações quadráticas, porcentagens, expoentes e raízes), uma dificuldade e uma quantidade.", "Pressione “Gerar problemas” para criar um conjunto novo.", "Resolva-os primeiro e depois ative “Mostrar respostas” para conferir as respostas e as etapas principais."],
+  ko: ["문제 유형(분수, 일차방정식, 이차방정식, 백분율, 지수와 근호), 난이도, 문제 수를 선택하세요.", "“문제 생성”을 누르면 새 문제 세트가 만들어집니다.", "먼저 직접 풀어본 뒤 “답 표시”를 켜서 답과 핵심 풀이 단계를 확인하세요."],
+  "zh-Hans": ["选择题目类型（分数、一元一次方程、一元二次方程、百分比、指数与根式）、难度和数量。", "点击“生成题目”即可创建一组新题目。", "先自己解答，然后打开“显示答案”核对答案和关键步骤。"],
+  "zh-Hant": ["選擇題目類型（分數、一元一次方程式、一元二次方程式、百分比、指數與根式）、難度與數量。", "按下「產生題目」即可建立一組新題目。", "先自己解答，然後開啟「顯示答案」核對答案與關鍵步驟。"],
+  hi: ["प्रश्न का प्रकार (भिन्न, रैखिक समीकरण, द्विघात समीकरण, प्रतिशत, घातांक और मूल), कठिनाई और संख्या चुनें।", "नया सेट बनाने के लिए “प्रश्न बनाएँ” दबाएँ।", "पहले उन्हें स्वयं हल करें, फिर उत्तर और मुख्य चरण देखने के लिए “उत्तर दिखाएँ” चालू करें।"],
+  ar: ["اختر نوع المسألة (الكسور، المعادلات الخطية، المعادلات التربيعية، النسب المئوية، الأسس والجذور) والصعوبة والعدد.", "اضغط على «إنشاء المسائل» لإنشاء مجموعة جديدة.", "حلّها أولًا بنفسك، ثم فعّل «إظهار الإجابات» للتحقق من الإجابات والخطوات الأساسية."],
+  id: ["Pilih jenis soal (pecahan, persamaan linear, persamaan kuadrat, persentase, eksponen dan akar), tingkat kesulitan, dan jumlah soal.", "Tekan “Buat soal” untuk membuat set baru.", "Selesaikan dulu sendiri, lalu aktifkan “Tampilkan jawaban” untuk memeriksa jawaban dan langkah-langkah utamanya."],
+};
+const notes: Record<string, string> = {
+  en: "Problems are generated with the browser's cryptographic randomness and are not stored. Fraction answers are exact, reduced fractions. Quadratic equations are generated with integer roots only, so they can be simpler than real exam questions.",
+  ja: "問題はブラウザの暗号論的乱数で生成され、保存はされない。分数の答えは正確な分数（既約分数）で表示される。二次方程式は整数の解を持つものだけを生成しているため、実際の試験問題より単純な場合がある。",
+  es: "Los problemas se generan con la aleatoriedad criptográfica del navegador y no se guardan. Las respuestas con fracciones son fracciones exactas y reducidas. Las ecuaciones cuadráticas se generan solo con raíces enteras, por lo que pueden ser más sencillas que las de un examen real.",
+  fr: "Les problèmes sont générés avec l'aléatoire cryptographique du navigateur et ne sont pas enregistrés. Les réponses en fractions sont des fractions exactes et réduites. Les équations quadratiques sont générées uniquement avec des racines entières, elles peuvent donc être plus simples que de vraies questions d'examen.",
+  de: "Die Aufgaben werden mit der kryptografischen Zufallszahl des Browsers generiert und nicht gespeichert. Bruchantworten sind exakte, gekürzte Brüche. Quadratische Gleichungen werden nur mit ganzzahligen Wurzeln generiert und können daher einfacher sein als echte Prüfungsaufgaben.",
+  "pt-BR": "Os problemas são gerados com a aleatoriedade criptográfica do navegador e não são armazenados. As respostas em frações são frações exatas e reduzidas. As equações quadráticas são geradas apenas com raízes inteiras, por isso podem ser mais simples do que questões reais de prova.",
+  ko: "문제는 브라우저의 암호학적 난수로 생성되며 저장되지 않습니다. 분수 답은 정확한 기약분수로 표시됩니다. 이차방정식은 정수 해를 가진 것만 생성되므로 실제 시험 문제보다 단순할 수 있습니다.",
+  "zh-Hans": "题目使用浏览器的加密随机数生成，不会被保存。分数答案为精确的既约分数。一元二次方程仅生成具有整数根的题目，因此可能比真实考试题目更简单。",
+  "zh-Hant": "題目使用瀏覽器的加密隨機數產生，不會被儲存。分數答案為精確的既約分數。一元二次方程式僅產生具有整數根的題目，因此可能比真實考試題目更簡單。",
+  hi: "प्रश्न ब्राउज़र की क्रिप्टोग्राफ़िक यादृच्छिकता से बनाए जाते हैं और सहेजे नहीं जाते। भिन्नों के उत्तर सटीक, सरलीकृत भिन्न होते हैं। द्विघात समीकरण केवल पूर्णांक मूलों के साथ बनाए जाते हैं, इसलिए वे वास्तविक परीक्षा प्रश्नों से सरल हो सकते हैं।",
+  ar: "تُنشأ المسائل باستخدام العشوائية التشفيرية في المتصفح ولا تُحفظ. إجابات الكسور هي كسور دقيقة ومبسّطة. تُنشأ المعادلات التربيعية بجذور صحيحة فقط، لذا قد تكون أبسط من أسئلة الامتحانات الحقيقية.",
+  id: "Soal dibuat dengan keacakan kriptografis browser dan tidak disimpan. Jawaban pecahan adalah pecahan eksak yang sudah disederhanakan. Persamaan kuadrat hanya dibuat dengan akar bilangan bulat, sehingga bisa lebih sederhana daripada soal ujian sebenarnya.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{"q": "Can the same problem appear twice?", "a": "Yes. Generation is purely random and duplicates are not filtered out."}, {"q": "Can I print a problem set?", "a": "There is no dedicated print layout, but you can hide the answers and use your browser's print function to print just the problems."}],
+  ja: [{"q": "同じ問題が繰り返し出ることはある？", "a": "ありうる。生成は完全なランダムで、重複の除外はしていない。"}, {"q": "印刷用の形式で出せる？", "a": "専用の印刷機能はないが、答えを非表示にしてブラウザの印刷機能を使えば問題だけを印刷できる。"}],
+  es: [{"q": "¿Puede aparecer dos veces el mismo problema?", "a": "Sí. La generación es puramente aleatoria y los duplicados no se filtran."}, {"q": "¿Puedo imprimir un conjunto de problemas?", "a": "No hay un diseño de impresión dedicado, pero puedes ocultar las respuestas y usar la función de impresión de tu navegador para imprimir solo los problemas."}],
+  fr: [{"q": "Le même problème peut-il apparaître deux fois ?", "a": "Oui. La génération est purement aléatoire et les doublons ne sont pas filtrés."}, {"q": "Puis-je imprimer un ensemble de problèmes ?", "a": "Il n'y a pas de mise en page d'impression dédiée, mais vous pouvez masquer les réponses et utiliser la fonction d'impression de votre navigateur pour imprimer uniquement les problèmes."}],
+  de: [{"q": "Kann dieselbe Aufgabe zweimal vorkommen?", "a": "Ja. Die Generierung ist rein zufällig und Duplikate werden nicht herausgefiltert."}, {"q": "Kann ich einen Aufgabensatz drucken?", "a": "Es gibt kein spezielles Drucklayout, aber du kannst die Antworten ausblenden und mit der Druckfunktion deines Browsers nur die Aufgaben drucken."}],
+  "pt-BR": [{"q": "O mesmo problema pode aparecer duas vezes?", "a": "Sim. A geração é puramente aleatória e as duplicatas não são filtradas."}, {"q": "Posso imprimir um conjunto de problemas?", "a": "Não há um layout de impressão dedicado, mas você pode ocultar as respostas e usar a função de impressão do navegador para imprimir apenas os problemas."}],
+  ko: [{"q": "같은 문제가 두 번 나올 수 있나요?", "a": "네. 생성이 완전히 무작위이며 중복이 제거되지 않습니다."}, {"q": "문제 세트를 인쇄할 수 있나요?", "a": "전용 인쇄 레이아웃은 없지만, 답을 숨기고 브라우저의 인쇄 기능을 사용하면 문제만 인쇄할 수 있습니다."}],
+  "zh-Hans": [{"q": "同一道题会出现两次吗？", "a": "会。生成是完全随机的，不会过滤重复题目。"}, {"q": "可以打印题目集吗？", "a": "没有专用的打印布局，但您可以隐藏答案并使用浏览器的打印功能仅打印题目。"}],
+  "zh-Hant": [{"q": "同一道題會出現兩次嗎？", "a": "會。產生是完全隨機的，不會過濾重複題目。"}, {"q": "可以列印題目集嗎？", "a": "沒有專用的列印版面，但您可以隱藏答案並使用瀏覽器的列印功能僅列印題目。"}],
+  hi: [{"q": "क्या एक ही प्रश्न दो बार आ सकता है?", "a": "हाँ। निर्माण पूरी तरह यादृच्छिक है और दोहराव हटाया नहीं जाता।"}, {"q": "क्या मैं प्रश्न सेट प्रिंट कर सकता हूँ?", "a": "कोई विशेष प्रिंट लेआउट नहीं है, लेकिन आप उत्तर छिपाकर अपने ब्राउज़र के प्रिंट फ़ंक्शन से केवल प्रश्न प्रिंट कर सकते हैं।"}],
+  ar: [{"q": "هل يمكن أن تظهر المسألة نفسها مرتين؟", "a": "نعم. الإنشاء عشوائي تمامًا ولا تُصفّى التكرارات."}, {"q": "هل يمكنني طباعة مجموعة مسائل؟", "a": "لا يوجد تنسيق طباعة مخصص، لكن يمكنك إخفاء الإجابات واستخدام وظيفة الطباعة في متصفحك لطباعة المسائل فقط."}],
+  id: [{"q": "Bisakah soal yang sama muncul dua kali?", "a": "Ya. Pembuatan sepenuhnya acak dan duplikat tidak disaring."}, {"q": "Bisakah saya mencetak satu set soal?", "a": "Tidak ada tata letak cetak khusus, tetapi Anda dapat menyembunyikan jawaban dan menggunakan fungsi cetak browser untuk mencetak soalnya saja."}],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MathProblemsTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

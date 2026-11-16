@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import CircuitCalculatorTool from "../CircuitCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("circuit-calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Choose a tab: Ohm's law, resistor combinations, voltage divider, RC time constant, or LED resistor.", "For Ohm's law, fill in exactly two of V, I, R and P and the other two are solved.", "For resistors, add or remove values and switch the unit between Ω, kΩ and MΩ.", "For an LED, you get the required resistance plus the next E12 standard value and the power the resistor dissipates."],
+  ja: ["タブで計算の種類を選ぶ：オームの法則、抵抗の合成、分圧、RC時定数、LED抵抗。", "オームの法則では、V・I・R・P のうちちょうど2つを入力すると残りを解く。", "抵抗の合成では値を追加・削除でき、単位（Ω／kΩ／MΩ）を切り替えられる。", "LED抵抗では、必要な抵抗値に加えて E12 系列の切り上げ値と消費電力を表示する。"],
+  es: ["Elige una pestaña: ley de Ohm, combinaciones de resistencias, divisor de tensión, constante de tiempo RC o resistencia para LED.", "Para la ley de Ohm, completa exactamente dos de V, I, R y P y los otros dos se calculan.", "Para las resistencias, añade o elimina valores y cambia la unidad entre Ω, kΩ y MΩ.", "Para un LED, obtienes la resistencia necesaria más el siguiente valor estándar E12 y la potencia que disipa la resistencia."],
+  fr: ["Choisissez un onglet : loi d'Ohm, combinaisons de résistances, diviseur de tension, constante de temps RC ou résistance de LED.", "Pour la loi d'Ohm, renseignez exactement deux valeurs parmi V, I, R et P et les deux autres sont calculées.", "Pour les résistances, ajoutez ou supprimez des valeurs et changez l'unité entre Ω, kΩ et MΩ.", "Pour une LED, vous obtenez la résistance requise plus la valeur standard E12 suivante et la puissance dissipée par la résistance."],
+  de: ["Wähle einen Tab: Ohmsches Gesetz, Widerstandskombinationen, Spannungsteiler, RC-Zeitkonstante oder LED-Vorwiderstand.", "Gib beim Ohmschen Gesetz genau zwei von V, I, R und P ein; die anderen beiden werden gelöst.", "Bei Widerständen kannst du Werte hinzufügen oder entfernen und die Einheit zwischen Ω, kΩ und MΩ wechseln.", "Für eine LED erhältst du den erforderlichen Widerstand plus den nächsten E12-Normwert und die Leistung, die der Widerstand umsetzt."],
+  "pt-BR": ["Escolha uma aba: lei de Ohm, combinações de resistores, divisor de tensão, constante de tempo RC ou resistor do LED.", "Na lei de Ohm, preencha exatamente dois de V, I, R e P e os outros dois são calculados.", "Nos resistores, adicione ou remova valores e alterne a unidade entre Ω, kΩ e MΩ.", "Para um LED, você obtém a resistência necessária mais o próximo valor padrão E12 e a potência dissipada pelo resistor."],
+  ko: ["탭을 선택하세요: 옴의 법칙, 저항 합성, 전압 분배, RC 시정수, LED 저항.", "옴의 법칙에서는 V, I, R, P 중 정확히 두 개를 입력하면 나머지 두 개가 계산됩니다.", "저항에서는 값을 추가·삭제하고 단위를 Ω, kΩ, MΩ 사이에서 전환할 수 있습니다.", "LED에서는 필요한 저항값과 함께 다음 E12 표준값, 그리고 저항에서 소비되는 전력이 표시됩니다."],
+  "zh-Hans": ["选择选项卡：欧姆定律、电阻组合、分压、RC 时间常数或 LED 电阻。", "对于欧姆定律，在 V、I、R 和 P 中恰好填写两个，另外两个将被求解。", "对于电阻，可以添加或删除值，并在 Ω、kΩ 和 MΩ 之间切换单位。", "对于 LED，您将获得所需电阻、下一个 E12 标准值以及电阻耗散的功率。"],
+  "zh-Hant": ["選擇分頁：歐姆定律、電阻組合、分壓、RC 時間常數或 LED 電阻。", "對於歐姆定律，在 V、I、R 和 P 中恰好填寫兩個，另外兩個將被求解。", "對於電阻，可以新增或刪除值，並在 Ω、kΩ 和 MΩ 之間切換單位。", "對於 LED，您將獲得所需電阻、下一個 E12 標準值以及電阻耗散的功率。"],
+  hi: ["एक टैब चुनें: ओम का नियम, प्रतिरोधक संयोजन, वोल्टेज विभाजक, RC समय स्थिरांक, या LED प्रतिरोधक।", "ओम के नियम के लिए, V, I, R और P में से ठीक दो भरें और अन्य दो हल हो जाएँगे।", "प्रतिरोधकों के लिए, मान जोड़ें या हटाएँ और इकाई को Ω, kΩ और MΩ के बीच बदलें।", "LED के लिए, आपको आवश्यक प्रतिरोध के साथ अगला E12 मानक मान और प्रतिरोधक द्वारा व्यय शक्ति मिलती है।"],
+  ar: ["اختر علامة تبويب: قانون أوم، تركيبات المقاومات، مقسم الجهد، الثابت الزمني RC، أو مقاومة LED.", "لقانون أوم، املأ قيمتين بالضبط من V وI وR وP وستُحسب القيمتان الأخريان.", "للمقاومات، أضف القيم أو أزلها وبدّل الوحدة بين Ω وkΩ وMΩ.", "لـ LED، تحصل على المقاومة المطلوبة بالإضافة إلى قيمة E12 القياسية التالية والقدرة التي تبددها المقاومة."],
+  id: ["Pilih tab: hukum Ohm, kombinasi resistor, pembagi tegangan, konstanta waktu RC, atau resistor LED.", "Untuk hukum Ohm, isi tepat dua dari V, I, R, dan P, lalu dua lainnya akan dihitung.", "Untuk resistor, tambah atau hapus nilai dan ganti satuan antara Ω, kΩ, dan MΩ.", "Untuk LED, Anda mendapatkan resistansi yang dibutuhkan ditambah nilai standar E12 berikutnya dan daya yang terdisipasi pada resistor."],
+};
+const notes: Record<string, string> = {
+  en: "All calculations use ideal-component DC formulas. Component tolerances, wiring resistance and temperature effects are not modeled. The LED resistor is rounded up to the next E12 value so the LED is never overdriven by a too-small resistor; in a real circuit, also leave headroom in the resistor's power rating.",
+  ja: "計算はすべて理想素子を前提とした直流回路の式で行われる。部品の許容差、配線抵抗、温度の影響は考慮していない。LED の E12 切り上げは、計算値より小さい抵抗で LED に過電流が流れるのを避けるため。実際の回路では抵抗の定格電力にも余裕を持たせてほしい。",
+  es: "Todos los cálculos utilizan fórmulas de corriente continua con componentes ideales. No se modelan las tolerancias de los componentes, la resistencia del cableado ni los efectos de la temperatura. La resistencia del LED se redondea hacia arriba al siguiente valor E12 para que el LED nunca reciba sobrecorriente por una resistencia demasiado pequeña; en un circuito real, deja también margen en la potencia nominal de la resistencia.",
+  fr: "Tous les calculs utilisent des formules en courant continu avec des composants idéaux. Les tolérances des composants, la résistance du câblage et les effets de la température ne sont pas modélisés. La résistance de la LED est arrondie au supérieur à la valeur E12 suivante afin que la LED ne soit jamais suralimentée par une résistance trop faible ; dans un circuit réel, prévoyez aussi une marge sur la puissance nominale de la résistance.",
+  de: "Alle Berechnungen verwenden Gleichstromformeln mit idealen Bauteilen. Bauteiltoleranzen, Leitungswiderstand und Temperatureinflüsse werden nicht modelliert. Der LED-Widerstand wird auf den nächsten E12-Wert aufgerundet, damit die LED durch einen zu kleinen Widerstand nie überlastet wird; lasse in einer echten Schaltung auch Spielraum bei der Belastbarkeit des Widerstands.",
+  "pt-BR": "Todos os cálculos usam fórmulas de corrente contínua com componentes ideais. Tolerâncias dos componentes, resistência da fiação e efeitos de temperatura não são modelados. O resistor do LED é arredondado para cima até o próximo valor E12 para que o LED nunca seja sobrecarregado por um resistor pequeno demais; em um circuito real, deixe também margem na potência nominal do resistor.",
+  ko: "모든 계산은 이상적인 부품을 전제로 한 직류 회로 식으로 수행됩니다. 부품 허용 오차, 배선 저항, 온도 영향은 고려되지 않습니다. LED 저항의 E12 올림은 계산값보다 작은 저항으로 LED에 과전류가 흐르는 것을 피하기 위한 것입니다. 실제 회로에서는 저항의 정격 전력에도 여유를 두세요.",
+  "zh-Hans": "所有计算均使用理想元件的直流公式。不考虑元件容差、布线电阻和温度影响。LED 电阻向上取至下一个 E12 值，以避免电阻过小导致 LED 过流；在实际电路中，电阻的额定功率也应留有余量。",
+  "zh-Hant": "所有計算均使用理想元件的直流公式。不考慮元件容差、佈線電阻和溫度影響。LED 電阻向上取至下一個 E12 值，以避免電阻過小導致 LED 過流；在實際電路中，電阻的額定功率也應留有餘量。",
+  hi: "सभी गणनाएँ आदर्श घटकों वाले DC सूत्रों का उपयोग करती हैं। घटकों की सहनशीलता, वायरिंग प्रतिरोध और तापमान प्रभावों को मॉडल नहीं किया गया है। LED प्रतिरोधक को अगले E12 मान तक ऊपर की ओर पूर्णांकित किया जाता है ताकि बहुत छोटे प्रतिरोधक से LED पर अधिक धारा न बहे; वास्तविक सर्किट में, प्रतिरोधक की पावर रेटिंग में भी गुंजाइश रखें।",
+  ar: "تستخدم جميع الحسابات صيغ التيار المستمر بمكونات مثالية. لا تُنمذج تفاوتات المكونات ولا مقاومة الأسلاك ولا تأثيرات درجة الحرارة. تُقرّب مقاومة LED لأعلى إلى قيمة E12 التالية حتى لا يتعرض LED لتيار زائد بسبب مقاومة صغيرة جدًا؛ وفي الدائرة الحقيقية، اترك أيضًا هامشًا في قدرة المقاومة الاسمية.",
+  id: "Semua perhitungan menggunakan rumus DC dengan komponen ideal. Toleransi komponen, resistansi kabel, dan pengaruh suhu tidak dimodelkan. Resistor LED dibulatkan ke atas ke nilai E12 berikutnya agar LED tidak pernah kelebihan arus akibat resistor yang terlalu kecil; pada rangkaian nyata, sisakan juga ruang pada peringkat daya resistor.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{"q": "Does it handle AC circuits or impedance?", "a": "No. This tool covers DC resistive circuits only; reactance of coils and capacitors is not handled (the RC tab computes DC charging time only)."}, {"q": "What happens if I fill in three Ohm's law values?", "a": "An error is shown, because the solver needs exactly two known values. Clear one field to continue."}],
+  ja: [{"q": "交流回路やインピーダンスには対応している？", "a": "対応していない。このツールは直流の抵抗回路専用で、コイルやコンデンサのリアクタンスは扱わない（RC時定数は直流の充電時間の計算のみ）。"}, {"q": "オームの法則で3つ入力するとどうなる？", "a": "ちょうど2つでないと解けないため、エラーメッセージが表示される。どれか1つを空欄にしてほしい。"}],
+  es: [{"q": "¿Funciona con circuitos de CA o impedancia?", "a": "No. Esta herramienta solo cubre circuitos resistivos de CC; no se trata la reactancia de bobinas y condensadores (la pestaña RC solo calcula el tiempo de carga en CC)."}, {"q": "¿Qué pasa si completo tres valores de la ley de Ohm?", "a": "Se muestra un error, porque el solucionador necesita exactamente dos valores conocidos. Vacía un campo para continuar."}],
+  fr: [{"q": "Gère-t-il les circuits en courant alternatif ou l'impédance ?", "a": "Non. Cet outil couvre uniquement les circuits résistifs en courant continu ; la réactance des bobines et des condensateurs n'est pas traitée (l'onglet RC calcule uniquement le temps de charge en continu)."}, {"q": "Que se passe-t-il si je renseigne trois valeurs de la loi d'Ohm ?", "a": "Une erreur s'affiche, car le solveur a besoin d'exactement deux valeurs connues. Videz un champ pour continuer."}],
+  de: [{"q": "Unterstützt es Wechselstromkreise oder Impedanz?", "a": "Nein. Dieses Tool deckt nur Gleichstrom-Widerstandskreise ab; die Reaktanz von Spulen und Kondensatoren wird nicht behandelt (der RC-Tab berechnet nur die Gleichstrom-Ladezeit)."}, {"q": "Was passiert, wenn ich drei Werte zum Ohmschen Gesetz eingebe?", "a": "Es wird ein Fehler angezeigt, weil der Löser genau zwei bekannte Werte benötigt. Leere ein Feld, um fortzufahren."}],
+  "pt-BR": [{"q": "Ele lida com circuitos CA ou impedância?", "a": "Não. Esta ferramenta cobre apenas circuitos resistivos de CC; a reatância de bobinas e capacitores não é tratada (a aba RC calcula apenas o tempo de carga em CC)."}, {"q": "O que acontece se eu preencher três valores da lei de Ohm?", "a": "Um erro é exibido, porque o solucionador precisa de exatamente dois valores conhecidos. Limpe um campo para continuar."}],
+  ko: [{"q": "교류 회로나 임피던스도 다루나요?", "a": "아니요. 이 도구는 직류 저항 회로 전용이며, 코일과 커패시터의 리액턴스는 다루지 않습니다(RC 탭은 직류 충전 시간만 계산합니다)."}, {"q": "옴의 법칙에 값을 세 개 입력하면 어떻게 되나요?", "a": "솔버는 정확히 두 개의 알려진 값이 필요하므로 오류가 표시됩니다. 계속하려면 필드 하나를 비우세요."}],
+  "zh-Hans": [{"q": "它能处理交流电路或阻抗吗？", "a": "不能。此工具仅适用于直流电阻电路；不处理线圈和电容器的电抗（RC 选项卡仅计算直流充电时间）。"}, {"q": "如果我填写三个欧姆定律值会怎样？", "a": "将显示错误，因为求解器需要恰好两个已知值。请清空一个字段以继续。"}],
+  "zh-Hant": [{"q": "它能處理交流電路或阻抗嗎？", "a": "不能。此工具僅適用於直流電阻電路；不處理線圈和電容器的電抗（RC 分頁僅計算直流充電時間）。"}, {"q": "如果我填寫三個歐姆定律值會怎樣？", "a": "將顯示錯誤，因為求解器需要恰好兩個已知值。請清空一個欄位以繼續。"}],
+  hi: [{"q": "क्या यह AC सर्किट या प्रतिबाधा को संभालता है?", "a": "नहीं। यह टूल केवल DC प्रतिरोधक सर्किट को कवर करता है; कॉइल और संधारित्रों की प्रतिक्रिया को नहीं संभाला जाता (RC टैब केवल DC चार्जिंग समय की गणना करता है)।"}, {"q": "अगर मैं ओम के नियम के तीन मान भर दूँ तो क्या होगा?", "a": "एक त्रुटि दिखाई देगी, क्योंकि सॉल्वर को ठीक दो ज्ञात मान चाहिए। जारी रखने के लिए एक फ़ील्ड खाली करें।"}],
+  ar: [{"q": "هل يتعامل مع دوائر التيار المتردد أو المعاوقة؟", "a": "لا. تغطي هذه الأداة دوائر التيار المستمر المقاومية فقط؛ ولا تتعامل مع مفاعلة الملفات والمكثفات (علامة RC تحسب زمن شحن التيار المستمر فقط)."}, {"q": "ماذا يحدث إذا ملأت ثلاث قيم لقانون أوم؟", "a": "يظهر خطأ، لأن الحلّال يحتاج إلى قيمتين معروفتين بالضبط. امسح حقلًا واحدًا للمتابعة."}],
+  id: [{"q": "Apakah alat ini menangani rangkaian AC atau impedansi?", "a": "Tidak. Alat ini hanya mencakup rangkaian resistif DC; reaktansi kumparan dan kapasitor tidak ditangani (tab RC hanya menghitung waktu pengisian DC)."}, {"q": "Apa yang terjadi jika saya mengisi tiga nilai hukum Ohm?", "a": "Kesalahan akan ditampilkan, karena pemecah membutuhkan tepat dua nilai yang diketahui. Kosongkan satu kolom untuk melanjutkan."}],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <CircuitCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

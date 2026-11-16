@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import IntervalTimer from "../IntervalTimer";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("interval-timer")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Set the prepare, work and rest lengths in seconds, and the number of rounds.",
+      "Press Start. The timer runs prepare, then work and rest in turns, automatically.",
+      "A beep marks each phase change: a higher pitch for work, a lower one for rest.",
+    ],
+    notes:
+      "There is no rest after the final round's work phase; the timer ends there. Each phase computes its remaining time from an absolute end time, so background tabs do not drift it.",
+    faq: [
+      {
+        q: "Can I use it for Tabata (20s work, 10s rest, 8 rounds)?",
+        a: "Yes. Set prepare to 10, work to 20, rest to 10 and rounds to 8.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "準備、作業、休憩の秒数とラウンド数を設定する。",
+      "「開始」を押すと、準備 → 作業 → 休憩 → 作業…の順に自動で進む。",
+      "フェーズが変わるたびに音が鳴る。作業開始は高め、休憩は低めの音だ。",
+    ],
+    notes:
+      "最後のラウンドの作業の後には休憩を入れず、そのまま終了する。各フェーズの残り時間は絶対終了時刻から計算しているため、タブが裏にあってもずれにくい。",
+    faq: [
+      {
+        q: "タバタ式（20秒作業・10秒休憩×8）で使える？",
+        a: "使える。準備10秒、作業20秒、休憩10秒、ラウンド8と設定すればよい。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Establece la duración de preparación, trabajo y descanso en segundos, y el número de rondas.",
+      "Pulsa Iniciar. El temporizador ejecuta preparación y luego trabajo y descanso por turnos, automáticamente.",
+      "Un pitido marca cada cambio de fase: un tono más agudo para el trabajo y uno más grave para el descanso.",
+    ],
+    notes:
+      "No hay descanso después de la fase de trabajo de la última ronda; el temporizador termina ahí. Cada fase calcula su tiempo restante desde una hora de fin absoluta, así que las pestañas en segundo plano no lo desvían.",
+    faq: [
+      {
+        q: "¿Puedo usarlo para Tabata (20 s de trabajo, 10 s de descanso, 8 rondas)?",
+        a: "Sí. Establece preparación en 10, trabajo en 20, descanso en 10 y rondas en 8.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Réglez les durées de préparation, de travail et de repos en secondes, ainsi que le nombre de tours.",
+      "Appuyez sur Démarrer. Le minuteur enchaîne préparation, puis travail et repos à tour de rôle, automatiquement.",
+      "Un bip marque chaque changement de phase : un son plus aigu pour le travail, plus grave pour le repos.",
+    ],
+    notes:
+      "Il n'y a pas de repos après la phase de travail du dernier tour ; le minuteur s'arrête là. Chaque phase calcule son temps restant à partir d'une heure de fin absolue, donc les onglets en arrière-plan ne le font pas dériver.",
+    faq: [
+      {
+        q: "Puis-je l'utiliser pour le Tabata (20 s de travail, 10 s de repos, 8 tours) ?",
+        a: "Oui. Réglez la préparation à 10, le travail à 20, le repos à 10 et les tours à 8.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Stelle die Längen für Vorbereitung, Arbeit und Pause in Sekunden sowie die Rundenzahl ein.",
+      "Drücke Start. Der Timer läuft Vorbereitung, dann abwechselnd Arbeit und Pause, automatisch.",
+      "Ein Piepton markiert jeden Phasenwechsel: ein höherer Ton für Arbeit, ein tieferer für Pause.",
+    ],
+    notes:
+      "Nach der Arbeitsphase der letzten Runde gibt es keine Pause; der Timer endet dort. Jede Phase berechnet ihre Restzeit aus einer absoluten Endzeit, daher lassen Hintergrund-Tabs ihn nicht abdriften.",
+    faq: [
+      {
+        q: "Kann ich ihn für Tabata nutzen (20 s Arbeit, 10 s Pause, 8 Runden)?",
+        a: "Ja. Stelle Vorbereitung auf 10, Arbeit auf 20, Pause auf 10 und Runden auf 8.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Defina as durações de preparação, trabalho e descanso em segundos, e o número de rodadas.",
+      "Pressione Iniciar. O timer executa a preparação e depois trabalho e descanso alternados, automaticamente.",
+      "Um bipe marca cada mudança de fase: um tom mais agudo para o trabalho e um mais grave para o descanso.",
+    ],
+    notes:
+      "Não há descanso após a fase de trabalho da última rodada; o timer termina ali. Cada fase calcula seu tempo restante a partir de um horário de término absoluto, então abas em segundo plano não o desviam.",
+    faq: [
+      {
+        q: "Posso usar para Tabata (20 s de trabalho, 10 s de descanso, 8 rodadas)?",
+        a: "Sim. Defina preparação como 10, trabalho como 20, descanso como 10 e rodadas como 8.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "준비, 작업, 휴식의 초 단위 길이와 라운드 수를 설정하세요.",
+      "'시작'을 누르면 준비 → 작업 → 휴식 → 작업… 순으로 자동으로 진행됩니다.",
+      "단계가 바뀔 때마다 소리가 납니다. 작업 시작은 높은 음, 휴식은 낮은 음입니다.",
+    ],
+    notes:
+      "마지막 라운드의 작업 단계 뒤에는 휴식 없이 그대로 종료됩니다. 각 단계의 남은 시간은 절대 종료 시각에서 계산하므로, 탭이 백그라운드에 있어도 잘 어긋나지 않습니다.",
+    faq: [
+      {
+        q: "타바타 방식(작업 20초, 휴식 10초, 8라운드)으로 쓸 수 있나요?",
+        a: "쓸 수 있습니다. 준비 10초, 작업 20초, 휴식 10초, 라운드 8로 설정하면 됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "以秒为单位设置准备、工作和休息的时长，以及轮数。",
+      "点击“开始”。计时器会按准备 → 工作 → 休息 → 工作的顺序自动进行。",
+      "每个阶段切换时都会发出提示音：工作开始是较高音，休息是较低音。",
+    ],
+    notes:
+      "最后一轮的工作阶段之后没有休息，计时器就此结束。每个阶段的剩余时间都根据绝对结束时刻计算，因此标签页在后台也不会漂移。",
+    faq: [
+      {
+        q: "可以用于塔巴塔（工作20秒、休息10秒、8轮）吗？",
+        a: "可以。将准备设为10、工作20、休息10、轮数8即可。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "以秒為單位設定準備、工作和休息的時長，以及輪數。",
+      "點擊「開始」。計時器會按準備 → 工作 → 休息 → 工作的順序自動進行。",
+      "每個階段切換時都會發出提示音：工作開始是較高音，休息是較低音。",
+    ],
+    notes:
+      "最後一輪的工作階段之後沒有休息，計時器就此結束。每個階段的剩餘時間都根據絕對結束時刻計算，因此分頁在背景也不會漂移。",
+    faq: [
+      {
+        q: "可以用於塔巴塔（工作20秒、休息10秒、8輪）嗎？",
+        a: "可以。將準備設為10、工作20、休息10、輪數8即可。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "तैयारी, कार्य और आराम की अवधि सेकंड में और राउंड की संख्या सेट करें।",
+      "'शुरू करें' दबाएँ। टाइमर तैयारी, फिर बारी-बारी से कार्य और आराम, अपने आप चलाता है।",
+      "प्रत्येक चरण परिवर्तन पर बीप बजती है: कार्य के लिए ऊँची ध्वनि, आराम के लिए नीची।",
+    ],
+    notes:
+      "अंतिम राउंड के कार्य चरण के बाद कोई आराम नहीं होता; टाइमर वहीं समाप्त हो जाता है। प्रत्येक चरण अपना शेष समय निरपेक्ष समाप्ति समय से गणना करता है, इसलिए पृष्ठभूमि टैब इसे विचलित नहीं करते।",
+    faq: [
+      {
+        q: "क्या मैं इसे तबाता (20 सेकंड कार्य, 10 सेकंड आराम, 8 राउंड) के लिए उपयोग कर सकता हूँ?",
+        a: "हाँ। तैयारी 10, कार्य 20, आराम 10 और राउंड 8 सेट करें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "عيّن أطوال التحضير والعمل والراحة بالثواني، وعدد الجولات.",
+      "اضغط 'بدء'. يعمل المؤقّت بالتحضير، ثم العمل والراحة بالتناوب، تلقائيًا.",
+      "يصدر صوت عند كل تغيير في المرحلة: نغمة أعلى للعمل وأخفض للراحة.",
+    ],
+    notes:
+      "لا توجد راحة بعد مرحلة عمل الجولة الأخيرة؛ ينتهي المؤقّت عندها. تحسب كل مرحلة وقتها المتبقي من وقت انتهاء مطلق، لذا لا تُحرفه علامات التبويب الخلفية.",
+    faq: [
+      {
+        q: "هل يمكنني استخدامه لتاباتا (20 ثانية عمل، 10 ثوانٍ راحة، 8 جولات)؟",
+        a: "نعم. عيّن التحضير 10، والعمل 20، والراحة 10، والجولات 8.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Atur durasi persiapan, kerja, dan istirahat dalam detik, serta jumlah putaran.",
+      "Tekan Mulai. Timer menjalankan persiapan, lalu kerja dan istirahat bergantian, secara otomatis.",
+      "Bunyi bip menandai setiap pergantian fase: nada lebih tinggi untuk kerja, lebih rendah untuk istirahat.",
+    ],
+    notes:
+      "Tidak ada istirahat setelah fase kerja putaran terakhir; timer berakhir di sana. Setiap fase menghitung sisa waktunya dari waktu selesai absolut, jadi tab latar belakang tidak membuatnya meleset.",
+    faq: [
+      {
+        q: "Bisakah digunakan untuk Tabata (kerja 20 dtk, istirahat 10 dtk, 8 putaran)?",
+        a: "Bisa. Atur persiapan 10, kerja 20, istirahat 10, dan putaran 8.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <IntervalTimer client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

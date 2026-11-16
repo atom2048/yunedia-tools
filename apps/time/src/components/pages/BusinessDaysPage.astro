@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import BusinessDaysTool from "../BusinessDays";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("business-days")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "In Count mode, enter the first and last dates of the period. In Add mode, enter a start date and a number of business days.",
+      "Saturdays and Sundays are always excluded. Use the checkbox to also exclude Japanese national holidays (built-in set covers 2026 only).",
+      "Add your own holidays, such as company shutdown days, one date per line in the text box.",
+    ],
+    notes:
+      "In Count mode, both endpoints are included when they are business days. In Add mode, the start day itself is not counted; counting begins on the next business day, and negative numbers move backwards. The built-in Japanese holiday set covers 2026 only, including substitute holidays.",
+    faq: [
+      {
+        q: "What about holidays in 2027?",
+        a: "The built-in set covers 2026 only, so 2027 holidays are not excluded automatically. Enter the ones you need in the additional holidays box.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "「営業日数を数える」では期間の開始日と終了日を、「営業日を加算する」では開始日と営業日数を入力する。",
+      "土日は常に除外される。日本の祝日（2026年分のみ内蔵）を除外するかどうかはチェックボックスで切り替える。",
+      "年末年始など独自の休日は、テキスト欄に1行1日で追加できる。",
+    ],
+    notes:
+      "数えるモードでは、開始日と終了日の両端が営業日なら両方とも数に入る。加算モードでは開始日自体は数えず、翌営業日から数え始める。マイナスの日数を入れると過去方向に数える。内蔵の日本の祝日は2026年のみで、振替休日を含む。",
+    faq: [
+      {
+        q: "2027年の祝日はどうなる？",
+        a: "内蔵セットは2026年のみのため、2027年の祝日は自動では除外されない。必要な日は追加の休日欄に入力してほしい。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "En el modo Contar, introduce la primera y la última fecha del período. En el modo Sumar, introduce una fecha de inicio y un número de días laborables.",
+      "Los sábados y domingos siempre se excluyen. Usa la casilla para excluir también los festivos nacionales de Japón (el conjunto integrado solo cubre 2026).",
+      "Añade tus propios festivos, como los días de cierre de la empresa, una fecha por línea en el cuadro de texto.",
+    ],
+    notes:
+      "En el modo Contar, ambos extremos se incluyen cuando son días laborables. En el modo Sumar, el día de inicio en sí no se cuenta; el conteo comienza el siguiente día laborable, y los números negativos retroceden. El conjunto integrado de festivos japoneses cubre solo 2026, incluidos los festivos sustitutos.",
+    faq: [
+      {
+        q: "¿Qué pasa con los festivos de 2027?",
+        a: "El conjunto integrado cubre solo 2026, por lo que los festivos de 2027 no se excluyen automáticamente. Introduce los que necesites en el cuadro de festivos adicionales.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "En mode Compter, saisissez la première et la dernière date de la période. En mode Ajouter, saisissez une date de début et un nombre de jours ouvrés.",
+      "Les samedis et dimanches sont toujours exclus. Utilisez la case à cocher pour exclure aussi les jours fériés japonais (l'ensemble intégré ne couvre que 2026).",
+      "Ajoutez vos propres jours fériés, comme les jours de fermeture de l'entreprise, une date par ligne dans la zone de texte.",
+    ],
+    notes:
+      "En mode Compter, les deux bornes sont incluses lorsqu'il s'agit de jours ouvrés. En mode Ajouter, le jour de début lui-même n'est pas compté ; le comptage commence le jour ouvré suivant, et les nombres négatifs vont en arrière. L'ensemble intégré de jours fériés japonais ne couvre que 2026, y compris les jours fériés de substitution.",
+    faq: [
+      {
+        q: "Qu'en est-il des jours fériés en 2027 ?",
+        a: "L'ensemble intégré ne couvre que 2026, donc les jours fériés de 2027 ne sont pas exclus automatiquement. Saisissez ceux dont vous avez besoin dans la zone des jours fériés supplémentaires.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib im Modus „Zählen“ das erste und letzte Datum des Zeitraums ein. Gib im Modus „Addieren“ ein Startdatum und eine Anzahl von Arbeitstagen ein.",
+      "Samstage und Sonntage werden immer ausgeschlossen. Nutze die Checkbox, um auch japanische Feiertage auszuschließen (der integrierte Satz deckt nur 2026 ab).",
+      "Füge eigene Feiertage hinzu, etwa Betriebsferien, ein Datum pro Zeile im Textfeld.",
+    ],
+    notes:
+      "Im Zählmodus werden beide Endpunkte mitgezählt, wenn sie Arbeitstage sind. Im Addiermodus wird der Starttag selbst nicht gezählt; die Zählung beginnt am nächsten Arbeitstag, und negative Zahlen gehen rückwärts. Der integrierte japanische Feiertagssatz deckt nur 2026 ab, einschließlich der Ersatzfeiertage.",
+    faq: [
+      {
+        q: "Was ist mit Feiertagen im Jahr 2027?",
+        a: "Der integrierte Satz deckt nur 2026 ab, daher werden Feiertage 2027 nicht automatisch ausgeschlossen. Gib die benötigten Tage im Feld für zusätzliche Feiertage ein.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "No modo Contar, insira a primeira e a última data do período. No modo Adicionar, insira uma data inicial e um número de dias úteis.",
+      "Sábados e domingos são sempre excluídos. Use a caixa de seleção para excluir também os feriados nacionais do Japão (o conjunto integrado cobre apenas 2026).",
+      "Adicione seus próprios feriados, como dias de recesso da empresa, uma data por linha na caixa de texto.",
+    ],
+    notes:
+      "No modo Contar, ambas as extremidades são incluídas quando são dias úteis. No modo Adicionar, o próprio dia inicial não é contado; a contagem começa no próximo dia útil, e números negativos voltam no tempo. O conjunto integrado de feriados japoneses cobre apenas 2026, incluindo os feriados compensatórios.",
+    faq: [
+      {
+        q: "E os feriados de 2027?",
+        a: "O conjunto integrado cobre apenas 2026, portanto os feriados de 2027 não são excluídos automaticamente. Insira os que você precisa na caixa de feriados adicionais.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "'영업일 수 세기'에서는 기간의 시작일과 종료일을, '영업일 더하기'에서는 시작일과 영업일 수를 입력하세요.",
+      "토요일과 일요일은 항상 제외됩니다. 체크박스로 일본 공휴일(내장 세트는 2026년만 지원)도 제외할 수 있습니다.",
+      "연말연시 등 자체 휴일은 텍스트 상자에 한 줄에 하루씩 추가할 수 있습니다.",
+    ],
+    notes:
+      "세기 모드에서는 시작일과 종료일이 모두 영업일이면 양쪽 다 포함됩니다. 더하기 모드에서는 시작일 자체는 세지 않고 다음 영업일부터 세기 시작하며, 음수를 넣으면 과거 방향으로 셉니다. 내장된 일본 공휴일 세트는 대체공휴일을 포함해 2026년만 지원합니다.",
+    faq: [
+      {
+        q: "2027년 공휴일은 어떻게 되나요?",
+        a: "내장 세트는 2026년만 지원하므로 2027년 공휴일은 자동으로 제외되지 않습니다. 필요한 날짜는 추가 공휴일 상자에 입력하세요.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "在“计算工作日数”模式下，输入期间的开始日期和结束日期。在“加上工作日”模式下，输入开始日期和工作日天数。",
+      "周六和周日始终排除。可用复选框同时排除日本法定假日（内置集合仅涵盖2026年）。",
+      "可在文本框中添加自己的假日（例如公司停业日），每行一个日期。",
+    ],
+    notes:
+      "在计算模式下，若开始日和结束日都是工作日，则两端都计入。在相加模式下，开始日当天不计入，从下一个工作日开始计算，负数则往过去计算。内置的日本假日集合仅涵盖2026年，包括调休假日。",
+    faq: [
+      {
+        q: "2027年的假日怎么办？",
+        a: "内置集合仅涵盖2026年，因此2027年的假日不会自动排除。请在额外假日框中输入需要的日期。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "在「計算工作日數」模式下，輸入期間的開始日期和結束日期。在「加上工作日」模式下，輸入開始日期和工作日天數。",
+      "週六和週日始終排除。可用核取方塊同時排除日本法定假日（內建集合僅涵蓋2026年）。",
+      "可在文字框中新增自己的假日（例如公司停業日），每行一個日期。",
+    ],
+    notes:
+      "在計算模式下，若開始日和結束日都是工作日，則兩端都計入。在相加模式下，開始日當天不計入，從下一個工作日開始計算，負數則往過去計算。內建的日本假日集合僅涵蓋2026年，包括補假日。",
+    faq: [
+      {
+        q: "2027年的假日怎麼辦？",
+        a: "內建集合僅涵蓋2026年，因此2027年的假日不會自動排除。請在額外假日框中輸入需要的日期。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "'कार्यदिवस गिनें' मोड में अवधि की पहली और अंतिम तिथि दर्ज करें। 'कार्यदिवस जोड़ें' मोड में प्रारंभ तिथि और कार्यदिवसों की संख्या दर्ज करें।",
+      "शनिवार और रविवार हमेशा हटाए जाते हैं। जापानी राष्ट्रीय अवकाश (अंतर्निहित सेट केवल 2026 को कवर करता है) भी हटाने के लिए चेकबॉक्स का उपयोग करें।",
+      "अपने अवकाश, जैसे कंपनी बंद रहने के दिन, टेक्स्ट बॉक्स में प्रति पंक्ति एक तिथि जोड़ें।",
+    ],
+    notes:
+      "गिनती मोड में, दोनों अंतिम बिंदु तब शामिल होते हैं जब वे कार्यदिवस हों। जोड़ मोड में, प्रारंभ दिन स्वयं नहीं गिना जाता; गिनती अगले कार्यदिवस से शुरू होती है, और ऋणात्मक संख्याएँ पीछे की ओर जाती हैं। अंतर्निहित जापानी अवकाश सेट केवल 2026 को कवर करता है, जिसमें प्रतिस्थापन अवकाश भी शामिल हैं।",
+    faq: [
+      {
+        q: "2027 के अवकाशों का क्या होगा?",
+        a: "अंतर्निहित सेट केवल 2026 को कवर करता है, इसलिए 2027 के अवकाश अपने आप नहीं हटाए जाते। जिनकी आपको आवश्यकता है उन्हें अतिरिक्त अवकाश बॉक्स में दर्ज करें।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "في وضع الحساب، أدخل التاريخ الأول والأخير للفترة. في وضع الإضافة، أدخل تاريخ بدء وعددًا من أيام العمل.",
+      "تُستبعد أيام السبت والأحد دائمًا. استخدم مربع الاختيار لاستبعاد العطلات الوطنية اليابانية أيضًا (تغطي المجموعة المدمجة 2026 فقط).",
+      "أضف عطلاتك الخاصة، مثل أيام إغلاق الشركة، بتاريخ واحد في كل سطر في مربع النص.",
+    ],
+    notes:
+      "في وضع الحساب، تُضمَّن كلتا النقطتين الطرفيتين عندما تكونا يومي عمل. في وضع الإضافة، لا يُحسب يوم البدء نفسه؛ يبدأ العد من يوم العمل التالي، والأرقام السالبة تتحرك للخلف. تغطي مجموعة العطلات اليابانية المدمجة عام 2026 فقط، بما في ذلك العطلات البديلة.",
+    faq: [
+      {
+        q: "ماذا عن عطلات 2027؟",
+        a: "تغطي المجموعة المدمجة عام 2026 فقط، لذا لا تُستبعد عطلات 2027 تلقائيًا. أدخل ما تحتاجه في مربع العطلات الإضافية.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pada mode Hitung, masukkan tanggal pertama dan terakhir periode. Pada mode Tambah, masukkan tanggal mulai dan jumlah hari kerja.",
+      "Sabtu dan Minggu selalu dikecualikan. Gunakan kotak centang untuk juga mengecualikan hari libur nasional Jepang (set bawaan hanya mencakup 2026).",
+      "Tambahkan hari libur Anda sendiri, seperti hari libur perusahaan, satu tanggal per baris di kotak teks.",
+    ],
+    notes:
+      "Pada mode Hitung, kedua ujung dihitung bila keduanya hari kerja. Pada mode Tambah, hari mulai itu sendiri tidak dihitung; penghitungan dimulai pada hari kerja berikutnya, dan angka negatif bergerak mundur. Set hari libur Jepang bawaan hanya mencakup 2026, termasuk hari libur pengganti.",
+    faq: [
+      {
+        q: "Bagaimana dengan hari libur tahun 2027?",
+        a: "Set bawaan hanya mencakup 2026, jadi hari libur 2027 tidak dikecualikan secara otomatis. Masukkan yang Anda perlukan di kotak hari libur tambahan.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <BusinessDaysTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

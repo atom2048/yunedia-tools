@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import BibliographyTool from "../Bibliography";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("bibliography")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const howto: Record<string, string[]> = {
+  en: ["Choose the source type (book, journal article, website) and a style: APA 7, MLA 9 or Chicago author-date.", "Enter authors one per line as “Family, Given” (for example: Tanaka, Taro).", "Fill in the title, year and other fields; the formatted reference appears below.", "Copy it as plain text and paste it into your document (re-apply italics there if needed)."],
+  ja: ["資料の種類（書籍・学術論文・Webサイト）と引用スタイル（APA 7 / MLA 9 / シカゴ著者・年号式）を選ぶ。", "著者は1行に1人、「姓, 名」の形式で入力する（例：Tanaka, Taro）。", "タイトル・出版年などの項目を埋めると、整形済みの参考文献が表示される。", "「コピー」でプレーンテキストとしてコピーし、文書に貼り付ける（斜体は貼り付け先で付け直す）。"],
+  es: ["Elige el tipo de fuente (libro, artículo de revista, sitio web) y un estilo: APA 7, MLA 9 o Chicago autor-fecha.", "Introduce los autores uno por línea como «Apellido, Nombre» (por ejemplo: Tanaka, Taro).", "Completa el título, el año y los demás campos; la referencia formateada aparecerá abajo.", "Cópiala como texto sin formato y pégala en tu documento (vuelve a aplicar la cursiva allí si es necesario)."],
+  fr: ["Choisissez le type de source (livre, article de revue, site web) et un style : APA 7, MLA 9 ou Chicago auteur-date.", "Saisissez les auteurs un par ligne sous la forme « Nom, Prénom » (par exemple : Tanaka, Taro).", "Remplissez le titre, l'année et les autres champs ; la référence formatée s'affiche ci-dessous.", "Copiez-la en texte brut et collez-la dans votre document (réappliquez l'italique sur place si nécessaire)."],
+  de: ["Wähle den Quellentyp (Buch, Zeitschriftenartikel, Website) und einen Stil: APA 7, MLA 9 oder Chicago Autor-Datum.", "Gib die Autoren einzeln pro Zeile als „Familienname, Vorname“ ein (zum Beispiel: Tanaka, Taro).", "Fülle Titel, Jahr und die anderen Felder aus; die formatierte Quellenangabe erscheint unten.", "Kopiere sie als reinen Text und füge sie in dein Dokument ein (stelle Kursivschrift dort bei Bedarf wieder her)."],
+  "pt-BR": ["Escolha o tipo de fonte (livro, artigo de periódico, site) e um estilo: APA 7, MLA 9 ou Chicago autor-data.", "Digite os autores um por linha como “Sobrenome, Nome” (por exemplo: Tanaka, Taro).", "Preencha o título, o ano e os demais campos; a referência formatada aparece abaixo.", "Copie como texto simples e cole no seu documento (reaplique o itálico lá, se necessário)."],
+  ko: ["자료 유형(도서, 학술지 논문, 웹사이트)과 스타일(APA 7, MLA 9, 시카고 저자-연도식)을 선택하세요.", "저자는 한 줄에 한 명씩 '성, 이름' 형식으로 입력하세요(예: Tanaka, Taro).", "제목, 연도 및 기타 항목을 입력하면 서식이 적용된 참고문헌이 아래에 표시됩니다.", "일반 텍스트로 복사해 문서에 붙여넣으세요(필요하면 붙여넣은 곳에서 기울임꼴을 다시 적용하세요)."],
+  "zh-Hans": ["选择来源类型（图书、期刊文章、网站）和样式：APA 7、MLA 9 或芝加哥作者-日期制。", "每行输入一位作者，格式为“姓, 名”（例如：Tanaka, Taro）。", "填写标题、年份和其他字段；格式化的参考文献将显示在下方。", "将其复制为纯文本并粘贴到文档中（如有需要，在粘贴处重新应用斜体）。"],
+  "zh-Hant": ["選擇來源類型（圖書、期刊文章、網站）和樣式：APA 7、MLA 9 或芝加哥作者-日期制。", "每行輸入一位作者，格式為「姓, 名」（例如：Tanaka, Taro）。", "填寫標題、年份和其他欄位；格式化的參考文獻將顯示在下方。", "將其複製為純文字並貼到文件中（如有需要，在貼上處重新套用斜體）。"],
+  hi: ["स्रोत का प्रकार (पुस्तक, जर्नल लेख, वेबसाइट) और एक शैली चुनें: APA 7, MLA 9 या Chicago लेखक-तिथि।", "लेखकों को प्रति पंक्ति एक, “उपनाम, नाम” के रूप में दर्ज करें (उदाहरण: Tanaka, Taro)।", "शीर्षक, वर्ष और अन्य फ़ील्ड भरें; स्वरूपित संदर्भ नीचे दिखाई देगा।", "इसे सादे टेक्स्ट के रूप में कॉपी करें और अपने दस्तावेज़ में पेस्ट करें (आवश्यकता हो तो वहाँ इटैलिक फिर से लगाएँ)।"],
+  ar: ["اختر نوع المصدر (كتاب، مقالة دورية، موقع إلكتروني) وأسلوبًا: APA 7 أو MLA 9 أو شيكاغو المؤلف-التاريخ.", "أدخل المؤلفين واحدًا في كل سطر بصيغة «اللقب، الاسم» (مثال: Tanaka, Taro).", "املأ العنوان والسنة وبقية الحقول؛ سيظهر المرجع المنسّق أدناه.", "انسخه كنص عادي والصقه في مستندك (أعد تطبيق المائل هناك إذا لزم الأمر)."],
+  id: ["Pilih jenis sumber (buku, artikel jurnal, situs web) dan gaya: APA 7, MLA 9, atau Chicago penulis-tanggal.", "Masukkan penulis satu per baris sebagai “Nama Keluarga, Nama Depan” (contoh: Tanaka, Taro).", "Isi judul, tahun, dan kolom lainnya; referensi terformat akan muncul di bawah.", "Salin sebagai teks biasa dan tempel ke dokumen Anda (terapkan kembali huruf miring di sana jika perlu)."],
+};
+const notes: Record<string, string> = {
+  en: "The formatter follows the core rules of each style with some simplifications: APA lists all authors you enter, MLA switches to et al. at three authors. Title capitalization (APA sentence case, MLA/Chicago title case) is approximated automatically, so check proper nouns by eye before submitting. Nothing you type is stored or sent anywhere.",
+  ja: "整形ルールは各スタイルの基本形に沿っているが、簡略化している部分がある：APA の著者は全員を列挙し、MLA は3人以上で et al. を使う。タイトルの大文字化（APA の文頭形式、MLA/シカゴのタイトル形式）は自動処理で近似しており、固有名詞などは提出前に目視で確認してほしい。入力内容は保存も送信もされない。",
+  es: "El formateador sigue las reglas básicas de cada estilo con algunas simplificaciones: APA enumera todos los autores que introduces y MLA cambia a et al. a partir de tres autores. El uso de mayúsculas en los títulos (frase en APA, título en MLA/Chicago) se aproxima automáticamente, así que revisa los nombres propios a simple vista antes de entregar. Nada de lo que escribes se guarda ni se envía a ningún sitio.",
+  fr: "Le formateur suit les règles de base de chaque style avec quelques simplifications : APA énumère tous les auteurs saisis, MLA passe à et al. à partir de trois auteurs. La casse des titres (phrase en APA, titre en MLA/Chicago) est approximée automatiquement, vérifiez donc les noms propres à l'œil avant de soumettre. Rien de ce que vous saisissez n'est stocké ni envoyé où que ce soit.",
+  de: "Der Formatierer folgt den Grundregeln jedes Stils mit einigen Vereinfachungen: APA listet alle eingegebenen Autoren auf, MLA wechselt ab drei Autoren zu et al. Die Großschreibung der Titel (APA-Satzschreibung, MLA/Chicago-Titelschreibung) wird automatisch angenähert, prüfe Eigennamen daher vor der Abgabe mit eigenen Augen. Nichts, was du eingibst, wird gespeichert oder irgendwohin gesendet.",
+  "pt-BR": "O formatador segue as regras básicas de cada estilo com algumas simplificações: o APA lista todos os autores digitados, o MLA muda para et al. a partir de três autores. A capitalização dos títulos (frase no APA, título no MLA/Chicago) é aproximada automaticamente, portanto confira os nomes próprios visualmente antes de enviar. Nada do que você digita é armazenado ou enviado para qualquer lugar.",
+  ko: "이 서식 도구는 각 스타일의 기본 규칙을 따르되 일부를 간소화했습니다. APA는 입력한 모든 저자를 나열하고, MLA는 저자가 세 명 이상이면 et al.로 바꿉니다. 제목 대문자 표기(APA의 문장식, MLA/시카고의 제목식)는 자동으로 근사 처리되므로 제출 전에 고유명사를 눈으로 확인하세요. 입력한 내용은 저장되거나 어디에도 전송되지 않습니다.",
+  "zh-Hans": "格式化工具遵循每种样式的核心规则，但做了一些简化：APA 会列出您输入的所有作者，MLA 在作者达到三位时改用 et al.。标题大小写（APA 的句子式、MLA/芝加哥的标题式）由程序自动近似处理，因此提交前请用肉眼检查专有名词。您输入的任何内容都不会被存储或发送到任何地方。",
+  "zh-Hant": "格式化工具遵循每種樣式的核心規則，但做了一些簡化：APA 會列出您輸入的所有作者，MLA 在作者達到三位時改用 et al.。標題大小寫（APA 的句子式、MLA/芝加哥的標題式）由程式自動近似處理，因此提交前請用肉眼檢查專有名詞。您輸入的任何內容都不會被儲存或傳送到任何地方。",
+  hi: "फ़ॉर्मैटर प्रत्येक शैली के मूल नियमों का कुछ सरलीकरणों के साथ पालन करता है: APA आपके द्वारा दर्ज सभी लेखकों को सूचीबद्ध करता है, MLA तीन लेखकों पर et al. पर स्विच करता है। शीर्षकों का बड़ा अक्षर करना (APA वाक्य शैली, MLA/Chicago शीर्षक शैली) स्वचालित रूप से अनुमानित किया जाता है, इसलिए जमा करने से पहले व्यक्तिवाचक संज्ञाओं को आँखों से जाँच लें। आपके द्वारा लिखा गया कुछ भी संग्रहीत या कहीं भेजा नहीं जाता।",
+  ar: "يتبع المنسّق القواعد الأساسية لكل أسلوب مع بعض التبسيطات: يدرج APA جميع المؤلفين الذين تدخلهم، ويتحول MLA إلى et al. عند ثلاثة مؤلفين. تتم محاكاة أحرف العناوين الكبيرة (جملة APA، وعنوان MLA/شيكاغو) تلقائيًا بشكل تقريبي، لذا تحقق من أسماء العلم بالعين قبل التقديم. لا يُحفظ أي شيء تكتبه ولا يُرسل إلى أي مكان.",
+  id: "Pemformat mengikuti aturan inti setiap gaya dengan beberapa penyederhanaan: APA mencantumkan semua penulis yang Anda masukkan, MLA beralih ke et al. pada tiga penulis. Kapitalisasi judul (kalimat APA, judul MLA/Chicago) diperkirakan secara otomatis, jadi periksa kata nama diri dengan mata sebelum mengirim. Tidak ada yang Anda ketik disimpan atau dikirim ke mana pun.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can I add a DOI or URL to a journal article?", a: "The journal form has no DOI field in this version. If you need one, append https://doi.org/… to the copied text by hand." }, { q: "Does it work for Japanese sources?", a: "Your input is used as-is; the automatic capitalization rules target English titles and do not alter Japanese text. Many Japanese universities prescribe their own format, which takes priority over these styles." }],
+  ja: [{ q: "DOI や URL を論文に付けられる？", a: "このバージョンの論文形式には DOI 欄がない。必要な場合は、コピーした文字列の末尾に https://doi.org/… を手で追加してほしい。" }, { q: "日本語の文献にも使える？", a: "入力はそのまま使われるが、大文字化の自動処理は英語タイトル向けの規則で、日本語タイトルには影響しない。日本の大学のレポートでは独自の書式指定がある場合が多いので、指定がある場合はそちらを優先してほしい。" }],
+  es: [{ q: "¿Puedo añadir un DOI o una URL a un artículo de revista?", a: "El formulario de revista no tiene campo de DOI en esta versión. Si lo necesitas, añade https://doi.org/… al final del texto copiado manualmente." }, { q: "¿Funciona con fuentes en japonés?", a: "Tu texto se usa tal cual; las reglas automáticas de mayúsculas están pensadas para títulos en inglés y no alteran el texto en japonés. Muchas universidades japonesas prescriben su propio formato, que tiene prioridad sobre estos estilos." }],
+  fr: [{ q: "Puis-je ajouter un DOI ou une URL à un article de revue ?", a: "Le formulaire d'article ne comporte pas de champ DOI dans cette version. Si vous en avez besoin, ajoutez https://doi.org/… à la fin du texte copié, manuellement." }, { q: "Cela fonctionne-t-il pour les sources japonaises ?", a: "Votre saisie est utilisée telle quelle ; les règles automatiques de casse visent les titres en anglais et ne modifient pas le texte japonais. De nombreuses universités japonaises prescrivent leur propre format, qui prime sur ces styles." }],
+  de: [{ q: "Kann ich einem Zeitschriftenartikel eine DOI oder URL hinzufügen?", a: "Das Zeitschriftenformular hat in dieser Version kein DOI-Feld. Falls du eine brauchst, hänge https://doi.org/… von Hand an den kopierten Text an." }, { q: "Funktioniert es für japanische Quellen?", a: "Deine Eingabe wird unverändert verwendet; die automatischen Regeln zur Großschreibung zielen auf englische Titel und verändern japanischen Text nicht. Viele japanische Universitäten schreiben ein eigenes Format vor, das Vorrang vor diesen Stilen hat." }],
+  "pt-BR": [{ q: "Posso adicionar um DOI ou URL a um artigo de periódico?", a: "O formulário de periódico não tem campo de DOI nesta versão. Se precisar de um, acrescente https://doi.org/… ao final do texto copiado, manualmente." }, { q: "Funciona para fontes em japonês?", a: "Seu texto é usado como está; as regras automáticas de capitalização visam títulos em inglês e não alteram o texto em japonês. Muitas universidades japonesas prescrevem seu próprio formato, que tem prioridade sobre esses estilos." }],
+  ko: [{ q: "학술지 논문에 DOI나 URL을 추가할 수 있나요?", a: "이 버전의 논문 양식에는 DOI 항목이 없습니다. 필요한 경우 복사한 텍스트 끝에 https://doi.org/…를 직접 추가하세요." }, { q: "일본어 자료에도 사용할 수 있나요?", a: "입력한 내용은 그대로 사용됩니다. 자동 대문자 규칙은 영어 제목을 대상으로 하며 일본어 텍스트는 변경하지 않습니다. 많은 일본 대학은 자체 서식을 규정하고 있으며, 그 서식이 이 스타일보다 우선합니다." }],
+  "zh-Hans": [{ q: "可以为期刊文章添加 DOI 或 URL 吗？", a: "此版本的期刊表单没有 DOI 字段。如有需要，请手动将 https://doi.org/… 追加到复制文本的末尾。" }, { q: "适用于日语来源吗？", a: "您的输入将按原样使用；自动大小写规则针对英文标题，不会更改日语文本。许多日本大学规定了自己的格式，其优先级高于这些样式。" }],
+  "zh-Hant": [{ q: "可以為期刊文章新增 DOI 或 URL 嗎？", a: "此版本的期刊表單沒有 DOI 欄位。如有需要，請手動將 https://doi.org/… 附加到複製文字的末尾。" }, { q: "適用於日語來源嗎？", a: "您的輸入將按原樣使用；自動大小寫規則針對英文標題，不會更改日語文字。許多日本大學規定了自己的格式，其優先級高於這些樣式。" }],
+  hi: [{ q: "क्या मैं जर्नल लेख में DOI या URL जोड़ सकता हूँ?", a: "इस संस्करण के जर्नल फ़ॉर्म में DOI फ़ील्ड नहीं है। यदि आपको इसकी आवश्यकता है, तो कॉपी किए गए टेक्स्ट के अंत में https://doi.org/… हाथ से जोड़ दें।" }, { q: "क्या यह जापानी स्रोतों के लिए काम करता है?", a: "आपका इनपुट जैसा है वैसा ही उपयोग किया जाता है; स्वचालित बड़े अक्षर नियम अंग्रेज़ी शीर्षकों को लक्षित करते हैं और जापानी टेक्स्ट को नहीं बदलते। कई जापानी विश्वविद्यालय अपना प्रारूप निर्धारित करते हैं, जो इन शैलियों पर प्राथमिकता रखता है।" }],
+  ar: [{ q: "هل يمكنني إضافة DOI أو URL إلى مقالة دورية؟", a: "لا يحتوي نموذج المقالات في هذا الإصدار على حقل DOI. إذا احتجت واحدًا، ألحق https://doi.org/… بنهاية النص المنسوخ يدويًا." }, { q: "هل يعمل مع المصادر اليابانية؟", a: "يُستخدم ما تدخله كما هو؛ تستهدف قواعد الأحرف الكبيرة التلقائية العناوين الإنجليزية ولا تغيّر النص الياباني. تفرض العديد من الجامعات اليابانية تنسيقها الخاص، الذي له الأولوية على هذه الأساليب." }],
+  id: [{ q: "Bisakah saya menambahkan DOI atau URL ke artikel jurnal?", a: "Formulir jurnal tidak memiliki kolom DOI dalam versi ini. Jika Anda memerlukannya, tambahkan https://doi.org/… di akhir teks yang disalin secara manual." }, { q: "Apakah ini berfungsi untuk sumber berbahasa Jepang?", a: "Masukan Anda digunakan apa adanya; aturan kapitalisasi otomatis menargetkan judul berbahasa Inggris dan tidak mengubah teks berbahasa Jepang. Banyak universitas di Jepang menetapkan formatnya sendiri, yang lebih diutamakan daripada gaya-gaya ini." }],
+};
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <BibliographyTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

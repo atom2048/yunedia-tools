@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import BaseConverterTool from "../BaseConverter";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("base-converter")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Type the integer to convert (negatives are allowed).", "Choose the source and target bases, from 2 to 36.", "The result appears and can be copied; a table also shows the value in bases 2, 8, 10 and 16."],
+  ja: ["変換したい整数を入力する（負の数も可）。", "変換元の基数と変換先の基数（2〜36）を選ぶ。", "結果が表示され、そのままコピーできる。下の表には 2・8・10・16 進数での値も並ぶ。"],
+  es: ["Escribe el entero a convertir (se permiten negativos).", "Elige las bases de origen y destino, de 2 a 36.", "El resultado aparece y se puede copiar; una tabla también muestra el valor en bases 2, 8, 10 y 16."],
+  fr: ["Saisissez l'entier à convertir (les négatifs sont autorisés).", "Choisissez les bases source et cible, de 2 à 36.", "Le résultat s'affiche et peut être copié ; un tableau indique aussi la valeur en bases 2, 8, 10 et 16."],
+  de: ["Gib die umzurechnende ganze Zahl ein (negative Zahlen sind erlaubt).", "Wähle die Ausgangs- und Zielbasis, von 2 bis 36.", "Das Ergebnis erscheint und kann kopiert werden; eine Tabelle zeigt auch den Wert in den Basen 2, 8, 10 und 16."],
+  "pt-BR": ["Digite o inteiro a ser convertido (negativos são permitidos).", "Escolha as bases de origem e destino, de 2 a 36.", "O resultado aparece e pode ser copiado; uma tabela também mostra o valor nas bases 2, 8, 10 e 16."],
+  ko: ["변환할 정수를 입력하세요(음수도 가능).", "변환 전 진법과 변환 후 진법(2~36)을 선택하세요.", "결과가 표시되고 복사할 수 있습니다. 아래 표에는 2·8·10·16진수 값도 함께 표시됩니다."],
+  "zh-Hans": ["输入要转换的整数（可以是负数）。", "选择源进制和目标进制（2 到 36）。", "结果会显示出来并可复制；下方的表格还会显示 2、8、10 和 16 进制下的值。"],
+  "zh-Hant": ["輸入要轉換的整數（可以是負數）。", "選擇來源進制和目標進制（2 到 36）。", "結果會顯示出來並可複製；下方的表格還會顯示 2、8、10 和 16 進制下的值。"],
+  hi: ["बदलने के लिए पूर्णांक लिखें (ऋणात्मक मान अनुमत हैं)।", "स्रोत और लक्ष्य आधार चुनें, 2 से 36 तक।", "परिणाम दिखाई देता है और कॉपी किया जा सकता है; एक तालिका आधार 2, 8, 10 और 16 में भी मान दिखाती है।"],
+  ar: ["اكتب العدد الصحيح المراد تحويله (يُسمح بالأعداد السالبة).", "اختر أساس المصدر وأساس الهدف، من 2 إلى 36.", "تظهر النتيجة ويمكن نسخها؛ يعرض الجدول أيضًا القيمة في الأسس 2 و8 و10 و16."],
+  id: ["Ketik bilangan bulat yang akan dikonversi (negatif diperbolehkan).", "Pilih basis sumber dan basis tujuan, dari 2 hingga 36.", "Hasil muncul dan dapat disalin; tabel juga menampilkan nilai dalam basis 2, 8, 10, dan 16."],
+};
+const notes: Record<string, string> = {
+  en: "Conversion uses BigInt, so integers too large for exact floating-point representation (beyond 2^53) convert without losing digits. Fractions are not supported. Bases above 10 use letters a = 10 through z = 35, and entering a digit that is invalid in the chosen base produces an error.",
+  ja: "変換は BigInt で行うため、JavaScript の浮動小数点で正確に表せない大きな整数（2^53 を超える値）でも桁落ちしない。小数には対応していない。基数 11 以上では a=10、b=11、… z=35 の文字を使い、その基数で使えない数字を入力するとエラーになる。",
+  es: "La conversión usa BigInt, por lo que los enteros demasiado grandes para una representación exacta en coma flotante (más allá de 2^53) se convierten sin perder dígitos. No se admiten fracciones. Las bases superiores a 10 usan letras de a = 10 a z = 35, e introducir un dígito no válido en la base elegida produce un error.",
+  fr: "La conversion utilise BigInt, donc les entiers trop grands pour une représentation exacte en virgule flottante (au-delà de 2^53) se convertissent sans perdre de chiffres. Les fractions ne sont pas prises en charge. Les bases supérieures à 10 utilisent les lettres a = 10 à z = 35, et la saisie d'un chiffre invalide dans la base choisie produit une erreur.",
+  de: "Die Umrechnung verwendet BigInt, sodass ganze Zahlen, die für eine exakte Gleitkommadarstellung zu groß sind (über 2^53 hinaus), ohne Ziffernverlust umgerechnet werden. Brüche werden nicht unterstützt. Basen über 10 verwenden Buchstaben a = 10 bis z = 35, und die Eingabe einer Ziffer, die in der gewählten Basis ungültig ist, erzeugt einen Fehler.",
+  "pt-BR": "A conversão usa BigInt, portanto inteiros grandes demais para representação exata em ponto flutuante (além de 2^53) são convertidos sem perder dígitos. Frações não são suportadas. Bases acima de 10 usam letras de a = 10 a z = 35, e inserir um dígito inválido na base escolhida produz um erro.",
+  ko: "변환은 BigInt로 수행되므로 부동소수점으로 정확히 표현할 수 없는 큰 정수(2^53 초과)도 자릿수 손실 없이 변환됩니다. 소수는 지원하지 않습니다. 11 이상의 진법에서는 a=10, b=11, … z=35 문자를 사용하며, 해당 진법에서 사용할 수 없는 숫자를 입력하면 오류가 발생합니다.",
+  "zh-Hans": "转换使用 BigInt，因此大到无法用浮点数精确表示的整数（超过 2^53）也能无损转换。不支持小数。10 以上的进制使用字母 a = 10 到 z = 35，输入在所选进制中无效的数字会报错。",
+  "zh-Hant": "轉換使用 BigInt，因此大到無法用浮點數精確表示的整數（超過 2^53）也能無損轉換。不支援小數。10 以上的進制使用字母 a = 10 到 z = 35，輸入在所選進制中無效的數字會報錯。",
+  hi: "रूपांतरण BigInt का उपयोग करता है, इसलिए फ़्लोटिंग-पॉइंट में सटीक रूप से दर्शाए जाने के लिए बहुत बड़े पूर्णांक (2^53 से परे) भी अंक खोए बिना बदल जाते हैं। भिन्न समर्थित नहीं हैं। 10 से ऊपर के आधार a = 10 से z = 35 तक अक्षरों का उपयोग करते हैं, और चुने गए आधार में अमान्य अंक दर्ज करने पर त्रुटि उत्पन्न होती है।",
+  ar: "يستخدم التحويل BigInt، لذا فإن الأعداد الصحيحة الأكبر من أن تُمثّل بدقة بالفاصلة العائمة (beyond 2^53) تُحوّل دون فقدان أرقام. الكسور غير مدعومة. الأسس الأعلى من 10 تستخدم حروفًا من a = 10 إلى z = 35، وإدخال رقم غير صالح في الأساس المختار يؤدي إلى خطأ.",
+  id: "Konversi menggunakan BigInt, sehingga bilangan bulat yang terlalu besar untuk representasi floating-point yang eksak (melebihi 2^53) dikonversi tanpa kehilangan digit. Pecahan tidak didukung. Basis di atas 10 menggunakan huruf a = 10 hingga z = 35, dan memasukkan digit yang tidak valid dalam basis yang dipilih akan menghasilkan kesalahan.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can I include a 0x prefix for hexadecimal?", a: "No. Enter just the digits without the prefix (for example: ff)." }, { q: "Can it convert decimals or fractions?", a: "This tool is for integers only; input containing a decimal point is rejected." }],
+  ja: [{ q: "16進数の 0x プレフィックスは付けられる？", a: "付けられない。0x を除いた数字だけを入力してほしい（例：ff）。" }, { q: "小数や分数は変換できる？", a: "このツールは整数専用。小数点を含む入力はエラーになる。" }],
+  es: [{ q: "¿Puedo incluir un prefijo 0x para hexadecimal?", a: "No. Introduce solo los dígitos sin el prefijo (por ejemplo: ff)." }, { q: "¿Puede convertir decimales o fracciones?", a: "Esta herramienta es solo para enteros; la entrada que contiene un punto decimal se rechaza." }],
+  fr: [{ q: "Puis-je inclure un préfixe 0x pour l'hexadécimal ?", a: "Non. Saisissez uniquement les chiffres sans le préfixe (par exemple : ff)." }, { q: "Peut-il convertir des décimaux ou des fractions ?", a: "Cet outil est réservé aux entiers ; toute saisie contenant un point décimal est rejetée." }],
+  de: [{ q: "Kann ich ein 0x-Präfix für Hexadezimal angeben?", a: "Nein. Gib nur die Ziffern ohne Präfix ein (zum Beispiel: ff)." }, { q: "Kann es Dezimalzahlen oder Brüche umrechnen?", a: "Dieses Tool ist nur für ganze Zahlen; Eingaben mit Dezimalpunkt werden abgelehnt." }],
+  "pt-BR": [{ q: "Posso incluir um prefixo 0x para hexadecimal?", a: "Não. Digite apenas os dígitos sem o prefixo (por exemplo: ff)." }, { q: "Ele converte decimais ou frações?", a: "Esta ferramenta é apenas para inteiros; entradas com ponto decimal são rejeitadas." }],
+  ko: [{ q: "16진수에 0x 접두사를 붙일 수 있나요?", a: "붙일 수 없습니다. 접두사 없이 숫자만 입력하세요(예: ff)." }, { q: "소수나 분수를 변환할 수 있나요?", a: "이 도구는 정수 전용입니다. 소수점이 포함된 입력은 거부됩니다." }],
+  "zh-Hans": [{ q: "十六进制可以带 0x 前缀吗？", a: "不可以。只输入不带前缀的数字（例如：ff）。" }, { q: "能转换小数或分数吗？", a: "此工具仅支持整数；包含小数点的输入会被拒绝。" }],
+  "zh-Hant": [{ q: "十六進制可以帶 0x 前綴嗎？", a: "不可以。只輸入不帶前綴的數字（例如：ff）。" }, { q: "能轉換小數或分數嗎？", a: "此工具僅支援整數；包含小數點的輸入會被拒絕。" }],
+  hi: [{ q: "क्या मैं हेक्साडेसिमल के लिए 0x उपसर्ग शामिल कर सकता हूँ?", a: "नहीं। केवल उपसर्ग के बिना अंक दर्ज करें (उदाहरण के लिए: ff)।" }, { q: "क्या यह दशमलव या भिन्न बदल सकता है?", a: "यह टूल केवल पूर्णांकों के लिए है; दशमलव बिंदु वाला इनपुट अस्वीकार कर दिया जाता है।" }],
+  ar: [{ q: "هل يمكنني تضمين بادئة 0x للست عشري؟", a: "لا. أدخل الأرقام فقط دون البادئة (مثال: ff)." }, { q: "هل يمكنه تحويل الأعداد العشرية أو الكسور؟", a: "هذه الأداة للأعداد الصحيحة فقط؛ يُرفض الإدخال الذي يحتوي على نقطة عشرية." }],
+  id: [{ q: "Bisakah saya menyertakan awalan 0x untuk heksadesimal?", a: "Tidak. Masukkan digitnya saja tanpa awalan (misalnya: ff)." }, { q: "Bisakah mengonversi desimal atau pecahan?", a: "Alat ini hanya untuk bilangan bulat; masukan yang mengandung titik desimal ditolak." }],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <BaseConverterTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

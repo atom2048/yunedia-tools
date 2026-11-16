@@ -1,0 +1,258 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import SetOperationsTool from "../SetOperations";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("set-operations")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: [
+    "Type the elements of set A and set B, separated by commas or spaces.",
+    "Union, intersection, both differences and the symmetric difference appear instantly.",
+    "You also see each set's size and whether A ⊆ B or B ⊆ A holds.",
+  ],
+  ja: [
+    "集合 A と集合 B の要素を、カンマまたは空白で区切って入力する。",
+    "和集合・積集合・差集合（両方向）・対称差が即座に表示される。",
+    "各集合の要素数と、部分集合かどうか（A ⊆ B、B ⊆ A）も分かる。",
+  ],
+  es: [
+    "Escribe los elementos del conjunto A y del conjunto B, separados por comas o espacios.",
+    "La unión, la intersección, ambas diferencias y la diferencia simétrica aparecen al instante.",
+    "También ves el tamaño de cada conjunto y si se cumple A ⊆ B o B ⊆ A.",
+  ],
+  fr: [
+    "Saisissez les éléments de l'ensemble A et de l'ensemble B, séparés par des virgules ou des espaces.",
+    "L'union, l'intersection, les deux différences et la différence symétrique apparaissent instantanément.",
+    "Vous voyez aussi la taille de chaque ensemble et si A ⊆ B ou B ⊆ A est vrai.",
+  ],
+  de: [
+    "Gib die Elemente von Menge A und Menge B ein, getrennt durch Kommas oder Leerzeichen.",
+    "Vereinigung, Schnittmenge, beide Differenzen und die symmetrische Differenz erscheinen sofort.",
+    "Du siehst auch die Größe jeder Menge und ob A ⊆ B oder B ⊆ A gilt.",
+  ],
+  "pt-BR": [
+    "Digite os elementos do conjunto A e do conjunto B, separados por vírgulas ou espaços.",
+    "União, interseção, ambas as diferenças e a diferença simétrica aparecem instantaneamente.",
+    "Você também vê o tamanho de cada conjunto e se A ⊆ B ou B ⊆ A é válido.",
+  ],
+  ko: [
+    "집합 A와 집합 B의 원소를 쉼표 또는 공백으로 구분해 입력하세요.",
+    "합집합, 교집합, 양방향 차집합, 대칭차가 즉시 표시됩니다.",
+    "각 집합의 원소 개수와 A ⊆ B, B ⊆ A 여부도 확인할 수 있습니다.",
+  ],
+  "zh-Hans": [
+    "输入集合 A 和集合 B 的元素，以逗号或空格分隔。",
+    "并集、交集、两个差集和对称差会立即显示。",
+    "你还可以看到每个集合的元素个数，以及 A ⊆ B 或 B ⊆ A 是否成立。",
+  ],
+  "zh-Hant": [
+    "輸入集合 A 和集合 B 的元素，以逗號或空格分隔。",
+    "聯集、交集、兩個差集和對稱差會立即顯示。",
+    "你還可以看到每個集合的元素個數，以及 A ⊆ B 或 B ⊆ A 是否成立。",
+  ],
+  hi: [
+    "समुच्चय A और समुच्चय B के तत्व अल्पविराम या रिक्त स्थान से अलग करके लिखें।",
+    "सम्मिलन, सर्वनिष्ठ, दोनों अंतर और सममित अंतर तुरंत दिखाई देते हैं।",
+    "आप प्रत्येक समुच्चय का आकार और A ⊆ B या B ⊆ A सत्य है या नहीं, यह भी देखते हैं।",
+  ],
+  ar: [
+    "اكتب عناصر المجموعة A والمجموعة B، مفصولة بفواصل أو مسافات.",
+    "يظهر الاتحاد والتقاطع وكلا الفرقين والفرق المتماثل فورًا.",
+    "ترى أيضًا حجم كل مجموعة وما إذا كان A ⊆ B أو B ⊆ A متحققًا.",
+  ],
+  id: [
+    "Ketik elemen himpunan A dan himpunan B, dipisahkan koma atau spasi.",
+    "Gabungan, irisan, kedua selisih, dan selisih simetris muncul seketika.",
+    "Anda juga melihat ukuran setiap himpunan dan apakah A ⊆ B atau B ⊆ A berlaku.",
+  ],
+};
+const notes: Record<string, string> = {
+  en: "Elements are compared as strings, so “1” and “01” count as different elements. Duplicates are removed automatically. Results are sorted numerically when all elements look like numbers, and alphabetically otherwise. Empty input is treated as the empty set.",
+  ja: "要素は文字列として比較されるため、「1」と「01」は別の要素として扱われる。重複した要素は自動で取り除かれる。結果は数値として解釈できる要素は数値順に、それ以外は文字列順に並べて表示する。空の入力は空集合として扱われる。",
+  es: "Los elementos se comparan como cadenas, así que «1» y «01» cuentan como elementos distintos. Los duplicados se eliminan automáticamente. Los resultados se ordenan numéricamente cuando todos los elementos parecen números, y alfabéticamente en caso contrario. Una entrada vacía se trata como el conjunto vacío.",
+  fr: "Les éléments sont comparés comme des chaînes, donc « 1 » et « 01 » comptent comme des éléments différents. Les doublons sont supprimés automatiquement. Les résultats sont triés numériquement lorsque tous les éléments ressemblent à des nombres, et par ordre alphabétique sinon. Une saisie vide est traitée comme l'ensemble vide.",
+  de: "Elemente werden als Zeichenfolgen verglichen, daher zählen „1“ und „01“ als unterschiedliche Elemente. Duplikate werden automatisch entfernt. Ergebnisse werden numerisch sortiert, wenn alle Elemente wie Zahlen aussehen, andernfalls alphabetisch. Eine leere Eingabe wird als leere Menge behandelt.",
+  "pt-BR": "Os elementos são comparados como textos, então “1” e “01” contam como elementos diferentes. Duplicatas são removidas automaticamente. Os resultados são ordenados numericamente quando todos os elementos parecem números, e alfabeticamente caso contrário. Uma entrada vazia é tratada como o conjunto vazio.",
+  ko: "원소는 문자열로 비교되므로 “1”과 “01”은 서로 다른 원소로 취급됩니다. 중복된 원소는 자동으로 제거됩니다. 결과는 모든 원소가 숫자로 보이면 숫자 순으로, 그렇지 않으면 문자열 순으로 정렬해 표시합니다. 빈 입력은 공집합으로 취급됩니다.",
+  "zh-Hans": "元素按字符串比较，因此“1”和“01”被视为不同的元素。重复元素会自动去除。当所有元素看起来都是数字时，结果按数值排序，否则按字母顺序排序。空输入被视为空集。",
+  "zh-Hant": "元素按字串比較，因此「1」和「01」被視為不同的元素。重複元素會自動去除。當所有元素看起來都是數字時，結果按數值排序，否則按字母順序排序。空輸入被視為空集合。",
+  hi: "तत्वों की तुलना स्ट्रिंग के रूप में की जाती है, इसलिए “1” और “01” अलग-अलग तत्व माने जाते हैं। डुप्लिकेट स्वतः हटा दिए जाते हैं। जब सभी तत्व संख्याओं जैसे लगते हैं तो परिणाम संख्यात्मक क्रम में, अन्यथा वर्णानुक्रम में क्रमबद्ध होते हैं। खाली इनपुट को रिक्त समुच्चय माना जाता है।",
+  ar: "تُقارن العناصر كنصوص، لذا يُعدّ «1» و«01» عنصرين مختلفين. تُزال التكرارات تلقائيًا. تُرتَّب النتائج عدديًا عندما تبدو جميع العناصر أرقامًا، وأبجديًا في غير ذلك. تُعامل المدخلات الفارغة على أنها المجموعة الخالية.",
+  id: "Elemen dibandingkan sebagai string, jadi “1” dan “01” dihitung sebagai elemen yang berbeda. Duplikat dihapus secara otomatis. Hasil diurutkan secara numerik ketika semua elemen tampak seperti angka, dan secara alfabetis jika tidak. Masukan kosong diperlakukan sebagai himpunan kosong.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [
+    {
+      q: "Are the universal set and complements supported?",
+      a: "This tool works on two sets only and has no universal set. For a complement, enter the universal set as B and read B − A.",
+    },
+    {
+      q: "Can I use words instead of numbers?",
+      a: "Yes. Elements are split on commas and whitespace, so use commas if an element itself contains spaces.",
+    },
+  ],
+  ja: [
+    {
+      q: "全体集合や補集合は扱える？",
+      a: "このツールは2つの集合の演算専用で、全体集合を定義する機能はない。補集合が必要な場合は、全体集合を B に入力して B − A を見るとよい。",
+    },
+    {
+      q: "単語の集合にも使える？",
+      a: "使える。空白で区切るため、空白を含む要素はカンマで区切ってほしい。",
+    },
+  ],
+  es: [
+    {
+      q: "¿Se admiten el conjunto universal y los complementos?",
+      a: "Esta herramienta trabaja solo con dos conjuntos y no tiene conjunto universal. Para un complemento, introduce el conjunto universal como B y lee B − A.",
+    },
+    {
+      q: "¿Puedo usar palabras en lugar de números?",
+      a: "Sí. Los elementos se dividen por comas y espacios en blanco, así que usa comas si un elemento contiene espacios.",
+    },
+  ],
+  fr: [
+    {
+      q: "L'ensemble universel et les complémentaires sont-ils pris en charge ?",
+      a: "Cet outil ne travaille que sur deux ensembles et n'a pas d'ensemble universel. Pour un complémentaire, saisissez l'ensemble universel comme B et lisez B − A.",
+    },
+    {
+      q: "Puis-je utiliser des mots au lieu de nombres ?",
+      a: "Oui. Les éléments sont séparés par des virgules et des espaces, donc utilisez des virgules si un élément contient lui-même des espaces.",
+    },
+  ],
+  de: [
+    {
+      q: "Werden Grundmenge und Komplemente unterstützt?",
+      a: "Dieses Tool arbeitet nur mit zwei Mengen und hat keine Grundmenge. Für ein Komplement gib die Grundmenge als B ein und lies B − A ab.",
+    },
+    {
+      q: "Kann ich statt Zahlen auch Wörter verwenden?",
+      a: "Ja. Elemente werden an Kommas und Leerzeichen getrennt, also verwende Kommas, wenn ein Element selbst Leerzeichen enthält.",
+    },
+  ],
+  "pt-BR": [
+    {
+      q: "O conjunto universo e os complementos são suportados?",
+      a: "Esta ferramenta trabalha apenas com dois conjuntos e não possui conjunto universo. Para um complemento, insira o conjunto universo como B e leia B − A.",
+    },
+    {
+      q: "Posso usar palavras em vez de números?",
+      a: "Sim. Os elementos são divididos por vírgulas e espaços, então use vírgulas se um elemento contiver espaços.",
+    },
+  ],
+  ko: [
+    {
+      q: "전체집합이나 여집합도 다룰 수 있나요?",
+      a: "이 도구는 두 집합의 연산 전용이며 전체집합을 정의하는 기능은 없습니다. 여집합이 필요하면 전체집합을 B에 입력하고 B − A를 확인하세요.",
+    },
+    {
+      q: "숫자 대신 단어로 된 집합에도 사용할 수 있나요?",
+      a: "사용할 수 있습니다. 공백으로 구분하므로, 공백을 포함하는 원소는 쉼표로 구분하세요.",
+    },
+  ],
+  "zh-Hans": [
+    {
+      q: "支持全集和补集吗？",
+      a: "此工具仅处理两个集合，没有全集功能。如需补集，将全集输入为 B，然后查看 B − A。",
+    },
+    {
+      q: "可以用单词代替数字吗？",
+      a: "可以。元素按逗号和空白分隔，因此如果元素本身包含空格，请使用逗号分隔。",
+    },
+  ],
+  "zh-Hant": [
+    {
+      q: "支援全集和補集嗎？",
+      a: "此工具僅處理兩個集合，沒有全集功能。如需補集，將全集輸入為 B，然後查看 B − A。",
+    },
+    {
+      q: "可以用單詞代替數字嗎？",
+      a: "可以。元素按逗號和空白分隔，因此如果元素本身包含空格，請使用逗號分隔。",
+    },
+  ],
+  hi: [
+    {
+      q: "क्या सार्वत्रिक समुच्चय और पूरक समर्थित हैं?",
+      a: "यह टूल केवल दो समुच्चयों पर काम करता है और इसमें सार्वत्रिक समुच्चय नहीं है। पूरक के लिए, सार्वत्रिक समुच्चय को B के रूप में दर्ज करें और B − A देखें।",
+    },
+    {
+      q: "क्या मैं संख्याओं के बजाय शब्द उपयोग कर सकता हूँ?",
+      a: "हाँ। तत्व अल्पविराम और रिक्त स्थान पर विभाजित होते हैं, इसलिए यदि किसी तत्व में स्वयं रिक्त स्थान है तो अल्पविराम का उपयोग करें।",
+    },
+  ],
+  ar: [
+    {
+      q: "هل تُدعم المجموعة الشاملة والمتممات؟",
+      a: "تعمل هذه الأداة على مجموعتين فقط وليس فيها مجموعة شاملة. للحصول على متمم، أدخل المجموعة الشاملة على أنها B واقرأ B − A.",
+    },
+    {
+      q: "هل يمكنني استخدام كلمات بدلًا من الأرقام؟",
+      a: "نعم. تُقسَّم العناصر عند الفواصل والمسافات، لذا استخدم الفواصل إذا احتوى العنصر نفسه على مسافات.",
+    },
+  ],
+  id: [
+    {
+      q: "Apakah himpunan semesta dan komplemen didukung?",
+      a: "Alat ini hanya bekerja pada dua himpunan dan tidak memiliki himpunan semesta. Untuk komplemen, masukkan himpunan semesta sebagai B dan baca B − A.",
+    },
+    {
+      q: "Bisakah saya menggunakan kata alih-alih angka?",
+      a: "Bisa. Elemen dipisahkan berdasarkan koma dan spasi, jadi gunakan koma jika elemen itu sendiri mengandung spasi.",
+    },
+  ],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <SetOperationsTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

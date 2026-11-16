@@ -1,0 +1,270 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ProbabilityCalculatorTool from "../ProbabilityCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("probability")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: [
+    "Pick a tab: permutations & combinations, binomial, normal distribution, or dice sums.",
+    "Enter n and r for counting, or n, k and p for the binomial distribution.",
+    "For the normal distribution, get Φ(z) or the probability for an interval a < Z < b.",
+    "For dice, choose the count and sides to see the full distribution of sums as a table and bars.",
+  ],
+  ja: [
+    "タブを選ぶ：順列・組み合わせ、二項分布、正規分布、サイコロの合計。",
+    "順列・組み合わせでは n と r を、二項分布では n・k・p を入力する。",
+    "正規分布では Φ(z) の値、または区間 a < Z < b の確率を求められる。",
+    "サイコロでは個数と面数を選ぶと、合計ごとの確率分布を表とバーで表示する。",
+  ],
+  es: [
+    "Elige una pestaña: permutaciones y combinaciones, binomial, distribución normal o sumas de dados.",
+    "Introduce n y r para el conteo, o n, k y p para la distribución binomial.",
+    "Para la distribución normal, obtén Φ(z) o la probabilidad de un intervalo a < Z < b.",
+    "Para los dados, elige la cantidad y las caras para ver la distribución completa de las sumas en tabla y barras.",
+  ],
+  fr: [
+    "Choisissez un onglet : permutations et combinaisons, binomiale, loi normale ou sommes de dés.",
+    "Saisissez n et r pour le dénombrement, ou n, k et p pour la loi binomiale.",
+    "Pour la loi normale, obtenez Φ(z) ou la probabilité d'un intervalle a < Z < b.",
+    "Pour les dés, choisissez le nombre et les faces pour voir la distribution complète des sommes sous forme de tableau et de barres.",
+  ],
+  de: [
+    "Wähle einen Tab: Permutationen & Kombinationen, Binomialverteilung, Normalverteilung oder Würfelsummen.",
+    "Gib n und r für das Zählen oder n, k und p für die Binomialverteilung ein.",
+    "Erhalte für die Normalverteilung Φ(z) oder die Wahrscheinlichkeit für ein Intervall a < Z < b.",
+    "Wähle bei Würfeln Anzahl und Seiten, um die vollständige Verteilung der Summen als Tabelle und Balken zu sehen.",
+  ],
+  "pt-BR": [
+    "Escolha uma aba: permutações e combinações, binomial, distribuição normal ou somas de dados.",
+    "Insira n e r para contagem, ou n, k e p para a distribuição binomial.",
+    "Para a distribuição normal, obtenha Φ(z) ou a probabilidade de um intervalo a < Z < b.",
+    "Para dados, escolha a quantidade e os lados para ver a distribuição completa das somas em tabela e barras.",
+  ],
+  ko: [
+    "탭을 선택하세요: 순열·조합, 이항분포, 정규분포, 주사위 합.",
+    "순열·조합에서는 n과 r을, 이항분포에서는 n·k·p를 입력합니다.",
+    "정규분포에서는 Φ(z) 값이나 구간 a < Z < b의 확률을 구할 수 있습니다.",
+    "주사위에서는 개수와 면수를 선택하면 합계별 확률 분포를 표와 막대로 표시합니다.",
+  ],
+  "zh-Hans": [
+    "选择标签页：排列与组合、二项分布、正态分布或骰子点数和。",
+    "计数时输入 n 和 r，二项分布时输入 n、k 和 p。",
+    "对于正态分布，可以求 Φ(z)，或区间 a < Z < b 的概率。",
+    "对于骰子，选择个数和面数，即可看到点数和的完整分布（表格和条形图）。",
+  ],
+  "zh-Hant": [
+    "選擇分頁：排列與組合、二項分布、常態分布或骰子點數和。",
+    "計數時輸入 n 和 r，二項分布時輸入 n、k 和 p。",
+    "對於常態分布，可以求 Φ(z)，或區間 a < Z < b 的機率。",
+    "對於骰子，選擇個數和面數，即可看到點數和的完整分布（表格和長條圖）。",
+  ],
+  hi: [
+    "टैब चुनें: क्रमचय और संचय, द्विपद वितरण, प्रसामान्य वितरण या पासों के योग।",
+    "गिनती के लिए n और r, या द्विपद वितरण के लिए n, k और p दर्ज करें।",
+    "प्रसामान्य वितरण के लिए Φ(z) या अंतराल a < Z < b की प्रायिकता प्राप्त करें।",
+    "पासों के लिए, संख्या और फलक चुनें ताकि योगों का पूरा वितरण तालिका और बार के रूप में दिखे।",
+  ],
+  ar: [
+    "اختر علامة تبويب: التباديل والتوافيق، أو ذو الحدين، أو التوزيع الطبيعي، أو مجاميع النرد.",
+    "أدخل n وr للعدّ، أو n وk وp للتوزيع ذي الحدين.",
+    "للتوزيع الطبيعي، احصل على Φ(z) أو احتمال الفترة a < Z < b.",
+    "للنرد، اختر العدد والأوجه لرؤية التوزيع الكامل للمجاميع في جدول وأشرطة.",
+  ],
+  id: [
+    "Pilih tab: permutasi & kombinasi, binomial, distribusi normal, atau jumlah dadu.",
+    "Masukkan n dan r untuk penghitungan, atau n, k, dan p untuk distribusi binomial.",
+    "Untuk distribusi normal, dapatkan Φ(z) atau peluang untuk interval a < Z < b.",
+    "Untuk dadu, pilih jumlah dan sisi untuk melihat distribusi lengkap jumlah dalam bentuk tabel dan batang.",
+  ],
+};
+const notes: Record<string, string> = {
+  en: "Φ(z) for the normal distribution uses the Abramowitz–Stegun approximation (error below 7.5×10⁻⁸). The binomial P(X ≥ k) is computed as 1 − P(X ≤ k−1). Dice distributions are exact enumerations, for up to 20 dice. Factorials and permutations may switch to exponential notation for large n.",
+  ja: "正規分布の Φ(z) は近似式（Abramowitz–Stegun、誤差 7.5×10⁻⁸ 以下）で計算している。二項分布の P(X ≥ k) は 1 − P(X ≤ k−1) として求める。サイコロの分布はすべての出目を数え上げた正確な確率で、最大20個まで対応する。階乗や順列は大きな n では指数表記になる場合がある。",
+  es: "Φ(z) para la distribución normal usa la aproximación de Abramowitz–Stegun (error inferior a 7.5×10⁻⁸). La P(X ≥ k) binomial se calcula como 1 − P(X ≤ k−1). Las distribuciones de dados son enumeraciones exactas, para hasta 20 dados. Los factoriales y las permutaciones pueden pasar a notación exponencial para n grandes.",
+  fr: "Φ(z) pour la loi normale utilise l'approximation d'Abramowitz–Stegun (erreur inférieure à 7.5×10⁻⁸). La P(X ≥ k) binomiale est calculée comme 1 − P(X ≤ k−1). Les distributions de dés sont des énumérations exactes, pour jusqu'à 20 dés. Les factorielles et permutations peuvent passer en notation exponentielle pour les grands n.",
+  de: "Φ(z) für die Normalverteilung verwendet die Abramowitz–Stegun-Näherung (Fehler unter 7.5×10⁻⁸). Das binomiale P(X ≥ k) wird als 1 − P(X ≤ k−1) berechnet. Würfelverteilungen sind exakte Aufzählungen, für bis zu 20 Würfel. Fakultäten und Permutationen können bei großen n in Exponentialschreibweise wechseln.",
+  "pt-BR": "Φ(z) para a distribuição normal usa a aproximação de Abramowitz–Stegun (erro abaixo de 7.5×10⁻⁸). A P(X ≥ k) binomial é calculada como 1 − P(X ≤ k−1). As distribuições de dados são enumerações exatas, para até 20 dados. Fatoriais e permutações podem mudar para notação exponencial para n grandes.",
+  ko: "정규분포의 Φ(z)는 근사식(Abramowitz–Stegun, 오차 7.5×10⁻⁸ 이하)으로 계산합니다. 이항분포의 P(X ≥ k)는 1 − P(X ≤ k−1)로 구합니다. 주사위 분포는 모든 눈을 열거한 정확한 확률이며, 최대 20개까지 지원합니다. 계승이나 순열은 n이 크면 지수 표기가 될 수 있습니다.",
+  "zh-Hans": "正态分布的 Φ(z) 使用 Abramowitz–Stegun 近似公式（误差低于 7.5×10⁻⁸）计算。二项分布的 P(X ≥ k) 按 1 − P(X ≤ k−1) 计算。骰子分布是精确枚举，最多支持 20 颗骰子。当 n 较大时，阶乘和排列可能会切换为指数记法。",
+  "zh-Hant": "常態分布的 Φ(z) 使用 Abramowitz–Stegun 近似公式（誤差低於 7.5×10⁻⁸）計算。二項分布的 P(X ≥ k) 按 1 − P(X ≤ k−1) 計算。骰子分布是精確枚舉，最多支援 20 顆骰子。當 n 較大時，階乘和排列可能會切換為指數記法。",
+  hi: "प्रसामान्य वितरण के लिए Φ(z) Abramowitz–Stegun सन्निकटन (त्रुटि 7.5×10⁻⁸ से कम) का उपयोग करता है। द्विपद P(X ≥ k) की गणना 1 − P(X ≤ k−1) के रूप में की जाती है। पासों के वितरण सटीक गणनाएँ हैं, अधिकतम 20 पासों तक। बड़े n के लिए क्रमगुणित और क्रमचय घातांकीय संकेतन में बदल सकते हैं।",
+  ar: "يستخدم Φ(z) للتوزيع الطبيعي تقريب Abramowitz–Stegun (خطأ أقل من 7.5×10⁻⁸). تُحسب P(X ≥ k) ذات الحدين على أنها 1 − P(X ≤ k−1). توزيعات النرد هي تعدادات دقيقة، لما يصل إلى 20 حجر نرد. قد تتحول المضروبات والتباديل إلى الترميز الأسي لقيم n الكبيرة.",
+  id: "Φ(z) untuk distribusi normal menggunakan aproksimasi Abramowitz–Stegun (kesalahan di bawah 7.5×10⁻⁸). P(X ≥ k) binomial dihitung sebagai 1 − P(X ≤ k−1). Distribusi dadu adalah enumerasi eksak, untuk hingga 20 dadu. Faktorial dan permutasi dapat beralih ke notasi eksponensial untuk n besar.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [
+    {
+      q: "Are Poisson or t distributions included?",
+      a: "No. This tool focuses on counting, the binomial and normal distributions, and dice sums.",
+    },
+    {
+      q: "Can dice have any number of sides?",
+      a: "Any number of sides from 2 upward works, for up to 20 dice. Larger configurations take slightly longer to enumerate.",
+    },
+  ],
+  ja: [
+    {
+      q: "ポアソン分布や t 分布はある？",
+      a: "含まれていない。このツールは順列・組み合わせ、二項分布、正規分布、サイコロ分布に絞っている。",
+    },
+    {
+      q: "サイコロの面数は自由に変えられる？",
+      a: "2面以上であれば自由に設定できる（計算は最大20個まで）。面数が大きいほど分布の計算に少し時間がかかる。",
+    },
+  ],
+  es: [
+    {
+      q: "¿Se incluyen las distribuciones de Poisson o t?",
+      a: "No. Esta herramienta se centra en el conteo, las distribuciones binomial y normal, y las sumas de dados.",
+    },
+    {
+      q: "¿Los dados pueden tener cualquier número de caras?",
+      a: "Cualquier número de caras desde 2 funciona, para hasta 20 dados. Las configuraciones más grandes tardan un poco más en enumerarse.",
+    },
+  ],
+  fr: [
+    {
+      q: "Les lois de Poisson ou de Student sont-elles incluses ?",
+      a: "Non. Cet outil se concentre sur le dénombrement, les lois binomiale et normale, et les sommes de dés.",
+    },
+    {
+      q: "Les dés peuvent-ils avoir n'importe quel nombre de faces ?",
+      a: "Tout nombre de faces à partir de 2 fonctionne, pour jusqu'à 20 dés. Les configurations plus grandes prennent un peu plus de temps à énumérer.",
+    },
+  ],
+  de: [
+    {
+      q: "Sind Poisson- oder t-Verteilungen enthalten?",
+      a: "Nein. Dieses Tool konzentriert sich auf Zählen, die Binomial- und Normalverteilung sowie Würfelsummen.",
+    },
+    {
+      q: "Können Würfel beliebig viele Seiten haben?",
+      a: "Jede Seitenzahl ab 2 funktioniert, für bis zu 20 Würfel. Größere Konfigurationen brauchen etwas länger zur Aufzählung.",
+    },
+  ],
+  "pt-BR": [
+    {
+      q: "As distribuições de Poisson ou t estão incluídas?",
+      a: "Não. Esta ferramenta se concentra em contagem, nas distribuições binomial e normal e nas somas de dados.",
+    },
+    {
+      q: "Os dados podem ter qualquer número de lados?",
+      a: "Qualquer número de lados a partir de 2 funciona, para até 20 dados. Configurações maiores demoram um pouco mais para enumerar.",
+    },
+  ],
+  ko: [
+    {
+      q: "포아송 분포나 t 분포도 있나요?",
+      a: "포함되어 있지 않습니다. 이 도구는 순열·조합, 이항분포, 정규분포, 주사위 분포에 집중합니다.",
+    },
+    {
+      q: "주사위 면수는 자유롭게 바꿀 수 있나요?",
+      a: "2면 이상이면 자유롭게 설정할 수 있습니다(계산은 최대 20개까지). 면수가 클수록 분포 계산에 조금 더 시간이 걸립니다.",
+    },
+  ],
+  "zh-Hans": [
+    {
+      q: "包含泊松分布或 t 分布吗？",
+      a: "不包含。此工具专注于计数、二项分布、正态分布和骰子点数和。",
+    },
+    {
+      q: "骰子可以有任意面数吗？",
+      a: "2 面以上的任意面数都可以，最多 20 颗骰子。配置越大，枚举所需时间稍长。",
+    },
+  ],
+  "zh-Hant": [
+    {
+      q: "包含卜瓦松分布或 t 分布嗎？",
+      a: "不包含。此工具專注於計數、二項分布、常態分布和骰子點數和。",
+    },
+    {
+      q: "骰子可以有任意面數嗎？",
+      a: "2 面以上的任意面數都可以，最多 20 顆骰子。設定越大，枚舉所需時間稍長。",
+    },
+  ],
+  hi: [
+    {
+      q: "क्या पॉइसन या t वितरण शामिल हैं?",
+      a: "नहीं। यह टूल गिनती, द्विपद और प्रसामान्य वितरण तथा पासों के योग पर केंद्रित है।",
+    },
+    {
+      q: "क्या पासों के फलक कितने भी हो सकते हैं?",
+      a: "2 से ऊपर कितने भी फलक काम करते हैं, अधिकतम 20 पासों तक। बड़ी संरचनाओं की गणना में थोड़ा अधिक समय लगता है।",
+    },
+  ],
+  ar: [
+    {
+      q: "هل تُضمَّن توزيعات بواسون أو t؟",
+      a: "لا. تركز هذه الأداة على العدّ وتوزيعَي ذي الحدين والطبيعي ومجاميع النرد.",
+    },
+    {
+      q: "هل يمكن أن يكون للنرد أي عدد من الأوجه؟",
+      a: "يعمل أي عدد من الأوجه من 2 فأكثر، لما يصل إلى 20 حجر نرد. تستغرق التهيئات الأكبر وقتًا أطول قليلًا في التعداد.",
+    },
+  ],
+  id: [
+    {
+      q: "Apakah distribusi Poisson atau t disertakan?",
+      a: "Tidak. Alat ini berfokus pada penghitungan, distribusi binomial dan normal, serta jumlah dadu.",
+    },
+    {
+      q: "Bisakah dadu memiliki jumlah sisi berapa pun?",
+      a: "Jumlah sisi berapa pun dari 2 ke atas bisa, untuk hingga 20 dadu. Konfigurasi yang lebih besar membutuhkan waktu enumerasi sedikit lebih lama.",
+    },
+  ],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ProbabilityCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

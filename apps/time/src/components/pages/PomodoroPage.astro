@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import Pomodoro from "../Pomodoro";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("pomodoro")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Set the focus, short break and long break lengths, and how many cycles come before a long break.",
+      "Press Start to begin a focus phase. A beep marks the end of each phase.",
+      "Turn on Auto-start to move between focus and breaks without pressing anything.",
+    ],
+    notes:
+      "Today's focus session count and your settings are stored in this device's local storage. Only the count resets when the date changes. Remaining time is computed from an absolute end time, so it stays accurate in the background.",
+    faq: [
+      {
+        q: "What is the classic Pomodoro setup?",
+        a: "The classic pattern is 25 minutes of focus and 5 minutes of break, repeated four times, then a 15–30 minute long break. The defaults here follow that pattern.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "集中、短い休憩、長い休憩の分数と、長い休憩までのサイクル数を設定する。",
+      "「開始」を押すと集中フェーズが始まり、終了すると音で知らせる。",
+      "「次のフェーズを自動開始」をオンにすると、休憩と集中が自動で切り替わる。",
+    ],
+    notes:
+      "今日の集中セッション数と設定はこの端末の localStorage に保存され、日付が変わるとセッション数だけがリセットされる。残り時間は絶対終了時刻から計算するため、バックグラウンドでも正確だ。",
+    faq: [
+      {
+        q: "ポモドーロの基本形は？",
+        a: "25分集中、5分休憩を4回繰り返し、4回目に15〜30分の長い休憩を取る形が基本とされる。初期値もその形にしている。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Establece la duración del enfoque, la pausa corta y la pausa larga, y cuántos ciclos hay antes de una pausa larga.",
+      "Pulsa Iniciar para comenzar una fase de enfoque. Un pitido marca el fin de cada fase.",
+      "Activa Inicio automático para pasar entre enfoque y pausas sin pulsar nada.",
+    ],
+    notes:
+      "El conteo de sesiones de enfoque de hoy y tus ajustes se guardan en el almacenamiento local de este dispositivo. Solo el conteo se reinicia cuando cambia la fecha. El tiempo restante se calcula desde una hora de fin absoluta, así que se mantiene preciso en segundo plano.",
+    faq: [
+      {
+        q: "¿Cuál es la configuración clásica de Pomodoro?",
+        a: "El patrón clásico es 25 minutos de enfoque y 5 minutos de pausa, repetido cuatro veces, y luego una pausa larga de 15–30 minutos. Los valores predeterminados aquí siguen ese patrón.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Réglez les durées de concentration, de pause courte et de pause longue, ainsi que le nombre de cycles avant une pause longue.",
+      "Appuyez sur Démarrer pour commencer une phase de concentration. Un bip marque la fin de chaque phase.",
+      "Activez le démarrage automatique pour passer de la concentration aux pauses sans rien toucher.",
+    ],
+    notes:
+      "Le nombre de sessions de concentration du jour et vos réglages sont stockés dans le stockage local de cet appareil. Seul le compteur se réinitialise lorsque la date change. Le temps restant est calculé à partir d'une heure de fin absolue, donc il reste précis en arrière-plan.",
+    faq: [
+      {
+        q: "Quelle est la configuration Pomodoro classique ?",
+        a: "Le schéma classique est 25 minutes de concentration et 5 minutes de pause, répétés quatre fois, puis une pause longue de 15 à 30 minutes. Les valeurs par défaut ici suivent ce schéma.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Stelle die Längen für Fokus, kurze Pause und lange Pause ein und wie viele Zyklen vor einer langen Pause kommen.",
+      "Drücke Start, um eine Fokusphase zu beginnen. Ein Piepton markiert das Ende jeder Phase.",
+      "Aktiviere den Autostart, um ohne Tastendruck zwischen Fokus und Pausen zu wechseln.",
+    ],
+    notes:
+      "Die Zahl der heutigen Fokussitzungen und deine Einstellungen werden im lokalen Speicher dieses Geräts gespeichert. Nur der Zähler wird zurückgesetzt, wenn sich das Datum ändert. Die Restzeit wird aus einer absoluten Endzeit berechnet, daher bleibt sie im Hintergrund genau.",
+    faq: [
+      {
+        q: "Was ist die klassische Pomodoro-Einstellung?",
+        a: "Das klassische Muster sind 25 Minuten Fokus und 5 Minuten Pause, viermal wiederholt, dann eine lange Pause von 15–30 Minuten. Die Standardwerte hier folgen diesem Muster.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Defina as durações de foco, pausa curta e pausa longa, e quantos ciclos vêm antes de uma pausa longa.",
+      "Pressione Iniciar para começar uma fase de foco. Um bipe marca o fim de cada fase.",
+      "Ative o Início automático para alternar entre foco e pausas sem pressionar nada.",
+    ],
+    notes:
+      "A contagem de sessões de foco de hoje e suas configurações ficam no armazenamento local deste dispositivo. Apenas a contagem é redefinida quando a data muda. O tempo restante é calculado a partir de um horário de término absoluto, então permanece preciso em segundo plano.",
+    faq: [
+      {
+        q: "Qual é a configuração clássica do Pomodoro?",
+        a: "O padrão clássico é 25 minutos de foco e 5 minutos de pausa, repetidos quatro vezes, e depois uma pausa longa de 15–30 minutos. Os padrões aqui seguem esse padrão.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "집중, 짧은 휴식, 긴 휴식의 분 단위 길이와 긴 휴식 전까지의 사이클 수를 설정하세요.",
+      "'시작'을 누르면 집중 단계가 시작되고, 종료되면 소리로 알려줍니다.",
+      "'다음 단계 자동 시작'을 켜면 휴식과 집중이 자동으로 전환됩니다.",
+    ],
+    notes:
+      "오늘의 집중 세션 수와 설정은 이 기기의 로컬 스토리지에 저장되며, 날짜가 바뀌면 세션 수만 초기화됩니다. 남은 시간은 절대 종료 시각에서 계산하므로 백그라운드에서도 정확합니다.",
+    faq: [
+      {
+        q: "포모도로의 기본형은 무엇인가요?",
+        a: "25분 집중, 5분 휴식을 4회 반복하고 4회째에 15~30분의 긴 휴식을 취하는 형태가 기본으로 알려져 있습니다. 초기값도 그 형태를 따릅니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "设置专注、短休息和长休息的分钟数，以及长休息之前的循环次数。",
+      "点击“开始”进入专注阶段。每个阶段结束时都会发出提示音。",
+      "开启“自动开始下一阶段”，即可在专注与休息之间自动切换，无需按键。",
+    ],
+    notes:
+      "今天的专注次数和你的设置保存在本设备的本地存储中。日期变化时仅重置次数。剩余时间根据绝对结束时刻计算，因此在后台也保持准确。",
+    faq: [
+      {
+        q: "经典的番茄工作法设置是什么？",
+        a: "经典模式是专注25分钟、休息5分钟，重复四次，然后休息15–30分钟的长休息。这里的默认值遵循该模式。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "設定專注、短休息和長休息的分鐘數，以及長休息之前的循環次數。",
+      "點擊「開始」進入專注階段。每個階段結束時都會發出提示音。",
+      "開啟「自動開始下一階段」，即可在專注與休息之間自動切換，無需按鍵。",
+    ],
+    notes:
+      "今天的專注次數和你的設定保存在本裝置的本機儲存空間中。日期變化時僅重設次數。剩餘時間根據絕對結束時刻計算，因此在背景也保持準確。",
+    faq: [
+      {
+        q: "經典的番茄工作法設定是什麼？",
+        a: "經典模式是專注25分鐘、休息5分鐘，重複四次，然後休息15–30分鐘的長休息。這裡的預設值遵循該模式。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "ध्यान, छोटे विराम और लंबे विराम की अवधि और लंबे विराम से पहले कितने चक्र होंगे, यह सेट करें।",
+      "ध्यान चरण शुरू करने के लिए 'शुरू करें' दबाएँ। प्रत्येक चरण के अंत पर बीप बजती है।",
+      "बिना कुछ दबाए ध्यान और विरामों के बीच जाने के लिए 'अगला चरण स्वतः शुरू करें' चालू करें।",
+    ],
+    notes:
+      "आज की ध्यान सत्र संख्या और आपकी सेटिंग्स इस डिवाइस के स्थानीय संग्रहण में संग्रहीत होती हैं। तिथि बदलने पर केवल संख्या रीसेट होती है। शेष समय निरपेक्ष समाप्ति समय से गणना किया जाता है, इसलिए यह पृष्ठभूमि में भी सटीक रहता है।",
+    faq: [
+      {
+        q: "क्लासिक पोमोडोरो सेटअप क्या है?",
+        a: "क्लासिक पैटर्न 25 मिनट ध्यान और 5 मिनट विराम है, चार बार दोहराया गया, फिर 15–30 मिनट का लंबा विराम। यहाँ के डिफ़ॉल्ट उसी पैटर्न का पालन करते हैं।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "عيّن أطوال التركيز والاستراحة القصيرة والاستراحة الطويلة، وعدد الدورات قبل الاستراحة الطويلة.",
+      "اضغط 'بدء' لبدء مرحلة تركيز. يصدر صوت عند نهاية كل مرحلة.",
+      "فعّل 'بدء المرحلة التالية تلقائيًا' للتنقل بين التركيز والاستراحات دون الضغط على شيء.",
+    ],
+    notes:
+      "يُخزَّن عدد جلسات تركيز اليوم وإعداداتك في التخزين المحلي لهذا الجهاز. يُعاد تعيين العدد فقط عند تغيّر التاريخ. يُحسب الوقت المتبقي من وقت انتهاء مطلق، فيبقى دقيقًا في الخلفية.",
+    faq: [
+      {
+        q: "ما هو إعداد بومودورو الكلاسيكي؟",
+        a: "النمط الكلاسيكي هو 25 دقيقة تركيز و5 دقائق استراحة، يُكرَّر أربع مرات، ثم استراحة طويلة من 15 إلى 30 دقيقة. تتبع الإعدادات الافتراضية هنا هذا النمط.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Atur durasi fokus, istirahat pendek, dan istirahat panjang, serta berapa siklus sebelum istirahat panjang.",
+      "Tekan Mulai untuk memulai fase fokus. Bunyi bip menandai akhir setiap fase.",
+      "Aktifkan Mulai fase berikutnya otomatis untuk berpindah antara fokus dan istirahat tanpa menekan apa pun.",
+    ],
+    notes:
+      "Jumlah sesi fokus hari ini dan pengaturan Anda disimpan di penyimpanan lokal perangkat ini. Hanya jumlahnya yang diatur ulang saat tanggal berubah. Sisa waktu dihitung dari waktu selesai absolut, jadi tetap akurat di latar belakang.",
+    faq: [
+      {
+        q: "Apa pengaturan Pomodoro klasik?",
+        a: "Pola klasiknya adalah fokus 25 menit dan istirahat 5 menit, diulang empat kali, lalu istirahat panjang 15–30 menit. Nilai default di sini mengikuti pola itu.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <Pomodoro client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

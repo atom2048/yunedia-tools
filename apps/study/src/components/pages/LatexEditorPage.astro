@@ -1,0 +1,103 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import LatexEditorTool from "../LatexEditor";
+import "katex/dist/katex.min.css";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("latex-editor")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const howto: Record<string, string[]> = {
+  en: ["Type LaTeX math in the input box; the preview below updates immediately.", "Use the symbol palette to insert fractions, roots, integrals and Greek letters at the cursor.", "Toggle display mode to switch between block and inline rendering.", "If KaTeX cannot parse the input, the error is shown in red instead of a broken preview."],
+  ja: ["入力欄に LaTeX の数式を書くと、下のプレビューが即座に更新される。", "記号パレットのボタンを押すと、カーソル位置に分数・根号・積分などの断片を挿入できる。", "「ディスプレイ表示」を切り替えると、独立行表示とインライン表示を変えられる。", "解釈できない入力は、エラー内容が赤字で表示される。"],
+  es: ["Escribe matemáticas en LaTeX en el cuadro de entrada; la vista previa de abajo se actualiza al instante.", "Usa la paleta de símbolos para insertar fracciones, raíces, integrales y letras griegas en el cursor.", "Activa o desactiva el modo de visualización para cambiar entre representación en bloque y en línea.", "Si KaTeX no puede interpretar la entrada, el error se muestra en rojo en lugar de una vista previa rota."],
+  fr: ["Saisissez des mathématiques LaTeX dans la zone de saisie ; l'aperçu ci-dessous se met à jour immédiatement.", "Utilisez la palette de symboles pour insérer des fractions, des racines, des intégrales et des lettres grecques au niveau du curseur.", "Activez ou désactivez le mode d'affichage pour basculer entre l'affichage en bloc et en ligne.", "Si KaTeX ne peut pas interpréter la saisie, l'erreur s'affiche en rouge au lieu d'un aperçu cassé."],
+  de: ["Gib LaTeX-Mathematik in das Eingabefeld ein; die Vorschau unten wird sofort aktualisiert.", "Verwende die Symbolpalette, um Brüche, Wurzeln, Integrale und griechische Buchstaben an der Cursorposition einzufügen.", "Schalte den Anzeigemodus um, um zwischen Block- und Inline-Darstellung zu wechseln.", "Wenn KaTeX die Eingabe nicht verarbeiten kann, wird der Fehler in Rot angezeigt, statt einer fehlerhaften Vorschau."],
+  "pt-BR": ["Digite matemática em LaTeX na caixa de entrada; a pré-visualização abaixo é atualizada imediatamente.", "Use a paleta de símbolos para inserir frações, raízes, integrais e letras gregas na posição do cursor.", "Alterne o modo de exibição para mudar entre renderização em bloco e em linha.", "Se o KaTeX não conseguir interpretar a entrada, o erro é mostrado em vermelho em vez de uma pré-visualização quebrada."],
+  ko: ["입력 상자에 LaTeX 수식을 입력하면 아래 미리보기가 즉시 업데이트됩니다.", "기호 팔레트를 사용해 커서 위치에 분수, 근호, 적분, 그리스 문자를 삽입할 수 있습니다.", "디스플레이 모드를 전환하면 블록 표시와 인라인 표시를 바꿀 수 있습니다.", "KaTeX가 입력을 해석할 수 없으면 깨진 미리보기 대신 오류가 빨간색으로 표시됩니다."],
+  "zh-Hans": ["在输入框中输入 LaTeX 数学公式；下方的预览会立即更新。", "使用符号面板可在光标处插入分数、根号、积分和希腊字母。", "切换显示模式可在块级显示和行内显示之间切换。", "如果 KaTeX 无法解析输入，错误将以红色显示，而不是损坏的预览。"],
+  "zh-Hant": ["在輸入框中輸入 LaTeX 數學公式；下方的預覽會立即更新。", "使用符號面板可在游標處插入分數、根號、積分和希臘字母。", "切換顯示模式可在區塊顯示和行內顯示之間切換。", "如果 KaTeX 無法解析輸入，錯誤將以紅色顯示，而不是損壞的預覽。"],
+  hi: ["इनपुट बॉक्स में LaTeX गणित लिखें; नीचे का पूर्वावलोकन तुरंत अपडेट होता है।", "कर्सर पर भिन्न, मूल, समाकल और ग्रीक अक्षर सम्मिलित करने के लिए प्रतीक पैलेट का उपयोग करें।", "ब्लॉक और इनलाइन रेंडरिंग के बीच बदलने के लिए डिस्प्ले मोड टॉगल करें।", "यदि KaTeX इनपुट को पार्स नहीं कर सकता, तो टूटे हुए पूर्वावलोकन के बजाय त्रुटि लाल रंग में दिखाई जाती है।"],
+  ar: ["اكتب رياضيات LaTeX في مربع الإدخال؛ تتحدث المعاينة أدناه فورًا.", "استخدم لوحة الرموز لإدراج الكسور والجذور والتكاملات والحروف اليونانية عند المؤشر.", "بدّل وضع العرض للتبديل بين العرض الكتلي والعرض المضمن.", "إذا تعذر على KaTeX تحليل الإدخال، يظهر الخطأ باللون الأحمر بدلًا من معاينة معطلة."],
+  id: ["Ketik matematika LaTeX di kotak masukan; pratinjau di bawah diperbarui seketika.", "Gunakan palet simbol untuk menyisipkan pecahan, akar, integral, dan huruf Yunani di posisi kursor.", "Aktifkan/nonaktifkan mode tampilan untuk beralih antara render blok dan sebaris.", "Jika KaTeX tidak dapat mengurai masukan, kesalahan ditampilkan dalam warna merah, bukan pratinjau yang rusak."],
+};
+const notes: Record<string, string> = {
+  en: "Rendering is done by KaTeX entirely in your browser; nothing is sent to a server. Your input is auto-saved to this device's localStorage. KaTeX implements a subset of TeX: commands that need extra packages, and environments such as tikz, are not supported.",
+  ja: "レンダリングは KaTeX でブラウザ内のみ行われ、入力がサーバーへ送信されることはない。入力内容はこの端末の localStorage に自動保存される。KaTeX は TeX のサブセットであり、\\usepackage が必要なコマンドや tikz のような環境には対応しない。",
+  es: "La representación la realiza KaTeX por completo en tu navegador; nada se envía a un servidor. Tu entrada se guarda automáticamente en el localStorage de este dispositivo. KaTeX implementa un subconjunto de TeX: los comandos que necesitan paquetes adicionales y los entornos como tikz no son compatibles.",
+  fr: "Le rendu est effectué par KaTeX entièrement dans votre navigateur ; rien n'est envoyé à un serveur. Votre saisie est enregistrée automatiquement dans le localStorage de cet appareil. KaTeX implémente un sous-ensemble de TeX : les commandes nécessitant des paquets supplémentaires et les environnements tels que tikz ne sont pas pris en charge.",
+  de: "Das Rendern erfolgt durch KaTeX vollständig in deinem Browser; nichts wird an einen Server gesendet. Deine Eingabe wird automatisch im localStorage dieses Geräts gespeichert. KaTeX implementiert eine Teilmenge von TeX: Befehle, die zusätzliche Pakete benötigen, und Umgebungen wie tikz werden nicht unterstützt.",
+  "pt-BR": "A renderização é feita pelo KaTeX inteiramente no seu navegador; nada é enviado a um servidor. Sua entrada é salva automaticamente no localStorage deste dispositivo. O KaTeX implementa um subconjunto do TeX: comandos que precisam de pacotes extras e ambientes como tikz não são compatíveis.",
+  ko: "렌더링은 KaTeX가 브라우저 안에서 전적으로 수행하며, 서버로 전송되는 것은 없습니다. 입력 내용은 이 기기의 localStorage에 자동 저장됩니다. KaTeX는 TeX의 부분집합을 구현합니다. 추가 패키지가 필요한 명령어와 tikz 같은 환경은 지원되지 않습니다.",
+  "zh-Hans": "渲染完全由 KaTeX 在您的浏览器中完成；不会向服务器发送任何内容。您的输入会自动保存到此设备的 localStorage 中。KaTeX 实现了 TeX 的一个子集：需要额外宏包的命令以及 tikz 等环境不受支持。",
+  "zh-Hant": "渲染完全由 KaTeX 在您的瀏覽器中完成；不會向伺服器傳送任何內容。您的輸入會自動儲存到此裝置的 localStorage 中。KaTeX 實現了 TeX 的一個子集：需要額外套件的命令以及 tikz 等環境不受支援。",
+  hi: "रेंडरिंग KaTeX द्वारा पूरी तरह आपके ब्राउज़र में की जाती है; सर्वर पर कुछ नहीं भेजा जाता। आपका इनपुट इस डिवाइस के localStorage में स्वतः सहेजा जाता है। KaTeX TeX का एक उपसमुच्चय लागू करता है: जिन कमांडों को अतिरिक्त पैकेजों की आवश्यकता होती है, और tikz जैसे परिवेश समर्थित नहीं हैं।",
+  ar: "يتم العرض بواسطة KaTeX بالكامل في متصفحك؛ لا يُرسل أي شيء إلى خادم. يُحفظ ما تدخله تلقائيًا في localStorage على هذا الجهاز. ينفذ KaTeX مجموعة فرعية من TeX: الأوامر التي تحتاج إلى حزم إضافية والبيئات مثل tikz غير مدعومة.",
+  id: "Render dilakukan oleh KaTeX sepenuhnya di browser Anda; tidak ada yang dikirim ke server. Masukan Anda disimpan otomatis ke localStorage perangkat ini. KaTeX menerapkan subset TeX: perintah yang memerlukan paket tambahan dan lingkungan seperti tikz tidak didukung.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can I export the formula as an image or code?", a: "There is no export button. Copy the LaTeX source you typed and paste it into your document or another tool." }, { q: "Do multi-line environments such as align work?", a: "KaTeX supports some environments such as align, but it is not full LaTeX, so complex formulas may render imperfectly or produce an error." }],
+  ja: [{ q: "数式を画像やコードとして書き出せる？", a: "書き出し機能はない。入力した LaTeX ソース自体をコピーして、文書や他のツールに貼り付けて使ってほしい。" }, { q: "複数行の数式（align 環境など）は使える？", a: "KaTeX は align などの一部の環境に対応しているが、完全な LaTeX ではないため、複雑な数式では表示が崩れたりエラーになったりする場合がある。" }],
+  es: [{ q: "¿Puedo exportar la fórmula como imagen o código?", a: "No hay botón de exportación. Copia el código LaTeX que escribiste y pégalo en tu documento u otra herramienta." }, { q: "¿Funcionan los entornos de varias líneas como align?", a: "KaTeX admite algunos entornos como align, pero no es LaTeX completo, por lo que las fórmulas complejas pueden representarse de forma imperfecta o producir un error." }],
+  fr: [{ q: "Puis-je exporter la formule sous forme d'image ou de code ?", a: "Il n'y a pas de bouton d'exportation. Copiez le code LaTeX saisi et collez-le dans votre document ou un autre outil." }, { q: "Les environnements multilignes tels que align fonctionnent-ils ?", a: "KaTeX prend en charge certains environnements tels que align, mais ce n'est pas du LaTeX complet, donc les formules complexes peuvent s'afficher imparfaitement ou produire une erreur." }],
+  de: [{ q: "Kann ich die Formel als Bild oder Code exportieren?", a: "Es gibt keine Export-Schaltfläche. Kopiere den eingegebenen LaTeX-Quelltext und füge ihn in dein Dokument oder ein anderes Werkzeug ein." }, { q: "Funktionieren mehrzeilige Umgebungen wie align?", a: "KaTeX unterstützt einige Umgebungen wie align, ist aber kein vollständiges LaTeX, daher können komplexe Formeln unvollkommen dargestellt werden oder einen Fehler erzeugen." }],
+  "pt-BR": [{ q: "Posso exportar a fórmula como imagem ou código?", a: "Não há botão de exportação. Copie o código LaTeX digitado e cole-o no seu documento ou em outra ferramenta." }, { q: "Ambientes de várias linhas, como align, funcionam?", a: "O KaTeX é compatível com alguns ambientes, como align, mas não é o LaTeX completo, portanto fórmulas complexas podem ser renderizadas de forma imperfeita ou gerar um erro." }],
+  ko: [{ q: "수식을 이미지나 코드로 내보낼 수 있나요?", a: "내보내기 버튼은 없습니다. 입력한 LaTeX 소스를 복사해 문서나 다른 도구에 붙여넣어 사용하세요." }, { q: "align 같은 여러 줄 환경도 사용할 수 있나요?", a: "KaTeX는 align 등 일부 환경을 지원하지만 완전한 LaTeX는 아니므로 복잡한 수식은 표시가 불완전하거나 오류가 발생할 수 있습니다." }],
+  "zh-Hans": [{ q: "可以将公式导出为图像或代码吗？", a: "没有导出按钮。请复制您输入的 LaTeX 源码，并将其粘贴到文档或其他工具中。" }, { q: "align 等多行环境可以使用吗？", a: "KaTeX 支持 align 等部分环境，但它并非完整的 LaTeX，因此复杂公式可能渲染不完美或产生错误。" }],
+  "zh-Hant": [{ q: "可以將公式匯出為圖片或程式碼嗎？", a: "沒有匯出按鈕。請複製您輸入的 LaTeX 原始碼，並將其貼到文件或其他工具中。" }, { q: "align 等多行環境可以使用嗎？", a: "KaTeX 支援 align 等部分環境，但它並非完整的 LaTeX，因此複雜公式可能渲染不完美或產生錯誤。" }],
+  hi: [{ q: "क्या मैं सूत्र को छवि या कोड के रूप में निर्यात कर सकता हूँ?", a: "कोई निर्यात बटन नहीं है। आपके द्वारा लिखा गया LaTeX स्रोत कॉपी करें और उसे अपने दस्तावेज़ या किसी अन्य टूल में पेस्ट करें।" }, { q: "क्या align जैसे बहु-पंक्ति परिवेश काम करते हैं?", a: "KaTeX align जैसे कुछ परिवेशों का समर्थन करता है, लेकिन यह पूर्ण LaTeX नहीं है, इसलिए जटिल सूत्र अपूर्ण रूप से रेंडर हो सकते हैं या त्रुटि उत्पन्न कर सकते हैं।" }],
+  ar: [{ q: "هل يمكنني تصدير الصيغة كصورة أو رمز؟", a: "لا يوجد زر تصدير. انسخ مصدر LaTeX الذي كتبته والصقه في مستندك أو أداة أخرى." }, { q: "هل تعمل البيئات متعددة الأسطر مثل align؟", a: "يدعم KaTeX بعض البيئات مثل align، لكنه ليس LaTeX كاملًا، لذا قد تُعرض الصيغ المعقدة بشكل غير كامل أو تنتج خطأ." }],
+  id: [{ q: "Bisakah saya mengekspor rumus sebagai gambar atau kode?", a: "Tidak ada tombol ekspor. Salin sumber LaTeX yang Anda ketik dan tempel ke dokumen atau alat lain." }, { q: "Apakah lingkungan multi-baris seperti align berfungsi?", a: "KaTeX mendukung beberapa lingkungan seperti align, tetapi ini bukan LaTeX lengkap, jadi rumus yang kompleks mungkin dirender tidak sempurna atau menghasilkan kesalahan." }],
+};
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <LatexEditorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

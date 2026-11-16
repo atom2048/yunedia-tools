@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import FlashcardsTool from "../Flashcards";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("flashcards")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const howto: Record<string, string[]> = {
+  en: ["Create a deck, then open “Edit cards” to add cards with a front and a back.", "Press “Study” to start a session. Click the card to flip it.", "Shuffle or step through the cards, and mark each one as known or still learning.", "Grades are saved with each card and schedule its next review (1 day, then 6 days, then longer and longer intervals). Press “Review” on a deck to study only the cards that are due."],
+  ja: ["デッキを作成し、「カードを編集」から表面と裏面を入力してカードを追加する。", "「学習する」を押すと学習モードに入る。カードをクリックすると裏返る。", "シャッフル、前へ／次へでカードを移動し、「覚えた」「まだ」で自己判定する。", "自己判定はカードごとに保存され、次の復習日が決まる（1日後、6日後、その後は間隔が広がる）。デッキの「復習する」では期限が来たカードだけを学習できる。"],
+  es: ["Crea un mazo y luego abre «Editar tarjetas» para añadir tarjetas con anverso y reverso.", "Pulsa «Estudiar» para iniciar una sesión. Haz clic en la tarjeta para voltearla.", "Mezcla las tarjetas o avanza por ellas, y marca cada una como aprendida o en aprendizaje.", "Las calificaciones se guardan en cada tarjeta y programan su próximo repaso (1 día, luego 6 días y después intervalos cada vez mayores). Pulsa «Repasar» en un mazo para estudiar solo las tarjetas que tocan."],
+  fr: ["Créez un paquet, puis ouvrez « Modifier les cartes » pour ajouter des cartes avec un recto et un verso.", "Appuyez sur « Étudier » pour démarrer une session. Cliquez sur la carte pour la retourner.", "Mélangez les cartes ou parcourez-les, et marquez chacune comme connue ou encore en apprentissage.", "Les notes sont enregistrées sur chaque carte et planifient sa prochaine révision (1 jour, puis 6 jours, puis des intervalles de plus en plus longs). Appuyez sur « Réviser » sur un paquet pour n'étudier que les cartes dues."],
+  de: ["Erstelle einen Stapel und öffne dann „Karten bearbeiten“, um Karten mit Vorder- und Rückseite hinzuzufügen.", "Drücke „Lernen“, um eine Sitzung zu starten. Klicke auf die Karte, um sie umzudrehen.", "Mische die Karten oder gehe sie der Reihe nach durch und markiere jede als gewusst oder noch am Lernen.", "Bewertungen werden bei jeder Karte gespeichert und legen die nächste Wiederholung fest (1 Tag, dann 6 Tage, danach immer längere Abstände). Drücke bei einem Stapel auf „Wiederholen“, um nur die fälligen Karten zu lernen."],
+  "pt-BR": ["Crie um baralho e abra “Editar cartões” para adicionar cartões com frente e verso.", "Pressione “Estudar” para iniciar uma sessão. Clique no cartão para virá-lo.", "Embaralhe ou avance pelos cartões e marque cada um como aprendido ou ainda aprendendo.", "As avaliações são salvas em cada cartão e agendam a próxima revisão (1 dia, depois 6 dias e intervalos cada vez maiores). Pressione “Revisar” em um baralho para estudar apenas os cartões vencidos."],
+  ko: ["덱을 만든 뒤 '카드 편집'을 열어 앞면과 뒷면이 있는 카드를 추가하세요.", "'학습하기'를 누르면 세션이 시작됩니다. 카드를 클릭하면 뒤집힙니다.", "카드를 섞거나 이동하면서 각 카드를 외웠는지, 아직 학습 중인지 표시하세요.", "평가는 각 카드에 저장되어 다음 복습일을 정합니다(1일 후, 6일 후, 그다음에는 점점 더 긴 간격). 덱에서 '복습하기'를 누르면 기한이 된 카드만 학습할 수 있습니다."],
+  "zh-Hans": ["创建一个牌组，然后打开“编辑卡片”，添加带有正面和背面的卡片。", "点击“学习”开始一次学习。点击卡片即可翻面。", "洗牌或逐张浏览卡片，并将每张标记为已掌握或还在学习。", "评分会保存在每张卡片上，并安排下一次复习（1 天后、6 天后，之后间隔逐渐变长）。在牌组上点击“复习”，可只学习已到期的卡片。"],
+  "zh-Hant": ["建立一個牌組，然後開啟「編輯卡片」，新增帶有正面和背面的卡片。", "點按「學習」開始一次學習。點按卡片即可翻面。", "洗牌或逐張瀏覽卡片，並將每張標記為已掌握或還在學習。", "評分會儲存在每張卡片上，並安排下一次複習（1 天後、6 天後，之後間隔逐漸變長）。在牌組上點按「複習」，可只學習已到期的卡片。"],
+  hi: ["एक डेक बनाएँ, फिर सामने और पीछे वाले कार्ड जोड़ने के लिए “कार्ड संपादित करें” खोलें।", "सत्र शुरू करने के लिए “अध्ययन करें” दबाएँ। कार्ड को पलटने के लिए उस पर क्लिक करें।", "कार्डों को फेंटें या क्रम से देखें, और प्रत्येक को सीखा हुआ या अभी सीख रहे के रूप में चिह्नित करें।", "ग्रेड प्रत्येक कार्ड के साथ सहेजे जाते हैं और अगली समीक्षा तय करते हैं (1 दिन, फिर 6 दिन, फिर बढ़ते अंतराल)। किसी डेक पर “दोहराएँ” दबाकर केवल देय कार्डों का अध्ययन करें।"],
+  ar: ["أنشئ مجموعة، ثم افتح «تحرير البطاقات» لإضافة بطاقات ذات وجه وظهر.", "اضغط على «دراسة» لبدء جلسة. انقر على البطاقة لقلبها.", "اخلط البطاقات أو تنقل بينها، وعلّم كل واحدة بأنها معروفة أو ما زلت تتعلمها.", "تُحفظ التقييمات مع كل بطاقة وتحدد موعد المراجعة التالية (يوم واحد، ثم 6 أيام، ثم فترات أطول تدريجيًا). اضغط على «مراجعة» في مجموعة لدراسة البطاقات المستحقة فقط."],
+  id: ["Buat dek, lalu buka “Edit kartu” untuk menambahkan kartu dengan sisi depan dan belakang.", "Tekan “Belajar” untuk memulai sesi. Klik kartu untuk membaliknya.", "Acak atau telusuri kartu, dan tandai setiap kartu sebagai diketahui atau masih dipelajari.", "Nilai disimpan pada setiap kartu dan menjadwalkan tinjauan berikutnya (1 hari, lalu 6 hari, kemudian interval yang semakin panjang). Tekan “Tinjau” pada dek untuk mempelajari hanya kartu yang jatuh tempo."],
+};
+const notes: Record<string, string> = {
+  en: "Decks and cards are stored in this device's IndexedDB (database “yunedia-study”) and never sent to a server. Reviews are scheduled on this device with an SM-2-style spaced-repetition algorithm: each grade you give a card is saved with it and sets its next due date (1 day, then 6 days, then growing intervals based on how well you remember it).",
+  ja: "デッキとカードはこの端末の IndexedDB（データベース名 yunedia-study）に保存され、サーバーへ送信されることはない。復習は SM-2 方式の間隔反復アルゴリズムでこの端末上でスケジュールされる。カードへの自己判定はカードごとに保存され、次の復習日（1日後、6日後、その後は覚え具合に応じて間隔が広がる）が決まる。",
+  es: "Los mazos y las tarjetas se guardan en IndexedDB de este dispositivo (base de datos «yunedia-study») y nunca se envían a un servidor. Los repasos se programan en este dispositivo con un algoritmo de repetición espaciada estilo SM-2: cada calificación que das a una tarjeta se guarda con ella y fija su próxima fecha de repaso (1 día, luego 6 días y después intervalos crecientes según lo bien que la recuerdes).",
+  fr: "Les paquets et les cartes sont stockés dans IndexedDB de cet appareil (base de données « yunedia-study ») et ne sont jamais envoyés à un serveur. Les révisions sont planifiées sur cet appareil avec un algorithme de répétition espacée de type SM-2 : chaque note que vous attribuez à une carte est enregistrée avec elle et définit sa prochaine date de révision (1 jour, puis 6 jours, puis des intervalles croissants selon votre mémoire).",
+  de: "Stapel und Karten werden in der IndexedDB dieses Geräts (Datenbank „yunedia-study“) gespeichert und nie an einen Server gesendet. Wiederholungen werden auf diesem Gerät mit einem Spaced-Repetition-Algorithmus im SM-2-Stil geplant: Jede Bewertung einer Karte wird mit ihr gespeichert und legt ihre nächste Fälligkeit fest (1 Tag, dann 6 Tage, danach wachsende Abstände je nachdem, wie gut du sie dir merkst).",
+  "pt-BR": "Baralhos e cartões são armazenados no IndexedDB deste dispositivo (banco de dados “yunedia-study”) e nunca são enviados a um servidor. As revisões são agendadas neste dispositivo com um algoritmo de repetição espaçada no estilo SM-2: cada avaliação que você dá a um cartão é salva com ele e define a próxima data de revisão (1 dia, depois 6 dias e intervalos crescentes conforme o quanto você se lembra dele).",
+  ko: "덱과 카드는 이 기기의 IndexedDB(데이터베이스 'yunedia-study')에 저장되며 서버로 전송되지 않습니다. 복습은 SM-2 방식의 간격 반복 알고리즘으로 이 기기에서 일정이 정해집니다. 각 카드에 대한 평가는 카드와 함께 저장되어 다음 복습일(1일 후, 6일 후, 그다음에는 기억 정도에 따라 점점 길어지는 간격)을 결정합니다.",
+  "zh-Hans": "牌组和卡片存储在此设备的 IndexedDB（数据库“yunedia-study”）中，绝不会发送到服务器。复习由此设备使用 SM-2 风格的间隔重复算法安排：您对每张卡片的评分都会随卡片保存，并决定其下一次到期日（1 天后、6 天后，之后根据记忆程度间隔逐渐变长）。",
+  "zh-Hant": "牌組和卡片儲存在此裝置的 IndexedDB（資料庫「yunedia-study」）中，絕不會傳送到伺服器。複習由此裝置使用 SM-2 風格的間隔重複演算法安排：您對每張卡片的評分都會隨卡片儲存，並決定其下一次到期日（1 天後、6 天後，之後依記憶程度間隔逐漸變長）。",
+  hi: "डेक और कार्ड इस डिवाइस के IndexedDB (डेटाबेस “yunedia-study”) में संग्रहीत होते हैं और कभी सर्वर पर नहीं भेजे जाते। दोहराव इस डिवाइस पर SM-2 शैली के स्पेस्ड-रिपिटिशन एल्गोरिद्म से निर्धारित होता है: किसी कार्ड को दिया गया प्रत्येक ग्रेड उसके साथ सहेजा जाता है और उसकी अगली देय तिथि तय करता है (1 दिन, फिर 6 दिन, फिर याददाश्त के अनुसार बढ़ते अंतराल)।",
+  ar: "تُحفظ المجموعات والبطاقات في IndexedDB على هذا الجهاز (قاعدة بيانات «yunedia-study») ولا تُرسل أبدًا إلى خادم. تُجدول المراجعات على هذا الجهاز بخوارزمية تكرار متباعد بأسلوب SM-2: كل تقييم تمنحه لبطاقة يُحفظ معها ويحدد موعد استحقاقها التالي (يوم واحد، ثم 6 أيام، ثم فترات متزايدة بحسب مدى تذكرك لها).",
+  id: "Dek dan kartu disimpan di IndexedDB perangkat ini (basis data “yunedia-study”) dan tidak pernah dikirim ke server. Tinjauan dijadwalkan di perangkat ini dengan algoritma pengulangan berjarak gaya SM-2: setiap nilai yang Anda berikan pada kartu disimpan bersamanya dan menentukan tanggal jatuh tempo berikutnya (1 hari, lalu 6 hari, kemudian interval yang bertambah sesuai seberapa baik Anda mengingatnya).",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can I share cards with another device?", a: "There is no sharing or export feature. The data lives only in this browser." }, { q: "Does deleting a deck delete its cards?", a: "Yes. Deleting a deck asks for confirmation and removes all of its cards as well." }],
+  ja: [{ q: "カードを他の端末と共有できる？", a: "共有や書き出しの機能はない。データはこのブラウザの中だけに保存される。" }, { q: "デッキを削除するとカードも消える？", a: "消える。デッキ削除時は確認が表示され、そのデッキのカードもすべて削除される。" }],
+  es: [{ q: "¿Puedo compartir tarjetas con otro dispositivo?", a: "No hay función para compartir ni exportar. Los datos permanecen solo en este navegador." }, { q: "¿Al eliminar un mazo se eliminan sus tarjetas?", a: "Sí. Al eliminar un mazo se pide confirmación y también se eliminan todas sus tarjetas." }],
+  fr: [{ q: "Puis-je partager des cartes avec un autre appareil ?", a: "Il n'existe aucune fonction de partage ou d'exportation. Les données restent uniquement dans ce navigateur." }, { q: "La suppression d'un paquet supprime-t-elle ses cartes ?", a: "Oui. La suppression d'un paquet demande une confirmation et supprime également toutes ses cartes." }],
+  de: [{ q: "Kann ich Karten mit einem anderen Gerät teilen?", a: "Es gibt keine Funktion zum Teilen oder Exportieren. Die Daten bleiben nur in diesem Browser." }, { q: "Werden beim Löschen eines Stapels auch seine Karten gelöscht?", a: "Ja. Beim Löschen eines Stapels wird um Bestätigung gebeten und alle seine Karten werden ebenfalls entfernt." }],
+  "pt-BR": [{ q: "Posso compartilhar cartões com outro dispositivo?", a: "Não há recurso de compartilhamento ou exportação. Os dados ficam apenas neste navegador." }, { q: "Excluir um baralho exclui seus cartões?", a: "Sim. A exclusão de um baralho pede confirmação e remove também todos os seus cartões." }],
+  ko: [{ q: "카드를 다른 기기와 공유할 수 있나요?", a: "공유나 내보내기 기능은 없습니다. 데이터는 이 브라우저 안에만 저장됩니다." }, { q: "덱을 삭제하면 카드도 삭제되나요?", a: "네. 덱을 삭제하면 확인을 요청하고 해당 덱의 모든 카드도 함께 삭제됩니다." }],
+  "zh-Hans": [{ q: "可以将卡片共享到另一台设备吗？", a: "没有共享或导出功能。数据仅保存在此浏览器中。" }, { q: "删除牌组会删除其中的卡片吗？", a: "会。删除牌组时会要求确认，并同时删除其中的所有卡片。" }],
+  "zh-Hant": [{ q: "可以將卡片共享到另一台裝置嗎？", a: "沒有共享或匯出功能。資料僅儲存在此瀏覽器中。" }, { q: "刪除牌組會刪除其中的卡片嗎？", a: "會。刪除牌組時會要求確認，並同時刪除其中的所有卡片。" }],
+  hi: [{ q: "क्या मैं कार्ड किसी अन्य डिवाइस के साथ साझा कर सकता हूँ?", a: "कोई साझा करने या निर्यात करने की सुविधा नहीं है। डेटा केवल इस ब्राउज़र में रहता है।" }, { q: "क्या डेक हटाने से उसके कार्ड भी हट जाते हैं?", a: "हाँ। डेक हटाने पर पुष्टि माँगी जाती है और उसके सभी कार्ड भी हटा दिए जाते हैं।" }],
+  ar: [{ q: "هل يمكنني مشاركة البطاقات مع جهاز آخر؟", a: "لا توجد ميزة للمشاركة أو التصدير. تبقى البيانات في هذا المتصفح فقط." }, { q: "هل يؤدي حذف مجموعة إلى حذف بطاقاتها؟", a: "نعم. عند حذف مجموعة يُطلب التأكيد وتُحذف جميع بطاقاتها أيضًا." }],
+  id: [{ q: "Bisakah saya membagikan kartu ke perangkat lain?", a: "Tidak ada fitur berbagi atau ekspor. Data hanya tersimpan di browser ini." }, { q: "Apakah menghapus dek akan menghapus kartunya?", a: "Ya. Menghapus dek akan meminta konfirmasi dan juga menghapus semua kartunya." }],
+};
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <FlashcardsTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

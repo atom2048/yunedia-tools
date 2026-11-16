@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import MultiTimer from "../MultiTimer";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("timer")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter a label and hours/minutes/seconds, then Add timer. The countdown starts immediately.",
+      "Each timer can be paused, resumed, reset or deleted independently.",
+      "When a timer finishes it beeps and its card flashes.",
+    ],
+    notes:
+      "Remaining time is always computed as end time minus now, so timers stay correct in background tabs and across page reloads. The timer list is stored in this device's local storage and never sent to a server. Sound becomes available after you interact with the page, per browser rules.",
+    faq: [
+      {
+        q: "Will it beep if I close the tab?",
+        a: "No. The tab must stay open for sound. If you reopen it later, the timer correctly shows as finished.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "ラベルと時・分・秒を入力して「タイマーを追加」を押すと、すぐカウントダウンが始まる。",
+      "各タイマーは一時停止、再開、リセット、削除が個別にできる。",
+      "終了すると音が鳴り、カードが点滅する。",
+    ],
+    notes:
+      "残り時間は「絶対終了時刻 − 現在時刻」で毎回計算しているため、タブを裏に回しても、ページを再読み込みしても正しい残り時間が表示される。タイマー一覧はこの端末の localStorage に保存され、サーバーへは送信されない。音はブラウザの仕様上、ページ操作後に有効になる。",
+    faq: [
+      {
+        q: "画面を閉じても音は鳴る？",
+        a: "鳴らない。タブを開いたままにしておく必要がある。ただし再び開けば、終了済みとして正しく表示される。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce una etiqueta y las horas/minutos/segundos, y pulsa Añadir temporizador. La cuenta atrás empieza de inmediato.",
+      "Cada temporizador se puede pausar, reanudar, restablecer o eliminar por separado.",
+      "Cuando un temporizador termina, emite un pitido y su tarjeta parpadea.",
+    ],
+    notes:
+      "El tiempo restante siempre se calcula como la hora de fin menos la hora actual, así que los temporizadores se mantienen correctos en pestañas en segundo plano y tras recargar la página. La lista de temporizadores se guarda en el almacenamiento local de este dispositivo y nunca se envía a un servidor. El sonido se activa después de que interactúas con la página, según las reglas del navegador.",
+    faq: [
+      {
+        q: "¿Sonará si cierro la pestaña?",
+        a: "No. La pestaña debe permanecer abierta para que haya sonido. Si la vuelves a abrir más tarde, el temporizador se mostrará correctamente como finalizado.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez un libellé et les heures/minutes/secondes, puis cliquez sur Ajouter un minuteur. Le compte à rebours démarre immédiatement.",
+      "Chaque minuteur peut être mis en pause, repris, réinitialisé ou supprimé indépendamment.",
+      "Quand un minuteur se termine, il émet un bip et sa carte clignote.",
+    ],
+    notes:
+      "Le temps restant est toujours calculé comme l'heure de fin moins l'heure actuelle, donc les minuteurs restent justes dans les onglets en arrière-plan et après rechargement de la page. La liste des minuteurs est stockée dans le stockage local de cet appareil et n'est jamais envoyée à un serveur. Le son devient disponible après votre première interaction avec la page, selon les règles du navigateur.",
+    faq: [
+      {
+        q: "Le bip retentira-t-il si je ferme l'onglet ?",
+        a: "Non. L'onglet doit rester ouvert pour le son. Si vous le rouvrez plus tard, le minuteur s'affichera correctement comme terminé.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib eine Bezeichnung und Stunden/Minuten/Sekunden ein und klicke auf „Timer hinzufügen“. Der Countdown startet sofort.",
+      "Jeder Timer kann einzeln pausiert, fortgesetzt, zurückgesetzt oder gelöscht werden.",
+      "Wenn ein Timer endet, piept er und seine Karte blinkt.",
+    ],
+    notes:
+      "Die Restzeit wird immer als Endzeit minus aktuelle Zeit berechnet, daher bleiben Timer in Hintergrund-Tabs und nach dem Neuladen der Seite korrekt. Die Timerliste wird im lokalen Speicher dieses Geräts gespeichert und nie an einen Server gesendet. Ton wird gemäß den Browserregeln erst verfügbar, nachdem du mit der Seite interagiert hast.",
+    faq: [
+      {
+        q: "Piept es, wenn ich den Tab schließe?",
+        a: "Nein. Der Tab muss für den Ton geöffnet bleiben. Wenn du ihn später wieder öffnest, wird der Timer korrekt als beendet angezeigt.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira um rótulo e horas/minutos/segundos e clique em Adicionar timer. A contagem regressiva começa imediatamente.",
+      "Cada timer pode ser pausado, retomado, redefinido ou excluído separadamente.",
+      "Quando um timer termina, ele emite um bipe e seu cartão pisca.",
+    ],
+    notes:
+      "O tempo restante é sempre calculado como o horário de término menos o horário atual, então os timers permanecem corretos em abas em segundo plano e após recarregar a página. A lista de timers é salva no armazenamento local deste dispositivo e nunca é enviada a um servidor. O som fica disponível depois que você interage com a página, conforme as regras do navegador.",
+    faq: [
+      {
+        q: "Vai apitar se eu fechar a aba?",
+        a: "Não. A aba precisa ficar aberta para o som. Se você reabri-la depois, o timer aparecerá corretamente como concluído.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "라벨과 시·분·초를 입력하고 '타이머 추가'를 누르면 바로 카운트다운이 시작됩니다.",
+      "각 타이머는 개별적으로 일시 정지, 계속, 초기화, 삭제할 수 있습니다.",
+      "타이머가 종료되면 소리가 나고 카드가 깜빡입니다.",
+    ],
+    notes:
+      "남은 시간은 항상 '종료 시각 − 현재 시각'으로 계산하므로, 탭을 백그라운드로 보내거나 페이지를 새로고침해도 올바른 남은 시간이 표시됩니다. 타이머 목록은 이 기기의 로컬 스토리지에 저장되며 서버로 전송되지 않습니다. 소리는 브라우저 규칙상 페이지를 조작한 후에 활성화됩니다.",
+    faq: [
+      {
+        q: "탭을 닫아도 소리가 나나요?",
+        a: "나지 않습니다. 소리를 들으려면 탭을 열어 두어야 합니다. 나중에 다시 열면 종료된 상태로 올바르게 표시됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入标签和时·分·秒，然后点击“添加计时器”。倒计时会立即开始。",
+      "每个计时器都可以单独暂停、继续、重置或删除。",
+      "计时器结束时会发出提示音，卡片会闪烁。",
+    ],
+    notes:
+      "剩余时间始终按“结束时刻 − 当前时刻”计算，因此即使标签页在后台或重新加载页面，计时器也能保持正确。计时器列表保存在此设备的本地存储中，绝不会发送到服务器。根据浏览器规则，声音需在你与页面交互后才能启用。",
+    faq: [
+      {
+        q: "关闭标签页后还会响吗？",
+        a: "不会。标签页必须保持打开才能发声。之后重新打开时，计时器会正确显示为已结束。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入標籤和時·分·秒，然後點擊「新增計時器」。倒數會立即開始。",
+      "每個計時器都可以單獨暫停、繼續、重設或刪除。",
+      "計時器結束時會發出提示音，卡片會閃爍。",
+    ],
+    notes:
+      "剩餘時間始終按「結束時刻 − 目前時刻」計算，因此即使分頁在背景或重新載入頁面，計時器也能保持正確。計時器清單保存在此裝置的本機儲存空間中，絕不會傳送到伺服器。根據瀏覽器規則，聲音需在你與頁面互動後才能啟用。",
+    faq: [
+      {
+        q: "關閉分頁後還會響嗎？",
+        a: "不會。分頁必須保持開啟才能發聲。之後重新開啟時，計時器會正確顯示為已結束。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "लेबल और घंटे/मिनट/सेकंड दर्ज करके 'टाइमर जोड़ें' दबाएँ। उलटी गिनती तुरंत शुरू हो जाती है।",
+      "प्रत्येक टाइमर को अलग-अलग रोका, जारी रखा, रीसेट या हटाया जा सकता है।",
+      "टाइमर समाप्त होने पर बीप बजती है और उसका कार्ड चमकता है।",
+    ],
+    notes:
+      "शेष समय हमेशा 'समाप्ति समय − वर्तमान समय' के रूप में गणना किया जाता है, इसलिए टाइमर पृष्ठभूमि टैब में और पेज पुनः लोड करने पर भी सही रहते हैं। टाइमर सूची इस डिवाइस के स्थानीय संग्रहण में रखी जाती है और कभी सर्वर पर नहीं भेजी जाती। ब्राउज़र नियमों के अनुसार, ध्वनि पेज के साथ इंटरैक्ट करने के बाद ही उपलब्ध होती है।",
+    faq: [
+      {
+        q: "क्या टैब बंद करने पर भी बीप बजेगी?",
+        a: "नहीं। ध्वनि के लिए टैब खुला रहना चाहिए। यदि आप बाद में इसे फिर खोलते हैं, तो टाइमर सही ढंग से समाप्त दिखेगा।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل تسمية والساعات/الدقائق/الثواني، ثم اضغط 'إضافة مؤقّت'. يبدأ العد التنازلي فورًا.",
+      "يمكن إيقاف كل مؤقّت مؤقتًا أو استئنافه أو إعادة تعيينه أو حذفه بشكل مستقل.",
+      "عند انتهاء المؤقّت يصدر صوتًا وتومض بطاقته.",
+    ],
+    notes:
+      "يُحسب الوقت المتبقي دائمًا على أنه وقت الانتهاء ناقص الوقت الحالي، لذا تبقى المؤقّتات صحيحة في علامات التبويب الخلفية وعبر إعادة تحميل الصفحة. تُحفظ قائمة المؤقّتات في التخزين المحلي لهذا الجهاز ولا تُرسل أبدًا إلى خادم. يصبح الصوت متاحًا بعد تفاعلك مع الصفحة، وفق قواعد المتصفح.",
+    faq: [
+      {
+        q: "هل سيصدر صوتًا إذا أغلقت علامة التبويب؟",
+        a: "لا. يجب أن تبقى علامة التبويب مفتوحة للصوت. إذا أعدت فتحها لاحقًا، سيظهر المؤقّت بشكل صحيح على أنه منتهٍ.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan label dan jam/menit/detik, lalu tekan Tambah timer. Hitung mundur langsung dimulai.",
+      "Setiap timer dapat dijeda, dilanjutkan, diatur ulang, atau dihapus secara terpisah.",
+      "Saat timer selesai, timer berbunyi bip dan kartunya berkedip.",
+    ],
+    notes:
+      "Sisa waktu selalu dihitung sebagai waktu selesai dikurangi waktu sekarang, jadi timer tetap benar di tab latar belakang dan setelah halaman dimuat ulang. Daftar timer disimpan di penyimpanan lokal perangkat ini dan tidak pernah dikirim ke server. Suara tersedia setelah Anda berinteraksi dengan halaman, sesuai aturan browser.",
+    faq: [
+      {
+        q: "Apakah akan berbunyi jika saya menutup tab?",
+        a: "Tidak. Tab harus tetap terbuka untuk suara. Jika Anda membukanya lagi nanti, timer akan tampil dengan benar sebagai selesai.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <MultiTimer client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

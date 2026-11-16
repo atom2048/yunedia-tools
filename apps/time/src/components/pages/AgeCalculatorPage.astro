@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import AgeCalculatorTool from "../AgeCalculator";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("age-calculator")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Enter the date of birth. The as-of date starts at today.",
+      "The exact age in years, months and days appears, along with total days lived and the weekday of birth.",
+      "The next birthday and the days until it are also shown. Change the as-of date to find the age on a past or future date.",
+    ],
+    notes:
+      "The date of birth is processed only in your browser. It is never sent to or stored on a server. For February 29 birthdays, the birthday in a non-leap year is treated as February 28.",
+    faq: [
+      {
+        q: "Is this age in completed years?",
+        a: "Yes. The age counts completed years, increasing on each birthday.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "生年月日を入力する。基準日は初期値で今日になっている。",
+      "年齢（年・か月・日）、生まれてからの総日数、生まれた曜日が表示される。",
+      "次の誕生日と、基準日からあと何日かも表示される。過去や未来の日付での年齢を知りたい場合は基準日を変更する。",
+    ],
+    notes:
+      "生年月日はこのブラウザの中だけで処理され、サーバーへ送信も保存もされない。2月29日生まれの場合、うるう年でない年の誕生日は2月28日として計算する。",
+    faq: [
+      {
+        q: "年齢の数え方は満年齢？",
+        a: "満年齢だ。誕生日を迎えるごとに1歳増える数え方で計算している。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Introduce la fecha de nacimiento. La fecha de referencia comienza en hoy.",
+      "Aparece la edad exacta en años, meses y días, junto con los días totales vividos y el día de la semana del nacimiento.",
+      "También se muestran el próximo cumpleaños y los días que faltan. Cambia la fecha de referencia para saber la edad en una fecha pasada o futura.",
+    ],
+    notes:
+      "La fecha de nacimiento se procesa solo en tu navegador. Nunca se envía ni se almacena en un servidor. Para los nacidos el 29 de febrero, el cumpleaños en un año no bisiesto se trata como el 28 de febrero.",
+    faq: [
+      {
+        q: "¿Esta edad es en años cumplidos?",
+        a: "Sí. La edad cuenta los años cumplidos y aumenta en cada cumpleaños.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Saisissez la date de naissance. La date de référence commence à aujourd'hui.",
+      "L'âge exact en années, mois et jours s'affiche, ainsi que le nombre total de jours vécus et le jour de la semaine de naissance.",
+      "Le prochain anniversaire et le nombre de jours restants sont aussi affichés. Modifiez la date de référence pour connaître l'âge à une date passée ou future.",
+    ],
+    notes:
+      "La date de naissance est traitée uniquement dans votre navigateur. Elle n'est jamais envoyée ni stockée sur un serveur. Pour les naissances le 29 février, l'anniversaire d'une année non bissextile est traité comme le 28 février.",
+    faq: [
+      {
+        q: "Cet âge est-il en années révolues ?",
+        a: "Oui. L'âge compte les années révolues et augmente à chaque anniversaire.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Gib das Geburtsdatum ein. Der Stichtag beginnt mit dem heutigen Datum.",
+      "Das genaue Alter in Jahren, Monaten und Tagen wird angezeigt, zusammen mit den gesamten Lebenstagen und dem Wochentag der Geburt.",
+      "Auch der nächste Geburtstag und die Tage bis dahin werden angezeigt. Ändere den Stichtag, um das Alter an einem vergangenen oder zukünftigen Datum zu ermitteln.",
+    ],
+    notes:
+      "Das Geburtsdatum wird nur in deinem Browser verarbeitet. Es wird nie an einen Server gesendet oder dort gespeichert. Bei Geburtstagen am 29. Februar gilt der Geburtstag in einem Nicht-Schaltjahr als der 28. Februar.",
+    faq: [
+      {
+        q: "Ist dieses Alter in vollendeten Jahren?",
+        a: "Ja. Das Alter zählt vollendete Jahre und erhöht sich an jedem Geburtstag.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Insira a data de nascimento. A data de referência começa em hoje.",
+      "A idade exata em anos, meses e dias aparece, junto com o total de dias vividos e o dia da semana do nascimento.",
+      "O próximo aniversário e os dias até ele também são mostrados. Altere a data de referência para descobrir a idade em uma data passada ou futura.",
+    ],
+    notes:
+      "A data de nascimento é processada apenas no seu navegador. Ela nunca é enviada nem armazenada em um servidor. Para aniversários em 29 de fevereiro, o aniversário em um ano não bissexto é tratado como 28 de fevereiro.",
+    faq: [
+      {
+        q: "Esta idade é em anos completos?",
+        a: "Sim. A idade conta os anos completos, aumentando a cada aniversário.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "생년월일을 입력하세요. 기준일은 기본값으로 오늘입니다.",
+      "년·개월·일 단위의 정확한 나이와 함께 태어난 후 총 일수, 태어난 요일이 표시됩니다.",
+      "다음 생일과 기준일로부터 며칠 남았는지도 표시됩니다. 과거나 미래 날짜의 나이를 알고 싶으면 기준일을 변경하세요.",
+    ],
+    notes:
+      "생년월일은 브라우저 안에서만 처리되며, 서버로 전송되거나 저장되지 않습니다. 2월 29일생인 경우, 윤년이 아닌 해의 생일은 2월 28일로 계산합니다.",
+    faq: [
+      {
+        q: "이 나이는 만 나이인가요?",
+        a: "네. 생일을 맞이할 때마다 1살씩 늘어나는 만 나이로 계산합니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "输入出生日期。基准日期默认为今天。",
+      "会显示以年、月、日计算的精确年龄，以及出生以来的总天数和出生时的星期。",
+      "还会显示下一个生日及距基准日的天数。更改基准日期可查看过去或未来某一天的年龄。",
+    ],
+    notes:
+      "出生日期仅在你的浏览器中处理，绝不会发送到服务器或存储在服务器上。对于2月29日出生的人，非闰年的生日按2月28日计算。",
+    faq: [
+      {
+        q: "这是周岁年龄吗？",
+        a: "是的。年龄按周岁计算，每过一个生日增加一岁。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "輸入出生日期。基準日期預設為今天。",
+      "會顯示以年、月、日計算的精確年齡，以及出生以來的總天數和出生時的星期。",
+      "還會顯示下一個生日及距基準日的天數。更改基準日期可查看過去或未來某一天的年齡。",
+    ],
+    notes:
+      "出生日期僅在你的瀏覽器中處理，絕不會傳送到伺服器或儲存在伺服器上。對於2月29日出生的人，非閏年的生日按2月28日計算。",
+    faq: [
+      {
+        q: "這是實歲年齡嗎？",
+        a: "是的。年齡按實歲計算，每過一個生日增加一歲。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "जन्म तिथि दर्ज करें। संदर्भ तिथि आज से शुरू होती है।",
+      "वर्ष, महीने और दिनों में सटीक आयु, जीवन के कुल दिनों और जन्म के सप्ताह-दिन के साथ दिखाई देती है।",
+      "अगला जन्मदिन और उस तक के दिन भी दिखाए जाते हैं। किसी पिछली या भविष्य की तिथि पर आयु जानने के लिए संदर्भ तिथि बदलें।",
+    ],
+    notes:
+      "जन्म तिथि केवल आपके ब्राउज़र में संसाधित होती है। इसे कभी सर्वर पर भेजा या संग्रहीत नहीं किया जाता। 29 फ़रवरी को जन्मे लोगों के लिए, गैर-लीप वर्ष में जन्मदिन 28 फ़रवरी माना जाता है।",
+    faq: [
+      {
+        q: "क्या यह आयु पूर्ण वर्षों में है?",
+        a: "हाँ। आयु पूर्ण वर्षों में गिनी जाती है और प्रत्येक जन्मदिन पर बढ़ती है।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "أدخل تاريخ الميلاد. يبدأ تاريخ الحساب من اليوم.",
+      "يظهر العمر الدقيق بالسنوات والأشهر والأيام، إلى جانب إجمالي أيام العمر ويوم الأسبوع الذي وُلدت فيه.",
+      "يظهر أيضًا عيد الميلاد القادم والأيام المتبقية حتى يأتي. غيّر تاريخ الحساب لمعرفة العمر في تاريخ ماضٍ أو مستقبلي.",
+    ],
+    notes:
+      "يُعالج تاريخ الميلاد في متصفحك فقط. لا يُرسل أبدًا إلى خادم ولا يُخزَّن عليه. بالنسبة لمواليد 29 فبراير، يُعامل عيد الميلاد في السنة غير الكبيسة على أنه 28 فبراير.",
+    faq: [
+      {
+        q: "هل هذا العمر بالسنوات الكاملة؟",
+        a: "نعم. يحسب العمر السنوات الكاملة ويزداد في كل عيد ميلاد.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Masukkan tanggal lahir. Tanggal acuan dimulai dari hari ini.",
+      "Usia tepat dalam tahun, bulan, dan hari muncul, beserta total hari hidup dan hari kelahiran.",
+      "Ulang tahun berikutnya dan hari yang tersisa hingga saat itu juga ditampilkan. Ubah tanggal acuan untuk mengetahui usia pada tanggal lampau atau mendatang.",
+    ],
+    notes:
+      "Tanggal lahir diproses hanya di browser Anda. Tanggal itu tidak pernah dikirim atau disimpan di server. Untuk kelahiran 29 Februari, ulang tahun pada tahun non-kabisat diperlakukan sebagai 28 Februari.",
+    faq: [
+      {
+        q: "Apakah usia ini dalam tahun penuh?",
+        a: "Ya. Usia menghitung tahun yang telah genap, bertambah pada setiap ulang tahun.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <AgeCalculatorTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

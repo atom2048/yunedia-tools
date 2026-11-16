@@ -1,0 +1,102 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import ArithmeticPracticeTool from "../ArithmeticPractice";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("arithmetic-practice")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: ["Tick the operations you want to practice (+, −, ×, ÷).", "Press Start to begin the 60-second countdown.", "Type the answer and press Enter: it is judged instantly and the next problem appears.", "When time runs out you see your score, answers given and best streak."],
+  ja: ["練習したい演算（＋・−・×・÷）にチェックを入れる。", "「スタート」を押すと60秒のカウントダウンが始まる。", "答えを入力して Enter を押すと即座に判定され、次の問題が出る。", "時間切れになると、スコア・回答数・最高連続正解が表示される。"],
+  es: ["Marca las operaciones que quieres practicar (+, −, ×, ÷).", "Pulsa Iniciar para comenzar la cuenta atrás de 60 segundos.", "Escribe la respuesta y pulsa Enter: se evalúa al instante y aparece el siguiente problema.", "Cuando se acaba el tiempo, ves tu puntuación, las respuestas dadas y tu mejor racha."],
+  fr: ["Cochez les opérations que vous souhaitez pratiquer (+, −, ×, ÷).", "Appuyez sur Démarrer pour lancer le compte à rebours de 60 secondes.", "Saisissez la réponse et appuyez sur Entrée : elle est évaluée instantanément et le problème suivant apparaît.", "Quand le temps est écoulé, vous voyez votre score, vos réponses et votre meilleure série."],
+  de: ["Hake die Operationen an, die du üben möchtest (+, −, ×, ÷).", "Drücke Start, um den 60-Sekunden-Countdown zu beginnen.", "Gib die Antwort ein und drücke Enter: Sie wird sofort bewertet und die nächste Aufgabe erscheint.", "Wenn die Zeit um ist, siehst du deinen Punktestand, die gegebenen Antworten und deine beste Serie."],
+  "pt-BR": ["Marque as operações que você quer praticar (+, −, ×, ÷).", "Pressione Iniciar para começar a contagem regressiva de 60 segundos.", "Digite a resposta e pressione Enter: ela é avaliada instantaneamente e o próximo problema aparece.", "Quando o tempo acaba, você vê sua pontuação, as respostas dadas e sua melhor sequência."],
+  ko: ["연습하고 싶은 연산(+, −, ×, ÷)에 체크하세요.", "시작을 누르면 60초 카운트다운이 시작됩니다.", "답을 입력하고 Enter를 누르면 즉시 채점되고 다음 문제가 나타납니다.", "시간이 끝나면 점수, 답한 문제 수, 최고 연속 정답이 표시됩니다."],
+  "zh-Hans": ["勾选要练习的运算（+、−、×、÷）。", "按开始，60 秒倒计时随即开始。", "输入答案并按 Enter：会立即判分，下一题随即出现。", "时间到后，你会看到得分、答题数和最高连对。"],
+  "zh-Hant": ["勾選要練習的運算（+、−、×、÷）。", "按開始，60 秒倒數隨即開始。", "輸入答案並按 Enter：會立即判分，下一題隨即出現。", "時間到後，你會看到得分、答題數和最高連對。"],
+  hi: ["जिन संक्रियाओं का अभ्यास करना चाहते हैं उन्हें चुनें (+, −, ×, ÷)।", "60-सेकंड की उलटी गिनती शुरू करने के लिए 'शुरू करें' दबाएँ।", "उत्तर लिखें और Enter दबाएँ: यह तुरंत जाँचा जाता है और अगला प्रश्न दिखाई देता है।", "समय समाप्त होने पर आपको अपना स्कोर, दिए गए उत्तर और सर्वश्रेष्ठ लगातार सही क्रम दिखाई देता है।"],
+  ar: ["حدد العمليات التي تريد التدرب عليها (+، −، ×، ÷).", "اضغط بدء لبدء العد التنازلي لمدة 60 ثانية.", "اكتب الإجابة واضغط Enter: تُقيّم فورًا ويظهر السؤال التالي.", "عند انتهاء الوقت ترى نقاطك وعدد الإجابات وأفضل سلسلة لديك."],
+  id: ["Centang operasi yang ingin Anda latih (+, −, ×, ÷).", "Tekan Mulai untuk memulai hitung mundur 60 detik.", "Ketik jawaban dan tekan Enter: jawaban langsung dinilai dan soal berikutnya muncul.", "Saat waktu habis, Anda melihat skor, jumlah jawaban, dan rentetan terbaik Anda."],
+};
+const notes: Record<string, string> = {
+  en: "Division problems are generated to divide exactly, so answers are always whole numbers. Scores exist only while this page is open; nothing is saved or sent anywhere. Problems are generated with cryptographic randomness.",
+  ja: "割り算の問題は割り切れるものだけを出題する。スコアはこのページを開いている間だけ保持され、保存や送信はされない。問題は暗号論的乱数で生成される。",
+  es: "Los problemas de división se generan para dividir exactamente, por lo que las respuestas siempre son números enteros. Las puntuaciones solo existen mientras esta página está abierta; nada se guarda ni se envía a ningún sitio. Los problemas se generan con aleatoriedad criptográfica.",
+  fr: "Les problèmes de division sont générés pour tomber juste, donc les réponses sont toujours des nombres entiers. Les scores n'existent que tant que cette page est ouverte ; rien n'est enregistré ni envoyé. Les problèmes sont générés avec un aléa cryptographique.",
+  de: "Divisionsaufgaben werden so generiert, dass sie exakt aufgehen, sodass die Antworten immer ganze Zahlen sind. Punktestände existieren nur, solange diese Seite geöffnet ist; nichts wird gespeichert oder irgendwohin gesendet. Die Aufgaben werden mit kryptografischer Zufälligkeit generiert.",
+  "pt-BR": "Os problemas de divisão são gerados para dividir exatamente, então as respostas são sempre números inteiros. As pontuações existem apenas enquanto esta página está aberta; nada é salvo ou enviado para lugar nenhum. Os problemas são gerados com aleatoriedade criptográfica.",
+  ko: "나눗셈 문제는 나누어떨어지는 것만 출제되므로 답은 항상 정수입니다. 점수는 이 페이지를 열어 둔 동안에만 유지되며 저장되거나 전송되지 않습니다. 문제는 암호학적 난수로 생성됩니다.",
+  "zh-Hans": "除法题只生成能整除的题目，因此答案始终是整数。分数仅在此页面打开期间存在；不会保存或发送到任何地方。题目使用加密随机数生成。",
+  "zh-Hant": "除法題只生成能整除的題目，因此答案始終是整數。分數僅在此頁面開啟期間存在；不會儲存或傳送到任何地方。題目使用加密隨機數生成。",
+  hi: "भाग के प्रश्न इस तरह बनाए जाते हैं कि वे पूरी तरह विभाजित हों, इसलिए उत्तर हमेशा पूर्ण संख्याएँ होते हैं। स्कोर केवल इस पेज के खुले रहने तक रहते हैं; कुछ भी सहेजा या कहीं भेजा नहीं जाता। प्रश्न क्रिप्टोग्राफ़िक यादृच्छिकता से बनाए जाते हैं।",
+  ar: "تُولّد مسائل القسمة لتقسم بالضبط، لذا تكون الإجابات دائمًا أعدادًا صحيحة. توجد النقاط فقط أثناء بقاء هذه الصفحة مفتوحة؛ لا يُحفظ شيء ولا يُرسل إلى أي مكان. تُولّد المسائل بعشوائية تشفيرية.",
+  id: "Soal pembagian dibuat agar habis dibagi, sehingga jawabannya selalu bilangan bulat. Skor hanya ada selama halaman ini terbuka; tidak ada yang disimpan atau dikirim ke mana pun. Soal dibuat dengan keacakan kriptografi.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [{ q: "Can I change the time limit?", a: "The limit is fixed at 60 seconds in this version, designed for repeated short sessions." }, { q: "Can answers be negative?", a: "Subtraction problems are generated so the answer is never negative; every answer is a whole number of 0 or more." }],
+  ja: [{ q: "制限時間は変更できる？", a: "このバージョンでは60秒固定。短いセッションを繰り返す使い方を想定している。" }, { q: "マイナスの答えは出る？", a: "引き算は答えが負にならないよう生成されるため、すべての答えは0以上の整数になる。" }],
+  es: [{ q: "¿Puedo cambiar el límite de tiempo?", a: "El límite es fijo de 60 segundos en esta versión, diseñada para sesiones cortas repetidas." }, { q: "¿Las respuestas pueden ser negativas?", a: "Los problemas de resta se generan para que la respuesta nunca sea negativa; cada respuesta es un número entero de 0 o más." }],
+  fr: [{ q: "Puis-je changer la limite de temps ?", a: "La limite est fixée à 60 secondes dans cette version, conçue pour des sessions courtes répétées." }, { q: "Les réponses peuvent-elles être négatives ?", a: "Les problèmes de soustraction sont générés pour que la réponse ne soit jamais négative ; chaque réponse est un nombre entier de 0 ou plus." }],
+  de: [{ q: "Kann ich das Zeitlimit ändern?", a: "Das Limit ist in dieser Version auf 60 Sekunden festgelegt und für wiederholte kurze Sitzungen ausgelegt." }, { q: "Können Antworten negativ sein?", a: "Subtraktionsaufgaben werden so generiert, dass die Antwort nie negativ ist; jede Antwort ist eine ganze Zahl von 0 oder mehr." }],
+  "pt-BR": [{ q: "Posso alterar o limite de tempo?", a: "O limite é fixo em 60 segundos nesta versão, projetada para sessões curtas repetidas." }, { q: "As respostas podem ser negativas?", a: "Os problemas de subtração são gerados para que a resposta nunca seja negativa; cada resposta é um número inteiro de 0 ou mais." }],
+  ko: [{ q: "제한 시간을 변경할 수 있나요?", a: "이 버전에서는 60초로 고정되어 있으며, 짧은 세션을 반복하는 사용을 상정하고 있습니다." }, { q: "답이 음수가 될 수 있나요?", a: "뺄셈은 답이 음수가 되지 않도록 생성되므로 모든 답은 0 이상의 정수입니다." }],
+  "zh-Hans": [{ q: "可以更改时间限制吗？", a: "此版本固定为 60 秒，专为反复进行短时练习而设计。" }, { q: "答案可以是负数吗？", a: "减法题的生成方式确保答案永不为负；每个答案都是 0 或更大的整数。" }],
+  "zh-Hant": [{ q: "可以更改時間限制嗎？", a: "此版本固定為 60 秒，專為反覆進行短時練習而設計。" }, { q: "答案可以是負數嗎？", a: "減法題的生成方式確保答案永不為負；每個答案都是 0 或更大的整數。" }],
+  hi: [{ q: "क्या मैं समय सीमा बदल सकता हूँ?", a: "इस संस्करण में सीमा 60 सेकंड तय है, जो बार-बार छोटे सत्रों के लिए डिज़ाइन की गई है।" }, { q: "क्या उत्तर ऋणात्मक हो सकते हैं?", a: "घटाव के प्रश्न इस तरह बनाए जाते हैं कि उत्तर कभी ऋणात्मक न हो; प्रत्येक उत्तर 0 या उससे अधिक की पूर्ण संख्या है।" }],
+  ar: [{ q: "هل يمكنني تغيير حد الوقت؟", a: "الحد ثابت عند 60 ثانية في هذا الإصدار، مصمم لجلسات قصيرة متكررة." }, { q: "هل يمكن أن تكون الإجابات سالبة؟", a: "تُولّد مسائل الطرح بحيث لا تكون الإجابة سالبة أبدًا؛ كل إجابة هي عدد صحيح 0 أو أكثر." }],
+  id: [{ q: "Bisakah saya mengubah batas waktu?", a: "Batasnya tetap 60 detik dalam versi ini, dirancang untuk sesi singkat yang berulang." }, { q: "Bisakah jawabannya negatif?", a: "Soal pengurangan dibuat agar jawabannya tidak pernah negatif; setiap jawaban adalah bilangan bulat 0 atau lebih." }],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <ArithmeticPracticeTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((item) => <li>{item}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

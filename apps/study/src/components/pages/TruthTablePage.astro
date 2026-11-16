@@ -1,0 +1,258 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import TruthTableTool from "../TruthTable";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("truth-table")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const howto: Record<string, string[]> = {
+  en: [
+    "Enter a formula with single-letter variables and operators, for example (A & B) -> C.",
+    "Press “Generate truth table” to see the result for every truth assignment.",
+    "The formula is also classified as a tautology, a contradiction or contingent.",
+  ],
+  ja: [
+    "変数（英字1文字）と演算子で論理式を入力する。例：(A & B) -> C",
+    "「真理値表を生成」を押すと、すべての真理値割り当てに対する結果が表示される。",
+    "式が恒真式・矛盾式・偶然式のどれかも判定される。",
+  ],
+  es: [
+    "Introduce una fórmula con variables de una sola letra y operadores, por ejemplo (A & B) -> C.",
+    "Pulsa «Generar tabla de verdad» para ver el resultado de cada asignación de verdad.",
+    "La fórmula también se clasifica como tautología, contradicción o contingente.",
+  ],
+  fr: [
+    "Saisissez une formule avec des variables d'une seule lettre et des opérateurs, par exemple (A & B) -> C.",
+    "Cliquez sur « Générer la table de vérité » pour voir le résultat pour chaque affectation de vérité.",
+    "La formule est aussi classée comme tautologie, contradiction ou contingente.",
+  ],
+  de: [
+    "Gib eine Formel mit einbuchstabigen Variablen und Operatoren ein, zum Beispiel (A & B) -> C.",
+    "Klicke auf „Wahrheitstabelle erstellen“, um das Ergebnis für jede Wahrheitsbelegung zu sehen.",
+    "Die Formel wird außerdem als Tautologie, Widerspruch oder kontingent klassifiziert.",
+  ],
+  "pt-BR": [
+    "Insira uma fórmula com variáveis de uma única letra e operadores, por exemplo (A & B) -> C.",
+    "Pressione “Gerar tabela-verdade” para ver o resultado de cada atribuição de verdade.",
+    "A fórmula também é classificada como tautologia, contradição ou contingente.",
+  ],
+  ko: [
+    "한 글자 변수와 연산자로 논리식을 입력하세요. 예: (A & B) -> C",
+    "“진리표 생성”을 누르면 모든 진리값 할당에 대한 결과가 표시됩니다.",
+    "식이 항진식, 모순식, 우연식 중 무엇인지도 판정됩니다.",
+  ],
+  "zh-Hans": [
+    "使用单字母变量和运算符输入公式，例如 (A & B) -> C。",
+    "点击“生成真值表”，即可查看每种真值赋值的结果。",
+    "公式还会被归类为重言式、矛盾式或偶然式。",
+  ],
+  "zh-Hant": [
+    "使用單個字母變數和運算子輸入公式，例如 (A & B) -> C。",
+    "點擊「產生真值表」，即可查看每種真值賦值的結果。",
+    "公式還會被歸類為恆真式、矛盾式或偶然式。",
+  ],
+  hi: [
+    "एकल-अक्षर चरों और संकारकों के साथ सूत्र दर्ज करें, उदाहरण के लिए (A & B) -> C।",
+    "हर सत्य निर्धारण का परिणाम देखने के लिए “सत्यता सारणी बनाएँ” दबाएँ।",
+    "सूत्र को सर्वसत्य, विरोधाभास या आकस्मिक के रूप में भी वर्गीकृत किया जाता है।",
+  ],
+  ar: [
+    "أدخل صيغة بمتغيرات من حرف واحد وعوامل، على سبيل المثال (A & B) -> C.",
+    "اضغط «إنشاء جدول الحقيقة» لرؤية النتيجة لكل تعيين للحقيقة.",
+    "تُصنَّف الصيغة أيضًا على أنها تحصيل حاصل أو تناقض أو احتمالية.",
+  ],
+  id: [
+    "Masukkan rumus dengan variabel satu huruf dan operator, misalnya (A & B) -> C.",
+    "Tekan “Buat tabel kebenaran” untuk melihat hasil setiap penetapan kebenaran.",
+    "Rumus juga diklasifikasikan sebagai tautologi, kontradiksi, atau kontingen.",
+  ],
+};
+const notes: Record<string, string> = {
+  en: "Up to 6 variables are supported (at most 64 rows). Operator precedence is ! first, then &, ^, |, -> and <-> last. Type equivalence as <-> and implication as ->. Variables become columns in the order they first appear.",
+  ja: "変数は最大6個まで（表は最大64行）。演算子の優先順位は !（否定）が最も高く、次に &、^、|、->、<-> の順。同値は <->、含意は -> と入力する。変数は出現順に表の列になる。",
+  es: "Se admiten hasta 6 variables (como máximo 64 filas). La precedencia de operadores es ! primero, luego &, ^, |, -> y <-> al final. Escribe la equivalencia como <-> y la implicación como ->. Las variables se convierten en columnas en el orden en que aparecen por primera vez.",
+  fr: "Jusqu'à 6 variables sont prises en charge (64 lignes au maximum). La priorité des opérateurs est ! d'abord, puis &, ^, |, -> et <-> en dernier. Saisissez l'équivalence sous la forme <-> et l'implication sous la forme ->. Les variables deviennent des colonnes dans l'ordre de leur première apparition.",
+  de: "Es werden bis zu 6 Variablen unterstützt (höchstens 64 Zeilen). Der Operatorvorrang ist ! zuerst, dann &, ^, |, -> und <-> zuletzt. Gib Äquivalenz als <-> und Implikation als -> ein. Variablen werden in der Reihenfolge ihres ersten Auftretens zu Spalten.",
+  "pt-BR": "Até 6 variáveis são suportadas (no máximo 64 linhas). A precedência dos operadores é ! primeiro, depois &, ^, |, -> e <-> por último. Digite a equivalência como <-> e a implicação como ->. As variáveis se tornam colunas na ordem em que aparecem pela primeira vez.",
+  ko: "변수는 최대 6개까지 지원합니다(최대 64행). 연산자 우선순위는 !가 가장 높고, 그다음 &, ^, |, ->, <-> 순입니다. 동치는 <->, 함의는 ->로 입력하세요. 변수는 처음 등장한 순서대로 표의 열이 됩니다.",
+  "zh-Hans": "最多支持 6 个变量（最多 64 行）。运算符优先级为 ! 最高，其次是 &、^、|、->，<-> 最低。将等价输入为 <->，蕴含输入为 ->。变量按首次出现的顺序成为表格的列。",
+  "zh-Hant": "最多支援 6 個變數（最多 64 行）。運算子優先順序為 ! 最高，其次是 &、^、|、->，<-> 最低。將等價輸入為 <->，蘊含輸入為 ->。變數按首次出現的順序成為表格的欄。",
+  hi: "अधिकतम 6 चर समर्थित हैं (अधिकतम 64 पंक्तियाँ)। संकारक वरीयता में ! पहले, फिर &, ^, |, -> और <-> अंत में आता है। तुल्यता को <-> और निहितार्थ को -> के रूप में लिखें। चर पहली बार आने के क्रम में स्तंभ बनते हैं।",
+  ar: "يُدعم حتى 6 متغيرات (64 صفًا كحد أقصى). أسبقية العوامل هي ! أولًا، ثم & و^ و| و-> و<-> أخيرًا. اكتب التكافؤ على صورة <-> والاستلزام على صورة ->. تصبح المتغيرات أعمدة بالترتيب الذي تظهر به أول مرة.",
+  id: "Mendukung hingga 6 variabel (maksimal 64 baris). Preseden operator adalah ! pertama, lalu &, ^, |, ->, dan <-> terakhir. Ketik ekuivalensi sebagai <-> dan implikasi sebagai ->. Variabel menjadi kolom sesuai urutan kemunculan pertamanya.",
+};
+const faq: Record<string, { q: string; a: string }[]> = {
+  en: [
+    {
+      q: "Can variables be lowercase?",
+      a: "Yes, but a and A are treated as different variables, so keep your naming consistent.",
+    },
+    {
+      q: "Are intermediate sub-formulas shown as columns?",
+      a: "No. This tool shows only the variables and the final result for each row.",
+    },
+  ],
+  ja: [
+    {
+      q: "小文字の変数は使える？",
+      a: "使える。a と A は別の変数として扱われるため、表記は統一してほしい。",
+    },
+    {
+      q: "途中の部分式の列も表示される？",
+      a: "表示されない。このツールは各変数と最終結果のみを表示する。",
+    },
+  ],
+  es: [
+    {
+      q: "¿Las variables pueden ser minúsculas?",
+      a: "Sí, pero a y A se tratan como variables distintas, así que mantén una nomenclatura coherente.",
+    },
+    {
+      q: "¿Las subfórmulas intermedias se muestran como columnas?",
+      a: "No. Esta herramienta muestra solo las variables y el resultado final de cada fila.",
+    },
+  ],
+  fr: [
+    {
+      q: "Les variables peuvent-elles être en minuscules ?",
+      a: "Oui, mais a et A sont traités comme des variables différentes, donc gardez une notation cohérente.",
+    },
+    {
+      q: "Les sous-formules intermédiaires sont-elles affichées comme colonnes ?",
+      a: "Non. Cet outil affiche uniquement les variables et le résultat final de chaque ligne.",
+    },
+  ],
+  de: [
+    {
+      q: "Können Variablen Kleinbuchstaben sein?",
+      a: "Ja, aber a und A werden als unterschiedliche Variablen behandelt, also halte deine Benennung einheitlich.",
+    },
+    {
+      q: "Werden Zwischenteilformeln als Spalten angezeigt?",
+      a: "Nein. Dieses Tool zeigt nur die Variablen und das Endergebnis für jede Zeile.",
+    },
+  ],
+  "pt-BR": [
+    {
+      q: "As variáveis podem ser minúsculas?",
+      a: "Sim, mas a e A são tratados como variáveis diferentes, então mantenha a nomenclatura consistente.",
+    },
+    {
+      q: "As subfórmulas intermediárias são exibidas como colunas?",
+      a: "Não. Esta ferramenta mostra apenas as variáveis e o resultado final de cada linha.",
+    },
+  ],
+  ko: [
+    {
+      q: "소문자 변수도 사용할 수 있나요?",
+      a: "사용할 수 있습니다. 다만 a와 A는 서로 다른 변수로 취급되므로 표기를 통일하세요.",
+    },
+    {
+      q: "중간 부분식도 열로 표시되나요?",
+      a: "표시되지 않습니다. 이 도구는 각 변수와 최종 결과만 표시합니다.",
+    },
+  ],
+  "zh-Hans": [
+    {
+      q: "变量可以是小写字母吗？",
+      a: "可以，但 a 和 A 会被视为不同的变量，因此请保持命名一致。",
+    },
+    {
+      q: "中间子公式会显示为列吗？",
+      a: "不会。此工具仅显示变量和每行的最终结果。",
+    },
+  ],
+  "zh-Hant": [
+    {
+      q: "變數可以是小寫字母嗎？",
+      a: "可以，但 a 和 A 會被視為不同的變數，因此請保持命名一致。",
+    },
+    {
+      q: "中間子公式會顯示為欄嗎？",
+      a: "不會。此工具僅顯示變數和每行的最終結果。",
+    },
+  ],
+  hi: [
+    {
+      q: "क्या चर छोटे अक्षरों में हो सकते हैं?",
+      a: "हाँ, लेकिन a और A को अलग-अलग चर माना जाता है, इसलिए नामकरण एक जैसा रखें।",
+    },
+    {
+      q: "क्या मध्यवर्ती उप-सूत्र स्तंभों के रूप में दिखाए जाते हैं?",
+      a: "नहीं। यह टूल केवल चर और प्रत्येक पंक्ति का अंतिम परिणाम दिखाता है।",
+    },
+  ],
+  ar: [
+    {
+      q: "هل يمكن أن تكون المتغيرات بأحرف صغيرة؟",
+      a: "نعم، لكن a وA يُعاملان كمتغيرين مختلفين، لذا حافظ على اتساق التسمية.",
+    },
+    {
+      q: "هل تُعرض الصيغ الفرعية الوسيطة كأعمدة؟",
+      a: "لا. تعرض هذه الأداة المتغيرات والنتيجة النهائية لكل صف فقط.",
+    },
+  ],
+  id: [
+    {
+      q: "Bisakah variabel berupa huruf kecil?",
+      a: "Bisa, tetapi a dan A diperlakukan sebagai variabel yang berbeda, jadi jaga konsistensi penamaan.",
+    },
+    {
+      q: "Apakah subrumus perantara ditampilkan sebagai kolom?",
+      a: "Tidak. Alat ini hanya menampilkan variabel dan hasil akhir setiap baris.",
+    },
+  ],
+};
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <TruthTableTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {(howto[locale] ?? howto.en).map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{notes[locale] ?? notes.en}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          (faq[locale] ?? faq.en).map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>

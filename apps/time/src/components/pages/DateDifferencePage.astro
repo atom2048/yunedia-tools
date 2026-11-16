@@ -1,0 +1,243 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolShell from "@yunedia/ui/ToolShell.astro";
+import { getTool, lt } from "@yunedia/tool-registry";
+import { localePath, type Locale } from "@yunedia/i18n";
+import DateDifferenceTool from "../DateDifference";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const tool = getTool("date-difference")!;
+const name = lt(tool.name, locale);
+const description =
+  lt(tool.description, locale);
+const site = `https://${tool.subdomain}.yunedia.com`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name,
+  url: `${site}${localePath(locale, tool.path)}`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const content = {
+  en: {
+    howto: [
+      "Pick a start date and an end date, in either order.",
+      "The total days and the week, month and year breakdowns appear immediately.",
+      "Turn on Include both endpoints to count both the first and the last day (+1).",
+    ],
+    notes:
+      "All math is done on UTC calendar days, so time zones and daylight saving never change the result. Month arithmetic follows the calendar and clamps to the last day of the target month (for example, one month after Jan 31 is Feb 28).",
+    faq: [
+      {
+        q: "Why do identical dates give 0 days?",
+        a: "The tool measures the gap between the two dates. If you want to count both days themselves, turn on Include both endpoints and the same pair gives 1 day.",
+      },
+    ],
+  },
+  ja: {
+    howto: [
+      "開始日と終了日を選ぶ。順序はどちらでもよい。",
+      "合計日数と、週・月・年への換算が表示される。",
+      "「両端の日を含める」をオンにすると、開始日と終了日の両方を数えた日数（+1）になる。",
+    ],
+    notes:
+      "計算は UTC の暦日ベースで行うため、タイムゾーンや夏時間の影響を受けない。月の換算は暦に沿って行い、月末日はその月の最終日に丸める（例：1月31日の1か月後は2月28日）。",
+    faq: [
+      {
+        q: "同じ日を選ぶと0日になるのはなぜ？",
+        a: "2つの日付の「間隔」を数えているためだ。両日を含めて数えたい場合は「両端の日を含める」をオンにすると1日になる。",
+      },
+    ],
+  },
+  es: {
+    howto: [
+      "Elige una fecha de inicio y una de fin, en cualquier orden.",
+      "El total de días y los desgloses en semanas, meses y años aparecen de inmediato.",
+      "Activa Incluir ambos extremos para contar tanto el primer como el último día (+1).",
+    ],
+    notes:
+      "Todos los cálculos se hacen sobre días de calendario UTC, así que las zonas horarias y el horario de verano nunca cambian el resultado. La aritmética de meses sigue el calendario y se ajusta al último día del mes de destino (por ejemplo, un mes después del 31 de enero es el 28 de febrero).",
+    faq: [
+      {
+        q: "¿Por qué las fechas idénticas dan 0 días?",
+        a: "La herramienta mide el intervalo entre las dos fechas. Si quieres contar ambos días en sí, activa Incluir ambos extremos y el mismo par da 1 día.",
+      },
+    ],
+  },
+  fr: {
+    howto: [
+      "Choisissez une date de début et une date de fin, dans n'importe quel ordre.",
+      "Le nombre total de jours et les conversions en semaines, mois et années s'affichent immédiatement.",
+      "Activez Inclure les deux dates pour compter à la fois le premier et le dernier jour (+1).",
+    ],
+    notes:
+      "Tous les calculs sont effectués sur des jours de calendrier UTC, donc les fuseaux horaires et l'heure d'été ne changent jamais le résultat. L'arithmétique des mois suit le calendrier et se limite au dernier jour du mois cible (par exemple, un mois après le 31 janvier donne le 28 février).",
+    faq: [
+      {
+        q: "Pourquoi des dates identiques donnent-elles 0 jour ?",
+        a: "L'outil mesure l'écart entre les deux dates. Si vous voulez compter les deux jours eux-mêmes, activez Inclure les deux dates et la même paire donne 1 jour.",
+      },
+    ],
+  },
+  de: {
+    howto: [
+      "Wähle ein Start- und ein Enddatum, in beliebiger Reihenfolge.",
+      "Die Gesamttage und die Umrechnungen in Wochen, Monate und Jahre erscheinen sofort.",
+      "Aktiviere „Beide Enddaten einschließen“, um sowohl den ersten als auch den letzten Tag zu zählen (+1).",
+    ],
+    notes:
+      "Alle Berechnungen erfolgen auf Basis von UTC-Kalendertagen, daher ändern Zeitzonen und Sommerzeit das Ergebnis nie. Die Monatsarithmetik folgt dem Kalender und wird auf den letzten Tag des Zielmonats begrenzt (zum Beispiel ist ein Monat nach dem 31. Januar der 28. Februar).",
+    faq: [
+      {
+        q: "Warum ergeben identische Daten 0 Tage?",
+        a: "Das Tool misst den Abstand zwischen den beiden Daten. Wenn du beide Tage selbst zählen willst, aktiviere „Beide Enddaten einschließen“, und dasselbe Paar ergibt 1 Tag.",
+      },
+    ],
+  },
+  "pt-BR": {
+    howto: [
+      "Escolha uma data inicial e uma data final, em qualquer ordem.",
+      "O total de dias e as conversões para semanas, meses e anos aparecem imediatamente.",
+      "Ative Incluir ambas as datas para contar tanto o primeiro quanto o último dia (+1).",
+    ],
+    notes:
+      "Todos os cálculos são feitos em dias de calendário UTC, então fusos horários e horário de verão nunca alteram o resultado. A aritmética de meses segue o calendário e é limitada ao último dia do mês de destino (por exemplo, um mês após 31 de janeiro é 28 de fevereiro).",
+    faq: [
+      {
+        q: "Por que datas idênticas resultam em 0 dias?",
+        a: "A ferramenta mede o intervalo entre as duas datas. Se você quiser contar os dois dias em si, ative Incluir ambas as datas e o mesmo par resulta em 1 dia.",
+      },
+    ],
+  },
+  ko: {
+    howto: [
+      "시작일과 종료일을 선택하세요. 순서는 어느 쪽이어도 됩니다.",
+      "총 일수와 주·개월·년 환산이 바로 표시됩니다.",
+      "'양쪽 날짜 모두 포함'을 켜면 시작일과 종료일을 모두 센 일수(+1)가 됩니다.",
+    ],
+    notes:
+      "계산은 UTC 달력 날짜 기준으로 이루어지므로 시간대나 서머타임의 영향을 받지 않습니다. 개월 환산은 달력을 따르며, 월말 날짜는 대상 월의 마지막 날로 맞춥니다 (예: 1월 31일의 1개월 후는 2월 28일).",
+    faq: [
+      {
+        q: "같은 날짜를 선택하면 왜 0일이 되나요?",
+        a: "두 날짜 사이의 '간격'을 세기 때문입니다. 양쪽 날짜 자체를 세고 싶다면 '양쪽 날짜 모두 포함'을 켜면 1일이 됩니다.",
+      },
+    ],
+  },
+  "zh-Hans": {
+    howto: [
+      "选择开始日期和结束日期，顺序不限。",
+      "总天数以及周、月、年的换算会立即显示。",
+      "开启“包含首尾两天”，可将开始日和结束日都计入天数（+1）。",
+    ],
+    notes:
+      "所有计算均基于 UTC 日历日，因此时区和夏令时不会影响结果。月份运算遵循日历，并钳制到目标月份的最后一天（例如，1月31日的一个月后是2月28日）。",
+    faq: [
+      {
+        q: "为什么选择相同日期会得到0天？",
+        a: "该工具测量的是两个日期之间的间隔。如果想把两天本身也计入，请开启“包含首尾两天”，同一对日期会得到1天。",
+      },
+    ],
+  },
+  "zh-Hant": {
+    howto: [
+      "選擇開始日期和結束日期，順序不限。",
+      "總天數以及週、月、年的換算會立即顯示。",
+      "開啟「包含首尾兩天」，可將開始日和結束日都計入天數（+1）。",
+    ],
+    notes:
+      "所有計算均基於 UTC 日曆日，因此時區和夏令時間不會影響結果。月份運算遵循日曆，並限制在目標月份的最後一天（例如，1月31日的一個月後是2月28日）。",
+    faq: [
+      {
+        q: "為什麼選擇相同日期會得到0天？",
+        a: "此工具測量的是兩個日期之間的間隔。如果想把兩天本身也計入，請開啟「包含首尾兩天」，同一對日期會得到1天。",
+      },
+    ],
+  },
+  hi: {
+    howto: [
+      "प्रारंभ तिथि और समाप्ति तिथि चुनें, किसी भी क्रम में।",
+      "कुल दिन और सप्ताह, महीने व वर्ष में रूपांतरण तुरंत दिखाई देते हैं।",
+      "पहले और अंतिम दोनों दिनों को गिनने के लिए 'दोनों अंतिम तिथियाँ शामिल करें' चालू करें (+1)।",
+    ],
+    notes:
+      "सारी गणना UTC कैलेंडर दिनों पर की जाती है, इसलिए समय क्षेत्र और डेलाइट सेविंग परिणाम को कभी नहीं बदलते। महीने की गणना कैलेंडर के अनुसार होती है और लक्ष्य महीने के अंतिम दिन पर सीमित रहती है (उदाहरण के लिए, 31 जनवरी के एक महीने बाद 28 फ़रवरी होती है)।",
+    faq: [
+      {
+        q: "समान तिथियाँ 0 दिन क्यों देती हैं?",
+        a: "यह टूल दो तिथियों के बीच का अंतराल मापता है। यदि आप दोनों दिनों को ही गिनना चाहते हैं, तो 'दोनों अंतिम तिथियाँ शामिल करें' चालू करें और वही जोड़ी 1 दिन देगी।",
+      },
+    ],
+  },
+  ar: {
+    howto: [
+      "اختر تاريخ بدء وتاريخ انتهاء، بأي ترتيب.",
+      "يظهر إجمالي الأيام والتحويلات إلى أسابيع وأشهر وسنوات فورًا.",
+      "فعّل 'تضمين كلا التاريخين' لحساب اليوم الأول والأخير معًا (+1).",
+    ],
+    notes:
+      "تتم جميع العمليات الحسابية على أيام التقويم بتوقيت UTC، لذا لا تغيّر المناطق الزمنية والتوقيت الصيفي النتيجة أبدًا. تتبع حسابات الأشهر التقويم وتُحدّ بآخر يوم في الشهر المستهدف (مثال: بعد شهر من 31 يناير يأتي 28 فبراير).",
+    faq: [
+      {
+        q: "لماذا تعطي التواريخ المتماثلة 0 يوم؟",
+        a: "تقيس الأداة الفجوة بين التاريخين. إذا أردت حساب اليومين نفسهما، فعّل 'تضمين كلا التاريخين' وسيعطي الزوج نفسه يومًا واحدًا.",
+      },
+    ],
+  },
+  id: {
+    howto: [
+      "Pilih tanggal mulai dan tanggal selesai, dalam urutan apa pun.",
+      "Total hari serta konversi ke minggu, bulan, dan tahun muncul seketika.",
+      "Aktifkan Sertakan kedua tanggal ujung untuk menghitung hari pertama dan terakhir (+1).",
+    ],
+    notes:
+      "Semua perhitungan dilakukan pada hari kalender UTC, jadi zona waktu dan daylight saving tidak pernah mengubah hasil. Aritmetika bulan mengikuti kalender dan dibatasi pada hari terakhir bulan target (misalnya, satu bulan setelah 31 Jan adalah 28 Feb).",
+    faq: [
+      {
+        q: "Mengapa tanggal yang sama menghasilkan 0 hari?",
+        a: "Alat ini mengukur jarak antara kedua tanggal. Jika Anda ingin menghitung kedua hari itu sendiri, aktifkan Sertakan kedua tanggal ujung dan pasangan yang sama menghasilkan 1 hari.",
+      },
+    ],
+  },
+};
+const c = content[locale] ?? content.en;
+---
+
+<BaseLayout offline
+  title={`${name} – Yunedia Tools`}
+  description={description}
+  locale={locale}
+  path={tool.path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <ToolShell tool={tool} locale={locale}>
+    <DateDifferenceTool client:load locale={locale} />
+    <Fragment slot="howto">
+      <ol>
+        {c.howto.map((step) => <li>{step}</li>)}
+      </ol>
+    </Fragment>
+    <Fragment slot="notes">
+      <p>{c.notes}</p>
+    </Fragment>
+    <Fragment slot="faq">
+      <dl>
+        {
+          c.faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </Fragment>
+  </ToolShell>
+</BaseLayout>
