@@ -81,6 +81,16 @@ script):
 5. **Production audit**: `python3 scripts/audit-production.py` (plus `scripts/check-all-urls.py` when URLs changed) against the live origins.
 6. **Record** the deploy in the log below, in the same session.
 
+**Sequencing rule (added 2026-11-17, from the Run #10
+investigation in docs/e2e-failure-analysis.md):** when a push
+triggers a Production E2E run, the rollout starts only after
+that run completes. The E2E suite targets the pre-rollout
+production by design, so waiting costs nothing, and it keeps
+Worker-upload windows from confounding E2E windows (Run #10's
+WebKit job overlapped the UI-3 rollout and produced an
+app-wide cluster of transient 500s that neither side could
+attribute cleanly).
+
 Skipping staging (steps 2–3) is allowed only for docs-only changes
 that ship no app code. The flow was proven end-to-end on calc on
 2026-11-17: staging script `yunedia-tools-calc-staging` deployed,

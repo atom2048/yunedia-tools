@@ -771,3 +771,61 @@ ones — and each occurrence files its own issue via the
 workflow. If occurrences become frequent (more than isolated
 singles), the follow-up is a Cloudflare-side investigation
 with Ray IDs captured during a run window.
+
+## Production E2E Run #10 (2026-11-17, commit 72241a6) — escalation threshold met
+
+Run: https://github.com/atom2048/yunedia-tools/actions/runs/44024123751
+(against the UI-2 production; the UI-3 push triggered it).
+Chromium 187/187 and Firefox 187/187 passed. WebKit: 172
+passed, 7 failed, 2 flaky, 6 skipped (offline, by design).
+Auto-filed as Issue #5.
+
+Failures (WebKit, both attempts each):
+
+- Six tools-smoke 500s, ALL of them sensors-app subdomains:
+  compass, measure, steps, scoreboard, vision-check,
+  health-calculators. The whole app cluster failed inside one
+  job window — a larger cluster than Run #8's three.
+- `prefs.spec` "every app home page loads its stylesheet and
+  applies a theme": `state.theme` was `undefined` for one app
+  home (the failing subdomain is not identifiable from the
+  job log — itself a diagnostics gap).
+- Two 60s-timeout flakies that passed on retry (theme
+  persistence on the portal home; stopwatch state persistence)
+  and a WebKit job duration of 8m0s vs 5m7s in Run #9 — the
+  window was slow, not just erroring.
+
+Timeline confound, recorded honestly: Run #10's WebKit job
+overlapped the UI-3 production rollout, which was actively
+uploading new Worker versions (including the sensors app)
+during the same minutes — and the rollout's own staging
+smokes independently lost both sensors paths to header-less
+500s in that window. Version propagation during uploads is a
+plausible contributor for THIS run. It does not explain Runs
+#8/#9, where no rollout overlapped. Post-rollout probes of
+all six sensors URLs (WebKit UA, ×2 each): 12/12 HTTP 200.
+
+Updated classification: the phenomenon is recurring and
+clustering (four windows in one day: Runs #8, #9, #10 and two
+rollout staging windows), always WebKit-job- or
+upload-window-shaped, always self-healing within minutes,
+never reproducible afterwards. Origin remains unproven —
+candidates are Cloudflare edge behavior under parallel load
+and/or Worker version propagation, interacting with the
+WebKit job's position as the longest-running job. The
+escalation threshold recorded earlier ("more than isolated
+singles") is met. Actions taken:
+
+1. `tools-smoke.spec.ts` now prints cf-ray / cf-cache-status /
+   server headers to the job log on any non-200, so the next
+   occurrence carries the artefact a Cloudflare-side trace
+   needs. Pass/fail strictness is unchanged.
+2. Rollout sequencing rule added to docs/quality-gates.md:
+   a push-triggered E2E run must complete before a rollout
+   starts, so deploy windows stop confounding E2E windows.
+3. Issue #5 stays open as the tracking issue for the
+   phenomenon (superseding the per-incident closure pattern
+   used for #4) until a run window yields a Ray ID that
+   Cloudflare-side data can be checked against, or the
+   phenomenon stops recurring across several consecutive
+   full runs.

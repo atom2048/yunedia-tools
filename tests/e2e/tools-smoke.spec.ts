@@ -60,6 +60,17 @@ test.describe("tool smoke (every deployed tool)", () => {
 
       const response = await page.goto(canonicalUrl(entry));
       expect(response, "navigation must produce a response").not.toBeNull();
+      if (response!.status() !== 200) {
+        // Diagnostic capture for the transient-500 investigation
+        // (docs/e2e-failure-analysis.md): the Ray ID is the one
+        // artefact that lets a header-less 500 be traced on the
+        // Cloudflare side. Printed to the job log only; the
+        // assertion below still fails the test exactly as before.
+        const headers = response!.headers();
+        console.log(
+          `[smoke-diagnostics] ${entry.id} ${canonicalUrl(entry)} status=${response!.status()} cf-ray=${headers["cf-ray"] ?? "(none)"} cf-cache-status=${headers["cf-cache-status"] ?? "(none)"} server=${headers["server"] ?? "(none)"}`,
+        );
+      }
       expect(response!.status()).toBe(200);
 
       const h1 = page.locator("h1").first();
