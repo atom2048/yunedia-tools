@@ -6,6 +6,7 @@ import {
   parseISODate,
   toISODate,
 } from "@yunedia/core-time";
+import { Segmented } from "@yunedia/ui/react";
 import { JP_HOLIDAYS_2026 } from "../lib/jp-holidays-2026";
 import { todayLocalISO } from "../lib/local-date";
 
@@ -250,26 +251,15 @@ export default function BusinessDays({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-row" role="radiogroup" aria-label={s.modeLabel}>
-        <label className="yt-label">
-          <input
-            type="radio"
-            name="yt-bd-mode"
-            checked={mode === "count"}
-            onChange={() => setMode("count")}
-          />{" "}
-          {s.modeCount}
-        </label>
-        <label className="yt-label">
-          <input
-            type="radio"
-            name="yt-bd-mode"
-            checked={mode === "add"}
-            onChange={() => setMode("add")}
-          />{" "}
-          {s.modeAdd}
-        </label>
-      </div>
+      <Segmented<"count" | "add">
+        aria-label={s.modeLabel}
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: "count", label: s.modeCount },
+          { value: "add", label: s.modeAdd },
+        ]}
+      />
 
       {mode === "count" ? (
         <div className="yt-row" style={{ marginTop: "0.75rem" }}>
@@ -355,12 +345,12 @@ export default function BusinessDays({ locale }: { locale: Locale }) {
           {s.invalid}
         </p>
       ) : mode === "count" ? (
-        <div style={{ marginTop: "1rem" }}>
+        <div className="yt-result-panel">
           <p className="yt-label">{s.resultCount}</p>
           <p className="yt-big-display">{countResult}</p>
         </div>
       ) : (
-        <div style={{ marginTop: "1rem" }}>
+        <div className="yt-result-panel">
           <p className="yt-label">{s.resultDate}</p>
           <p className="yt-big-display" style={{ fontSize: "1.6rem" }}>
             {addResult!.text}

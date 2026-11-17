@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Button, Input, Segmented, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import {
   ledResistor,
@@ -13,6 +14,7 @@ type Tab = "ohm" | "resistors" | "divider" | "rc" | "led";
 
 const STR = {
   en: {
+    modeLabel: "Mode",
     tabOhm: "Ohm's law",
     tabResistors: "Resistors",
     tabDivider: "Voltage divider",
@@ -49,6 +51,7 @@ const STR = {
     invalid: "Check the inputs: values must be valid positive numbers.",
   },
   ja: {
+    modeLabel: "モード",
     tabOhm: "オームの法則",
     tabResistors: "抵抗の合成",
     tabDivider: "分圧",
@@ -85,6 +88,7 @@ const STR = {
     invalid: "入力を確認してください。正の数値が必要です。",
   },
   es: {
+    modeLabel: "Modo",
     tabOhm: "Ley de Ohm",
     tabResistors: "Resistencias",
     tabDivider: "Divisor de tensión",
@@ -121,6 +125,7 @@ const STR = {
     invalid: "Comprueba los datos: los valores deben ser números positivos válidos.",
   },
   fr: {
+    modeLabel: "Mode",
     tabOhm: "Loi d'Ohm",
     tabResistors: "Résistances",
     tabDivider: "Diviseur de tension",
@@ -157,6 +162,7 @@ const STR = {
     invalid: "Vérifiez les saisies : les valeurs doivent être des nombres positifs valides.",
   },
   de: {
+    modeLabel: "Modus",
     tabOhm: "Ohmsches Gesetz",
     tabResistors: "Widerstände",
     tabDivider: "Spannungsteiler",
@@ -193,6 +199,7 @@ const STR = {
     invalid: "Überprüfe die Eingaben: Die Werte müssen gültige positive Zahlen sein.",
   },
   "pt-BR": {
+    modeLabel: "Modo",
     tabOhm: "Lei de Ohm",
     tabResistors: "Resistores",
     tabDivider: "Divisor de tensão",
@@ -229,6 +236,7 @@ const STR = {
     invalid: "Verifique os dados: os valores devem ser números positivos válidos.",
   },
   ko: {
+    modeLabel: "모드",
     tabOhm: "옴의 법칙",
     tabResistors: "저항",
     tabDivider: "전압 분배",
@@ -265,6 +273,7 @@ const STR = {
     invalid: "입력을 확인하세요. 유효한 양수여야 합니다.",
   },
   "zh-Hans": {
+    modeLabel: "模式",
     tabOhm: "欧姆定律",
     tabResistors: "电阻",
     tabDivider: "分压",
@@ -301,6 +310,7 @@ const STR = {
     invalid: "请检查输入：值必须是有效的正数。",
   },
   "zh-Hant": {
+    modeLabel: "模式",
     tabOhm: "歐姆定律",
     tabResistors: "電阻",
     tabDivider: "分壓",
@@ -337,6 +347,7 @@ const STR = {
     invalid: "請檢查輸入：值必須是有效的正數。",
   },
   hi: {
+    modeLabel: "मोड",
     tabOhm: "ओम का नियम",
     tabResistors: "प्रतिरोधक",
     tabDivider: "वोल्टेज विभाजक",
@@ -373,6 +384,7 @@ const STR = {
     invalid: "इनपुट जाँचें: मान वैध धनात्मक संख्याएँ होने चाहिए।",
   },
   ar: {
+    modeLabel: "الوضع",
     tabOhm: "قانون أوم",
     tabResistors: "المقاومات",
     tabDivider: "مقسم الجهد",
@@ -409,6 +421,7 @@ const STR = {
     invalid: "تحقق من المدخلات: يجب أن تكون القيم أعدادًا موجبة صالحة.",
   },
   id: {
+    modeLabel: "Mode",
     tabOhm: "Hukum Ohm",
     tabResistors: "Resistor",
     tabDivider: "Pembagi tegangan",
@@ -647,19 +660,14 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
     value: string,
     setter: (v: string) => void,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type="number"
-        value={value}
-        onChange={(e) => setter(e.target.value)}
-        style={{ width: "100%" }}
-      />
-    </div>
+    <Input
+      id={id}
+      label={label}
+      type="number"
+      value={value}
+      onChange={(e) => setter(e.target.value)}
+      style={{ width: "100%" }}
+    />
   );
 
   const tabs: { id: Tab; label: string }[] = [
@@ -672,20 +680,12 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-row" role="tablist" style={{ flexWrap: "wrap" }}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`yt-btn${tab === t.id ? " yt-btn-primary" : ""}`}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        aria-label={s.modeLabel}
+        value={tab}
+        onChange={setTab}
+        options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+      />
 
       {tab === "ohm" && (
         <div style={{ marginTop: "16px" }}>
@@ -730,27 +730,21 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
         <div style={{ marginTop: "16px" }}>
           <div className="yt-row" style={{ alignItems: "flex-end" }}>
             <div>
-              <label className="yt-label" htmlFor="cc-unit">
-                {s.unit}
-              </label>
-              <select
+              <Select label={s.unit}
                 id="cc-unit"
-                className="yt-select"
                 value={resistorUnit}
                 onChange={(e) => setResistorUnit(Number(e.target.value))}
               >
                 <option value={1}>Ω</option>
                 <option value={1000}>kΩ</option>
                 <option value={1000000}>MΩ</option>
-              </select>
+              </Select>
             </div>
-            <button
-              type="button"
-              className="yt-btn"
+            <Button
               onClick={() => setResistorText((prev) => [...prev, ""])}
             >
               {s.addResistor}
-            </button>
+            </Button>
           </div>
           <div style={{ display: "grid", gap: "8px", marginTop: "10px", maxWidth: "420px" }}>
             {resistorText.map((text, idx) => (
@@ -771,15 +765,13 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
                   }
                   style={{ flex: 1 }}
                 />
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-danger"
+                <Button variant="danger"
                   onClick={() =>
                     setResistorText((prev) => prev.filter((_, i2) => i2 !== idx))
                   }
                 >
                   {s.remove}
-                </button>
+                </Button>
               </div>
             ))}
           </div>
@@ -828,12 +820,8 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
           <div className="yt-grid" style={{ gap: "10px" }}>
             {numField("cc-rcr", s.resistanceOhms, rcR, setRcR)}
             <div>
-              <label className="yt-label" htmlFor="cc-rcc">
-                {s.capacitance}
-              </label>
-              <input
+              <Input label={s.capacitance}
                 id="cc-rcc"
-                className="yt-input"
                 type="number"
                 min="0"
                 value={rcC}
@@ -842,12 +830,8 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
               />
             </div>
             <div>
-              <label className="yt-label" htmlFor="cc-rcc-unit">
-                {s.capUnit}
-              </label>
-              <select
+              <Select label={s.capUnit}
                 id="cc-rcc-unit"
-                className="yt-select"
                 value={rcCUnit}
                 onChange={(e) => setRcCUnit(Number(e.target.value))}
               >
@@ -856,7 +840,7 @@ export default function CircuitCalculator({ locale }: { locale: Locale }) {
                 <option value={1e-6}>µF</option>
                 <option value={1e-9}>nF</option>
                 <option value={1e-12}>pF</option>
-              </select>
+              </Select>
             </div>
           </div>
           {tau !== null ? (

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Input, Segmented } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 import {
   bmiCategory,
@@ -312,92 +313,36 @@ export default function BmiCalculator({ locale }: { locale: Locale }) {
 
       <div className="yt-row" style={{ alignItems: "end" }}>
         <div>
-          <label className="yt-label" htmlFor="bmi-units">{s.units}</label>
-          <select
-            id="bmi-units"
-            className="yt-select"
+          <p className="yt-label" style={{ marginTop: 0 }}>{s.units}</p>
+          <Segmented<"metric" | "imperial">
+            aria-label={s.units}
             value={units}
-            onChange={(e) => setUnits(e.target.value as "metric" | "imperial")}
-          >
-            <option value="metric">{s.metric}</option>
-            <option value="imperial">{s.imperial}</option>
-          </select>
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="bmi-age">{s.age}</label>
-          <input
-            id="bmi-age"
-            className="yt-input"
-            type="number"
-            min={18}
-            max={120}
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
+            onChange={setUnits}
+            options={[
+              { value: "metric", label: s.metric },
+              { value: "imperial", label: s.imperial },
+            ]}
           />
         </div>
+        <Input id="bmi-age" label={s.age} type="number" min={18} max={120} value={age} onChange={(e) => setAge(e.target.value)} />
       </div>
 
       {units === "metric" ? (
         <div className="yt-row" style={{ marginTop: "12px", alignItems: "end" }}>
-          <div>
-            <label className="yt-label" htmlFor="bmi-height-cm">{s.height}</label>
-            <input
-              id="bmi-height-cm"
-              className="yt-input"
-              type="number"
-              value={heightCm}
-              onChange={(e) => setHeightCm(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="yt-label" htmlFor="bmi-weight-kg">{s.weight}</label>
-            <input
-              id="bmi-weight-kg"
-              className="yt-input"
-              type="number"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-            />
-          </div>
+          <Input id="bmi-height-cm" label={s.height} type="number" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} />
+          <Input id="bmi-weight-kg" label={s.weight} type="number" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} />
         </div>
       ) : (
         <div className="yt-row" style={{ marginTop: "12px", alignItems: "end" }}>
-          <div>
-            <label className="yt-label" htmlFor="bmi-height-ft">{heightBase} ({s.feet})</label>
-            <input
-              id="bmi-height-ft"
-              className="yt-input"
-              type="number"
-              value={heightFt}
-              onChange={(e) => setHeightFt(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="yt-label" htmlFor="bmi-height-in">({s.inches})</label>
-            <input
-              id="bmi-height-in"
-              className="yt-input"
-              type="number"
-              value={heightIn}
-              onChange={(e) => setHeightIn(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="yt-label" htmlFor="bmi-weight-lb">{weightBase} (lb)</label>
-            <input
-              id="bmi-weight-lb"
-              className="yt-input"
-              type="number"
-              value={weightLb}
-              onChange={(e) => setWeightLb(e.target.value)}
-            />
-          </div>
+          <Input id="bmi-height-ft" label={`${heightBase} (${s.feet})`} type="number" value={heightFt} onChange={(e) => setHeightFt(e.target.value)} />
+          <Input id="bmi-height-in" label={`(${s.inches})`} type="number" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} />
+          <Input id="bmi-weight-lb" label={`${weightBase} (lb)`} type="number" value={weightLb} onChange={(e) => setWeightLb(e.target.value)} />
         </div>
       )}
 
       {bmi !== null && rangeText !== null && (
-        <div style={{ marginTop: "16px" }}>
-          <p style={{ fontSize: "2rem", fontWeight: 700 }}>{bmi.toFixed(1)}</p>
+        <div className="yt-result-panel">
+          <p style={{ fontSize: "2rem", fontWeight: 700, marginTop: 0 }}>{bmi.toFixed(1)}</p>
           <p>
             {s.category}: {categoryName}
           </p>

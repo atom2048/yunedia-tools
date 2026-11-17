@@ -207,7 +207,7 @@ export default function DateDifference({ locale }: { locale: Locale }) {
       </div>
 
       {result.ok && result.diff ? (
-        <div style={{ marginTop: "1rem" }}>
+        <div className="yt-result-panel">
           <p className="yt-label">{s.totalDays}</p>
           <p className="yt-big-display">{totalDays}</p>
           {includeBoth && <p className="yt-muted">{s.includeNote}</p>}

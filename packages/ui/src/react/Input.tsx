@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 import { FieldShell, useFieldIds } from "./Field";
 import { Icon } from "./Icon";
 
@@ -7,6 +7,8 @@ export interface InputProps
   /** Visible label — placeholder text is never a label substitute. */
   label: string;
   id?: string;
+  /** Forwarded to the native input (React 19 ref-as-prop). */
+  ref?: Ref<HTMLInputElement>;
   /** Helper text shown under the field and announced with it. */
   hint?: string;
   /** Error message; sets aria-invalid and replaces any success state. */
@@ -19,6 +21,7 @@ export interface InputProps
 export function Input({
   label,
   id,
+  ref,
   hint,
   error,
   successText,
@@ -53,6 +56,7 @@ export function Input({
     >
       <span className="ytui-field-control">
         <input
+          ref={ref}
           id={ids.id}
           className={classes}
           aria-invalid={error ? true : undefined}

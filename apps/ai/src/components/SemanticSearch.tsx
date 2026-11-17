@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Input, Textarea } from "@yunedia/ui/react";
 import { makeDownloadProgressTracker } from "../lib/transformers";
 import { PipelineCache, RunGuard, toErrorMessage } from "../lib/model-run";
 import {
@@ -439,41 +440,35 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
       <p className="yt-muted">{s.notice}</p>
       <ModelDownloadSize locale={locale} modelId={MODEL_ID} />
       <p className="yt-muted">{s.englishNote}</p>
-      <label className="yt-label" htmlFor="yt-ss-docs">
-        {s.docsLabel}
-      </label>
-      <textarea
+      <Textarea
         id="yt-ss-docs"
-        className="yt-textarea"
+        label={s.docsLabel}
         rows={10}
         value={docsRaw}
         placeholder={s.docsPlaceholder}
         onChange={(e) => setDocsRaw(e.target.value)}
       />
-      <label className="yt-label" htmlFor="yt-ss-query" style={{ marginTop: "12px" }}>
-        {s.queryLabel}
-      </label>
-      <input
-        id="yt-ss-query"
-        className="yt-input"
-        type="text"
-        value={query}
-        placeholder={s.queryPlaceholder}
-        onChange={(e) => setQuery(e.target.value)}
-      />
       <div style={{ marginTop: "12px" }}>
-        <button type="button" className="yt-btn yt-btn-primary" disabled={busy} onClick={run}>
+        <Input
+          id="yt-ss-query"
+          label={s.queryLabel}
+          type="text"
+          value={query}
+          placeholder={s.queryPlaceholder}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <div style={{ marginTop: "12px" }}>
+        <Button variant="primary" disabled={busy} onClick={run}>
           {busy ? s.running : s.run}
-        </button>
+        </Button>
         {busy && (
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             style={{ marginLeft: "8px" }}
             onClick={cancel}
           >
             {s.cancel}
-          </button>
+          </Button>
         )}
       </div>
       {status && (
@@ -481,8 +476,12 @@ export default function SemanticSearch({ locale }: { locale: Locale }) {
           {status}
         </pre>
       )}
-      <DownloadProgressBar percent={progress} />
-      {error && <p className="yt-error">{error}</p>}
+      <DownloadProgressBar percent={progress} label={s.downloading} />
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {results.length > 0 && (
         <div style={{ marginTop: "16px" }}>
           <h3>{s.results}</h3>

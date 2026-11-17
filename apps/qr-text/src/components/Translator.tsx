@@ -617,8 +617,8 @@ export default function Translator({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="yt-row">
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="tr-source">{s.source}</label>
           <select
@@ -660,13 +660,13 @@ export default function Translator({ locale }: { locale: Locale }) {
       </div>
 
       {sameLanguage && (
-        <p className="yt-muted mt-3" role="note">{s.sameLanguage}</p>
+        <p className="yt-muted" role="note">{s.sameLanguage}</p>
       )}
       {!sameLanguage && !modelId && (
-        <p className="yt-muted mt-3" role="note">{s.unsupportedPair}</p>
+        <p className="yt-muted" role="note">{s.unsupportedPair}</p>
       )}
       {pairSupported && modelId && !readyModels.has(modelId) && (
-        <p className="yt-muted mt-3" role="note">
+        <p className="yt-muted" role="note">
           {s.downloadNotice(
             modelId,
             formatBytes(OPUS_MODEL_DOWNLOADS[modelId]!),
@@ -675,26 +675,49 @@ export default function Translator({ locale }: { locale: Locale }) {
         </p>
       )}
       {pairSupported && modelId && readyModels.has(modelId) && (
-        <p className="yt-muted mt-3" role="note">{s.modelReady(modelId)}</p>
+        <p className="yt-muted" role="note">{s.modelReady(modelId)}</p>
       )}
 
-      <div className="mt-4">
-        <label className="yt-label" htmlFor="tr-input">{s.input}</label>
-        <textarea
-          id="tr-input"
-          className="yt-textarea"
-          rows={8}
-          value={input}
-          placeholder={s.inputPlaceholder}
-          maxLength={MAX_INPUT}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        <p className="yt-muted mt-1">
-          {fmt.format(input.length)} / {fmt.format(MAX_INPUT)}
-        </p>
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="tr-input">{s.input}</label>
+          <textarea
+            id="tr-input"
+            className="yt-textarea"
+            rows={8}
+            value={input}
+            placeholder={s.inputPlaceholder}
+            maxLength={MAX_INPUT}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <p className="yt-muted mt-1">
+            {fmt.format(input.length)} / {fmt.format(MAX_INPUT)}
+          </p>
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="tr-output">{s.output}</label>
+          <textarea
+            id="tr-output"
+            className="yt-textarea"
+            rows={8}
+            value={output}
+            placeholder={s.outputPlaceholder}
+            readOnly
+          />
+          <div className="yt-row mt-3">
+            <button
+              type="button"
+              className="yt-btn"
+              onClick={() => void copyOutput()}
+              disabled={output.length === 0}
+            >
+              {copied ? s.copied : s.copy}
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="yt-row mt-3">
+      <div className="yt-row">
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -728,7 +751,7 @@ export default function Translator({ locale }: { locale: Locale }) {
       </div>
 
       {status === "loading" && progress && (
-        <section className="mt-4" aria-label={s.loadingModel}>
+        <section aria-label={s.loadingModel}>
           <p className="yt-muted">
             {s.loadingModel}
             {progress.file ? `: ${progress.file}` : ""} — {progress.percent.toFixed(0)}%
@@ -745,40 +768,18 @@ export default function Translator({ locale }: { locale: Locale }) {
         </section>
       )}
       {status === "translating" && (
-        <p className="yt-muted mt-4" role="status">
+        <p className="yt-muted" role="status">
           {chunkNote ?? s.translating}
         </p>
       )}
       {cancelledNote && (
-        <p className="yt-muted mt-4" role="status">
+        <p className="yt-muted" role="status">
           {cancelledNote}
         </p>
       )}
       {error && (
-        <p className="yt-error mt-4" role="alert">{error}</p>
+        <p className="yt-error" role="alert">{error}</p>
       )}
-
-      <div className="mt-4">
-        <label className="yt-label" htmlFor="tr-output">{s.output}</label>
-        <textarea
-          id="tr-output"
-          className="yt-textarea"
-          rows={8}
-          value={output}
-          placeholder={s.outputPlaceholder}
-          readOnly
-        />
-      </div>
-      <div className="yt-row mt-3">
-        <button
-          type="button"
-          className="yt-btn"
-          onClick={() => void copyOutput()}
-          disabled={output.length === 0}
-        >
-          {copied ? s.copied : s.copy}
-        </button>
-      </div>
     </div>
   );
 }

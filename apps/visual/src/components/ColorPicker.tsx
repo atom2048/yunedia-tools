@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Input } from "@yunedia/ui/react";
 import {
   formatHsl,
   formatRgb,
@@ -207,21 +208,16 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
     max: number,
     onChange: (v: number) => void,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type="number"
-        min={0}
-        max={max}
-        step={1}
-        value={Math.round(value)}
-        onChange={(e) => onChange(e.target.valueAsNumber)}
-      />
-    </div>
+    <Input
+      id={id}
+      label={label}
+      type="number"
+      min={0}
+      max={max}
+      step={1}
+      value={Math.round(value)}
+      onChange={(e) => onChange(e.target.valueAsNumber)}
+    />
   );
 
   return (
@@ -298,29 +294,19 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
         </div>
 
         <div>
-          <label className="yt-label" htmlFor="yt-cp-free">
-            {s.freeText}
-          </label>
-          <input
+          <Input
             id="yt-cp-free"
-            className="yt-input"
+            label={s.freeText}
             type="text"
             value={freeText}
             spellCheck={false}
             autoComplete="off"
             placeholder="rgb(59, 130, 246)"
+            hint={freeInvalid ? undefined : s.freeTextHint}
+            error={freeInvalid ? s.invalidColor : undefined}
             onChange={(e) => commitFreeText(e.target.value)}
             style={{ fontFamily: "var(--yt-font-mono)" }}
           />
-          {freeInvalid ? (
-            <p className="yt-error" role="alert" style={{ margin: "4px 0 0", fontSize: "0.85rem" }}>
-              {s.invalidColor}
-            </p>
-          ) : (
-            <p className="yt-muted" style={{ margin: "4px 0 0", fontSize: "0.85rem" }}>
-              {s.freeTextHint}
-            </p>
-          )}
         </div>
       </div>
 
@@ -385,18 +371,18 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
       </fieldset>
 
       <div className="yt-row" style={{ marginTop: "16px" }}>
-        <button type="button" className="yt-btn" onClick={() => doCopy(hex, "HEX")}>
+        <Button onClick={() => doCopy(hex, "HEX")}>
           {s.copyHex}
-        </button>
-        <button type="button" className="yt-btn" onClick={() => doCopy(formatRgb(rgb), "RGB")}>
+        </Button>
+        <Button onClick={() => doCopy(formatRgb(rgb), "RGB")}>
           {s.copyRgb}
-        </button>
-        <button type="button" className="yt-btn" onClick={() => doCopy(formatHsl(hsl), "HSL")}>
+        </Button>
+        <Button onClick={() => doCopy(formatHsl(hsl), "HSL")}>
           {s.copyHsl}
-        </button>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={() => addRecent(hex)}>
+        </Button>
+        <Button variant="primary" onClick={() => addRecent(hex)}>
           {s.saveCurrent}
-        </button>
+        </Button>
         {feedback && (
           <span role="status" style={{ fontSize: "0.9rem" }}>
             {feedback}
@@ -432,9 +418,9 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
               }}
             />
           ))}
-          <button type="button" className="yt-btn" onClick={() => persistRecents([])}>
+          <Button onClick={() => persistRecents([])}>
             {s.clearRecents}
-          </button>
+          </Button>
         </div>
       )}
     </div>

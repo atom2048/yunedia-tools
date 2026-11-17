@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { formatHMS, remainingMs } from "@yunedia/core-time";
+import { Button, Input } from "@yunedia/ui/react";
 import { beep, ensureAudio } from "../lib/beep";
 import { useScreenWakeLock } from "../lib/wake-lock";
 
@@ -428,78 +429,53 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
     <div>
       <style>{`@keyframes yt-flash { 0%,100% { outline: 3px solid transparent; } 50% { outline: 3px solid var(--yt-danger); } } .yt-timer-done { animation: yt-flash 1s ease-in-out 6; }`}</style>
       <div className="yt-row">
-        <div>
-          <label className="yt-label" htmlFor="yt-t-label">
-            {s.label}
-          </label>
-          <input
-            id="yt-t-label"
-            className="yt-input"
-            type="text"
-            value={label}
-            placeholder={s.labelPlaceholder}
-            onChange={(e) => setLabel(e.target.value)}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-t-h">
-            {s.hours}
-          </label>
-          <input
-            id="yt-t-h"
-            className="yt-input"
-            type="number"
-            min={0}
-            max={99}
-            value={h}
-            onChange={(e) => setH(Number(e.target.value))}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-t-m">
-            {s.minutes}
-          </label>
-          <input
-            id="yt-t-m"
-            className="yt-input"
-            type="number"
-            min={0}
-            max={59}
-            value={m}
-            onChange={(e) => setM(Number(e.target.value))}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-t-s">
-            {s.seconds}
-          </label>
-          <input
-            id="yt-t-s"
-            className="yt-input"
-            type="number"
-            min={0}
-            max={59}
-            value={sec}
-            onChange={(e) => setSec(Number(e.target.value))}
-          />
-        </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={addTimer}>
+        <Input
+          id="yt-t-label"
+          label={s.label}
+          type="text"
+          value={label}
+          placeholder={s.labelPlaceholder}
+          onChange={(e) => setLabel(e.target.value)}
+        />
+        <Input
+          id="yt-t-h"
+          label={s.hours}
+          type="number"
+          min={0}
+          max={99}
+          value={h}
+          onChange={(e) => setH(Number(e.target.value))}
+        />
+        <Input
+          id="yt-t-m"
+          label={s.minutes}
+          type="number"
+          min={0}
+          max={59}
+          value={m}
+          onChange={(e) => setM(Number(e.target.value))}
+        />
+        <Input
+          id="yt-t-s"
+          label={s.seconds}
+          type="number"
+          min={0}
+          max={59}
+          value={sec}
+          onChange={(e) => setSec(Number(e.target.value))}
+        />
+        <Button variant="primary" onClick={addTimer}>
           {s.add}
-        </button>
+        </Button>
       </div>
       <div className="yt-row" style={{ marginTop: "0.75rem", flexWrap: "wrap" }}>
         <span className="yt-label" style={{ margin: 0 }}>
           {s.presets}
         </span>
         {PRESET_MINUTES.map((min) => (
-          <button
-            key={min}
-            type="button"
-            className="yt-btn"
-            onClick={() => addTimerWith(min * 60 * 1000)}
-          >
+          <Button key={min} onClick={() => addTimerWith(min * 60 * 1000)}>
             {formatHMS(min * 60 * 1000)}
-          </button>
+          </Button>
         ))}
       </div>
       {error && (
@@ -527,64 +503,43 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
                 </h3>
                 <p className="yt-big-display">{formatHMS(rem)}</p>
                 <div
+                  className="yt-progress"
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(pct)}
-                  style={{
-                    height: "8px",
-                    background: "var(--yt-bg-soft)",
-                    borderRadius: "4px",
-                    overflow: "hidden",
-                  }}
                 >
-                  <div
-                    style={{
-                      width: `${pct}%`,
-                      height: "100%",
-                      background: "var(--yt-accent)",
-                      transition: "width 200ms linear",
-                    }}
-                  />
+                  <div style={{ width: `${pct}%` }} />
                 </div>
                 <div className="yt-row" style={{ marginTop: "0.75rem" }}>
                   {t.endAt !== null ? (
-                    <button
-                      type="button"
-                      className="yt-btn"
+                    <Button
                       onClick={() => pause(t)}
                       title={`${s.pause} (Space)`}
                       aria-keyshortcuts="Space"
                     >
                       {s.pause}
-                    </button>
+                    </Button>
                   ) : (
-                    <button
-                      type="button"
-                      className="yt-btn yt-btn-primary"
+                    <Button
+                      variant="primary"
                       onClick={() => resume(t)}
                       title={`${t.done || rem < t.totalMs ? s.resume : s.start} (Space)`}
                       aria-keyshortcuts="Space"
                     >
                       {t.done || rem < t.totalMs ? s.resume : s.start}
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    type="button"
-                    className="yt-btn"
+                  <Button
                     onClick={() => reset(t)}
                     title={`${s.reset} (R)`}
                     aria-keyshortcuts="R"
                   >
                     {s.reset}
-                  </button>
-                  <button
-                    type="button"
-                    className="yt-btn yt-btn-danger"
-                    onClick={() => remove(t.id)}
-                  >
+                  </Button>
+                  <Button variant="danger" onClick={() => remove(t.id)}>
                     {s.del}
-                  </button>
+                  </Button>
                 </div>
               </article>
             );

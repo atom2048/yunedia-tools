@@ -197,7 +197,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout
+<BaseLayout wide
   title={`${name} – Yunedia Tools`}
   description={description}
   locale={locale}
@@ -205,7 +205,7 @@ const jsonLd = {
   site={site}
   jsonLd={jsonLd}
 >
-  <ToolShell tool={tool} locale={locale}>
+  <ToolShell tool={tool} locale={locale} layout="wide">
     <DocumentScan client:load locale={locale} />
     <Fragment slot="howto">
       <ol>{content.howto.map((item) => <li>{item}</li>)}</ol>

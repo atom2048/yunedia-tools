@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Input, Segmented, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import {
   determinant,
@@ -12,6 +13,7 @@ import {
 
 const STR = {
   en: {
+    modeLabel: "Mode",
     rowsA: "A rows",
     colsA: "A columns",
     rowsB: "B rows",
@@ -23,6 +25,7 @@ const STR = {
     scalarError: "Scalar is not a number",
   },
   ja: {
+    modeLabel: "モード",
     rowsA: "A の行数",
     colsA: "A の列数",
     rowsB: "B の行数",
@@ -34,6 +37,7 @@ const STR = {
     scalarError: "スカラーが数値ではありません",
   },
   es: {
+    modeLabel: "Modo",
     rowsA: "Filas de A",
     colsA: "Columnas de A",
     rowsB: "Filas de B",
@@ -45,6 +49,7 @@ const STR = {
     scalarError: "El escalar no es un número",
   },
   fr: {
+    modeLabel: "Mode",
     rowsA: "Lignes de A",
     colsA: "Colonnes de A",
     rowsB: "Lignes de B",
@@ -56,6 +61,7 @@ const STR = {
     scalarError: "Le scalaire n'est pas un nombre",
   },
   de: {
+    modeLabel: "Modus",
     rowsA: "Zeilen von A",
     colsA: "Spalten von A",
     rowsB: "Zeilen von B",
@@ -67,6 +73,7 @@ const STR = {
     scalarError: "Der Skalar ist keine Zahl",
   },
   "pt-BR": {
+    modeLabel: "Modo",
     rowsA: "Linhas de A",
     colsA: "Colunas de A",
     rowsB: "Linhas de B",
@@ -78,6 +85,7 @@ const STR = {
     scalarError: "O escalar não é um número",
   },
   ko: {
+    modeLabel: "모드",
     rowsA: "A의 행 수",
     colsA: "A의 열 수",
     rowsB: "B의 행 수",
@@ -89,6 +97,7 @@ const STR = {
     scalarError: "스칼라가 숫자가 아닙니다",
   },
   "zh-Hans": {
+    modeLabel: "模式",
     rowsA: "A 的行数",
     colsA: "A 的列数",
     rowsB: "B 的行数",
@@ -100,6 +109,7 @@ const STR = {
     scalarError: "标量不是数字",
   },
   "zh-Hant": {
+    modeLabel: "模式",
     rowsA: "A 的行數",
     colsA: "A 的列數",
     rowsB: "B 的行數",
@@ -111,6 +121,7 @@ const STR = {
     scalarError: "純量不是數字",
   },
   hi: {
+    modeLabel: "मोड",
     rowsA: "A की पंक्तियाँ",
     colsA: "A के स्तंभ",
     rowsB: "B की पंक्तियाँ",
@@ -122,6 +133,7 @@ const STR = {
     scalarError: "अदिश कोई संख्या नहीं है",
   },
   ar: {
+    modeLabel: "الوضع",
     rowsA: "صفوف A",
     colsA: "أعمدة A",
     rowsB: "صفوف B",
@@ -133,6 +145,7 @@ const STR = {
     scalarError: "العدد القياسي ليس رقمًا",
   },
   id: {
+    modeLabel: "Mode",
     rowsA: "Baris A",
     colsA: "Kolom A",
     rowsB: "Baris B",
@@ -487,12 +500,8 @@ export default function MatrixCalculator({ locale }: { locale: Locale }) {
     onChange: (n: number) => void,
   ) => (
     <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <select
+      <Select label={label}
         id={id}
-        className="yt-select"
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
       >
@@ -501,7 +510,7 @@ export default function MatrixCalculator({ locale }: { locale: Locale }) {
             {n}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 
@@ -550,12 +559,8 @@ export default function MatrixCalculator({ locale }: { locale: Locale }) {
         {needsB && sizeSelect("mx-cb", s.colsB, colsB, (n) => changeSize("B", rowsB, n))}
         {op === "scalar" && (
           <div>
-            <label className="yt-label" htmlFor="mx-k">
-              {s.scalar}
-            </label>
-            <input
+            <Input label={s.scalar}
               id="mx-k"
-              className="yt-input"
               type="number"
               value={scalarText}
               onChange={(e) => setScalarText(e.target.value)}
@@ -570,17 +575,16 @@ export default function MatrixCalculator({ locale }: { locale: Locale }) {
         {needsB && gridEditor("B", gridB, setGridB)}
       </div>
 
-      <div className="yt-row" style={{ flexWrap: "wrap", marginTop: "16px" }}>
-        {(Object.keys(opLabels) as OpId[]).map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={`yt-btn${op === id ? " yt-btn-primary" : ""}`}
-            onClick={() => setOp(id)}
-          >
-            {opLabels[id]}
-          </button>
-        ))}
+      <div style={{ marginTop: "16px" }}>
+        <Segmented
+          aria-label={s.modeLabel}
+          value={op}
+          onChange={setOp}
+          options={(Object.keys(opLabels) as OpId[]).map((id) => ({
+            value: id,
+            label: opLabels[id],
+          }))}
+        />
       </div>
 
       <div className="yt-card" style={{ marginTop: "16px" }}>

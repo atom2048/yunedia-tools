@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { formatHMS, remainingMs } from "@yunedia/core-time";
 import { loadState, removeState, saveState } from "@yunedia/state";
+import { Button, Input } from "@yunedia/ui/react";
 import { beep, ensureAudio } from "../lib/beep";
 import { todayLocalISO } from "../lib/local-date";
 
@@ -513,20 +514,15 @@ export default function Pomodoro({ locale }: { locale: Locale }) {
     value: number,
     apply: (v: number) => void,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {labelText}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type="number"
-        min={1}
-        max={999}
-        value={value}
-        onChange={(e) => apply(Math.max(1, Number(e.target.value) || 1))}
-      />
-    </div>
+    <Input
+      id={id}
+      label={labelText}
+      type="number"
+      min={1}
+      max={999}
+      value={value}
+      onChange={(e) => apply(Math.max(1, Number(e.target.value) || 1))}
+    />
   );
 
   return (
@@ -539,19 +535,17 @@ export default function Pomodoro({ locale }: { locale: Locale }) {
         {s.sessionsToday}: {persisted.sessions} · {s.cycleProgress}: {inCycle}/
         {persisted.cycles}
       </p>
-      <div className="yt-row">
+      <div className="yt-action-row">
         {status === "running" ? (
-          <button type="button" className="yt-btn" onClick={pause}>
-            {s.pause}
-          </button>
+          <Button onClick={pause}>{s.pause}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={start}>
+          <Button variant="primary" onClick={start}>
             {status === "paused" ? s.resume : s.start}
-          </button>
+          </Button>
         )}
-        <button type="button" className="yt-btn" onClick={reset}>
+        <Button variant="ghost" onClick={reset}>
           {s.reset}
-        </button>
+        </Button>
       </div>
 
       <div className="yt-row" style={{ marginTop: "1.25rem" }}>

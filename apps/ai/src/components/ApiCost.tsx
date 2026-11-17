@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Input, Segmented, Select, Textarea } from "@yunedia/ui/react";
 import {
   CONTEXT_NOTES,
   MODEL_PRICES,
@@ -13,6 +14,7 @@ import {
 const STR = {
   en: {
     model: "Model",
+    mode: "Mode",
     modeTokens: "Enter token counts",
     modeText: "Estimate from text",
     inputTokens: "Input tokens",
@@ -34,6 +36,7 @@ const STR = {
   },
   ja: {
     model: "モデル",
+    mode: "モード",
     modeTokens: "トークン数を入力",
     modeText: "テキストから推定",
     inputTokens: "入力トークン",
@@ -55,6 +58,7 @@ const STR = {
   },
   es: {
     model: "Modelo",
+    mode: "Modo",
     modeTokens: "Introducir números de tokens",
     modeText: "Estimar desde texto",
     inputTokens: "Tokens de entrada",
@@ -76,6 +80,7 @@ const STR = {
   },
   fr: {
     model: "Modèle",
+    mode: "Mode",
     modeTokens: "Saisir le nombre de tokens",
     modeText: "Estimer à partir d’un texte",
     inputTokens: "Tokens d’entrée",
@@ -97,6 +102,7 @@ const STR = {
   },
   de: {
     model: "Modell",
+    mode: "Modus",
     modeTokens: "Token-Anzahlen eingeben",
     modeText: "Aus Text schätzen",
     inputTokens: "Eingabe-Tokens",
@@ -118,6 +124,7 @@ const STR = {
   },
   "pt-BR": {
     model: "Modelo",
+    mode: "Modo",
     modeTokens: "Inserir contagens de tokens",
     modeText: "Estimar a partir de texto",
     inputTokens: "Tokens de entrada",
@@ -139,6 +146,7 @@ const STR = {
   },
   ko: {
     model: "모델",
+    mode: "모드",
     modeTokens: "토큰 수 입력",
     modeText: "텍스트로 추정",
     inputTokens: "입력 토큰",
@@ -160,6 +168,7 @@ const STR = {
   },
   "zh-Hans": {
     model: "模型",
+    mode: "模式",
     modeTokens: "输入 token 数量",
     modeText: "从文本估算",
     inputTokens: "输入 token",
@@ -181,6 +190,7 @@ const STR = {
   },
   "zh-Hant": {
     model: "模型",
+    mode: "模式",
     modeTokens: "輸入 token 數量",
     modeText: "從文字估算",
     inputTokens: "輸入 token",
@@ -202,6 +212,7 @@ const STR = {
   },
   hi: {
     model: "मॉडल",
+    mode: "मोड",
     modeTokens: "टोकन संख्या दर्ज करें",
     modeText: "टेक्स्ट से अनुमान लगाएँ",
     inputTokens: "इनपुट टोकन",
@@ -223,6 +234,7 @@ const STR = {
   },
   ar: {
     model: "النموذج",
+    mode: "الوضع",
     modeTokens: "إدخال أعداد الرموز",
     modeText: "التقدير من نص",
     inputTokens: "رموز الإدخال",
@@ -244,6 +256,7 @@ const STR = {
   },
   id: {
     model: "Model",
+    mode: "Mode",
     modeTokens: "Masukkan jumlah token",
     modeText: "Perkirakan dari teks",
     inputTokens: "Token input",
@@ -410,12 +423,9 @@ export default function ApiCost({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <label className="yt-label" htmlFor="yt-ac-model">
-        {s.model}
-      </label>
-      <select
+      <Select
         id="yt-ac-model"
-        className="yt-select"
+        label={s.model}
         value={modelId}
         onChange={(e) => setModelId(e.target.value)}
       >
@@ -424,7 +434,7 @@ export default function ApiCost({ locale }: { locale: Locale }) {
             {m.provider} — {m.name}
           </option>
         ))}
-      </select>
+      </Select>
       {noteText && (
         <p className="yt-muted">
           {s.note}: {noteText}
@@ -432,73 +442,50 @@ export default function ApiCost({ locale }: { locale: Locale }) {
       )}
       {contextText && <p className="yt-muted">{contextText}</p>}
 
-      <div className="yt-row" role="tablist" style={{ marginTop: "16px" }}>
-        <button
-          type="button"
-          className={mode === "tokens" ? "yt-btn yt-btn-primary" : "yt-btn"}
-          onClick={() => setMode("tokens")}
-        >
-          {s.modeTokens}
-        </button>
-        <button
-          type="button"
-          className={mode === "text" ? "yt-btn yt-btn-primary" : "yt-btn"}
-          onClick={() => setMode("text")}
-        >
-          {s.modeText}
-        </button>
+      <div style={{ marginTop: "16px" }}>
+        <Segmented<"tokens" | "text">
+          aria-label={s.mode}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "tokens", label: s.modeTokens },
+            { value: "text", label: s.modeText },
+          ]}
+        />
       </div>
 
       {mode === "tokens" ? (
         <div className="yt-grid" style={{ marginTop: "12px" }}>
-          <div>
-            <label className="yt-label" htmlFor="yt-ac-in">
-              {s.inputTokens}
-            </label>
-            <input
-              id="yt-ac-in"
-              className="yt-input"
-              type="number"
-              min={0}
-              value={inputStr}
-              onChange={(e) => setInputStr(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="yt-label" htmlFor="yt-ac-out">
-              {s.outputTokens}
-            </label>
-            <input
-              id="yt-ac-out"
-              className="yt-input"
-              type="number"
-              min={0}
-              value={outputStr}
-              onChange={(e) => setOutputStr(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="yt-label" htmlFor="yt-ac-cached">
-              {s.cachedTokens}
-            </label>
-            <input
-              id="yt-ac-cached"
-              className="yt-input"
-              type="number"
-              min={0}
-              value={cachedStr}
-              onChange={(e) => setCachedStr(e.target.value)}
-            />
-          </div>
+          <Input
+            id="yt-ac-in"
+            label={s.inputTokens}
+            type="number"
+            min={0}
+            value={inputStr}
+            onChange={(e) => setInputStr(e.target.value)}
+          />
+          <Input
+            id="yt-ac-out"
+            label={s.outputTokens}
+            type="number"
+            min={0}
+            value={outputStr}
+            onChange={(e) => setOutputStr(e.target.value)}
+          />
+          <Input
+            id="yt-ac-cached"
+            label={s.cachedTokens}
+            type="number"
+            min={0}
+            value={cachedStr}
+            onChange={(e) => setCachedStr(e.target.value)}
+          />
         </div>
       ) : (
         <div style={{ marginTop: "12px" }}>
-          <label className="yt-label" htmlFor="yt-ac-text">
-            {s.textLabel}
-          </label>
-          <textarea
+          <Textarea
             id="yt-ac-text"
-            className="yt-textarea"
+            label={s.textLabel}
             rows={6}
             value={text}
             placeholder={s.textPlaceholder}
@@ -508,12 +495,9 @@ export default function ApiCost({ locale }: { locale: Locale }) {
             {s.estimatedTokens}: <strong>{estimatedInput.toLocaleString()}</strong>
           </p>
           <p className="yt-muted">{s.estimateWarning}</p>
-          <label className="yt-label" htmlFor="yt-ac-out2">
-            {s.outputTokens}
-          </label>
-          <input
+          <Input
             id="yt-ac-out2"
-            className="yt-input"
+            label={s.outputTokens}
             type="number"
             min={0}
             value={outputStr}
@@ -527,12 +511,9 @@ export default function ApiCost({ locale }: { locale: Locale }) {
       </p>
 
       <div style={{ marginTop: "12px" }}>
-        <label className="yt-label" htmlFor="yt-ac-req">
-          {s.requestsPerDay}
-        </label>
-        <input
+        <Input
           id="yt-ac-req"
-          className="yt-input"
+          label={s.requestsPerDay}
           type="number"
           min={0}
           value={requestsStr}

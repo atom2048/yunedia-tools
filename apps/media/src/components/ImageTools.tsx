@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { EmptyState, FileDropzone } from "@yunedia/ui/react";
 import { idbDelete, idbGet, idbPut } from "@yunedia/state";
 import { formatBytes, stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
@@ -578,7 +579,6 @@ export default function ImageTools({ locale }: { locale: Locale }) {
   const [fileName, setFileName] = useState("");
   const [origBytes, setOrigBytes] = useState(0);
   const [error, setError] = useState("");
-  const [dragActive, setDragActive] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [flipH, setFlipH] = useState(false);
   const [flipV, setFlipV] = useState(false);
@@ -784,36 +784,19 @@ export default function ImageTools({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div
-        className="yt-dropzone"
-        data-active={dragActive}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragActive(true);
-        }}
-        onDragLeave={() => setDragActive(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragActive(false);
-          loadFile(e.dataTransfer.files?.[0]);
-        }}
-      >
-        <label className="yt-label" htmlFor="image-input" style={{ marginTop: 0 }}>
-          {s.chooseImage}
-        </label>
-        <input
-          id="image-input"
-          className="yt-input"
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            loadFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <p>{s.dropHint}</p>
-      </div>
-      {error && <p className="yt-error">{error}</p>}
+      <FileDropzone
+        accept="image/*"
+        multiple={false}
+        label={s.chooseImage}
+        hint={s.dropHint}
+        onFiles={(selected) => loadFile(selected[0])}
+        unsupportedMessage={s.invalidImage}
+      />
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {(img || savedAt !== null) && (
         <div style={{ marginTop: "0.75rem" }}>
@@ -839,12 +822,16 @@ export default function ImageTools({ locale }: { locale: Locale }) {
               </>
             )}
           </div>
-          {saveError && <p className="yt-error">{saveError}</p>}
+          {saveError && (
+            <p className="yt-error" role="alert">
+              {saveError}
+            </p>
+          )}
         </div>
       )}
 
       {!img ? (
-        <p className="yt-muted">{s.noImage}</p>
+        <EmptyState title={s.noImage} />
       ) : (
         <>
           <p className="yt-muted">

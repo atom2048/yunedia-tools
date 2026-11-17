@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Progress } from "@yunedia/ui/react";
 import {
   MODEL_DOWNLOADS,
   MODEL_SIZES_MEASURED_AT,
@@ -344,32 +345,23 @@ const STR: Record<Locale, Str> = {
  * The aggregate download progress bar shown while a model downloads.
  * Identical markup was previously copy-pasted into AiTranscription,
  * ImageClassification and SemanticSearch (Phase Q2 dedupe). Renders
- * nothing while the percentage is unknown.
+ * nothing while the percentage is unknown. The percentage is real —
+ * it comes from the Transformers.js download progress events — so
+ * the shared Progress renders it as a determinate bar (UI-4 WS4:
+ * the hand-rolled progressbar markup became the shared component).
+ * The label is the consuming tool's own "downloading" string.
  */
-export function DownloadProgressBar({ percent }: { percent: number | null }) {
+export function DownloadProgressBar({
+  percent,
+  label,
+}: {
+  percent: number | null;
+  label: string;
+}) {
   if (percent === null) return null;
   return (
-    <div
-      role="progressbar"
-      aria-valuenow={percent}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      style={{
-        height: "8px",
-        borderRadius: "4px",
-        background: "var(--yt-border, #e5e7eb)",
-        overflow: "hidden",
-        marginTop: "8px",
-      }}
-    >
-      <div
-        style={{
-          height: "100%",
-          borderRadius: "4px",
-          background: "var(--yt-primary, #2563eb)",
-          width: `${percent}%`,
-        }}
-      />
+    <div style={{ marginTop: "8px" }}>
+      <Progress value={percent} max={100} label={label} />
     </div>
   );
 }
@@ -481,14 +473,12 @@ export function ModelEnvironment({ locale }: { locale: Locale }) {
         </div>
       ))}
       <div style={{ marginTop: "10px" }}>
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           disabled={deleting}
           onClick={() => void deleteModels()}
         >
           {deleting ? s.deleting : s.deleteModels}
-        </button>
+        </Button>
       </div>
       {deleteMsg && <p className="yt-muted">{deleteMsg}</p>}
       <p className="yt-muted">{s.deleteNote}</p>

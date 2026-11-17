@@ -1,4 +1,5 @@
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Button, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { randomInt } from "../lib/random";
 
@@ -260,8 +261,7 @@ export default function PuzzleGame({ locale }: Props) {
     <div>
       <div className="yt-row">
         <div>
-          <label className="yt-label" htmlFor="puzzle-size">{s.size}</label>
-          <select id="puzzle-size" className="yt-select" value={n}
+          <Select label={s.size} id="puzzle-size" value={n}
             onChange={(e) => {
               const size = Number(e.target.value);
               setN(size);
@@ -270,11 +270,11 @@ export default function PuzzleGame({ locale }: Props) {
             <option value={3}>3 × 3</option>
             <option value={4}>4 × 4</option>
             <option value={5}>5 × 5</option>
-          </select>
+          </Select>
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={() => deal(n)}>
+        <Button variant="primary" onClick={() => deal(n)}>
           {s.shuffle}
-        </button>
+        </Button>
         <span role="status">{s.moves}: <strong>{moves}</strong></span>
         <span role="status">{s.time}: <strong>{seconds}s</strong></span>
         <span className="yt-muted">{s.best}: {bestFor !== undefined ? `${bestFor}s` : s.noBest}</span>

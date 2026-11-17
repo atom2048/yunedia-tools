@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Segmented, Textarea } from "@yunedia/ui/react";
 import {
   cssGradient,
   gradientStops,
@@ -142,18 +143,16 @@ export default function GradientGenerator({ locale }: { locale: Locale }) {
         }}
       >
         <div>
-          <label className="yt-label" htmlFor="yt-gg-type">
-            {s.type}
-          </label>
-          <select
-            id="yt-gg-type"
-            className="yt-select"
+          <p className="yt-label" style={{ marginTop: 0 }}>{s.type}</p>
+          <Segmented<"linear" | "radial">
+            aria-label={s.type}
             value={type}
-            onChange={(e) => setType(e.target.value as "linear" | "radial")}
-          >
-            <option value="linear">{s.linear}</option>
-            <option value="radial">{s.radial}</option>
-          </select>
+            onChange={setType}
+            options={[
+              { value: "linear", label: s.linear },
+              { value: "radial", label: s.radial },
+            ]}
+          />
         </div>
         <div>
           <label className="yt-label" htmlFor="yt-gg-angle">
@@ -188,14 +187,12 @@ export default function GradientGenerator({ locale }: { locale: Locale }) {
               onChange={(hex) => updateStop(stop.id, hex)}
             />
             {stops.length > 2 && (
-              <button
-                type="button"
-                className="yt-btn yt-btn-danger"
+              <Button variant="danger"
                 onClick={() => removeStop(stop.id)}
                 style={{ marginTop: "6px", padding: "4px 10px", fontSize: "0.85rem" }}
               >
                 {s.removeStop}
-              </button>
+              </Button>
             )}
           </div>
         ))}
@@ -212,32 +209,27 @@ export default function GradientGenerator({ locale }: { locale: Locale }) {
         }}
       />
 
-      <label className="yt-label" htmlFor="yt-gg-css">
-        CSS
-      </label>
-      <textarea
+      <Textarea
         id="yt-gg-css"
-        className="yt-textarea"
+        label="CSS"
         readOnly
         value={`background: ${css};`}
         style={{ minHeight: "72px", fontFamily: "var(--yt-font-mono)", fontSize: "0.9rem" }}
       />
 
       <div className="yt-row" style={{ marginTop: "12px" }}>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={doCopy}>
+        <Button variant="primary" onClick={doCopy}>
           {s.copyCss}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
+        </Button>
+        <Button
           onClick={addStop}
           disabled={stops.length >= 4}
         >
           {s.addStop}
-        </button>
-        <button type="button" className="yt-btn" onClick={randomize}>
+        </Button>
+        <Button onClick={randomize}>
           {s.random}
-        </button>
+        </Button>
         {feedback && (
           <span role="status" style={{ fontSize: "0.9rem" }}>
             {feedback}

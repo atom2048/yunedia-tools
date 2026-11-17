@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { formatHMS, remainingMs } from "@yunedia/core-time";
 import { loadState, saveState } from "@yunedia/state";
+import { Button, Input } from "@yunedia/ui/react";
 import { beep, ensureAudio } from "../lib/beep";
 
 const STR = {
@@ -481,24 +482,19 @@ export default function IntervalTimer({ locale }: { locale: Locale }) {
     apply: (v: number) => void,
     min = 0,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {labelText}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type="number"
-        min={min}
-        max={86400}
-        value={value}
-        disabled={status === "running"}
-        onChange={(e) => {
-          const v = Math.max(min, Number(e.target.value) || min);
-          apply(v);
-        }}
-      />
-    </div>
+    <Input
+      id={id}
+      label={labelText}
+      type="number"
+      min={min}
+      max={86400}
+      value={value}
+      disabled={status === "running"}
+      onChange={(e) => {
+        const v = Math.max(min, Number(e.target.value) || min);
+        apply(v);
+      }}
+    />
   );
 
   return (
@@ -515,19 +511,17 @@ export default function IntervalTimer({ locale }: { locale: Locale }) {
           <strong>{s.finished}</strong>
         </p>
       )}
-      <div className="yt-row">
+      <div className="yt-action-row">
         {status === "running" ? (
-          <button type="button" className="yt-btn" onClick={pause}>
-            {s.pause}
-          </button>
+          <Button onClick={pause}>{s.pause}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={start}>
+          <Button variant="primary" onClick={start}>
             {status === "paused" ? s.resume : s.start}
-          </button>
+          </Button>
         )}
-        <button type="button" className="yt-btn" onClick={reset}>
+        <Button variant="ghost" onClick={reset}>
           {s.reset}
-        </button>
+        </Button>
       </div>
       <div className="yt-row" style={{ marginTop: "1.25rem" }}>
         {num("yt-i-prepare", s.prepareSec, prepareSec, (v) => {

@@ -354,33 +354,8 @@ export default function TextCompare({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="yt-label" htmlFor="cmp-a">{s.original}</label>
-          <textarea
-            id="cmp-a"
-            className="yt-textarea"
-            rows={10}
-            value={original}
-            placeholder={s.originalPlaceholder}
-            onChange={(e) => setOriginal(e.target.value)}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="cmp-b">{s.revised}</label>
-          <textarea
-            id="cmp-b"
-            className="yt-textarea"
-            rows={10}
-            value={revised}
-            placeholder={s.revisedPlaceholder}
-            onChange={(e) => setRevised(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="yt-row mt-4">
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <button type="button" className="yt-btn yt-btn-primary" onClick={run}>
           {s.compare}
         </button>
@@ -415,18 +390,43 @@ export default function TextCompare({ locale }: { locale: Locale }) {
       </div>
 
       {error && (
-        <p className="yt-error mt-4" role="alert">
+        <p className="yt-error" role="alert">
           {error}
         </p>
       )}
 
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="cmp-a">{s.original}</label>
+          <textarea
+            id="cmp-a"
+            className="yt-textarea"
+            rows={10}
+            value={original}
+            placeholder={s.originalPlaceholder}
+            onChange={(e) => setOriginal(e.target.value)}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="cmp-b">{s.revised}</label>
+          <textarea
+            id="cmp-b"
+            className="yt-textarea"
+            rows={10}
+            value={revised}
+            placeholder={s.revisedPlaceholder}
+            onChange={(e) => setRevised(e.target.value)}
+          />
+        </div>
+      </div>
+
       {stats && !error && (
-        <p className="yt-muted mt-4" role="status">
+        <p className="yt-muted" role="status">
           {s.added} {stats.added} {s.lines} · {s.removed} {stats.removed} {s.lines} · {s.unchanged} {stats.same} {s.lines}
         </p>
       )}
 
-      <div className="mt-3 font-mono text-sm break-words whitespace-pre-wrap">
+      <div className="font-mono text-sm break-words whitespace-pre-wrap">
         {result && !error ? (
           hasDiff ? (
             rows

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -222,14 +223,12 @@ export default function Scoreboard({ locale }: Props) {
           style={{ flex: "1 1 200px" }}
           aria-label={s.namePlaceholder}
         />
-        <button
-          type="button"
-          className="yt-btn yt-btn-primary"
+        <Button variant="primary"
           onClick={addPlayer}
           disabled={name.trim() === "" || players.length >= 8}
         >
           {s.addPlayer}
-        </button>
+        </Button>
         <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           <span className="yt-muted">{s.step}:</span>
           <input
@@ -246,14 +245,12 @@ export default function Scoreboard({ locale }: Props) {
             aria-label={s.step}
           />
         </label>
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           onClick={() => setPlayers((prev) => prev.map((p) => ({ ...p, score: 0 })))}
           disabled={players.length === 0}
         >
           {s.resetAll}
-        </button>
+        </Button>
       </div>
       {players.length >= 8 && <p className="yt-muted">{s.maxPlayers}</p>}
 
@@ -295,33 +292,27 @@ export default function Scoreboard({ locale }: Props) {
                 </div>
                 <div style={{ display: "flex", gap: "6px", justifyContent: "center", flexWrap: "wrap" }}>
                   {[1, 5, 10].map((n) => (
-                    <button
+                    <Button
                       key={n}
-                      type="button"
-                      className="yt-btn"
                       onClick={() => changeScore(p.id, n * step)}
                       aria-label={`+${n * step}`}
                     >
                       +{n * step}
-                    </button>
+                    </Button>
                   ))}
-                  <button
-                    type="button"
-                    className="yt-btn"
+                  <Button
                     onClick={() => changeScore(p.id, -step)}
                     aria-label={`-${step}`}
                   >
                     −{step}
-                  </button>
+                  </Button>
                 </div>
                 <div style={{ textAlign: "center", marginTop: "8px" }}>
-                  <button
-                    type="button"
-                    className="yt-btn yt-btn-danger"
+                  <Button variant="danger"
                     onClick={() => setPlayers((prev) => prev.filter((x) => x.id !== p.id))}
                   >
                     {s.remove}
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Input, Progress } from "@yunedia/ui/react";
 import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
 import {
   CLOSE,
@@ -857,14 +858,12 @@ export default function FileShare({ locale }: Props) {
       {phase === "entry" ? (
         <div style={{ display: "grid", gap: "18px" }}>
           <div>
-            <button
-              type="button"
-              className="yt-btn yt-btn-primary"
-              disabled={busy}
+            <Button variant="primary"
+              loading={busy}
               onClick={() => void startHost()}
             >
               {busy ? s.creating : s.create}
-            </button>
+            </Button>
           </div>
           <form
             onSubmit={(e) => {
@@ -872,12 +871,10 @@ export default function FileShare({ locale }: Props) {
               startGuest(joinCode);
             }}
           >
-            <label htmlFor="fs-code" style={{ display: "block", marginBottom: "6px" }}>
-              {s.orJoin} — {s.codeLabel}
-            </label>
-            <div className="yt-row">
-              <input
+            <div className="yt-row" style={{ alignItems: "flex-end" }}>
+              <Input
                 id="fs-code"
+                label={`${s.orJoin} — ${s.codeLabel}`}
                 type="text"
                 value={joinCode}
                 onChange={(e) => setJoinCode(sanitizeCode(e.target.value))}
@@ -885,9 +882,9 @@ export default function FileShare({ locale }: Props) {
                 autoComplete="off"
                 style={{ textTransform: "uppercase" }}
               />
-              <button type="submit" className="yt-btn" disabled={!joinCode}>
+              <Button type="submit" disabled={!joinCode}>
                 {s.join}
-              </button>
+              </Button>
             </div>
           </form>
           {error && (
@@ -900,17 +897,17 @@ export default function FileShare({ locale }: Props) {
             <span>
               {s.yourCode}: <strong style={{ letterSpacing: "0.08em" }}>{code}</strong>
             </span>
-            <button type="button" className="yt-btn" onClick={() => void copyLink()}>
+            <Button onClick={() => void copyLink()}>
               {copied ? s.copied : `${s.copy} ${s.shareLink}`}
-            </button>
+            </Button>
             {expiry && (
               <span className="yt-muted">
                 {s.expires}: {expiry.toLocaleTimeString(localeTag(locale))}
               </span>
             )}
-            <button type="button" className="yt-btn yt-btn-danger" onClick={leave}>
+            <Button variant="danger" onClick={leave}>
               {s.leave}
-            </button>
+            </Button>
           </div>
           <p aria-live="polite" className="yt-muted" style={{ margin: 0 }}>
             {conn === "reconnecting"
@@ -942,14 +939,12 @@ export default function FileShare({ locale }: Props) {
                   setSendState(null);
                 }}
               />
-              <button
-                type="button"
-                className="yt-btn yt-btn-primary"
+              <Button variant="primary"
                 disabled={!connected || !selectedFile || sending}
                 onClick={() => void sendFile()}
               >
                 {s.send}
-              </button>
+              </Button>
             </div>
             {selectedFile && (
               <p className="yt-muted" style={{ margin: "6px 0 0" }}>
@@ -958,10 +953,10 @@ export default function FileShare({ locale }: Props) {
             )}
             {sendState && (
               <div style={{ marginTop: "8px" }}>
-                <progress
+                <Progress
+                  label={s.sending}
                   value={sendState.sent}
                   max={sendState.total || 1}
-                  style={{ width: "100%" }}
                 />
                 <p className="yt-muted" style={{ margin: "4px 0 0" }}>
                   {sendState.done ? s.sent : s.sending}: {formatBytes(sendState.sent)} /{" "}
@@ -975,10 +970,10 @@ export default function FileShare({ locale }: Props) {
             <div>
               {recvState && !downloadInfo && (
                 <>
-                  <progress
+                  <Progress
+                    label={s.receiving}
                     value={recvState.received}
                     max={recvState.size || 1}
-                    style={{ width: "100%" }}
                   />
                   <p className="yt-muted" style={{ margin: "4px 0 0" }}>
                     {s.receiving}: {recvState.name} · {formatBytes(recvState.received)} /{" "}

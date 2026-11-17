@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Input, Segmented, Select } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 interface Props {
@@ -628,16 +629,13 @@ export default function HealthCalculators({ locale }: Props) {
     value: string,
     set: (v: string) => void,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="number"
-        className="yt-input"
-        value={value}
-        onChange={(e) => set(e.target.value)}
-      />
-    </div>
+    <Input
+      id={id}
+      label={label}
+      type="number"
+      value={value}
+      onChange={(e) => set(e.target.value)}
+    />
   );
 
   return (
@@ -649,18 +647,15 @@ export default function HealthCalculators({ locale }: Props) {
 
       <h3>{s.profile}</h3>
       <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-        <div>
-          <label className="yt-label" htmlFor="yt-health-sex">{s.sex}</label>
-          <select
-            id="yt-health-sex"
-            className="yt-select"
-            value={sex}
-            onChange={(e) => setSex(e.target.value as "female" | "male")}
-          >
-            <option value="female">{s.female}</option>
-            <option value="male">{s.male}</option>
-          </select>
-        </div>
+        <Select
+          id="yt-health-sex"
+          label={s.sex}
+          value={sex}
+          onChange={(e) => setSex(e.target.value as "female" | "male")}
+        >
+          <option value="female">{s.female}</option>
+          <option value="male">{s.male}</option>
+        </Select>
         {numberField("yt-health-age", s.age, ageText, setAgeText)}
         {numberField("yt-health-height", s.height, heightText, setHeightText)}
         {numberField("yt-health-weight", s.weight, weightText, setWeightText)}
@@ -669,19 +664,13 @@ export default function HealthCalculators({ locale }: Props) {
         <p className="yt-error" role="alert" style={{ marginTop: "10px" }}>{s.adultsOnly}</p>
       )}
 
-      <div className="yt-row" role="tablist" aria-label={s.calculators} style={{ marginTop: "18px" }}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`yt-btn ${tab === t.id ? "yt-btn-primary" : ""}`}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div style={{ marginTop: "18px" }}>
+        <Segmented<Tab>
+          aria-label={s.calculators}
+          value={tab}
+          onChange={setTab}
+          options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+        />
       </div>
 
       <div style={{ marginTop: "14px" }} aria-live="polite">
@@ -697,17 +686,16 @@ export default function HealthCalculators({ locale }: Props) {
         {tab === "energy" && (
           <div>
             <div style={{ maxWidth: "320px", marginBottom: "10px" }}>
-              <label className="yt-label" htmlFor="yt-health-activity">{s.activity}</label>
-              <select
+              <Select
                 id="yt-health-activity"
-                className="yt-select"
+                label={s.activity}
                 value={activityId}
                 onChange={(e) => setActivityId(e.target.value)}
               >
                 {ACTIVITY.map((a) => (
                   <option key={a.id} value={a.id}>{s[a.labelKey]}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             {bmr !== null && tdee !== null ? (
               <>

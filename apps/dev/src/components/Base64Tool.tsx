@@ -303,19 +303,8 @@ export default function Base64Tool({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="b64-input">
-        {s.text}
-      </label>
-      <textarea
-        id="b64-input"
-        className="yt-textarea yt-code"
-        rows={6}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <label>
           <input
             type="checkbox"
@@ -336,19 +325,36 @@ export default function Base64Tool({ locale }: { locale: Locale }) {
           {error}
         </p>
       )}
-      <label className="yt-label" htmlFor="b64-output">
-        {s.output}
-      </label>
-      <textarea
-        id="b64-output"
-        className="yt-textarea yt-code"
-        rows={6}
-        value={output}
-        readOnly
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
-        <CopyButton locale={locale} text={output} />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="b64-input">
+            {s.text}
+          </label>
+          <textarea
+            id="b64-input"
+            className="yt-textarea yt-code"
+            rows={6}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="b64-output">
+            {s.output}
+          </label>
+          <textarea
+            id="b64-output"
+            className="yt-textarea yt-code"
+            rows={6}
+            value={output}
+            readOnly
+            spellCheck={false}
+          />
+          <div className="yt-toolbar">
+            <CopyButton locale={locale} text={output} />
+          </div>
+        </div>
       </div>
       {dataUrl && (
         <div>

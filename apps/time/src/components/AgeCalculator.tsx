@@ -245,7 +245,7 @@ export default function AgeCalculator({ locale }: { locale: Locale }) {
         </p>
       )}
       {result.state === "ok" && (
-        <div style={{ marginTop: "1rem" }}>
+        <div className="yt-result-panel">
           <p className="yt-label">{s.age}</p>
           <p className="yt-big-display" style={{ fontSize: "2rem" }}>
             {result.age.years} {s.years} {result.age.months} {s.months} {result.age.days}{" "}

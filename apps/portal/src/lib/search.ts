@@ -24,7 +24,7 @@
  * string; and squashed names match ("qrcode" finds
  * "QR Code Generator").
  */
-import { lt, type LocalizedText } from "@yunedia/tool-registry";
+import { lt, type LocalizedText } from "@yunedia/tool-registry/localized";
 import type { Locale } from "@yunedia/i18n";
 import { STOPWORDS, SYNONYMS, SYNONYM_SCORE } from "./search-synonyms.js";
 

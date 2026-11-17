@@ -162,19 +162,8 @@ export default function UrlEncode({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="url-input">
-        {s.input}
-      </label>
-      <textarea
-        id="url-input"
-        className="yt-textarea yt-code"
-        rows={5}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="url-mode">
             {s.mode}
@@ -212,19 +201,36 @@ export default function UrlEncode({ locale }: { locale: Locale }) {
           {error}
         </p>
       )}
-      <label className="yt-label" htmlFor="url-output">
-        {s.output}
-      </label>
-      <textarea
-        id="url-output"
-        className="yt-textarea yt-code"
-        rows={5}
-        value={output}
-        readOnly
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
-        <CopyButton locale={locale} text={output} />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="url-input">
+            {s.input}
+          </label>
+          <textarea
+            id="url-input"
+            className="yt-textarea yt-code"
+            rows={5}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="url-output">
+            {s.output}
+          </label>
+          <textarea
+            id="url-output"
+            className="yt-textarea yt-code"
+            rows={5}
+            value={output}
+            readOnly
+            spellCheck={false}
+          />
+          <div className="yt-toolbar">
+            <CopyButton locale={locale} text={output} />
+          </div>
+        </div>
       </div>
     </div>
   );

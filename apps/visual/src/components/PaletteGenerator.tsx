@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Select, Textarea } from "@yunedia/ui/react";
 import {
   generatePalette,
   hexToRgb,
@@ -129,41 +130,31 @@ export default function PaletteGenerator({ locale }: { locale: Locale }) {
         }}
       >
         <ColorField id="yt-pg-base" label={s.base} value={baseHex} onChange={setBaseHex} />
-        <div>
-          <label className="yt-label" htmlFor="yt-pg-scheme">
-            {s.scheme}
-          </label>
-          <select
-            id="yt-pg-scheme"
-            className="yt-select"
-            value={scheme}
-            onChange={(e) => setScheme(e.target.value as PaletteKind)}
-          >
-            {SCHEMES.map((kind) => (
-              <option key={kind} value={kind}>
-                {s.schemes[kind]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-pg-count">
-            {s.count}
-          </label>
-          <select
-            id="yt-pg-count"
-            className="yt-select"
-            value={count}
-            disabled={FIXED_COUNT.has(scheme)}
-            onChange={(e) => setCount(Number(e.target.value))}
-          >
-            {[3, 4, 5, 6, 7, 8].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="yt-pg-scheme"
+          label={s.scheme}
+          value={scheme}
+          onChange={(e) => setScheme(e.target.value as PaletteKind)}
+        >
+          {SCHEMES.map((kind) => (
+            <option key={kind} value={kind}>
+              {s.schemes[kind]}
+            </option>
+          ))}
+        </Select>
+        <Select
+          id="yt-pg-count"
+          label={s.count}
+          value={count}
+          disabled={FIXED_COUNT.has(scheme)}
+          onChange={(e) => setCount(Number(e.target.value))}
+        >
+          {[3, 4, 5, 6, 7, 8].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </Select>
       </div>
 
       <p className="yt-muted" style={{ margin: "14px 0 8px", fontSize: "0.9rem" }}>
@@ -209,12 +200,12 @@ export default function PaletteGenerator({ locale }: { locale: Locale }) {
       </div>
 
       <div className="yt-row" style={{ marginTop: "16px" }}>
-        <button type="button" className="yt-btn" onClick={() => doCopy(cssVariables, "CSS")}>
+        <Button onClick={() => doCopy(cssVariables, "CSS")}>
           {s.copyCss}
-        </button>
-        <button type="button" className="yt-btn" onClick={() => doCopy(hexList, "HEX")}>
+        </Button>
+        <Button onClick={() => doCopy(hexList, "HEX")}>
           {s.copyList}
-        </button>
+        </Button>
         {feedback && (
           <span role="status" style={{ fontSize: "0.9rem" }}>
             {feedback}
@@ -222,12 +213,9 @@ export default function PaletteGenerator({ locale }: { locale: Locale }) {
         )}
       </div>
 
-      <label className="yt-label" htmlFor="yt-pg-css-out">
-        CSS
-      </label>
-      <textarea
+      <Textarea
         id="yt-pg-css-out"
-        className="yt-textarea"
+        label="CSS"
         readOnly
         value={cssVariables}
         style={{ minHeight: "120px", fontFamily: "var(--yt-font-mono)", fontSize: "0.9rem" }}

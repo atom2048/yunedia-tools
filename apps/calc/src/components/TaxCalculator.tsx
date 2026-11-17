@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { addTax, removeTax } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input, Segmented, Select } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -206,78 +207,59 @@ export default function TaxCalculator({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-row" style={{ flexWrap: "wrap" }}>
+      <div className="yt-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
         <div style={{ flex: "1 1 12rem", maxWidth: "16rem" }}>
-          <label className="yt-label" htmlFor="tax-amount">
-            {s.amount}
-          </label>
-          <input
+          <Input
             id="tax-amount"
-            className="yt-input"
+            label={s.amount}
             type="number"
             inputMode="decimal"
             min="0"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 12rem", maxWidth: "16rem" }}>
-          <label className="yt-label" htmlFor="tax-rate">
-            {s.rate}
-          </label>
-          <select
+          <Select
             id="tax-rate"
-            className="yt-select"
+            label={s.rate}
             value={preset}
             onChange={(e) => setPreset(e.target.value as Preset)}
-            style={{ width: "100%" }}
           >
             <option value="10">10%</option>
             <option value="8">8%</option>
             <option value="custom">{s.customRate}</option>
-          </select>
+          </Select>
         </div>
         {preset === "custom" && (
           <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-            <label className="yt-label" htmlFor="tax-custom-rate">
-              {s.customRate}
-            </label>
-            <input
+            <Input
               id="tax-custom-rate"
-              className="yt-input"
+              label={s.customRate}
               type="number"
               inputMode="decimal"
               min="0"
               value={customRate}
               onChange={(e) => setCustomRate(e.target.value)}
-              style={{ width: "100%" }}
             />
           </div>
         )}
       </div>
 
-      <fieldset style={{ marginTop: "1rem", border: "none", padding: 0 }}>
-        <legend className="yt-label">{s.mode}</legend>
-        <div className="yt-row" role="group" aria-label={s.mode}>
-          <button
-            type="button"
-            className={mode === "add" ? "yt-btn yt-btn-primary" : "yt-btn"}
-            aria-pressed={mode === "add"}
-            onClick={() => setMode("add")}
-          >
-            {s.addMode}
-          </button>
-          <button
-            type="button"
-            className={mode === "remove" ? "yt-btn yt-btn-primary" : "yt-btn"}
-            aria-pressed={mode === "remove"}
-            onClick={() => setMode("remove")}
-          >
-            {s.removeMode}
-          </button>
-        </div>
-      </fieldset>
+      <div style={{ marginTop: "1rem" }}>
+        <span className="yt-label" style={{ marginTop: 0 }}>
+          {s.mode}
+        </span>
+        <Segmented<Mode>
+          aria-label={s.mode}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "add", label: s.addMode },
+            { value: "remove", label: s.removeMode },
+          ]}
+        />
+      </div>
 
       {!amountValid && amount.trim() !== "" && (
         <p className="yt-error" role="alert">
@@ -286,7 +268,7 @@ export default function TaxCalculator({ locale }: { locale: Locale }) {
       )}
 
       {result && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <table className="yt-table">
             <tbody>
               <tr>

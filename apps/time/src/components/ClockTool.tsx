@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { listTimeZones } from "@yunedia/core-time";
 import { loadState, saveState } from "@yunedia/state";
+import { Button, Segmented, Select } from "@yunedia/ui/react";
 import { isWakeLockSupported, useScreenWakeLock } from "../lib/wake-lock";
 
 const STR = {
@@ -241,22 +242,16 @@ export default function ClockTool({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="yt-toolbar">
-        <div className="yt-segmented" role="tablist" aria-label={s.modeLabel}>
-          {(["digital", "analog", "world"] as Mode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              onClick={() => setMode(m)}
-            >
-              {s[m]}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="yt-btn" onClick={goFullscreen}>
-          {s.fullscreen}
-        </button>
+        <Segmented<Mode>
+          aria-label={s.modeLabel}
+          value={mode}
+          onChange={setMode}
+          options={(["digital", "analog", "world"] as Mode[]).map((m) => ({
+            value: m,
+            label: s[m],
+          }))}
+        />
+        <Button onClick={goFullscreen}>{s.fullscreen}</Button>
         {wakeLockSupported && (
           <label className="yt-label">
             <input
@@ -365,26 +360,21 @@ export default function ClockTool({ locale }: { locale: Locale }) {
                       }).format(base)}
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className="yt-btn"
+                      <Button
                         aria-label={`${s.remove} ${z}`}
                         onClick={() => setZones((prev) => prev.filter((x) => x !== z))}
                       >
                         {s.remove}
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <div className="yt-row" style={{ marginTop: "0.75rem" }}>
-              <label className="yt-label" htmlFor="yt-add-zone">
-                {s.addZone}
-              </label>
-              <select
+              <Select
                 id="yt-add-zone"
-                className="yt-select"
+                label={s.addZone}
                 value={addSelection}
                 onChange={(e) => setAddSelection(e.target.value)}
               >
@@ -394,10 +384,9 @@ export default function ClockTool({ locale }: { locale: Locale }) {
                     {z}
                   </option>
                 ))}
-              </select>
-              <button
-                type="button"
-                className="yt-btn yt-btn-primary"
+              </Select>
+              <Button
+                variant="primary"
                 disabled={!addSelection}
                 onClick={() => {
                   if (addSelection) {
@@ -407,7 +396,7 @@ export default function ClockTool({ locale }: { locale: Locale }) {
                 }}
               >
                 {s.add}
-              </button>
+              </Button>
             </div>
           </div>
         )}

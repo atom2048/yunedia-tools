@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { getAll, newId, put, remove } from "../lib/idb";
 
@@ -528,37 +529,27 @@ export default function CreditManager({ locale }: { locale: Locale }) {
             {categories.map((cat) => (
               <li key={cat.id} style={{ marginBottom: "6px" }}>
                 {cat.name} — {cat.required} {s.creditsUnit}{" "}
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-danger"
+                <Button variant="danger"
                   onClick={() => void deleteCategory(cat)}
                 >
                   {s.remove}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
         )}
         <div className="yt-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
           <div>
-            <label className="yt-label" htmlFor="cm-cat-name">
-              {s.categoryName}
-            </label>
-            <input
+            <Input label={s.categoryName}
               id="cm-cat-name"
-              className="yt-input"
               type="text"
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
             />
           </div>
           <div>
-            <label className="yt-label" htmlFor="cm-cat-required">
-              {s.requiredCredits}
-            </label>
-            <input
+            <Input label={s.requiredCredits}
               id="cm-cat-required"
-              className="yt-input"
               type="number"
               min="0"
               step="1"
@@ -566,9 +557,9 @@ export default function CreditManager({ locale }: { locale: Locale }) {
               onChange={(e) => setCatRequired(e.target.value)}
             />
           </div>
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => void addCategory()}>
+          <Button variant="primary" onClick={() => void addCategory()}>
             {s.addCategory}
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -597,23 +588,19 @@ export default function CreditManager({ locale }: { locale: Locale }) {
                       s.uncategorized}
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="yt-btn"
+                    <Button
                       onClick={() => void toggleStatus(course)}
                       title={course.status === "earned" ? s.planned : s.earned}
                     >
                       {course.status === "earned" ? s.earned : s.planned}
-                    </button>
+                    </Button>
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="yt-btn yt-btn-danger"
+                    <Button variant="danger"
                       onClick={() => void deleteCourse(course)}
                     >
                       {s.remove}
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -622,24 +609,16 @@ export default function CreditManager({ locale }: { locale: Locale }) {
         )}
         <div className="yt-row" style={{ alignItems: "flex-end", flexWrap: "wrap", marginTop: "12px" }}>
           <div>
-            <label className="yt-label" htmlFor="cm-course-name">
-              {s.courseName}
-            </label>
-            <input
+            <Input label={s.courseName}
               id="cm-course-name"
-              className="yt-input"
               type="text"
               value={courseName}
               onChange={(e) => setCourseName(e.target.value)}
             />
           </div>
           <div>
-            <label className="yt-label" htmlFor="cm-course-credits">
-              {s.credits}
-            </label>
-            <input
+            <Input label={s.credits}
               id="cm-course-credits"
-              className="yt-input"
               type="number"
               min="0"
               step="0.5"
@@ -648,12 +627,8 @@ export default function CreditManager({ locale }: { locale: Locale }) {
             />
           </div>
           <div>
-            <label className="yt-label" htmlFor="cm-course-category">
-              {s.category}
-            </label>
-            <select
+            <Select label={s.category}
               id="cm-course-category"
-              className="yt-select"
               value={courseCategory}
               onChange={(e) => setCourseCategory(e.target.value)}
             >
@@ -663,25 +638,21 @@ export default function CreditManager({ locale }: { locale: Locale }) {
                   {cat.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
-            <label className="yt-label" htmlFor="cm-course-status">
-              {s.status}
-            </label>
-            <select
+            <Select label={s.status}
               id="cm-course-status"
-              className="yt-select"
               value={courseStatus}
               onChange={(e) => setCourseStatus(e.target.value as "earned" | "planned")}
             >
               <option value="earned">{s.earned}</option>
               <option value="planned">{s.planned}</option>
-            </select>
+            </Select>
           </div>
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => void addCourse()}>
+          <Button variant="primary" onClick={() => void addCourse()}>
             {s.addCourse}
-          </button>
+          </Button>
         </div>
         {formError && (
           <p className="yt-error" role="alert" style={{ marginTop: "8px" }}>

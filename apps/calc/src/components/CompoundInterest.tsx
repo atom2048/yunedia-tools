@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { compoundInterest } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 import { downloadText } from "../lib/download";
 
@@ -313,58 +314,43 @@ export default function CompoundInterest({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="ci-principal">
-            {s.principal}
-          </label>
-          <input
+          <Input
             id="ci-principal"
-            className="yt-input"
+            label={s.principal}
             type="number"
             inputMode="decimal"
             min="0"
             value={principal}
             onChange={(e) => setPrincipal(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="ci-monthly">
-            {s.monthly}
-          </label>
-          <input
+          <Input
             id="ci-monthly"
-            className="yt-input"
+            label={s.monthly}
             type="number"
             inputMode="decimal"
             min="0"
             value={monthly}
             onChange={(e) => setMonthly(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-          <label className="yt-label" htmlFor="ci-rate">
-            {s.rate}
-          </label>
-          <input
+          <Input
             id="ci-rate"
-            className="yt-input"
+            label={s.rate}
             type="number"
             inputMode="decimal"
             min="0"
             max="100"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-          <label className="yt-label" htmlFor="ci-years">
-            {s.years}
-          </label>
-          <input
+          <Input
             id="ci-years"
-            className="yt-input"
+            label={s.years}
             type="number"
             inputMode="numeric"
             min="1"
@@ -372,7 +358,6 @@ export default function CompoundInterest({ locale }: { locale: Locale }) {
             step="1"
             value={years}
             onChange={(e) => setYears(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -399,7 +384,7 @@ export default function CompoundInterest({ locale }: { locale: Locale }) {
       )}
 
       {result && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <table className="yt-table">
             <tbody>
               <tr>

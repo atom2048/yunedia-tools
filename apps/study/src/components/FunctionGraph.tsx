@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, Input } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 
 /* ------------------------- Safe expression parser ------------------------- */
@@ -701,12 +702,8 @@ export default function FunctionGraph({ locale }: { locale: Locale }) {
       </div>
       <div className="yt-row" style={{ alignItems: "flex-end", flexWrap: "wrap", marginTop: "10px" }}>
         <div>
-          <label className="yt-label" htmlFor="fg-xmin">
-            {s.xMin}
-          </label>
-          <input
+          <Input label={s.xMin}
             id="fg-xmin"
-            className="yt-input"
             type="number"
             value={xMinText}
             onChange={(e) => setXMinText(e.target.value)}
@@ -714,21 +711,17 @@ export default function FunctionGraph({ locale }: { locale: Locale }) {
           />
         </div>
         <div>
-          <label className="yt-label" htmlFor="fg-xmax">
-            {s.xMax}
-          </label>
-          <input
+          <Input label={s.xMax}
             id="fg-xmax"
-            className="yt-input"
             type="number"
             value={xMaxText}
             onChange={(e) => setXMaxText(e.target.value)}
             style={{ width: "110px" }}
           />
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={redraw}>
+        <Button variant="primary" onClick={redraw}>
           {s.redraw}
-        </button>
+        </Button>
       </div>
       <p className="yt-muted" style={{ fontSize: "0.85rem" }}>
         {s.syntaxHelp}

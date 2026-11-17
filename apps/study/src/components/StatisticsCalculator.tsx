@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Input, Segmented, Textarea } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import {
   descriptiveStats,
@@ -10,6 +11,7 @@ type Mode = "descriptive" | "regression";
 
 const STR = {
   en: {
+    modeLabel: "Mode",
     modeDescriptive: "Descriptive statistics",
     modeRegression: "Linear regression",
     dataLabel: "Numbers (separated by commas, spaces or new lines)",
@@ -45,6 +47,7 @@ const STR = {
     sampleOnly: "Sample statistics need at least two values.",
   },
   ja: {
+    modeLabel: "モード",
     modeDescriptive: "記述統計",
     modeRegression: "線形回帰",
     dataLabel: "数値（カンマ、空白、改行で区切り）",
@@ -80,6 +83,7 @@ const STR = {
     sampleOnly: "標本統計には2つ以上の値が必要です。",
   },
   es: {
+    modeLabel: "Modo",
     modeDescriptive: "Estadística descriptiva",
     modeRegression: "Regresión lineal",
     dataLabel: "Números (separados por comas, espacios o saltos de línea)",
@@ -115,6 +119,7 @@ const STR = {
     sampleOnly: "Las estadísticas muestrales necesitan al menos dos valores.",
   },
   fr: {
+    modeLabel: "Mode",
     modeDescriptive: "Statistiques descriptives",
     modeRegression: "Régression linéaire",
     dataLabel: "Nombres (séparés par des virgules, des espaces ou des retours à la ligne)",
@@ -150,6 +155,7 @@ const STR = {
     sampleOnly: "Les statistiques d'échantillon nécessitent au moins deux valeurs.",
   },
   de: {
+    modeLabel: "Modus",
     modeDescriptive: "Deskriptive Statistik",
     modeRegression: "Lineare Regression",
     dataLabel: "Zahlen (getrennt durch Kommas, Leerzeichen oder Zeilenumbrüche)",
@@ -185,6 +191,7 @@ const STR = {
     sampleOnly: "Stichprobenstatistiken benötigen mindestens zwei Werte.",
   },
   "pt-BR": {
+    modeLabel: "Modo",
     modeDescriptive: "Estatística descritiva",
     modeRegression: "Regressão linear",
     dataLabel: "Números (separados por vírgulas, espaços ou quebras de linha)",
@@ -220,6 +227,7 @@ const STR = {
     sampleOnly: "Estatísticas amostrais precisam de pelo menos dois valores.",
   },
   ko: {
+    modeLabel: "모드",
     modeDescriptive: "기술 통계",
     modeRegression: "선형 회귀",
     dataLabel: "숫자 (쉼표, 공백 또는 줄바꿈으로 구분)",
@@ -255,6 +263,7 @@ const STR = {
     sampleOnly: "표본 통계에는 값이 두 개 이상 필요합니다.",
   },
   "zh-Hans": {
+    modeLabel: "模式",
     modeDescriptive: "描述统计",
     modeRegression: "线性回归",
     dataLabel: "数字（以逗号、空格或换行分隔）",
@@ -290,6 +299,7 @@ const STR = {
     sampleOnly: "样本统计至少需要两个值。",
   },
   "zh-Hant": {
+    modeLabel: "模式",
     modeDescriptive: "描述統計",
     modeRegression: "線性迴歸",
     dataLabel: "數字（以逗號、空格或換行分隔）",
@@ -325,6 +335,7 @@ const STR = {
     sampleOnly: "樣本統計至少需要兩個值。",
   },
   hi: {
+    modeLabel: "मोड",
     modeDescriptive: "वर्णनात्मक सांख्यिकी",
     modeRegression: "रैखिक समाश्रयण",
     dataLabel: "संख्याएँ (अल्पविराम, रिक्त स्थान या नई पंक्तियों से अलग)",
@@ -360,6 +371,7 @@ const STR = {
     sampleOnly: "प्रतिदर्श सांख्यिकी के लिए कम से कम दो मान चाहिए।",
   },
   ar: {
+    modeLabel: "الوضع",
     modeDescriptive: "الإحصاء الوصفي",
     modeRegression: "الانحدار الخطي",
     dataLabel: "الأرقام (مفصولة بفواصل أو مسافات أو أسطر جديدة)",
@@ -395,6 +407,7 @@ const STR = {
     sampleOnly: "تحتاج إحصاءات العينة إلى قيمتين على الأقل.",
   },
   id: {
+    modeLabel: "Mode",
     modeDescriptive: "Statistik deskriptif",
     modeRegression: "Regresi linear",
     dataLabel: "Angka (dipisahkan koma, spasi, atau baris baru)",
@@ -592,35 +605,20 @@ export default function StatisticsCalculator({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-row" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "descriptive"}
-          className={`yt-btn${mode === "descriptive" ? " yt-btn-primary" : ""}`}
-          onClick={() => setMode("descriptive")}
-        >
-          {s.modeDescriptive}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "regression"}
-          className={`yt-btn${mode === "regression" ? " yt-btn-primary" : ""}`}
-          onClick={() => setMode("regression")}
-        >
-          {s.modeRegression}
-        </button>
-      </div>
+      <Segmented
+        aria-label={s.modeLabel}
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: "descriptive", label: s.modeDescriptive },
+          { value: "regression", label: s.modeRegression },
+        ]}
+      />
 
       {mode === "descriptive" && (
         <div style={{ marginTop: "16px" }}>
-          <label className="yt-label" htmlFor="st-data">
-            {s.dataLabel}
-          </label>
-          <textarea
+          <Textarea label={s.dataLabel}
             id="st-data"
-            className="yt-textarea"
             rows={4}
             value={dataText}
             placeholder={s.dataPlaceholder}
@@ -675,12 +673,8 @@ export default function StatisticsCalculator({ locale }: { locale: Locale }) {
 
       {mode === "regression" && (
         <div style={{ marginTop: "16px" }}>
-          <label className="yt-label" htmlFor="st-pairs">
-            {s.pairsLabel}
-          </label>
-          <textarea
+          <Textarea label={s.pairsLabel}
             id="st-pairs"
-            className="yt-textarea"
             rows={6}
             value={pairsText}
             placeholder={s.pairsPlaceholder}
@@ -714,12 +708,8 @@ export default function StatisticsCalculator({ locale }: { locale: Locale }) {
               </table>
               <div className="yt-row" style={{ alignItems: "flex-end", marginTop: "12px" }}>
                 <div>
-                  <label className="yt-label" htmlFor="st-predict">
-                    {s.predictX}
-                  </label>
-                  <input
+                  <Input label={s.predictX}
                     id="st-predict"
-                    className="yt-input"
                     type="number"
                     value={predictX}
                     onChange={(e) => setPredictX(e.target.value)}

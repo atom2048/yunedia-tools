@@ -7,6 +7,9 @@
  */
 
 import { categoriesI18n, descriptionsI18n, namesI18n } from "./i18n-extra.js";
+import type { LocalizedText } from "./localized.js";
+
+export { lt, type LocalizedText } from "./localized.js";
 
 export type ToolStatus =
   | "NOT_STARTED"
@@ -19,26 +22,6 @@ export type ToolStatus =
 export type RuntimeKind = "client" | "api" | "hybrid";
 export type StorageKind = "none" | "localStorage" | "sessionStorage" | "indexedDB" | "server";
 export type DataClass = "public" | "user-content" | "sensitive";
-
-export interface LocalizedText {
-  en: string;
-  ja?: string;
-  es?: string;
-  fr?: string;
-  de?: string;
-  "pt-BR"?: string;
-  ko?: string;
-  "zh-Hans"?: string;
-  "zh-Hant"?: string;
-  hi?: string;
-  ar?: string;
-  id?: string;
-}
-
-/** Resolve a localized string for a locale, falling back to English. */
-export function lt(text: LocalizedText, locale: string): string {
-  return (text as unknown as Record<string, string | undefined>)[locale] ?? text.en;
-}
 
 export interface ToolDef {
   id: string;

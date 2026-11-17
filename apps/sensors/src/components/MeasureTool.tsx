@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -354,9 +355,9 @@ export default function MeasureTool({ locale }: Props) {
         </div>
       </div>
       <div className="yt-row" style={{ marginTop: "8px" }}>
-        <button type="button" className="yt-btn" onClick={() => setDrag(null)} disabled={drag === null}>
+        <Button onClick={() => setDrag(null)} disabled={drag === null}>
           {s.clear}
-        </button>
+        </Button>
       </div>
       <p className="yt-muted" style={{ marginTop: "14px" }}>{s.note}</p>
     </div>

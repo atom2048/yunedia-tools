@@ -249,7 +249,7 @@ const content = {
 const c = content[locale] ?? content.en;
 ---
 
-<BaseLayout
+<BaseLayout wide
   title={`${name} – Yunedia Tools`}
   description={description}
   locale={locale}
@@ -257,7 +257,7 @@ const c = content[locale] ?? content.en;
   site={site}
   jsonLd={jsonLd}
 >
-  <ToolShell tool={tool} locale={locale}>
+  <ToolShell tool={tool} locale={locale} layout="wide">
     <UnicodeTool client:load locale={locale} />
 
     <Fragment slot="howto">

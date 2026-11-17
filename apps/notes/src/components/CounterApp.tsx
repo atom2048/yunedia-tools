@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Button, Input } from "@yunedia/ui/react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { downloadText } from "../lib/download";
 
@@ -337,17 +338,15 @@ export default function CounterApp({ locale }: { locale: Locale }) {
         {t.total}: {total}
       </p>
       <div className="yt-row">
-        <button type="button" className="yt-btn yt-btn-primary" onClick={addCounter}>
+        <Button variant="primary" onClick={addCounter}>
           {t.addCounter}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
+        </Button>
+        <Button
           onClick={exportCsv}
           disabled={state.counters.length === 0}
         >
           {t.exportCsv}
-        </button>
+        </Button>
       </div>
 
       {state.counters.length === 0 ? (
@@ -356,12 +355,8 @@ export default function CounterApp({ locale }: { locale: Locale }) {
         <div className="yt-grid">
           {state.counters.map((counter) => (
             <article key={counter.id} className="yt-card">
-              <label className="yt-label" htmlFor={`counter-name-${counter.id}`}>
-                {t.nameLabel}
-              </label>
-              <input
+              <Input label={t.nameLabel}
                 id={`counter-name-${counter.id}`}
-                className="yt-input"
                 type="text"
                 defaultValue={counter.name}
                 key={`${counter.id}`}
@@ -375,34 +370,24 @@ export default function CounterApp({ locale }: { locale: Locale }) {
                 {counter.value}
               </p>
               <div className="yt-row">
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-primary"
+                <Button variant="primary"
                   onClick={() => applyValue(counter.id, counter.value + counter.step)}
                 >
                   +{counter.step}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   onClick={() => applyValue(counter.id, counter.value - counter.step)}
                 >
                   −{counter.step}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   onClick={() => applyValue(counter.id, 0)}
                 >
                   {t.reset}
-                </button>
+                </Button>
               </div>
-              <label className="yt-label" htmlFor={`counter-step-${counter.id}`}>
-                {t.step}
-              </label>
-              <input
+              <Input label={t.step}
                 id={`counter-step-${counter.id}`}
-                className="yt-input"
                 type="number"
                 min={1}
                 step={1}
@@ -433,13 +418,11 @@ export default function CounterApp({ locale }: { locale: Locale }) {
                   </ul>
                 )}
               </details>
-              <button
-                type="button"
-                className="yt-btn yt-btn-danger"
+              <Button variant="danger"
                 onClick={() => deleteCounter(counter.id)}
               >
                 {t.delete}
-              </button>
+              </Button>
             </article>
           ))}
         </div>

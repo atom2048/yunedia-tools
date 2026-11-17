@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
-import { lt, type LocalizedText } from "@yunedia/tool-registry";
+import { lt, type LocalizedText } from "@yunedia/tool-registry/localized";
 import { iconSvgMarkup } from "@yunedia/ui/icons";
 import { toolIcon } from "@yunedia/ui/tool-icons";
 import {
@@ -10,6 +10,7 @@ import {
   toolUrlFor,
 } from "../lib/search";
 import { useSearchIndex } from "../lib/search-index";
+import FavoriteToggle from "./FavoriteToggle";
 
 interface Props {
   locale: Locale;
@@ -22,6 +23,8 @@ interface Props {
   resultsLabel: string;
   inProgressLabel: string;
   notStartedLabel: string;
+  addFavoriteLabel: string;
+  removeFavoriteLabel: string;
 }
 
 export default function ToolSearch({
@@ -34,6 +37,8 @@ export default function ToolSearch({
   resultsLabel,
   inProgressLabel,
   notStartedLabel,
+  addFavoriteLabel,
+  removeFavoriteLabel,
 }: Props) {
   // Tool data comes from the shared /search-index.json (fetched once
   // per page, shared with the command palette) instead of island
@@ -206,16 +211,35 @@ export default function ToolSearch({
                     <span className="yt-tool-card-cat">{lt(tool.categoryName, locale)}</span>
                   </>
                 );
+                // Card structure mirrors ToolCard.astro (UI-4):
+                // the box is a wrapper div, the link is a
+                // stretched link inside it, and the favourite
+                // toggle is a sibling button — never inside the
+                // anchor.
+                const toggle = (
+                  <FavoriteToggle
+                    toolId={tool.id}
+                    toolName={name}
+                    addLabel={addFavoriteLabel}
+                    removeLabel={removeFavoriteLabel}
+                  />
+                );
                 if (tool.available) {
                   return (
-                    <a key={tool.id} className="yt-card yt-tool-card" href={url}>
-                      {inner}
-                    </a>
+                    <div key={tool.id} className="yt-card yt-tool-card yt-tool-card-wrap">
+                      <a className="yt-tool-card-link" href={url}>
+                        {inner}
+                      </a>
+                      {toggle}
+                    </div>
                   );
                 }
                 return (
-                  <div key={tool.id} className="yt-card yt-tool-card" aria-disabled="true">
-                    {inner}
+                  <div key={tool.id} className="yt-card yt-tool-card yt-tool-card-wrap">
+                    <div className="yt-tool-card-body" aria-disabled="true">
+                      {inner}
+                    </div>
+                    {toggle}
                   </div>
                 );
               })}

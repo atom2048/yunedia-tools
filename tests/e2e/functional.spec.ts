@@ -220,7 +220,7 @@ test.describe("document scan", () => {
   test("loads with its image file input ready", async ({ page }) => {
     await gotoTool(page, "https://image.yunedia.com/scan/");
     await expect(page.locator("h1").first()).toBeVisible();
-    const input = page.locator("#scan-input");
+    const input = page.locator(".ytui-dropzone input[type=\"file\"]");
     await expect(input).toBeAttached();
     await expect(input).toHaveAttribute("accept", "image/*");
     await expect(input).toBeEnabled();

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
 import {
   CLOSE,
@@ -1012,29 +1013,23 @@ export default function LocationShare({ locale }: Props) {
 
       {phase === "entry" && (
         <div style={{ display: "grid", gap: "18px" }}>
-          <div>
-            <label htmlFor="loc-ttl" style={{ display: "block", marginBottom: "6px" }}>
-              {s.ttlLabel}
-            </label>
-            <div className="yt-row">
-              <select
-                id="loc-ttl"
-                value={ttl}
-                onChange={(e) => setTtl(Number(e.target.value))}
-              >
-                <option value={15}>{s.ttl15}</option>
-                <option value={30}>{s.ttl30}</option>
-                <option value={60}>{s.ttl60}</option>
-              </select>
-              <button
-                type="button"
-                className="yt-btn yt-btn-primary"
-                disabled={busy}
-                onClick={() => void startHost()}
-              >
-                {busy ? s.starting : s.startHost}
-              </button>
-            </div>
+          <div className="yt-row" style={{ alignItems: "flex-end" }}>
+            <Select
+              id="loc-ttl"
+              label={s.ttlLabel}
+              value={ttl}
+              onChange={(e) => setTtl(Number(e.target.value))}
+            >
+              <option value={15}>{s.ttl15}</option>
+              <option value={30}>{s.ttl30}</option>
+              <option value={60}>{s.ttl60}</option>
+            </Select>
+            <Button variant="primary"
+              loading={busy}
+              onClick={() => void startHost()}
+            >
+              {busy ? s.starting : s.startHost}
+            </Button>
           </div>
           <form
             onSubmit={(e) => {
@@ -1042,12 +1037,10 @@ export default function LocationShare({ locale }: Props) {
               startViewer(joinCode);
             }}
           >
-            <label htmlFor="loc-code" style={{ display: "block", marginBottom: "6px" }}>
-              {s.orWatch} — {s.codeLabel}
-            </label>
-            <div className="yt-row">
-              <input
+            <div className="yt-row" style={{ alignItems: "flex-end" }}>
+              <Input
                 id="loc-code"
+                label={`${s.orWatch} — ${s.codeLabel}`}
                 type="text"
                 value={joinCode}
                 onChange={(e) => setJoinCode(sanitizeCode(e.target.value))}
@@ -1055,9 +1048,9 @@ export default function LocationShare({ locale }: Props) {
                 autoComplete="off"
                 style={{ textTransform: "uppercase" }}
               />
-              <button type="submit" className="yt-btn" disabled={!joinCode}>
+              <Button type="submit" disabled={!joinCode}>
                 {s.watch}
-              </button>
+              </Button>
             </div>
           </form>
           {error && (
@@ -1073,9 +1066,9 @@ export default function LocationShare({ locale }: Props) {
               {s.yourCode}: <strong style={{ letterSpacing: "0.08em" }}>{code}</strong>
             </span>
             {phase === "hosting" && (
-              <button type="button" className="yt-btn" onClick={() => void copyLink()}>
+              <Button onClick={() => void copyLink()}>
                 {copied ? s.copied : s.copyLink}
-              </button>
+              </Button>
             )}
             {expiry && (
               <span className="yt-muted">
@@ -1090,13 +1083,11 @@ export default function LocationShare({ locale }: Props) {
             <span className="yt-muted" aria-live="polite">
               {connLabel}
             </span>
-            <button
-              type="button"
-              className="yt-btn yt-btn-danger"
+            <Button variant="danger"
               onClick={stop}
             >
               {phase === "hosting" ? s.stopSharing : s.stopViewing}
-            </button>
+            </Button>
           </div>
           {error && (
             <p className="yt-error" role="alert">{error}</p>

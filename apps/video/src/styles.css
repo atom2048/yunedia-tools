@@ -45,10 +45,6 @@
   border-radius: 8px;
   background: #000;
 }
-/* The base .yt-dropzone look comes from the shared design system
-   (@yunedia/ui global.css); only the drag-active state is added here. */
-.yt-dropzone[data-active="true"] {
-  border-color: var(--yt-accent);
-  background: var(--yt-surface);
-  color: var(--yt-text);
-}
+/* Dropzones are the shared FileDropzone (@yunedia/ui/react): the base
+   .yt-dropzone look comes from the shared global.css and the
+   drag-active state from the component stylesheet. */

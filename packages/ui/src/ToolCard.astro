@@ -13,9 +13,21 @@
  * an unavailable tool renders as the disabled variant (same box,
  * status line instead of a link) — the markup the portal home
  * and category pages used to hand-roll next to this component.
+ *
+ * Favourites (UI-4): the card is a wrapper div carrying the card
+ * box, a stretched-link anchor (its ::after overlay makes the
+ * whole card clickable) and a separate star toggle button — a
+ * button inside an anchor would be invalid HTML and broken
+ * interaction, so the toggle is a sibling of the link, never a
+ * child. The toggle reads and writes the EXISTING favourites
+ * storage the Workspace page owns — localStorage
+ * "yt-workspace-favorites", a JSON array of tool ids — through
+ * the small script at the bottom of this file. No second store,
+ * no migration: starring here is starring in the Workspace, on
+ * the home rail and on /my, because they all read the same key.
  */
 import { categories, lt, toolUrl, type ToolDef } from "@yunedia/tool-registry";
-import type { Locale } from "@yunedia/i18n";
+import { createTranslator, type Locale } from "@yunedia/i18n";
 import Icon from "./Icon.astro";
 import { toolIcon } from "./tool-icons.js";
 
@@ -48,27 +60,114 @@ const categoryName = category ? lt(category.name, locale) : tool.category;
 const icon = toolIcon(tool.id, tool.category);
 const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
 const linked = statusLabel === undefined || AVAILABLE.has(tool.status);
+const t = createTranslator(locale);
+const addFavorite = t("tool.addFavorite");
+const removeFavorite = t("tool.removeFavorite");
 ---
 
-{
-  linked ? (
-    <a class="yt-card yt-tool-card" href={href ?? toolUrl(tool, locale)}>
-      <span class="yt-tool-card-icon">
-        <Icon name={icon} size={22} />
-      </span>
-      <TitleTag class="yt-tool-card-name">{name}</TitleTag>
-      <p>{desc}</p>
-      <span class="yt-tool-card-cat">{categoryName}</span>
-    </a>
-  ) : (
-    <div class="yt-card yt-tool-card" aria-disabled="true">
-      <span class="yt-tool-card-icon">
-        <Icon name={icon} size={22} />
-      </span>
-      <TitleTag class="yt-tool-card-name">{name}</TitleTag>
-      <p>{desc}</p>
-      <p class="yt-tool-card-status">{statusLabel}</p>
-      <span class="yt-tool-card-cat">{categoryName}</span>
-    </div>
-  )
-}
+<div class="yt-card yt-tool-card yt-tool-card-wrap">
+  {
+    linked ? (
+      <a class="yt-tool-card-link" href={href ?? toolUrl(tool, locale)}>
+        <span class="yt-tool-card-icon">
+          <Icon name={icon} size={22} />
+        </span>
+        <TitleTag class="yt-tool-card-name">{name}</TitleTag>
+        <p>{desc}</p>
+        <span class="yt-tool-card-cat">{categoryName}</span>
+      </a>
+    ) : (
+      <div class="yt-tool-card-body" aria-disabled="true">
+        <span class="yt-tool-card-icon">
+          <Icon name={icon} size={22} />
+        </span>
+        <TitleTag class="yt-tool-card-name">{name}</TitleTag>
+        <p>{desc}</p>
+        <p class="yt-tool-card-status">{statusLabel}</p>
+        <span class="yt-tool-card-cat">{categoryName}</span>
+      </div>
+    )
+  }
+  <button
+    type="button"
+    class="yt-icon-btn yt-fav-toggle"
+    data-fav-toggle={tool.id}
+    data-fav-name={name}
+    data-fav-add={addFavorite}
+    data-fav-remove={removeFavorite}
+    aria-pressed="false"
+    aria-label={`${addFavorite}: ${name}`}
+    title={addFavorite}
+  >
+    <span class="yt-fav-star" data-fav-star-off>
+      <Icon name="star" size={20} />
+    </span>
+    <span class="yt-fav-star" data-fav-star-on hidden>
+      <Icon name="star-filled" size={20} />
+    </span>
+  </button>
+</div>
+
+<script>
+  // Favourite toggles on tool cards. Storage contract (shared
+  // with the Workspace page, HomePersonal and MyYunedia):
+  // localStorage "yt-workspace-favorites" holds a JSON array of
+  // tool-id strings; adding appends, removing filters — the same
+  // read/write shape Workspace.tsx uses. Astro bundles this
+  // script once per page however many cards the page renders.
+  (() => {
+    const KEY = "yt-workspace-favorites";
+    const read = () => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed)
+          ? parsed.filter((v) => typeof v === "string")
+          : [];
+      } catch {
+        return [];
+      }
+    };
+    const write = (ids) => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(ids));
+      } catch {
+        // Storage full or blocked: toggles still paint for this page.
+      }
+    };
+    const paint = (btn, on) => {
+      const name = btn.getAttribute("data-fav-name") || "";
+      const add = btn.getAttribute("data-fav-add") || "";
+      const remove = btn.getAttribute("data-fav-remove") || "";
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("aria-label", `${on ? remove : add}: ${name}`);
+      btn.setAttribute("title", on ? remove : add);
+      const off = btn.querySelector("[data-fav-star-off]");
+      const onEl = btn.querySelector("[data-fav-star-on]");
+      if (off) off.hidden = on;
+      if (onEl) onEl.hidden = !on;
+    };
+    const syncAll = () => {
+      const ids = read();
+      document
+        .querySelectorAll("[data-fav-toggle]")
+        .forEach((btn) =>
+          paint(btn, ids.includes(btn.getAttribute("data-fav-toggle") || "")),
+        );
+    };
+    document.querySelectorAll("[data-fav-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-fav-toggle");
+        if (!id) return;
+        const ids = read();
+        write(ids.includes(id) ? ids.filter((f) => f !== id) : [...ids, id]);
+        syncAll();
+      });
+    });
+    syncAll();
+    // Keep open pages in step when another tab changes the store.
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY) syncAll();
+    });
+  })();
+</script>

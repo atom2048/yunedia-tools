@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input, Select } from "@yunedia/ui/react";
 import { getAll, put, remove, replaceAll } from "../lib/idb";
 import { downloadText } from "../lib/download";
 import CopyButton from "./CopyButton";
@@ -943,12 +944,9 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
   ) => (
     <>
       <div>
-        <label className="yt-label" htmlFor={`${prefix}-name`}>
-          {t.name}
-        </label>
-        <input
+        <Input
           id={`${prefix}-name`}
-          className="yt-input"
+          label={t.name}
           type="text"
           value={value.name}
           placeholder={t.namePlaceholder}
@@ -956,12 +954,9 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
         />
       </div>
       <div>
-        <label className="yt-label" htmlFor={`${prefix}-kind`}>
-          {t.kind}
-        </label>
-        <select
+        <Select
           id={`${prefix}-kind`}
-          className="yt-select"
+          label={t.kind}
           value={value.kind}
           onChange={(e) => onChange({ ...value, kind: e.target.value as AssetKind })}
         >
@@ -970,15 +965,12 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
               {t.kinds[k]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <div>
-        <label className="yt-label" htmlFor={`${prefix}-amount`}>
-          {t.amount}
-        </label>
-        <input
+        <Input
           id={`${prefix}-amount`}
-          className="yt-input"
+          label={t.amount}
           type="number"
           min="0"
           step="any"
@@ -988,12 +980,9 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
         />
       </div>
       <div>
-        <label className="yt-label" htmlFor={`${prefix}-note`}>
-          {t.note}
-        </label>
-        <input
+        <Input
           id={`${prefix}-note`}
-          className="yt-input"
+          label={t.note}
           type="text"
           value={value.note}
           placeholder={t.notePlaceholder}
@@ -1036,12 +1025,9 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
             )}
           </div>
           <div>
-            <label className="yt-label" htmlFor="asset-currency">
-              {t.currency}
-            </label>
-            <select
+            <Select
               id="asset-currency"
-              className="yt-select"
+              label={t.currency}
               value={currency}
               onChange={(e) => changeCurrency(e.target.value as CurrencyCode)}
             >
@@ -1050,7 +1036,7 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
                   {c}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
         <p className="yt-muted">{t.currencyNote}</p>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { addDays, daysBetween, parseISODate, toISODate } from "@yunedia/core-time";
+import { Button } from "@yunedia/ui/react";
 import { todayLocalISO } from "../lib/local-date";
 
 const STR = {
@@ -213,13 +214,9 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="yt-row">
-        <button type="button" className="yt-btn" onClick={() => moveMonth(-1)}>
-          ← {s.prev}
-        </button>
+        <Button onClick={() => moveMonth(-1)}>← {s.prev}</Button>
         <strong aria-live="polite">{monthLabel}</strong>
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           onClick={() => {
             if (!todayISO) return;
             const [y, m] = todayISO.split("-").map(Number);
@@ -228,10 +225,8 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
           }}
         >
           {s.today}
-        </button>
-        <button type="button" className="yt-btn" onClick={() => moveMonth(1)}>
-          {s.next} →
-        </button>
+        </Button>
+        <Button onClick={() => moveMonth(1)}>{s.next} →</Button>
       </div>
 
       <table className="yt-table" style={{ marginTop: "1rem", textAlign: "center" }}>

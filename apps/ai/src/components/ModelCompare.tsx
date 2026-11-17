@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 import {
   CONTEXT_NOTES,
   MODEL_PRICES,
@@ -381,16 +382,16 @@ export default function ModelCompare({ locale }: { locale: Locale }) {
               <th>{s.provider}</th>
               <th>{s.model}</th>
               <th>
-                <button type="button" className="yt-btn" onClick={() => toggleSort("input")}>
+                <Button onClick={() => toggleSort("input")}>
                   {s.input}
                   {sortKey === "input" ? (ascending ? " ↑" : " ↓") : ""}
-                </button>
+                </Button>
               </th>
               <th>
-                <button type="button" className="yt-btn" onClick={() => toggleSort("output")}>
+                <Button onClick={() => toggleSort("output")}>
                   {s.output}
                   {sortKey === "output" ? (ascending ? " ↑" : " ↓") : ""}
-                </button>
+                </Button>
               </th>
               <th>{s.cached}</th>
               <th>{s.notes}</th>
@@ -430,7 +431,11 @@ export default function ModelCompare({ locale }: { locale: Locale }) {
           </tbody>
         </table>
       </div>
-      {warned && <p className="yt-error">{s.maxCompare}</p>}
+      {warned && (
+        <p className="yt-error" role="alert">
+          {s.maxCompare}
+        </p>
+      )}
 
       <h3>{s.compareTitle}</h3>
       {compared.length === 0 ? (

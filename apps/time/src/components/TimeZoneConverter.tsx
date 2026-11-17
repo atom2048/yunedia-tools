@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { convertTimeZone, listTimeZones } from "@yunedia/core-time";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import { nowLocalInput } from "../lib/local-date";
 
 const STR = {
@@ -222,66 +223,49 @@ export default function TimeZoneConverter({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="yt-row">
-        <div>
-          <label className="yt-label" htmlFor="yt-tzc-input">
-            {s.dateTime}
-          </label>
-          <input
-            id="yt-tzc-input"
-            className="yt-input"
-            type="datetime-local"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-tzc-from">
-            {s.from}
-          </label>
-          <select
-            id="yt-tzc-from"
-            className="yt-select"
-            value={fromZone}
-            onChange={(e) => setFromZone(e.target.value)}
-          >
-            {zones.map((z) => (
-              <option key={z} value={z}>
-                {z}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-tzc-to">
-            {s.to}
-          </label>
-          <select
-            id="yt-tzc-to"
-            className="yt-select"
-            value={toZone}
-            onChange={(e) => setToZone(e.target.value)}
-          >
-            {zones.map((z) => (
-              <option key={z} value={z}>
-                {z}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="button"
-          className="yt-btn"
+        <Input
+          id="yt-tzc-input"
+          label={s.dateTime}
+          type="datetime-local"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <Select
+          id="yt-tzc-from"
+          label={s.from}
+          value={fromZone}
+          onChange={(e) => setFromZone(e.target.value)}
+        >
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z}
+            </option>
+          ))}
+        </Select>
+        <Select
+          id="yt-tzc-to"
+          label={s.to}
+          value={toZone}
+          onChange={(e) => setToZone(e.target.value)}
+        >
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z}
+            </option>
+          ))}
+        </Select>
+        <Button
           onClick={() => {
             setFromZone(toZone);
             setToZone(fromZone);
           }}
         >
           {s.swap}
-        </button>
+        </Button>
       </div>
 
       {result.ok && result.value ? (
-        <div style={{ marginTop: "1rem" }}>
+        <div className="yt-result-panel">
           <p className="yt-label">{s.result}</p>
           <p className="yt-big-display">
             {result.value.date} {result.value.time}

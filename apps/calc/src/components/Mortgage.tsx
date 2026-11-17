@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { amortizationSchedule, type AmortizationResult } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 import { downloadText } from "../lib/download";
 
@@ -417,43 +418,32 @@ export default function Mortgage({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="mg-amount">
-            {s.amount}
-          </label>
-          <input
+          <Input
             id="mg-amount"
-            className="yt-input"
+            label={s.amount}
             type="number"
             inputMode="decimal"
             min="0"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-          <label className="yt-label" htmlFor="mg-rate">
-            {s.rate}
-          </label>
-          <input
+          <Input
             id="mg-rate"
-            className="yt-input"
+            label={s.rate}
             type="number"
             inputMode="decimal"
             min="0"
             max="30"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-          <label className="yt-label" htmlFor="mg-years">
-            {s.years}
-          </label>
-          <input
+          <Input
             id="mg-years"
-            className="yt-input"
+            label={s.years}
             type="number"
             inputMode="numeric"
             min="1"
@@ -461,22 +451,17 @@ export default function Mortgage({ locale }: { locale: Locale }) {
             step="1"
             value={years}
             onChange={(e) => setYears(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="mg-extra">
-            {s.extra}
-          </label>
-          <input
+          <Input
             id="mg-extra"
-            className="yt-input"
+            label={s.extra}
             type="number"
             inputMode="decimal"
             min="0"
             value={extra}
             onChange={(e) => setExtra(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -503,7 +488,7 @@ export default function Mortgage({ locale }: { locale: Locale }) {
       )}
 
       {result && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <table className="yt-table">
             <tbody>
               <tr>
