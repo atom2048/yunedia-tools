@@ -19,6 +19,7 @@
  *   1-based spec, order-preserving, duplicates removed).
  */
 
+import { prepareImageForPdfEmbed } from "./image-embed.js";
 import { registerSteps } from "./registry.js";
 import type { Artifact, StepContext, StepDef } from "./types.js";
 import { dataArtifact } from "./types.js";
@@ -114,37 +115,6 @@ export function parsePageRanges(spec: string, pageCount: number): number[] {
   return pages;
 }
 
-/* ------------------------------ image embedding ----------------------------- */
-
-/**
- * Convert a non-PNG/JPEG image blob to PNG bytes via canvas, for
- * embedding. Needs a DOM; in its absence the caller gets a clear
- * error rather than a broken PDF.
- */
-async function imageBlobToPngBytes(blob: Blob): Promise<Uint8Array> {
-  if (typeof createImageBitmap === "undefined" || typeof document === "undefined") {
-    throw new Error(
-      `Cannot embed an image of type "${blob.type || "unknown"}" in a PDF without a DOM environment (only PNG and JPEG embed directly)`,
-    );
-  }
-  const bitmap = await createImageBitmap(blob);
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const ctx = canvas.getContext("2d");
-    if (ctx === null) throw new Error("Could not get a 2D canvas context");
-    ctx.drawImage(bitmap, 0, 0);
-    const png = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/png");
-    });
-    if (png === null) throw new Error("Canvas could not encode the image as PNG");
-    return blobToBytes(png);
-  } finally {
-    bitmap.close();
-  }
-}
-
 /* ---------------------------------- steps ---------------------------------- */
 
 const MM_TO_PT = 72 / 25.4;
@@ -195,13 +165,15 @@ export const pdfFromImagesStep: StepDef = {
     for (let i = 0; i < blobs.length; i += 1) {
       throwIfAborted(ctx);
       const blob = blobs[i] as Blob;
-      const bytes = await blobToBytes(blob);
+      // JPEG-first preparation (see image-embed.ts): photographic
+      // input is re-encoded as JPEG because pdf-lib's embedPng
+      // re-flates decoded pixels in pure JS (~1.2 s per phone photo);
+      // transparency and line art keep the lossless PNG path.
+      const prepared = await prepareImageForPdfEmbed(blob);
       const embedded =
-        blob.type === "image/png"
-          ? await doc.embedPng(bytes)
-          : blob.type === "image/jpeg"
-            ? await doc.embedJpg(bytes)
-            : await doc.embedPng(await imageBlobToPngBytes(blob));
+        prepared.format === "jpeg"
+          ? await doc.embedJpg(prepared.bytes)
+          : await doc.embedPng(prepared.bytes);
       let pageWidth: number;
       let pageHeight: number;
       let drawWidth: number;

@@ -61,7 +61,35 @@ test.describe("working-state persistence", () => {
     await page.mouse.down();
     await page.mouse.move(box!.x + 220, box!.y + 160, { steps: 12 });
     await page.mouse.up();
-    await page.waitForTimeout(900); // debounced IndexedDB save
+    // Wait until the debounced IndexedDB save has actually landed
+    // (the canvas blob key exists) instead of assuming a fixed
+    // 900 ms is always enough under CI load: reloading earlier can
+    // outrun the write and the test would measure nothing.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              new Promise<boolean>((resolve) => {
+                const req = indexedDB.open("yunedia-tools-state", 1);
+                req.onsuccess = () => {
+                  const db = req.result;
+                  if (!db.objectStoreNames.contains("blobs")) {
+                    return resolve(false);
+                  }
+                  const get = db
+                    .transaction("blobs", "readonly")
+                    .objectStore("blobs")
+                    .get("yt-state:paint:canvas");
+                  get.onsuccess = () => resolve(get.result?.value instanceof Blob);
+                  get.onerror = () => resolve(false);
+                };
+                req.onerror = () => resolve(false);
+              }),
+          ),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
 
     const countNonBlank = () =>
       page.evaluate(() => {
@@ -79,8 +107,13 @@ test.describe("working-state persistence", () => {
       });
     expect(await countNonBlank()).toBeGreaterThan(0);
     await page.reload();
-    await page.waitForTimeout(800); // async IndexedDB restore
-    expect(await countNonBlank()).toBeGreaterThan(0);
+    // The restore is async (IndexedDB reads + PNG decode) and its
+    // latency under CI load varies well beyond the old fixed 800 ms
+    // wait; poll for the restored canvas instead. The assertion is
+    // unchanged: the canvas must end up non-blank.
+    await expect
+      .poll(() => countNonBlank(), { timeout: 15_000 })
+      .toBeGreaterThan(0);
   });
 
   test("memo content persists across a reload (existing IndexedDB notes)", async ({ page }) => {

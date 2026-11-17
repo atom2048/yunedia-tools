@@ -170,3 +170,87 @@ cases. Compare medians, not maxima — the VM is shared and maxima
 absorb other tenants' load. If a median moves materially, update
 this file with the new run's date and environment rather than
 editing numbers in place.
+
+## Phase V (2026-11-17): JPEG-first image→PDF — before / after
+
+Measured: 2026-11-17 ~07:30–07:40 JST. **Lab measurements on this
+VM** (same shared ~1.5-core / 6 GiB sandbox as Q1), but unlike Q1
+this run is **browser-side by necessity**: the new code path uses
+the browser's native image codecs, which Node does not have. The
+harness bundles the real `@yunedia/engine` `pdf.fromImages` step
+from source (esbuild) and runs it in local headless Chromium
+(chrome-headless-shell via Playwright) against locally served
+fixtures; before and after use the identical harness, fixtures and
+machine. Big cases: 2 timed runs each (ranges shown). Small cases:
+single runs. Absolute times are pessimistic versus end-user
+hardware, as in Q1; the before/after ratios are the signal.
+
+Fixtures (synthetic, generated for this run): photo-like PNGs —
+smooth color field + texture + per-pixel sensor noise — at
+4032×3024 (29.3 MiB each, ×3) and 2000×1500 (7.4 MiB each, ×20);
+a 2000×1500 RGBA photo with a real transparent cut-out (8.3 MiB);
+a flat-color 1440×900 screenshot-like PNG (6.9 KiB); the repo's
+320×240 test PNG; an EXIF-orientation-6 JPEG (stored 1200×800);
+a plain 2000×1500 JPEG.
+
+### What changed
+
+`pdf.fromImages` and the media app's Images→PDF panel now share
+`prepareImageForPdfEmbed` (`packages/engine/src/image-embed.ts`):
+JPEG passes through; small or palette PNGs pass through; anything
+else is decoded once and sampled — transparency or line-art-like
+content stays PNG, photographic content is re-encoded as JPEG
+(quality 0.85, long edge capped at 3000 px) and embedded via
+`embedJpg`. Full decision rules are in the module header.
+
+### Results
+
+| Case | Before | After | Note |
+|---|---:|---:|---|
+| 1 × 4032×3024 photo PNG, step total | 4,521–5,748 ms; PDF 35.1 MiB | 392–505 ms; PDF 1.6 MiB | ≈11× faster, ≈22× smaller |
+| — of which `embedPng` alone | 1,280–2,242 ms | — | native decode + JPEG encode + `embedJpg` ≈ 375–432 ms total |
+| — of which `doc.save()` | 3,322–3,468 ms | (in the ≈0.1 s remainder) | the 35 MiB re-flated stream dominated save; a 1.6 MiB JPEG stream does not |
+| 3 × 4032×3024 photos | 14,052–14,855 ms; 105.1 MiB | 1,143–1,173 ms; 4.8 MiB | ≈13× faster |
+| 20 × 2000×1500 photos | 23,370 ms (≈1.17 s/img — matches Q1's Node figure of 1.16 s/img, cross-validating the harness); 172.9 MiB | 2,585 ms (≈0.13 s/img); 19.5 MiB | ≈9× faster; completed, JS heap flat before/after |
+| Mixed batch (photo + transparent photo + screenshot + small PNG) | 6,236 ms; 43.7 MiB | 1,798 ms; 10.3 MiB | page order and per-page aspect preserved; only the photo page changed format/size (3000×2250) |
+| Transparent photo (2000×1500 RGBA) | 1,330 ms; 8.63 MiB | step 1,515 ms; 8.63 MiB | stays PNG by design; time is `embedPng` + `save()` of the full-size lossless page, unchanged in profile |
+| Screenshot-like PNG | 212 ms; PDF 15,839 B | 144 ms; PDF 15,839 B | PNG passthrough — output size identical |
+| Small PNG (320×240) | 10 ms | 10 ms | PNG passthrough |
+| EXIF-orientation JPEG | 5 ms; page 1200×800 | 4 ms; page 1200×800 | passthrough keeps stored geometry, exactly as before (see EXIF note) |
+| Plain JPEG photo | 11 ms | 7 ms | passthrough, as before |
+
+### Correctness checks run with the numbers
+
+- Output PDFs re-open in pdf-lib with the expected page counts,
+  order, and aspect ratios everywhere; photo pages are 3000×2250
+  (the 4032×3024 source scaled by the stated cap, 4:3 preserved).
+- The embedded photo stream is `DCTDecode` 3000×2250 and its mean
+  color matches the source within 1/255 per channel; the
+  transparent photo and screenshot embed as `FlateDecode` at full
+  original size with identical mean color.
+- 17 new unit tests cover the format decision (transparency,
+  small, palette, full-color photo, textured-grayscale photo,
+  flat scan, mid-color), the PNG header parser, and the DOM-free
+  passthrough/rejection paths; the full repo sweep is green
+  (625 tests, up from 608 — the +17 are these).
+
+### Honest caveats
+
+- The transparent-photo case did **not** get faster, by design:
+  lossless PNG embedding of a 3 MP image still costs ~0.3 s of
+  `embedPng` plus a `save()` proportional to its 8.6 MiB stream.
+  That is the price of not flattening alpha onto a guessed
+  background.
+- Large low-color captures (e.g. a 4K screenshot) also stay PNG
+  and keep the smooth-PNG embed cost (~0.1 s/MP measured in Q1);
+  crisp text was chosen over speed there.
+- EXIF: passthrough formats (JPEG, small/palette PNG) keep the
+  previous behavior byte-for-byte — embedded streams carry their
+  stored geometry and PDF renderers do not apply EXIF orientation.
+  Images that go through the decode path (re-encoded JPEGs, and
+  non-PNG/JPEG formats converted to PNG) come out in display
+  orientation because `createImageBitmap` applies EXIF orientation
+  by default; page geometry matches the displayed image.
+- Q1's F1 is therefore resolved for photographic input, which was
+  the measured pain; it remains open, deliberately, for large
+  transparent and line-art PNGs.

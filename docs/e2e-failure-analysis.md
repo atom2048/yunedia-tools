@@ -17,8 +17,10 @@ WebKit failures are classified by their cluster; every WebKit failure
 in both runs belongs to a cluster whose root cause is
 engine-independent.
 
-**Nothing in this document is committed, deployed, or pushed. All
-fixes are in the working tree.**
+**Note (2026-11-17):** the fixes described below have since been
+committed (local `92ef27f`), deployed to production, and pushed to
+GitHub (`0fe79383`). A confirming green E2E run is still pending;
+see `docs/quality-gates.md` §1.
 
 ---
 
@@ -411,3 +413,183 @@ Tests (5):
 No `.github/workflows` files were touched. No generated files were
 hand-edited (the portal `health.json` regeneration churn from local
 builds was reverted).
+
+---
+
+# U2b — run 43953855622 ("run 5"): the last four failures
+
+Run 5 (commit `0fe79383`, the U2 fixes deployed): CI green; E2E down
+to 3 failures per browser (Chromium 3, Firefox 3, WebKit 3) — four
+distinct tests. All four were reproduced, classified and fixed
+locally (same virtual-production/local-dist method as above; WebKit
+still cannot launch in this sandbox, so WebKit legs are classified
+by engine-independent root cause and remain CI's to confirm).
+
+## ⚠️ Two of the four are real production defects
+
+### 5-1. calendar smoke #418 (all engines) — **product bug — FIXED**
+
+`CalendarTool` called `todayLocalISO()` during render and anchored
+everything to it: the initial cursor month, the selected day, the
+month label, the day grid, the today highlight and the detail text.
+Astro renders that HTML at *build* time, so any visit on a different
+day mismatched — it escaped runs 1/4 only because those runs
+happened close enough to a same-day deploy. Reproduced locally:
+0 errors unskewed; #418 (`args[]=text`) at +3 d, −3 d and +20 d
+page-clock skew. In production terms: **every visitor on any day
+after the build day got a discarded SSR tree and a flash of the
+build machine's month.**
+
+Fix (established pattern): `todayISO`/`cursor`/`selected` start
+unanchored (`""`/`null`/`""`, identical on both sides) and a mount
+effect adopts the visitor's today. The static chrome (buttons,
+weekday header) still server-renders; date-dependent nodes render
+empty until mount. Verified: 0 page errors at skew 0/+3/−3/+20 in
+Chromium and 0/+3/−3 in Firefox; post-mount the label and all 42
+day cells render, and +20 d correctly shows the *visitor's* month
+(December 2026).
+
+### 5-2. timezone-converter smoke #418 (Firefox/WebKit) — **product bug — FIXED**
+
+The U2 fix deferred the input and from-zone but left
+`listTimeZones()` in a render-time `useMemo`. That helper returns
+`Intl.supportedValuesOf("timeZone")`, which is engine data, not a
+constant. Measured in this sandbox:
+
+- Node (build-time SSR): **418** names (legacy aliases:
+  `America/Buenos_Aires`, `Asia/Calcutta`, `Europe/Kiev`, …)
+- Chromium: **418, byte-identical to Node** — its CI pass was
+  engine luck, not correctness
+- Firefox: **445 canonicalized names** (`America/Argentina/Buenos_Aires`,
+  `Asia/Kolkata`, `Europe/Kyiv`, plus `Etc/GMT±n` and `UTC`, and
+  none of the legacy aliases)
+
+The ~400 `<option>` texts therefore differ between the server HTML
+and the Firefox/WebKit first render → #418. Reproduced locally
+exactly as in CI (Chromium clean, Firefox #418). **Every
+Firefox/Safari visitor to this tool was getting a hydration
+failure.**
+
+Fix: the zone list is state starting from the fixed four-zone
+fallback (the same list `core-time` itself falls back to); the
+mount effect swaps in the runtime's full list together with the
+existing input/from-zone adoption. Verified: 0 page errors in
+Chromium and Firefox (Firefox also at +3 d skew); post-mount each
+engine's select holds its own full list (418 / 445 options).
+
+Checked and *not* changed: `ClockTool` also calls
+`listTimeZones()` during render, but renders zone options only in
+its post-mount "world" view — its first render is the placeholder
+clock — so the list never participates in hydration (run 5 agrees:
+clock passed in all engines).
+
+### 5-3. paint restore (Chromium only) — **product bug (dropped save) — FIXED**
+
+The restore code was fine; the *save* was racy. `persistNow` in
+`Paint.tsx` early-returns while the initial restore is unfinished
+(correctly, to keep the blank initial canvas from overwriting saved
+work) — but nothing re-armed the write, so **any work committed
+while the restore was still in flight was never persisted**. The
+debounced persist fires once, returns silently, and the pagehide
+flush on unload races navigation and usually loses too.
+
+Deterministic local repro: delay `indexedDB.open` by 700 ms
+(simulating the restore's two IDB reads under load) → draw a stroke
+→ after 3 s IndexedDB is still empty → reload → blank canvas.
+Without artificial delay the race needs the first-load restore —
+contending with the service-worker precache walk on a cold
+profile — to outlast the 400 ms debounce, which is what happened
+to CI's Chromium; Firefox/WebKit happened to restore faster in
+run 5. **For real users this is silent data loss: on a slow
+device, someone who starts drawing immediately can lose their
+first stroke(s).**
+
+Fix (`Paint.tsx`): when the restore hasn't finished, `persistNow`
+re-arms the debounce instead of returning; the write lands as soon
+as the restore completes. The post-clear guard is unchanged.
+Verified under the same 700 ms-delayed IDB: the save now lands and
+the reload restores the stroke (non-blank count 13, as drawn);
+the normal flow is unaffected.
+
+Test hardening (`state.spec.ts`, assertions unchanged): the
+pre-reload fixed 900 ms wait became a poll for the save actually
+landing (the `yt-state:paint:canvas` Blob key, ≤15 s) — the write
+is the thing under test and it has no UI signal — and the
+post-reload fixed 800 ms wait became `expect.poll` for a non-blank
+canvas (≤15 s), since the restore (IDB reads + PNG decode) has
+load-dependent latency.
+
+### 5-4. password-generator symbol assertion — **test bug — FIXED**
+
+The pattern `/[!@#$%^&*()\-_=+[]{}<>?]/` never meant "one symbol
+from the set". Verified in Node: the `]` inside the intended class
+closes it early — the class is `[!@#$%^&*()\-_=+[]` (14 chars:
+`! @ # $ % ^ & * ( ) - _ = + [`) — and the remainder `{}<>?]`
+spills out as literals: a class char followed by literal `{}`,
+`<`, an optional `>`, and a literal `]`. Exhaustive search over
+the involved alphabet: the shortest matches are `!{}<]` and
+`[{}<]`. A generated password essentially never contains that
+sequence, so the test could never pass, even though the received
+passwords plainly contained symbols (`Ux6^(kyM#M9WImpu>1Wn`, …).
+
+The generator's actual symbol set is
+`"!@#$%^&*()-_=+[]{}<>?"` (`packages/core-dev/src/index.ts`).
+Fixed pattern: `/[!@#$%^&*()\-_=+[\]{}<>?]/` — only `]` (and `-`)
+escaped; `[` needs no escape inside a class (ESLint
+`no-useless-escape`). Verified in Node: matches exactly the 20
+symbols of the set (printable-ASCII sweep, no alphanumeric false
+positives) and matches all three passwords CI received. The
+assertion's strength is unchanged; the component was not touched.
+
+## Run-5 classification summary
+
+| Failure | Engines | Classification |
+|---|---|---|
+| calendar smoke #418 | all | **Product bug — fixed** (5-1) |
+| timezone-converter smoke #418 | Firefox, WebKit | **Product bug — fixed** (5-2) |
+| paint restores after reload | Chromium | **Product bug (dropped save) — fixed** + test timing hardened (5-3) |
+| password-generator symbol class | all | Test bug — fixed (5-4) |
+
+**Still-unexplained: none.**
+
+## U2b verification evidence (local, after fixes)
+
+- Calendar probe (local dist, Chromium): skew 0/+3/−3/+20 d →
+  0 page errors (before: #418 at every non-zero skew); Firefox
+  0/+3/−3 → 0 errors.
+- Timezone-converter probe: Chromium and Firefox (incl. +3 d
+  skew) → 0 page errors (before: Firefox #418); full per-engine
+  zone lists present after mount.
+- Paint probes: 700 ms-delayed-IDB repro flips from data loss
+  (empty IDB, blank reload) to save-landed + restored (count 13);
+  unthrottled flow still saves (~0.4–1.5 s depending on first-load
+  contention) and restores.
+- Password regex: Node-verified against the exact generator set.
+- Unit tests: **608 passed / 0 failed** (3.0 baseline unchanged).
+  Typecheck: exit 0. Lint: 0 errors (1 pre-existing `core-dev`
+  `no-control-regex` warning). `playwright test --list`: 708 tests.
+
+## Files changed (U2b, working tree)
+
+Product:
+
+- `apps/time/src/components/CalendarTool.tsx` (today adopted in a
+  mount effect; unanchored initial state)
+- `apps/time/src/components/TimeZoneConverter.tsx` (zone list
+  deferred to the mount effect; fixed fallback list first)
+- `apps/visual/src/components/Paint.tsx` (`persistNow` re-arms the
+  debounce while the initial restore is in flight)
+
+Tests:
+
+- `tests/e2e/functional.spec.ts` (password symbol regex)
+- `tests/e2e/state.spec.ts` (paint: poll for the save landing and
+  for the post-reload restore)
+
+Docs:
+
+- `docs/e2e-failure-analysis.md` (this section)
+
+No `.github/workflows` files were touched; no generated files were
+hand-edited. A confirming green E2E run on the U2b commit is still
+pending (CI is also the only WebKit arbiter).

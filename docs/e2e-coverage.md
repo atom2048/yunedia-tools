@@ -1,5 +1,14 @@
 # E2E coverage reconciliation — 2026-11-16 (Phase M2)
 
+> **Correction (2026-11-17):** the statement below that "this suite
+> has never been executed anywhere" is no longer true. The suite has
+> since run in GitHub Actions — runs 43840133597 and 43944487585,
+> both failed — and every failure has been classified in
+> `docs/e2e-failure-analysis.md`, with fixes deployed (Phase U2).
+> The suite has still never been fully green; see
+> `docs/quality-gates.md` §1 for the current gate state. The
+> historical record below is unchanged.
+
 > **Superseded numbers (Phase T note, 2026-11-17):** this reconciliation
 > is a point-in-time record of the 126-tool registry. The registry has
 > since grown to 144 tools (140 DEPLOYED, 4 BLOCKED); the smoke suite

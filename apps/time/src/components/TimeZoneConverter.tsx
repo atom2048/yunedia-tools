@@ -160,10 +160,11 @@ function formatOffset(minutes: number): string {
   return `UTC${sign}${h}:${String(m).padStart(2, "0")}`;
 }
 
+const FALLBACK_ZONES = ["UTC", "Asia/Tokyo", "America/New_York", "Europe/London"];
+
 export default function TimeZoneConverter({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   const tag = localeTag(locale);
-  const zones = useMemo(() => listTimeZones(), []);
   // The initial input and from-zone must be identical on the server
   // and the client: the server's clock and time zone belong to the
   // build machine, not the visitor, so adopting them during render
@@ -173,7 +174,17 @@ export default function TimeZoneConverter({ locale }: { locale: Locale }) {
   const [input, setInput] = useState("");
   const [fromZone, setFromZone] = useState("UTC");
   const [toZone, setToZone] = useState("UTC");
+  // The zone list itself is runtime data too:
+  // Intl.supportedValuesOf("timeZone") differs between engines
+  // (Node/Chromium return 418 legacy-style names; Firefox returns
+  // 445 canonicalized names, e.g. America/Argentina/Buenos_Aires
+  // instead of America/Buenos_Aires), so rendering it during
+  // hydration mismatches the server HTML in Firefox/WebKit. Render
+  // the fixed fallback list first — identical on both sides — and
+  // swap in this runtime's full list after mount.
+  const [zones, setZones] = useState<string[]>(FALLBACK_ZONES);
   useEffect(() => {
+    setZones(listTimeZones());
     setInput(nowLocalInput());
     setFromZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
   }, []);

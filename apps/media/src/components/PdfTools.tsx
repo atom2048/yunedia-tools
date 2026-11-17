@@ -2128,11 +2128,19 @@ function FromImagesPanel({ s }: { s: Strings }) {
     setDone("");
     try {
       const { PDFDocument } = await import("pdf-lib");
+      // Shared with the engine's pdf.fromImages step: photographic
+      // PNGs are re-encoded as JPEG before embedding, because
+      // pdf-lib's embedPng re-flates decoded pixels in pure JS
+      // (~1.2 s per phone photo); transparency and line art keep
+      // the lossless PNG path. See @yunedia/engine/image-embed.
+      const { prepareImageForPdfEmbed } = await import("@yunedia/engine/image-embed");
       const doc = await PDFDocument.create();
       for (const f of files) {
-        const bytes = new Uint8Array(await f.arrayBuffer());
-        const isPng = f.type === "image/png" || f.name.toLowerCase().endsWith(".png");
-        const img = isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+        const prepared = await prepareImageForPdfEmbed(f);
+        const img =
+          prepared.format === "jpeg"
+            ? await doc.embedJpg(prepared.bytes)
+            : await doc.embedPng(prepared.bytes);
         const page = doc.addPage([img.width, img.height]);
         page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
       }

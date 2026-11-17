@@ -1,0 +1,110 @@
+# Quality gates and release rules — Yunedia Tools 4.0 (Phase U3)
+
+Written 2026-11-17. This document defines what must be true before a
+production deploy, what stops a deploy outright, how every deploy is
+recorded, and the exceptions currently on the books. It complements
+`docs/OPERATIONS.md` (procedures and rollback) and `AGENTS.md`
+(working rules). When this file and observed reality disagree,
+reality wins and this file is corrected in the same session.
+
+## 1. Gates — all must pass before a production deploy
+
+| Gate | How it runs | Pass means |
+|---|---|---|
+| Unit tests | `pnpm -r test` | Every test passes. Current total: **608**. A failure is fixed, never skipped or deleted to get green. (One registered flake exception — see §5(b).) |
+| Typecheck | `pnpm -r typecheck` | Exit 0 across all packages that define it. |
+| Lint | `pnpm lint` | **0 errors.** Warnings are tolerated only if registered in §5; currently exactly one is. |
+| Registry / contract drift | `node scripts/check-contract.mjs` | Registry, tool contract, search index, sitemap paths and the derived E2E smoke set all agree. Run after any registry change, together with the generators listed in `AGENTS.md`. |
+| i18n parity | `node scripts/i18n-audit.mjs` | 0 missing and 0 extra keys across all locale dictionaries (12 locales). |
+| Performance budgets | `python3 scripts/check-perf-budget.py` | All dist budgets in `docs/PERFORMANCE.md` hold. |
+| Search quality | `node scripts/improvement-check.mjs` (search-quality check, 390 curated cases in `apps/portal/src/lib/search-quality-cases.ts`) | **Top-1 = 100% and Top-3 = 100%.** Any regression blocks the deploy; the suite is not edited to fit a regression. |
+| CI on GitHub | `.github/workflows/ci.yml`, jobs `verify` and `lint` | Both jobs green on the exact commit being deployed — the GitHub commit, or its documented local equivalent per §4. |
+| Production E2E | `.github/workflows/e2e.yml` (Playwright, production URLs, Chromium/Firefox/WebKit) | Green on the deployed commit — **or** every failure is classified in `docs/e2e-failure-analysis.md` with an owner and a fix in flight. See the current-state note below. |
+| Production audit (after deploy) | `python3 scripts/audit-production.py`; `python3 scripts/check-all-urls.py` when URLs change | Sampled audit: **519 pages, 0 problems**. Full sitemap check: every published URL answers a direct 200. |
+
+**Current E2E state (honest, 2026-11-17):** the Production E2E suite
+has **never been fully green**. Its first two real runs —
+[43840133597](https://github.com/atom2048/yunedia-tools/actions/runs/43840133597)
+and
+[43944487585](https://github.com/atom2048/yunedia-tools/actions/runs/43944487585)
+— both failed. Every failure in both runs has been classified in
+`docs/e2e-failure-analysis.md` (product bug / test drift /
+environment), and the fixes — the React hydration #418 family across
+16 tools, the service-worker precache rewrite, and test-side
+hydration waits — are deployed (see the deploy log in §3). A green
+run on GitHub commit `0fe79383` is still pending. Until a run passes,
+no document, report or status line may describe E2E as green.
+
+Local Playwright cannot reach production from the development VM
+(proxy tunnel failure, see `AGENTS.md`), so E2E evidence comes only
+from GitHub Actions runs — never from a local run.
+
+## 2. Release blockers — any one stops the deploy
+
+- An unaddressed major (Critical/High) security vulnerability.
+- A core function of a published tool failing.
+- Any risk of user data loss or corruption.
+- Breaking a published URL (3,456 URLs are live; redirects are a
+  mitigation to record, not a silent fix).
+- Required CI (`ci.yml` verify + lint) failing on the target commit.
+- Unintended external transmission of user input (anything beyond
+  the transmissions inventoried in `docs/privacy-audit-q4.md`).
+- A change whose production behavior is unverified being shipped
+  unconditionally. Such a change is either held, or shipped behind
+  a gate that keeps the unverified behavior off by default.
+
+A blocker is cleared by fixing the cause, not by relaxing the gate.
+Gate thresholds change only with the operator's explicit approval,
+recorded in this file.
+
+## 3. Deploy records
+
+Every production deploy is recorded here in the same session it
+happens. One row per deploy batch:
+
+| Date | App(s) | Local commit | GitHub commit | Tests run and results | Deploy result | Rollback target | Post-deploy verification |
+|---|---|---|---|---|---|---|---|
+| 2026-11-17 | time, notes, sensors, share, calc, qr-text, study, visual (Phase U2 fixes) | `92ef27f` | `0fe79383` | Unit tests 608/608; typecheck clean; lint 0 errors (1 registered warning, §5a) | Success — Workers Static Assets direct upload, all 8 apps | Previous production build (3.0 final, local `c994442`) — redeploy that dist per app | Production audit not yet re-run against these U2 deploys; E2E verification **pending** — awaiting the run on `0fe79383` |
+
+Template for future rows: copy the header row and fill every cell;
+"not run" is an acceptable entry only with the reason next to it.
+
+## 4. Three-way state reconciliation (Phase U1 record, 2026-11-17)
+
+Established 2026-11-17 by fetching the GitHub workflow files and
+tree state and diffing against local:
+
+- **Local `b310e14` ≙ GitHub `b83e0306`** in content, with two
+  carve-outs:
+  1. The 17 binary `apps/*/public/og.png` files cannot travel
+     through the GitHub App's `push_files` API (UTF-8 text only;
+     a test push was rejected). They are being added to GitHub via
+     web upload.
+  2. `.github/workflows/*` cannot be written by the GitHub App
+     (403). The workflow files exist on GitHub through web-UI
+     commits (the operator's replacements of 2026-11-16 18:28–18:30
+     JST); the local copies were verified byte-identical to them.
+- **Production** = builds of local `c994442` (Phase T, the 3.0 final
+  tree), plus the Phase U2 deploys built from local `92ef27f`
+  (GitHub `0fe79383`) for the eight apps listed in §3.
+
+Rules going forward:
+
+- **GitHub `main` is the source of truth.**
+- Any local commit must be pushed to GitHub **in the same session**
+  it is deployed from; the deploy log (§3) records both SHAs.
+- Binary assets go through web upload or a build step, and the
+  transfer is recorded in the deploy log — never silently skipped.
+- Force push and history rewriting are prohibited.
+
+## 5. Known exceptions register
+
+Every exception has a reason and a review point. An exception past
+its review date without a decision becomes a release blocker.
+
+| # | Exception | Reason | Review / expiry | Status |
+|---|---|---|---|---|
+| (a) | Lint warning `no-control-regex` in `packages/core-dev/src/index.ts` (`minifyHtml`, ~line 526) | Intentional: the HTML minifier stashes protected blocks behind `\u0000…\u0000` placeholder tokens; NUL is chosen precisely because it cannot occur in real HTML input. Rewriting it risks a behavior change for no user benefit. | Review by **2027-02-01** | Accepted; lint gate is "0 errors", this is the only tolerated warning |
+| (b) | Engine PDF unit tests intermittently hit the 5s timeout under load on the development VM (2 of 5 full runs during Phase T lost 1–3 tests to timeouts, never to assertion failures) | The timeout is deliberately **not** raised: raising it would mask real performance regressions. Failures of this shape are re-run once in isolation and the outcome recorded. | Review at **Phase Z** | Accepted |
+| (c) | `usePersistentState` reads storage in its initializer, so returning users with non-default saved state get a React #418 hydration warning in the console on reload | Functionally harmless: React discards the SSR tree, client-renders, and the saved value restores correctly. The fix (defer restore to an effect) touches every tool that persists state, so it is scheduled as its own change rather than bundled into U2. | Fix targeted at **Phase W** | Open — fix pending |
+| (d) | `.github/workflows/audit.yml` hid dependency-audit failures: `pnpm audit --prod --audit-level=high \|\| true` (line 144) | Historical accident, not a decision: a failing audit could never fail the workflow. The `\|\| true` is being removed via web-UI edit on 2026-11-17 (the GitHub App cannot write workflow files). | Removal on **2026-11-17** | **In flight, not done** — as of this writing the local copy still contains `\|\| true` at line 144 |

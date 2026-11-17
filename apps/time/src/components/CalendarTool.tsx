@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { addDays, daysBetween, parseISODate, toISODate } from "@yunedia/core-time";
 import { todayLocalISO } from "../lib/local-date";
@@ -140,18 +140,31 @@ function isoWeek(date: Date): number {
 export default function CalendarTool({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   const tag = localeTag(locale);
-  const todayISO = todayLocalISO();
-  const [cursor, setCursor] = useState(() => {
-    const [y, m] = todayISO.split("-").map(Number);
-    return { year: y!, month: m! - 1 };
-  });
-  const [selected, setSelected] = useState<string>(todayISO);
+  // "Today" belongs to the visitor, not the build machine: the whole
+  // grid (month label, day cells, today highlight, detail text) is
+  // anchored to it, so adopting it during render makes the first
+  // client render differ from the server render on any day other
+  // than build day and hydration fails (React error #418). Start
+  // unanchored — identical on both sides — and adopt the visitor's
+  // today in an effect after mount.
+  const [todayISO, setTodayISO] = useState("");
+  const [cursor, setCursor] = useState<{ year: number; month: number } | null>(null);
+  const [selected, setSelected] = useState("");
+  useEffect(() => {
+    const today = todayLocalISO();
+    const [y, m] = today.split("-").map(Number);
+    setTodayISO(today);
+    setCursor({ year: y!, month: m! - 1 });
+    setSelected(today);
+  }, []);
 
-  const monthLabel = new Intl.DateTimeFormat(tag, {
-    year: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(parseISODate(`${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-01`));
+  const monthLabel = cursor
+    ? new Intl.DateTimeFormat(tag, {
+        year: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      }).format(parseISODate(`${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-01`))
+    : "";
 
   const weekdayNames = useMemo(() => {
     // 2023-01-01 was a Sunday.
@@ -161,6 +174,7 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
   }, [tag]);
 
   const rows = useMemo(() => {
+    if (!cursor) return [];
     const first = parseISODate(
       `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-01`,
     );
@@ -172,11 +186,13 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
 
   const moveMonth = (delta: number) =>
     setCursor((cur) => {
+      if (!cur) return cur;
       const d = new Date(Date.UTC(cur.year, cur.month + delta, 1));
       return { year: d.getUTCFullYear(), month: d.getUTCMonth() };
     });
 
   const detail = useMemo(() => {
+    if (!selected) return null;
     try {
       const date = parseISODate(selected);
       const jan1 = parseISODate(`${date.getUTCFullYear()}-01-01`);
@@ -205,6 +221,7 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
           type="button"
           className="yt-btn"
           onClick={() => {
+            if (!todayISO) return;
             const [y, m] = todayISO.split("-").map(Number);
             setCursor({ year: y!, month: m! - 1 });
             setSelected(todayISO);
@@ -232,7 +249,7 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
               <td className="yt-muted">{isoWeek(week[0]!)}</td>
               {week.map((day) => {
                 const iso = toISODate(day);
-                const inMonth = day.getUTCMonth() === cursor.month;
+                const inMonth = cursor !== null && day.getUTCMonth() === cursor.month;
                 const isWeekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
                 const isToday = iso === todayISO;
                 const isSelected = iso === selected;

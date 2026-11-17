@@ -176,7 +176,13 @@ test.describe("password generator", () => {
     expect(initial).toMatch(/[a-z]/);
     expect(initial).toMatch(/[A-Z]/);
     expect(initial).toMatch(/[0-9]/);
-    expect(initial).toMatch(/[!@#$%^&*()\-_=+[]{}<>?]/);
+    // The generator's symbol set is "!@#$%^&*()-_=+[]{}<>?"
+    // (packages/core-dev). Inside a character class the set's "]"
+    // must be escaped: unescaped, it closed the class early and the
+    // rest of the pattern spilled out as literals, so the old regex
+    // only matched e.g. "#{}<]" and could never pass. ("[" needs no
+    // escape inside a class.)
+    expect(initial).toMatch(/[!@#$%^&*()\-_=+[\]{}<>?]/);
     await expect(page.locator("p[role='status']")).toContainText("128 bits");
 
     // Checkbox order in the component: lowercase, uppercase, digits,

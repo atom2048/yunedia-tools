@@ -3,6 +3,7 @@
     "@astrojs/react": "^4.0.0",
     "@imgly/background-removal": "^1.0.0",
     "@tailwindcss/vite": "^4.0.0",
+    "@yunedia/engine": "workspace:*",
     "@yunedia/i18n": "workspace:*",
     "@yunedia/state": "workspace:*",
     "@yunedia/tool-registry": "workspace:*",

@@ -89,7 +89,12 @@ Canonical URLs end with a trailing slash. The assets config uses
 slashed form directly, so links, canonical tags, hreflang alternates
 and sitemaps point at the final URL instead of a redirect.
 `not_found_handling: "404-page"` serves each app's static 404.
-`run_worker_first` is enabled only for apps deployed with prefixes.
+`run_worker_first` is enabled for every app (deploy.py sets it
+unconditionally): the generated Worker injects the per-app security
+headers on every response, so even single-subdomain apps run it for
+asset requests too. Reducing that is Phase V work — see
+`docs/delivery-audit-v.md` for the audit and the planned
+pattern-array design.
 
 There is no separate staging build: the same Worker script serves both
 its `*.workers.dev` staging URL and the production Custom Domains,

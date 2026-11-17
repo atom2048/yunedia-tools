@@ -152,9 +152,18 @@ export default function Paint({ locale }: { locale: Locale }) {
   const persistNow = async (): Promise<void> => {
     // Nothing is written until the initial restore has finished (a
     // pagehide flush must not overwrite saved work with the blank
-    // initial canvas), and after an explicit clear nothing is written
-    // back until the user commits new work (see clear()).
-    if (!restoreDoneRef.current || clearedRef.current) return;
+    // initial canvas) — but a commit that lands while the restore is
+    // still in flight must not be dropped either: on a slow device
+    // the restore (two IndexedDB reads) can outlast the debounce, and
+    // silently losing the write loses the user's first strokes.
+    // Re-arm the debounce instead; the write lands once the restore
+    // is done. After an explicit clear nothing is written back until
+    // the user commits new work (see clear()).
+    if (!restoreDoneRef.current) {
+      schedulePersist();
+      return;
+    }
+    if (clearedRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
