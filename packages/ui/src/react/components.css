@@ -53,6 +53,52 @@
     transform: translateY(8px);
   }
 }
+/* Exit keyframes (UI-2). An exit is a visual tail only: the
+   component releases focus, scroll and pointer input at close
+   intent and the node is removed when the fade completes, so
+   nothing ever waits on these (MOTION_SYSTEM.md). */
+@keyframes ytui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ytui-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes ytui-slide-to-end {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ytui-slide-to-start {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ytui-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* The copy → check glyph swap (UI-2): the incoming glyph scales
+   and fades in at the press duration. The state itself is
+   carried by the icon shape + label text + colour; this motion
+   only underlines a change that has already happened, and the
+   global reduced-motion rule stills it. */
+@keyframes ytui-icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 @keyframes ytui-progress-slide {
   from {
     transform: translateX(-110%);
@@ -245,6 +291,11 @@
 }
 .ytui-copy-btn--copied .ytui-copy-btn-icon {
   color: var(--yt-success);
+  /* Runs once when the --copied modifier lands (the glyph has
+     just become a check); the swap back to the copy glyph when
+     the state times out is instant, by design — the return is
+     not an event the user acted on. */
+  animation: ytui-icon-swap var(--yt-motion-fast) var(--yt-ease-out);
 }
 
 /* --- Fields (Input / Textarea / Select) ----------------------------- */
@@ -390,10 +441,15 @@
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
+  /* The selected indicator (surface fill + shadow + weight)
+     crossfades at the tab duration, --yt-motion-base
+     (MOTION_SYSTEM.md). No sliding pill: the indicator is the
+     button's own background, so no layout measurement exists
+     to animate. */
   transition:
-    background var(--yt-motion-fast) ease,
-    color var(--yt-motion-fast) ease,
-    box-shadow var(--yt-motion-fast) ease;
+    background var(--yt-motion-base) ease,
+    color var(--yt-motion-base) ease,
+    box-shadow var(--yt-motion-base) ease;
 }
 .ytui-segmented--sm .ytui-segmented-btn {
   padding: var(--yt-space-1) var(--yt-space-3);
@@ -497,6 +553,36 @@
   animation-name: ytui-slide-from-end;
 }
 
+/* Exit state (UI-2). When close is requested the components set
+   data-state="closing" and keep the node mounted for one
+   --yt-motion-base interval while it fades/slides out. The
+   focus contract has already ended at close intent (the trap
+   is released and focus restored synchronously — see
+   useExitPresence in Dialog.tsx), the closing subtree is
+   inert, and the overlay takes no pointer input: the exit is
+   seen, never waited on and never interacted with. Under
+   reduced motion the components unmount immediately and none
+   of these rules ever apply. */
+.ytui-overlay[data-state="closing"] {
+  animation: ytui-fade-out var(--yt-motion-base) ease both;
+  pointer-events: none;
+}
+.ytui-dialog[data-state="closing"] {
+  animation: ytui-pop-out var(--yt-motion-base) var(--yt-ease-out) both;
+}
+.ytui-overlay .ytui-drawer--end[data-state="closing"] {
+  animation: ytui-slide-to-end var(--yt-motion-base) var(--yt-ease-in-out) both;
+}
+.ytui-overlay .ytui-drawer--start[data-state="closing"] {
+  animation: ytui-slide-to-start var(--yt-motion-base) var(--yt-ease-in-out) both;
+}
+[dir="rtl"] .ytui-overlay .ytui-drawer--end[data-state="closing"] {
+  animation-name: ytui-slide-to-start;
+}
+[dir="rtl"] .ytui-overlay .ytui-drawer--start[data-state="closing"] {
+  animation-name: ytui-slide-to-end;
+}
+
 /* --- Toast ------------------------------------------------------------- */
 
 .ytui-toast-viewport {
@@ -522,11 +608,22 @@
   padding: var(--yt-space-3) var(--yt-space-4);
   animation: ytui-toast-in var(--yt-motion-base) var(--yt-ease-out) both;
 }
+/* Dismissal (UI-2): the provider marks the toast
+   data-state="leaving" for one --yt-motion-base interval
+   before removing it. Pointer input is dead from the moment
+   dismissal starts; the fade is a tail, not a wait. */
+.ytui-toast[data-state="leaving"] {
+  animation: ytui-toast-out var(--yt-motion-base) ease both;
+  pointer-events: none;
+}
 .ytui-toast--success {
   border-inline-start-color: var(--yt-success);
 }
 .ytui-toast--error {
   border-inline-start-color: var(--yt-danger);
+}
+.ytui-toast--warning {
+  border-inline-start-color: var(--yt-warning);
 }
 .ytui-toast-icon {
   display: inline-flex;
@@ -546,6 +643,10 @@
 .ytui-toast--error .ytui-toast-icon {
   background: color-mix(in srgb, var(--yt-danger) 12%, var(--yt-surface));
   color: var(--yt-danger);
+}
+.ytui-toast--warning .ytui-toast-icon {
+  background: color-mix(in srgb, var(--yt-warning) 14%, var(--yt-surface));
+  color: var(--yt-warning);
 }
 .ytui-toast-main {
   flex: 1;

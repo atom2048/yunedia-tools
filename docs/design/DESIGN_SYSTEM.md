@@ -39,6 +39,7 @@ is not.
 | `--yt-accent-grad-strong` | darker stops, white text ≥5.7:1 at every stop | (same) | Primary button (the only gradient that carries text) |
 | `--yt-danger` | #dc2626 | #f87171 | Errors, destructive actions |
 | `--yt-success` | #15803d | #22c55e | Success states |
+| `--yt-warning` | #b45309 | #fbbf24 | Warnings and caution states (added UI-2; Toast `warning` variant) |
 
 There is deliberately no warning colour token yet; states that
 need one use text + icon, not an invented colour (audit F2
@@ -369,3 +370,29 @@ Binding on UI-2 and later work (and on any new tool):
    names and shared classes keep working; removals go through
    a usage audit (zero references, verified by search) and
    are recorded here.
+
+## Component adoption status (UI-2 checkpoint, 2026-11-17)
+
+The React component layer exists ahead of its consumers by
+design: UI-1 built the foundation, UI-3/UI-4 adopt it surface
+by surface. A usage audit at the UI-2 checkpoint found exactly
+one production consumer (the Component Gallery) plus the
+Astro icon twin (`Icon.astro`, fed by the shared `icons.ts`)
+already live in every app's chrome via `BaseLayout.astro`.
+No component is deleted: each has a named consuming phase,
+and the audit repeats at UI-9 — a component with neither a
+consumer nor a plan at that point is removed then.
+
+| Component | Planned consumer |
+|---|---|
+| Button, IconButton | UI-3 portal surfaces, then UI-4 templates |
+| CopyButton | UI-4 C/D templates — replaces the 6 byte-identical per-app copies |
+| Input, Textarea, Select | UI-4 B/C templates |
+| Segmented | UI-4 templates (mode switching, one idiom) |
+| Dialog | UI-3 command-palette extraction; UI-4 confirmations |
+| Drawer | UI-5 mobile sheets/filters |
+| Toast | UI-4 processing feedback (save/copy/download outcomes) |
+| Progress, Spinner | UI-4 D/H processing states |
+| Skeleton, EmptyState, ErrorState | UI-3 portal personal sections; UI-4 templates |
+| FileDropzone | UI-4 D template — replaces 3 hand-rolled dropzones |
+| Icon (+ `Icon.astro`) | Chrome adopted UI-2; tool surfaces from UI-3 |

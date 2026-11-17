@@ -94,6 +94,7 @@ happens. One row per deploy batch:
 |---|---|---|---|---|---|---|---|
 | 2026-11-17 | time, notes, sensors, share, calc, qr-text, study, visual (Phase U2 fixes) | `92ef27f` | `0fe79383` | Unit tests 608/608; typecheck clean; lint 0 errors (1 registered warning, §5a) | Success — Workers Static Assets direct upload, all 8 apps | Previous production build (3.0 final, local `c994442`) — redeploy that dist per app | Production audit not yet re-run against these U2 deploys; E2E verification **pending** — awaiting the run on `0fe79383` |
 | 2026-11-17 | calc, time, visual, qr-text, sensors, media, dev, video (Phase U final: `@yunedia/state` WebKit IDB Blob fix + `usePersistentState` two-pass restore; time timer restore gating) | `8f137d0` (includes `2473781`) | recorded at push | Staging smoke: 2/2 paths PASS for every app (per-app detail below); no app deployed to production without a full staging pass | Success — staging-first flow (`--staging` → smoke → production) for all 8 apps, Workers Static Assets direct upload | The pre-deploy production build of each app | Production audit run after the rollout: `checked 519 pages; problems: 1` — the one flag is portal `https://tools.yunedia.com/tools/base-converter/` (missing security headers), an app outside this rollout; immediate direct re-check (curl ×2) shows CSP, HSTS, Referrer-Policy and Permissions-Policy all present, so the flag did not reproduce and is treated as transient |
+| 2026-11-17 | all 17 apps — portal, time, notes, qr-text, calc, dev, media, visual, study, fun, sensors, finance, ai, schedule, share, map, video (Phase UI-1, 5.0: shared design-token layer in global.css, F1 segmented-overflow fix, F2 RTL scroll-region fix, `.yt-note` / `.yt-btn-ghost` defined, `.yt-progress` unified, portal Component Gallery at `/design-system/` (noindex), regenerated health.json) | `025b9e5` | `462fdbd` | Build `pnpm -r build` exit 0 (all 17 apps; dev speed payload verified at exactly 5,242,880 bytes before the build); staging smoke 2/2 paths PASS for every app before its production deploy (per-app detail below; first-pass failures on portal, share, map were staging-route propagation and on study, ai a smoke-path mistake — see detail) | Success — staging-first flow (`--staging` → smoke → production) for all 17 apps, Workers Static Assets direct upload | The pre-rollout production build of each app | Production audit run after the rollout: `checked 519 pages; problems: 0` — the Phase U transient base-converter header flag did **not** reappear; curl: `https://pdf.yunedia.com/` 200 with CSP + HSTS present, `https://tools.yunedia.com/design-system/` 200 with `noindex` in the body. E2E note: the GitHub E2E run triggered by the `462fdbd` push tested the **pre-rollout** production; post-rollout E2E confirmation comes from the next push's run |
 
 Per-app staging detail for the 2026-11-17 Phase U final rollout
 (staging URL → smoke paths, all HTTP 200 with CSP + HSTS present):
@@ -105,6 +106,27 @@ Per-app staging detail for the 2026-11-17 Phase U final rollout
 - sensors — https://yunedia-tools-sensors-staging.quest-live.workers.dev/ → `/audio/`, `/audio/ja/` — 2/2 PASS
 - media — https://yunedia-tools-media-staging.quest-live.workers.dev/ → `/pdf/`, `/pdf/ja/` — 2/2 PASS
 - dev — https://yunedia-tools-dev-staging.quest-live.workers.dev/ → `/speed/`, `/speed/ja/` — 2/2 PASS (speed payload regenerated first, exactly 5,242,880 bytes; `--speed-upload` on both deploys)
+- video — https://yunedia-tools-video-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
+
+Per-app staging detail for the 2026-11-17 Phase UI-1 rollout
+(staging URL → smoke paths, all HTTP 200 with CSP + HSTS present):
+
+- portal — https://yunedia-tools-portal-staging.quest-live.workers.dev/ → `/`, `/design-system/` — 2/2 PASS on re-smoke. The first smoke, run seconds after the staging deploy, returned 404 with no Worker headers: the newly created staging script's workers.dev route had not propagated yet. A direct probe minutes later returned 200 with CSP + HSTS, the re-smoke passed 2/2, and the `/design-system/` body was confirmed to contain `noindex` before the production deploy.
+- time — https://yunedia-tools-time-staging.quest-live.workers.dev/ → `/clock/`, `/clock/ja/` — 2/2 PASS
+- notes — https://yunedia-tools-notes-staging.quest-live.workers.dev/ → `/memo/`, `/memo/ja/` — 2/2 PASS
+- qr-text — https://yunedia-tools-qr-text-staging.quest-live.workers.dev/ → `/qr/`, `/qr/ja/` — 2/2 PASS
+- calc — https://yunedia-tools-calc-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
+- dev — https://yunedia-tools-dev-staging.quest-live.workers.dev/ → `/speed/`, `/speed/ja/` — 2/2 PASS (speed payload verified at exactly 5,242,880 bytes before the build; `--speed-upload` on both deploys)
+- media — https://yunedia-tools-media-staging.quest-live.workers.dev/ → `/pdf/`, `/pdf/ja/` — 2/2 PASS
+- visual — https://yunedia-tools-visual-staging.quest-live.workers.dev/ → `/paint/`, `/paint/ja/` — 2/2 PASS
+- study — https://yunedia-tools-study-staging.quest-live.workers.dev/ → `/flashcards/`, `/ja/flashcards/` — 2/2 PASS. The first smoke used `/` and `/ja/` and failed with the app's own 404 page: study has no homepage by design (no root `index.astro`; production `study.yunedia.com/` returns the same 404), so tool paths were smoked instead. The staging deploy itself was faithful (assets such as `/favicon.svg` and `/flashcards/` served 200 with headers throughout).
+- fun — https://yunedia-tools-fun-staging.quest-live.workers.dev/ → `/random/`, `/random/ja/` — 2/2 PASS
+- sensors — https://yunedia-tools-sensors-staging.quest-live.workers.dev/ → `/audio/`, `/audio/ja/` — 2/2 PASS
+- finance — https://yunedia-tools-finance-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
+- ai — https://yunedia-tools-ai-staging.quest-live.workers.dev/ → `/image-classification/`, `/ja/image-classification/` — 2/2 PASS (same no-homepage situation as study: `/` is the app's 404 page on production too, so tool paths were smoked)
+- schedule — https://yunedia-tools-schedule-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
+- share — https://yunedia-tools-share-staging.quest-live.workers.dev/ → `/file/`, `/file/ja/` — 2/2 PASS on re-smoke (first-pass 404 with no headers, the same staging-route propagation delay as portal)
+- map — https://yunedia-tools-map-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS on re-smoke (same propagation delay as portal)
 - video — https://yunedia-tools-video-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
 
 Template for future rows: copy the header row and fill every cell;

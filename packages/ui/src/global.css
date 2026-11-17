@@ -23,6 +23,7 @@
   --yt-accent-grad-strong: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a21caf 130%);
   --yt-danger: #dc2626;
   --yt-success: #15803d;
+  --yt-warning: #b45309;
   /* Spacing scale (4px base). New UI composes layout from these
      tokens only; a literal that duplicates a step is a defect
      (docs/design/DESIGN_SYSTEM.md, migration rules). */
@@ -93,6 +94,7 @@
   --yt-accent-soft: #262450;
   --yt-danger: #f87171;
   --yt-success: #22c55e;
+  --yt-warning: #fbbf24;
   --yt-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --yt-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45), 0 12px 32px -8px rgba(0, 0, 0, 0.55);
   --yt-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.5), 0 24px 48px -12px rgba(0, 0, 0, 0.65);
@@ -174,7 +176,16 @@ h3 {
   }
 }
 
-/* Subtle entrance for the main column (disabled under reduced motion). */
+/* Entrance for the main column — Showcase surfaces only
+   (docs/design/DESIGN_SYSTEM.md §3, MOTION_SYSTEM.md). Until
+   UI-2 this animation ran on every page load of every tool: a
+   decorative entrance on utility screens, which Precision
+   Utility forbids (UX_AUDIT F10). The class on <main> is
+   unchanged; the animation now applies only where a surface
+   has opted into Showcase Mode with data-mode="showcase" (on
+   the <main> itself or on an ancestor). Utility pages load
+   still. Duration is the major-transition token (300ms,
+   inside the 200–350ms band). */
 @keyframes yt-rise {
   from {
     opacity: 0;
@@ -185,8 +196,9 @@ h3 {
     transform: none;
   }
 }
-main.yt-container {
-  animation: yt-rise 0.35s var(--yt-ease) both;
+[data-mode="showcase"] main.yt-container,
+main.yt-container[data-mode="showcase"] {
+  animation: yt-rise var(--yt-motion-slow) var(--yt-ease-out) both;
 }
 
 a {
@@ -365,7 +377,7 @@ dd a {
   font-size: 0.9rem;
   transition:
     border-color 0.15s ease,
-    transform 0.12s var(--yt-ease),
+    transform var(--yt-motion-fast) var(--yt-ease-out),
     box-shadow 0.15s ease;
 }
 .yt-icon-btn:hover {
@@ -439,10 +451,13 @@ dd a {
   cursor: pointer;
   flex-shrink: 0;
   white-space: nowrap;
+  /* The selected indicator crossfades at the tab duration
+     (--yt-motion-base, 200ms — MOTION_SYSTEM.md); there is no
+     sliding pill, so nothing here needs layout measurement. */
   transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
+    background var(--yt-motion-base) ease,
+    color var(--yt-motion-base) ease,
+    box-shadow var(--yt-motion-base) ease;
 }
 .yt-segmented button:hover {
   color: var(--yt-text);
@@ -595,7 +610,7 @@ progress.yt-progress::-moz-progress-bar {
   font-weight: 550;
   cursor: pointer;
   transition:
-    transform 0.12s var(--yt-ease),
+    transform var(--yt-motion-fast) var(--yt-ease-out),
     box-shadow 0.15s ease,
     border-color 0.15s ease,
     background-color 0.25s ease;
@@ -781,6 +796,44 @@ progress.yt-progress::-moz-progress-bar {
   }
 }
 
+/* Cross-document page transitions (MOTION_SYSTEM.md). Same-origin
+   navigations get a restrained root cross-fade with a slight
+   rise on the incoming page; nothing else is animated — no
+   shared-element transitions, no per-element choreography.
+   View transitions are same-origin by specification, so
+   cross-subdomain navigations (portal ↔ tool subdomains) simply
+   do not transition; no surface may be designed as if they did.
+   The whole block lives inside no-preference because the global
+   reduced-motion shutdown above cannot reach the
+   ::view-transition pseudo-elements (they are not matched by
+   `*`), so this media query is the only reliable gate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  @keyframes yt-vt-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes yt-vt-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  ::view-transition-old(root) {
+    animation: yt-vt-out var(--yt-motion-base) ease both;
+  }
+  ::view-transition-new(root) {
+    animation: yt-vt-in var(--yt-motion-base) var(--yt-ease-out) both;
+  }
+}
+
 .yt-lang {
   position: relative;
   display: inline-block;
@@ -829,8 +882,16 @@ progress.yt-progress::-moz-progress-bar {
   border: 1px solid var(--yt-border, #ddd);
   border-radius: 12px;
   box-shadow: var(--yt-shadow-md);
-  animation: yt-pop 0.16s var(--yt-ease) both;
+  /* Menu open motion: fade + slight scale at the tab/menu
+     duration token (200ms, inside the 160–240ms band —
+     MOTION_SYSTEM.md). */
+  animation: yt-pop var(--yt-motion-base) var(--yt-ease-out) both;
   transform-origin: top right;
+}
+/* The menu hangs from the inline-end edge; in RTL that is the
+   left edge, so the scale origin follows it. */
+[dir="rtl"] .yt-lang-menu {
+  transform-origin: top left;
 }
 .yt-lang-menu a {
   padding: 0.35rem 0.55rem;
@@ -908,7 +969,9 @@ body,
   border-radius: var(--yt-radius-modal);
   box-shadow: var(--yt-shadow-md);
   overflow: hidden;
-  animation: yt-pop 0.16s var(--yt-ease) both;
+  /* The palette is a dialog-class surface: its open motion uses
+     the same menu/dialog token as .yt-lang-menu above. */
+  animation: yt-pop var(--yt-motion-base) var(--yt-ease-out) both;
 }
 .yt-palette-input {
   width: 100%;

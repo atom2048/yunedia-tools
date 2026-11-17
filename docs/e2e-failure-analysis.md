@@ -662,3 +662,67 @@ strength):
   drawing, exactly 1,345 after reload — pixel-identical restore.
 - `packages/state`: 13 unit tests pass, typecheck clean.
 - WebKit in CI remains the final arbiter for the suite as a whole.
+
+## Run #8 (2026-11-17, commit 462fdbd) — WebKit clustered HTTP 500s on calc
+
+Run: https://github.com/atom2048/yunedia-tools/actions/runs/44002756438
+(11:24–11:32 JST, against the pre-UI-1-rollout production build).
+Auto-filed as Issue #4.
+
+### What failed
+
+WebKit job only (174 passed, 6 skipped by design, 2 failed, 1 flaky):
+
+- `discount` (https://calc.yunedia.com/discount/) — HTTP 500 on the
+  first attempt (611ms) and on retry #1 (714ms). Failed.
+- `tax-calculator` (https://calc.yunedia.com/tax/) — HTTP 500 on the
+  first attempt (722ms) and on retry #1 (731ms). Failed.
+- `split-bill` (https://calc.yunedia.com/split/) — HTTP 500 on the
+  first attempt (720ms), HTTP 200 on retry #1. Flaky.
+
+Chromium (183/183) and Firefox (183/183) passed all three URLs on
+their first attempts, in jobs running in parallel with the WebKit
+job. The three failing tests are adjacent in the WebKit job's
+execution order (test indices 146–151 including retries), i.e. the
+500s cluster inside one short window from one runner.
+
+### Classification — transient server-side cluster, cause unproven
+
+This is **not** classified as a flaky test: the server really
+returned 500, twice, for two of the three URLs. It is also not a
+page defect: the three pages are static assets served by the same
+Worker as the other 180 tools (which passed), the host-routing
+Worker contains no user-agent-dependent logic, and a deterministic
+defect would have failed in all three browsers and persisted.
+
+Evidence consistent with a transient Cloudflare-side event (edge
+or Worker error burst) affecting one runner's request path during
+the window: single-browser, single-runner clustering; adjacent
+test order; sub-second response times (fast failure, not a
+timeout); self-resolution inside the same job (split-bill retry);
+simultaneous success from two other runners.
+
+What cannot be established from the run's own artifacts: the exact
+origin of the 500s. Playwright recorded only the status code; no
+response body, no `cf-ray`, and the trace artifacts were not
+uploaded with the run. The three E2E jobs also load production
+concurrently (183 page loads × 3 browsers in ~8 minutes), which is
+the main environmental difference from ordinary traffic.
+
+Post-incident probes (2026-11-17 ~12:14 JST, against the current
+post-rollout production): 12 requests across the three URLs
+(Safari/WebKit UA ×3 + default UA ×1 each) — all HTTP 200,
+`cf-cache-status: HIT`. This establishes the current state only;
+the incident build was replaced by the UI-1 rollout at ~11:40 JST,
+so the incident itself is not directly reproducible anymore.
+
+### Follow-up
+
+- Issue #4 stays open until a later push-triggered Production E2E
+  run passes WebKit against the then-current production (the UI-2
+  push provides that run). No manual re-run loop: one run, judged
+  on its result.
+- If the same URLs return 500 again, escalate from classification
+  to capture: probe the three URLs with Ray-ID logging during the
+  run window and inspect the calc Worker's error rate for the
+  window before drawing conclusions.

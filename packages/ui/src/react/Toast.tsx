@@ -11,7 +11,7 @@ import { Button } from "./Button";
 import { Icon, type IconName } from "./Icon";
 import { IconButton } from "./IconButton";
 
-export type ToastVariant = "success" | "error" | "info";
+export type ToastVariant = "success" | "error" | "info" | "warning";
 
 export interface ToastAction {
   label: string;
@@ -58,9 +58,18 @@ const variantIcon: Record<ToastVariant, IconName> = {
   success: "check",
   error: "alert",
   info: "info",
+  warning: "alert",
 };
 
 const MAX_TOASTS = 4;
+
+/**
+ * How long a dismissed toast stays mounted for its fade-out.
+ * Must match the exit rule in components.css, which runs at
+ * var(--yt-motion-base) (200ms). Under `prefers-reduced-motion`
+ * dismissal is immediate, as it was before exit motion existed.
+ */
+const TOAST_EXIT_MS = 200;
 
 export interface ToastProviderProps {
   children: ReactNode;
@@ -78,8 +87,10 @@ export interface ToastProviderProps {
  */
 export function ToastProvider({ children, closeLabel = "Dismiss" }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const [leaving, setLeaving] = useState<ReadonlySet<number>>(new Set());
   const nextId = useRef(1);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const exitTimers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
   const clearTimer = useCallback((id: number) => {
     const timer = timers.current.get(id);
@@ -89,10 +100,42 @@ export function ToastProvider({ children, closeLabel = "Dismiss" }: ToastProvide
     }
   }, []);
 
+  /**
+   * Dismissal is a two-step tail (UI-2): the toast is marked
+   * `leaving` — inert and fading via the data-state rule in
+   * components.css — and removed after TOAST_EXIT_MS. The
+   * dismissal itself is effective immediately (its auto-dismiss
+   * timer is cleared and the toast takes no further input);
+   * only the visual removal waits for the fade. Toasts evicted
+   * by the MAX_TOASTS cap are still removed instantly: they are
+   * being replaced, not dismissed.
+   */
   const dismiss = useCallback(
     (id: number) => {
       clearTimer(id);
-      setItems((current) => current.filter((item) => item.id !== id));
+      if (exitTimers.current.has(id)) return;
+      setLeaving((current) => {
+        if (current.has(id)) return current;
+        const next = new Set(current);
+        next.add(id);
+        return next;
+      });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      exitTimers.current.set(
+        id,
+        setTimeout(
+          () => {
+            exitTimers.current.delete(id);
+            setItems((current) => current.filter((item) => item.id !== id));
+            setLeaving((current) => {
+              const next = new Set(current);
+              next.delete(id);
+              return next;
+            });
+          },
+          reduced ? 0 : TOAST_EXIT_MS,
+        ),
+      );
     },
     [clearTimer],
   );
@@ -131,9 +174,12 @@ export function ToastProvider({ children, closeLabel = "Dismiss" }: ToastProvide
 
   useEffect(() => {
     const map = timers.current;
+    const exits = exitTimers.current;
     return () => {
       for (const timer of map.values()) clearTimeout(timer);
       map.clear();
+      for (const timer of exits.values()) clearTimeout(timer);
+      exits.clear();
     };
   }, []);
 
@@ -148,6 +194,8 @@ export function ToastProvider({ children, closeLabel = "Dismiss" }: ToastProvide
             key={item.id}
             role={item.variant === "error" ? "alert" : "status"}
             className={`ytui-toast ytui-toast--${item.variant}`}
+            data-state={leaving.has(item.id) ? "leaving" : "open"}
+            inert={leaving.has(item.id)}
             onMouseEnter={() => clearTimer(item.id)}
             onMouseLeave={() => armTimer(item)}
             onFocus={() => clearTimer(item.id)}

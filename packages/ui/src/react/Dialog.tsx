@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { IconButton } from "./IconButton";
 
 const FOCUSABLE_SELECTOR = [
@@ -83,6 +90,76 @@ export function useOverlayFocus<T extends HTMLElement>(
   return ref;
 }
 
+/**
+ * How long a closing overlay stays mounted for its exit
+ * animation. Must match the exit rules in components.css,
+ * which run at var(--yt-motion-base) (200ms).
+ */
+export const OVERLAY_EXIT_MS = 200;
+
+/**
+ * Exit presence for Dialog and Drawer (UI-2). While `open`, the
+ * overlay is mounted and not closing. When `open` flips false,
+ * the node stays mounted for OVERLAY_EXIT_MS with
+ * `closing: true` so the CSS exit animation can play, and is
+ * then removed. The exit is a visual tail only: the focus
+ * contract in `useOverlayFocus` keys off `open`, not off this
+ * mounted state, so the trap releases, body scroll unlocks and
+ * focus returns to the opener at close intent — never after
+ * the animation. The closing subtree is rendered `inert`, so
+ * nothing inside it can be tabbed to or clicked while it fades.
+ * Under `prefers-reduced-motion` the node unmounts immediately,
+ * exactly as it did before exit animations existed.
+ */
+export function useExitPresence(
+  open: boolean,
+  exitMs: number,
+): { mounted: boolean; closing: boolean } {
+  const [mounted, setMounted] = useState(open);
+  const [closing, setClosing] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+
+  // Presence must stay synchronous with `open` (render-phase
+  // state adjustment, not an effect). useOverlayFocus's effect
+  // keys off `open` and reads the panel ref after that commit;
+  // when mounting lagged one render behind `open` (the first
+  // version of this hook set it in an effect), the focus effect
+  // ran against a null ref, early-returned and never re-ran —
+  // initial focus, the Tab trap, Escape, the scroll lock and
+  // focus restoration all silently vanished on the normal open
+  // path (UI-2 verification, 2026-11-17). Adjusting during
+  // render puts the panel in the same commit as the open
+  // transition, makes the closing state (and its `inert`) apply
+  // from the first closing commit, and clears `closing` in the
+  // same commit when the overlay is reopened mid-tail, so the
+  // panel is never inert while open.
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setMounted(true);
+      setClosing(false);
+    } else if (mounted) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setMounted(false);
+        setClosing(false);
+      } else {
+        setClosing(true);
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!closing || open) return;
+    const timer = setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, exitMs);
+    return () => clearTimeout(timer);
+  }, [closing, open, exitMs]);
+
+  return { mounted, closing };
+}
+
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -95,8 +172,9 @@ export interface DialogProps {
 }
 
 /**
- * Modal dialog. Renders nothing while closed. Clicking the
- * backdrop closes; clicks inside the panel do not. See
+ * Modal dialog. Renders nothing while closed (beyond the brief
+ * exit tail — see `useExitPresence`). Clicking the backdrop
+ * closes; clicks inside the panel do not. See
  * `useOverlayFocus` for the focus contract.
  */
 export function Dialog({
@@ -109,12 +187,14 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const panelRef = useOverlayFocus<HTMLDivElement>(open, onClose);
-  if (!open) return null;
+  const { mounted, closing } = useExitPresence(open, OVERLAY_EXIT_MS);
+  if (!mounted) return null;
 
   const classes = ["ytui-dialog", className].filter(Boolean).join(" ");
   return (
     <div
       className="ytui-overlay"
+      data-state={closing ? "closing" : "open"}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -126,6 +206,8 @@ export function Dialog({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={classes}
+        data-state={closing ? "closing" : "open"}
+        inert={closing}
       >
         <div className="ytui-dialog-header">
           <h2 id={titleId} className="ytui-dialog-title">

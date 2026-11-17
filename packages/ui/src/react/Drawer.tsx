@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { useOverlayFocus } from "./Dialog";
+import { OVERLAY_EXIT_MS, useExitPresence, useOverlayFocus } from "./Dialog";
 import { IconButton } from "./IconButton";
 
 export interface DrawerProps {
@@ -34,7 +34,8 @@ export function Drawer({
 }: DrawerProps) {
   const titleId = useId();
   const panelRef = useOverlayFocus<HTMLDivElement>(open, onClose);
-  if (!open) return null;
+  const { mounted, closing } = useExitPresence(open, OVERLAY_EXIT_MS);
+  if (!mounted) return null;
 
   const classes = ["ytui-drawer", `ytui-drawer--${side}`, className]
     .filter(Boolean)
@@ -42,6 +43,7 @@ export function Drawer({
   return (
     <div
       className="ytui-overlay ytui-overlay--drawer"
+      data-state={closing ? "closing" : "open"}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -53,6 +55,8 @@ export function Drawer({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={classes}
+        data-state={closing ? "closing" : "open"}
+        inert={closing}
       >
         <div className="ytui-dialog-header">
           <h2 id={titleId} className="ytui-dialog-title">
