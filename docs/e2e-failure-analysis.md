@@ -726,3 +726,48 @@ so the incident itself is not directly reproducible anymore.
   to capture: probe the three URLs with Ray-ID logging during the
   run window and inspect the calc Worker's error rate for the
   window before drawing conclusions.
+
+### Addendum (2026-11-17, UI-2 rollout) — the same signature on staging
+
+During the UI-2 staging-first rollout later the same day, the
+first staging smokes for three unrelated apps (visual, study,
+sensors) each failed on exactly one of their two paths with a
+**bare HTTP 500 carrying no CSP/HSTS headers** (visual `/paint/`,
+study `/ja/flashcards/`, sensors `/audio/ja/`; the sibling path
+passed each time). Production for those apps was held; a
+diagnostic re-check minutes later (3 requests per path pair,
+18/18 HTTP 200 with CSP + HSTS) showed the staging deploys
+healthy, and full re-smokes passed before deployment.
+
+This is the Run #8 signature reproduced on staging Workers that
+share no code path with calc beyond the platform itself: single
+request, header-less 500, siblings fine, self-healing within
+minutes. It strengthens the transient Cloudflare-edge
+classification and weakens any app-code theory — three different
+apps do not share a path-specific defect that fires once and
+heals. The first-pass failures are recorded verbatim in the
+UI-2 deploy log (docs/quality-gates.md §3), not erased.
+
+### Resolution (Run #9, 2026-11-17, commit 3a4ca66)
+
+Run #9 (https://github.com/atom2048/yunedia-tools/actions/runs/44014606346)
+satisfies the closure condition recorded above: in the WebKit
+job, discount, tax-calculator and split-bill all passed on their
+first attempts, and the new design-regressions spec (F1/F2)
+passed in all three browsers. Issue #4 is closed on that basis.
+
+The phenomenon itself recurred inside Run #9 on a different
+surface: `workspace` (https://tools.yunedia.com/workspace/)
+returned HTTP 500 on both attempts in the WebKit job only
+(667ms / 486ms), while Chromium and Firefox passed it, and
+post-rollout probes of the URL return 200. The pattern is now
+documented across three independent windows in one day
+(Run #8 calc cluster, UI-2 staging smokes, Run #9 workspace):
+single-runner, fast, header-less where observed, self-healing.
+It is tracked here as a platform-level transient, not an app
+defect. The smoke suite keeps failing on it by design — a
+production monitor that retries 500s away would also hide real
+ones — and each occurrence files its own issue via the
+workflow. If occurrences become frequent (more than isolated
+singles), the follow-up is a Cloudflare-side investigation
+with Ray IDs captured during a run window.
