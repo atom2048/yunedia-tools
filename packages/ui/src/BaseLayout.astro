@@ -1,6 +1,16 @@
 ---
 import { createTranslator, localeNames, localePath, localeTag, releasedLocales, type Locale } from "@yunedia/i18n";
 import { RECENTS_MAP } from "./recents-map.js";
+import Icon from "./Icon.astro";
+import { iconSvgMarkup } from "./icons.js";
+
+// Theme summary icon: the inline prefs script swaps this span's
+// content between the sun and moon markup as the effective theme
+// changes (the static render shows the monitor/system icon, the
+// successor of the old ◐ glyph). Markup comes from icons.ts so the
+// script swaps the same geometry the components render.
+const themeIconSun = iconSvgMarkup("sun", 20);
+const themeIconMoon = iconSvgMarkup("moon", 20);
 
 interface Props {
   title: string;
@@ -101,18 +111,18 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           {
             isPortal ? (
               <button type="button" class="yt-nav-search" data-yt-palette-open aria-label={t("nav.search")}>
-                <span aria-hidden="true">🔍</span>
+                <Icon name="search" size={18} />
                 <span class="yt-nav-search-label">{t("nav.search")}</span>
               </button>
             ) : (
               <a class="yt-nav-search" href={`${portal}${localePath(locale, "/")}`} aria-label={t("nav.search")}>
-                <span aria-hidden="true">🔍</span>
+                <Icon name="search" size={18} />
                 <span class="yt-nav-search-label">{t("nav.search")}</span>
               </a>
             )
           }
           <details class="yt-lang">
-            <summary aria-label={t("nav.language")}>{localeNames[locale]}</summary>
+            <summary aria-label={t("nav.language")}><Icon name="globe" size={17} style="margin-inline-end:0.35em" />{localeNames[locale]}<Icon name="chevron-down" size={14} style="margin-inline-start:0.2em" /></summary>
             <div class="yt-lang-menu">
               {releasedLocales.map((l) => (
                 <a href={`${site}${localePath(l, path)}`} hreflang={localeTag(l)} data-yt-lang={l} aria-current={l === locale ? "true" : undefined}>
@@ -122,11 +132,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             </div>
           </details>
           <details class="yt-lang yt-theme">
-            <summary aria-label={t("nav.theme")}><span id="yt-theme-icon" aria-hidden="true">◐</span></summary>
+            <summary aria-label={t("nav.theme")}><span id="yt-theme-icon" aria-hidden="true"><Icon name="monitor" size={20} /></span></summary>
             <div class="yt-lang-menu">
-              <button type="button" data-yt-theme-mode="light">☀ {t("theme.light")}</button>
-              <button type="button" data-yt-theme-mode="dark">☾ {t("theme.dark")}</button>
-              <button type="button" data-yt-theme-mode="system">◐ {t("theme.system")}</button>
+              <button type="button" data-yt-theme-mode="light"><Icon name="sun" size={17} style="margin-inline-end:0.45em" />{t("theme.light")}</button>
+              <button type="button" data-yt-theme-mode="dark"><Icon name="moon" size={17} style="margin-inline-end:0.45em" />{t("theme.dark")}</button>
+              <button type="button" data-yt-theme-mode="system"><Icon name="monitor" size={17} style="margin-inline-end:0.45em" />{t("theme.system")}</button>
             </div>
           </details>
         </nav>
@@ -149,7 +159,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         <p>{t("footer.note")}</p>
       </div>
     </footer>
-    <script is:inline define:vars={{ pageLocale: locale, recentsMap: RECENTS_MAP }}>
+    <script is:inline define:vars={{ pageLocale: locale, recentsMap: RECENTS_MAP, themeIconSun, themeIconMoon }}>
       (function () {
         var COOKIE = "yunedia-tools-prefs";
         var LOCALES = ["en", "ja", "es", "fr", "de", "pt-BR", "ko", "zh-Hans", "zh-Hant", "hi", "ar", "id"];
@@ -174,7 +184,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           document.documentElement.dataset.theme = dark ? "dark" : "light";
           document.documentElement.dataset.themeMode = mode;
           var icon = document.getElementById("yt-theme-icon");
-          if (icon) icon.textContent = dark ? "☾" : "☀";
+          if (icon) icon.innerHTML = dark ? themeIconMoon : themeIconSun;
           document.querySelectorAll("[data-yt-theme-mode]").forEach(function (b) {
             if (b.getAttribute("data-yt-theme-mode") === mode) b.setAttribute("aria-current", "true");
             else b.removeAttribute("aria-current");
