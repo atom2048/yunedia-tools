@@ -1,0 +1,19 @@
+---
+import CategoryPage from "../../../components/pages/CategoryPage.astro";
+import { categories, type CategoryDef } from "@yunedia/tool-registry";
+
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { id: category.id },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryDef;
+}
+
+const { category } = Astro.props;
+---
+
+<CategoryPage category={category} locale="id" />

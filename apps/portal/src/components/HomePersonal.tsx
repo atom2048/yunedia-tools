@@ -1,28 +1,42 @@
 import { useEffect, useState } from "react";
-import type { Locale } from "@yunedia/i18n";
+import { localePath, type Locale } from "@yunedia/i18n";
 import { lt } from "@yunedia/tool-registry";
+import { iconSvgMarkup } from "@yunedia/ui/icons";
+import { toolIcon } from "@yunedia/ui/tool-icons";
 import { toolUrlFor } from "../lib/search";
 import { useSearchIndex, type SearchIndexEntry } from "../lib/search-index";
 
 /**
- * Personal sections on the portal home: recently used tools (from the
- * shared "yunedia-tools-recents" cookie, so it works across subdomains)
- * and favorites (from the same localStorage key the workspace uses,
- * "yt-workspace-favorites"). Storage holds tool ids only; names,
- * descriptions and URLs are resolved from the shared
- * /search-index.json. Each section renders only when it has entries,
- * and nothing is rendered before the client has read storage and the
- * index has loaded.
+ * Personal entry points on the portal home (UI-3): one fixed-height
+ * rail holding the Workspace entry card, the visitor's recently
+ * used tools (from the shared "yunedia-tools-recents" cookie, so
+ * it works across subdomains) and their favorites (from the same
+ * localStorage key the workspace uses, "yt-workspace-favorites").
+ * Storage holds tool ids only; names, descriptions and URLs are
+ * resolved from the shared /search-index.json.
+ *
+ * The rail's height never depends on the entries: the section is
+ * server-rendered at its final size with skeleton chips where the
+ * personal cards will land, and hydration swaps the chips for the
+ * real cards in the same boxes — nothing below the section moves.
+ * (The pre-UI-3 sections rendered nothing until storage and the
+ * index had arrived, then pushed the page down; UX_AUDIT F9.)
+ * A visitor with no recents and no favorites gets the Workspace
+ * card alone — an entry point, not an empty box.
  */
 
 const RECENTS_COOKIE = "yunedia-tools-recents";
 const FAVORITES_KEY = "yt-workspace-favorites";
 const RECENT_MAX = 8;
+/** Rail capacity for tool cards; anything beyond links to /my. */
+const RAIL_MAX = 12;
 
 interface Props {
   locale: Locale;
-  recentLabel: string;
-  favoritesLabel: string;
+  yourToolsLabel: string;
+  workspaceLabel: string;
+  workspaceBlurb: string;
+  myLabel: string;
   inProgressLabel: string;
   notStartedLabel: string;
 }
@@ -59,51 +73,70 @@ function readFavorites(): string[] {
 
 type ResolvedTool = SearchIndexEntry & {
   nameText: string;
-  descText: string;
+  categoryText: string;
   url: string;
+  favorite: boolean;
 };
 
-function ToolCards({
-  entries,
+function MiniCard({
+  tool,
   inProgressLabel,
   notStartedLabel,
 }: {
-  entries: ResolvedTool[];
+  tool: ResolvedTool;
   inProgressLabel: string;
   notStartedLabel: string;
 }) {
+  const icon = (
+    <span
+      className="yt-mini-card-icon"
+      dangerouslySetInnerHTML={{
+        __html: iconSvgMarkup(toolIcon(tool.id, tool.category), 20),
+      }}
+    />
+  );
+  const text = (
+    <span className="yt-mini-card-text">
+      <span className="yt-mini-card-name">{tool.nameText}</span>
+      <span className="yt-mini-card-sub">
+        {tool.available
+          ? tool.categoryText
+          : tool.status === "IN_PROGRESS"
+            ? inProgressLabel
+            : notStartedLabel}
+      </span>
+    </span>
+  );
+  const star = tool.favorite ? (
+    <span
+      className="yt-mini-card-star"
+      dangerouslySetInnerHTML={{ __html: iconSvgMarkup("star-filled", 14) }}
+    />
+  ) : null;
+  if (tool.available) {
+    return (
+      <a className="yt-mini-card" href={tool.url}>
+        {icon}
+        {text}
+        {star}
+      </a>
+    );
+  }
   return (
-    <div className="yt-grid">
-      {entries.map((tool) => {
-        const host = new URL(tool.url).host;
-        if (tool.available) {
-          return (
-            <a key={tool.id} className="yt-card" href={tool.url}>
-              <span className="yt-badge">{host}</span>
-              <h3>{tool.nameText}</h3>
-              <p>{tool.descText}</p>
-            </a>
-          );
-        }
-        return (
-          <div key={tool.id} className="yt-card" aria-disabled="true">
-            <span className="yt-badge">{host}</span>
-            <h3>{tool.nameText}</h3>
-            <p>{tool.descText}</p>
-            <p className="yt-muted">
-              {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
-            </p>
-          </div>
-        );
-      })}
+    <div className="yt-mini-card" aria-disabled="true">
+      {icon}
+      {text}
+      {star}
     </div>
   );
 }
 
 export default function HomePersonal({
   locale,
-  recentLabel,
-  favoritesLabel,
+  yourToolsLabel,
+  workspaceLabel,
+  workspaceBlurb,
+  myLabel,
   inProgressLabel,
   notStartedLabel,
 }: Props) {
@@ -118,47 +151,85 @@ export default function HomePersonal({
     setReady(true);
   }, []);
 
-  if (!ready || !index) return null;
+  const loaded = ready && index !== null;
 
-  const byId = new Map(index.map((entry) => [entry.id, entry]));
-  const resolve = (ids: string[]): ResolvedTool[] =>
-    ids
+  let cards: ResolvedTool[] = [];
+  let overflow = false;
+  if (loaded && index) {
+    const byId = new Map(index.map((entry) => [entry.id, entry]));
+    const favoriteSet = new Set(favoriteIds);
+    const orderedIds = [
+      ...recentIds,
+      ...favoriteIds.filter((id) => !recentIds.includes(id)),
+    ];
+    const resolved = orderedIds
       .map((id) => byId.get(id))
       .filter((entry): entry is SearchIndexEntry => entry !== undefined)
       .map((entry) => ({
         ...entry,
         nameText: lt(entry.name, locale),
-        descText: lt(entry.description, locale),
+        categoryText: lt(entry.categoryName, locale),
         url: toolUrlFor(entry.subdomain, entry.path, locale),
+        favorite: favoriteSet.has(entry.id),
       }));
-
-  const recents = resolve(recentIds);
-  const favorites = resolve(favoriteIds);
-
-  if (recents.length === 0 && favorites.length === 0) return null;
+    overflow = resolved.length > RAIL_MAX;
+    cards = resolved.slice(0, RAIL_MAX);
+  }
 
   return (
-    <>
-      {recents.length > 0 ? (
-        <section className="yt-section">
-          <h2>{recentLabel}</h2>
-          <ToolCards
-            entries={recents}
-            inProgressLabel={inProgressLabel}
-            notStartedLabel={notStartedLabel}
+    <section className="yt-section" data-personal-section>
+      <h2>{yourToolsLabel}</h2>
+      <div className="yt-rail">
+        <a
+          className="yt-mini-card yt-mini-card-wide"
+          href={localePath(locale, "/workspace")}
+        >
+          <span
+            className="yt-mini-card-icon"
+            dangerouslySetInnerHTML={{
+              __html: iconSvgMarkup("folder-open", 20),
+            }}
           />
-        </section>
-      ) : null}
-      {favorites.length > 0 ? (
-        <section className="yt-section">
-          <h2>{favoritesLabel}</h2>
-          <ToolCards
-            entries={favorites}
-            inProgressLabel={inProgressLabel}
-            notStartedLabel={notStartedLabel}
-          />
-        </section>
-      ) : null}
-    </>
+          <span className="yt-mini-card-text">
+            <span className="yt-mini-card-name">{workspaceLabel}</span>
+            <span className="yt-mini-card-sub yt-mini-card-sub-wrap">
+              {workspaceBlurb}
+            </span>
+          </span>
+        </a>
+        {loaded ? (
+          <>
+            {cards.map((tool) => (
+              <MiniCard
+                key={tool.id}
+                tool={tool}
+                inProgressLabel={inProgressLabel}
+                notStartedLabel={notStartedLabel}
+              />
+            ))}
+            {overflow ? (
+              <a className="yt-mini-card" href={localePath(locale, "/my")}>
+                <span
+                  className="yt-mini-card-icon"
+                  dangerouslySetInnerHTML={{
+                    __html: iconSvgMarkup("arrow-right", 20),
+                  }}
+                />
+                <span className="yt-mini-card-text">
+                  <span className="yt-mini-card-name">{myLabel}</span>
+                  <span className="yt-mini-card-sub">{yourToolsLabel}</span>
+                </span>
+              </a>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <span className="yt-mini-skeleton" aria-hidden="true" />
+            <span className="yt-mini-skeleton" aria-hidden="true" />
+            <span className="yt-mini-skeleton" aria-hidden="true" />
+          </>
+        )}
+      </div>
+    </section>
   );
 }

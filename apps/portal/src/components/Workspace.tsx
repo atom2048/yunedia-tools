@@ -1,5 +1,6 @@
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { lt, type LocalizedText } from "@yunedia/tool-registry";
+import { iconSvgMarkup } from "@yunedia/ui/icons";
 import { useEffect, useRef, useState } from "react";
 
 export interface WorkspaceTool {
@@ -498,7 +499,11 @@ export default function Workspace({
           title={isFavorite ? s.removeFavorite : s.addFavorite}
           onClick={() => toggleFavorite(tool.id)}
         >
-          {isFavorite ? "★" : "☆"}
+          <span
+            dangerouslySetInnerHTML={{
+              __html: iconSvgMarkup(isFavorite ? "star-filled" : "star", 20),
+            }}
+          />
         </button>
       </div>
     );

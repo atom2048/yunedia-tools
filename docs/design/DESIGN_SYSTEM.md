@@ -212,8 +212,9 @@ spend from the tokens above.
   beyond the primary action) may only be declared inside the
   `[data-mode="showcase"]` scope in `global.css` (or in rules
   explicitly scoped by that attribute). The scope exists in
-  the stylesheet from UI-1; no surface opts in yet — the
-  portal hero is the first candidate (UI-3).
+  the stylesheet from UI-1; the portal hero opted in at UI-3
+  (gradient accent bar + enlarged search field, both declared
+  inside the scope) and remains the only Showcase surface.
 - A rule that only makes sense with decoration does not belong
   in the unscoped shared CSS. If a showcase effect is found in
   the global rules, that is a defect against this section.
@@ -328,6 +329,24 @@ unreachable by scroll yet fully focusable, and menus hang
 from the correct edge in both directions. The skip link
 remains visible on `:focus` at `inset-inline-start: 8px`.
 
+### 5.7 Tool card and personal rail (UI-3)
+
+`.yt-tool-card` (the shared `ToolCard.astro`, plus the React
+search/personal surfaces that mirror it) has a fixed hierarchy:
+icon chip (`--yt-accent-soft` wash, `--yt-accent-strong`
+glyph; icon assigned in `packages/ui/src/tool-icons.ts`),
+name, one-line description, category label pinned to the
+bottom. It never leads with the hostname — the pre-UI-3 badge
+was a technical identifier in user-facing clothing
+(DESIGN_PRINCIPLES §9).
+
+`.yt-rail` / `.yt-mini-card` are the personal rail on the
+portal home: one fixed-height (72px) horizontal row whose box
+cannot depend on how many entries the visitor has, so the
+section is server-rendered at final size and hydration is a
+same-box swap. Any future "personal" surface follows the same
+rule: reserve the final box in SSR, never pop in.
+
 ## 6. Migration rules for later phases
 
 Binding on UI-2 and later work (and on any new tool):
@@ -389,10 +408,10 @@ consumer nor a plan at that point is removed then.
 | CopyButton | UI-4 C/D templates — replaces the 6 byte-identical per-app copies |
 | Input, Textarea, Select | UI-4 B/C templates |
 | Segmented | UI-4 templates (mode switching, one idiom) |
-| Dialog | UI-3 command-palette extraction; UI-4 confirmations |
+| Dialog | Adopted UI-3 by the command palette — via its hooks, not the component: the palette is a combobox surface whose first element is the search input, so Dialog's titled-header shell does not fit, and `useOverlayFocus` + `useExitPresence` give it the focus trap, focus restoration, scroll lock and exit tail directly (imported via the `@yunedia/ui/react/dialog` subpath so palette pages do not pull in the component stylesheet). The Dialog component itself: UI-4 confirmations |
 | Drawer | UI-5 mobile sheets/filters |
 | Toast | UI-4 processing feedback (save/copy/download outcomes) |
 | Progress, Spinner | UI-4 D/H processing states |
-| Skeleton, EmptyState, ErrorState | UI-3 portal personal sections; UI-4 templates |
+| Skeleton, EmptyState, ErrorState | UI-4 templates. The UI-3 personal rail uses the skeleton *treatment* in global-CSS form (`.yt-mini-skeleton`: same bg/border/1.4s pulse) — importing the React barrel for three placeholder chips would pull the whole component stylesheet onto the portal home, the platform's highest-traffic page. The rail needs no EmptyState: with no personal entries it collapses to the Workspace entry card |
 | FileDropzone | UI-4 D template — replaces 3 hand-rolled dropzones |
-| Icon (+ `Icon.astro`) | Chrome adopted UI-2; tool surfaces from UI-3 |
+| Icon (+ `Icon.astro`) | Chrome adopted UI-2; tool surfaces adopted UI-3 — every tool card and personal-rail card wears an icon from the one assignment map, `packages/ui/src/tool-icons.ts` (per-tool override → category → generic), rendered via `Icon.astro` in Astro and `iconSvgMarkup` in React islands |

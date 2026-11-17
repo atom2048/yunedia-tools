@@ -1,0 +1,128 @@
+---
+/**
+ * Category listing page (UI-3): the canonical full listing of
+ * one category's tools as server-rendered cards. These pages
+ * exist because the portal home stopped dumping all 144 tools —
+ * the complete, crawlable index now lives here (one page per
+ * category, linked from the home category sections), while the
+ * per-tool detail pages under /tools/<id> are unchanged.
+ */
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import ToolCard from "@yunedia/ui/ToolCard.astro";
+import {
+  categories,
+  lt,
+  toolsByCategory,
+  toolUrl,
+  type CategoryDef,
+  type ToolDef,
+} from "@yunedia/tool-registry";
+import { createTranslator, localePath, localeTag, type Locale } from "@yunedia/i18n";
+import { pick, toolDetailLabels } from "../../i18n/content";
+import CommandPalette from "../CommandPalette";
+import "../../styles.css";
+
+interface Props {
+  category: CategoryDef;
+  locale: Locale;
+}
+
+const { category, locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const path = `/categories/${category.id}`;
+
+const name = lt(category.name, locale);
+const labels = pick(toolDetailLabels, locale);
+const toolsInCategory = toolsByCategory(category.id);
+const countLine = t("home.resultsLabel").replace(
+  "{count}",
+  String(toolsInCategory.length),
+);
+
+const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
+const statusLabel = (tool: ToolDef): string =>
+  tool.status === "IN_PROGRESS"
+    ? t("status.inProgress")
+    : tool.status === "BLOCKED"
+      ? labels.onHold
+      : t("status.notStarted");
+
+const others = categories.filter((cat) => cat.id !== category.id);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name,
+  inLanguage: localeTag(locale),
+  itemListElement: toolsInCategory
+    .filter((tool) => AVAILABLE.has(tool.status))
+    .map((tool, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: lt(tool.name, locale),
+      url: toolUrl(tool, locale),
+    })),
+};
+---
+
+<BaseLayout
+  title={`${name} — ${t("site.name")}`}
+  description={`${name}: ${countLine}. ${t("site.tagline")}`}
+  locale={locale}
+  path={path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <nav aria-label="Breadcrumb">
+    <ol>
+      <li><a href={localePath(locale, "/")}>{labels.home}</a></li>
+      <li aria-current="page">{name}</li>
+    </ol>
+  </nav>
+
+  <section class="yt-section">
+    <h1>{name}</h1>
+    <p class="yt-muted">{countLine}</p>
+    <div class="yt-grid">
+      {
+        toolsInCategory.map((tool) => (
+          <ToolCard
+            tool={tool}
+            locale={locale}
+            statusLabel={statusLabel(tool)}
+            titleLevel={2}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="yt-section">
+    <h2>{t("nav.categories")}</h2>
+    <ul>
+      {
+        others.map((cat) => (
+          <li>
+            <a href={localePath(locale, `/categories/${cat.id}`)}>
+              {lt(cat.name, locale)}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CommandPalette
+    client:load
+    locale={locale}
+    placeholder={t("nav.search.placeholder")}
+    noResults={t("home.noResults")}
+    didYouMeanLabel={t("home.didYouMean")}
+    browseLabel={t("home.browseCategory")}
+    recentLabel={t("nav.recent")}
+    resultsLabel={t("home.resultsLabel")}
+    inProgressLabel={t("status.inProgress")}
+    notStartedLabel={t("status.notStarted")}
+  />
+</BaseLayout>

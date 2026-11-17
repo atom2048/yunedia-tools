@@ -1,6 +1,30 @@
 ---
+/**
+ * Portal home (UI-3 recomposition). The page's job — "what is
+ * this, find a tool, start working" — is now carried by its
+ * structure instead of by the search box alone:
+ *
+ *   1. Hero (the platform's one Showcase surface): name, the
+ *      honest one-line value proposition, and the large search
+ *      field. Nothing else competes with the search here.
+ *   2. Personal rail (HomePersonal): Workspace entry, recents,
+ *      favourites — server-rendered at its final height, so
+ *      hydration moves nothing.
+ *   3. Category sections: every category with a few
+ *      representative tools and a link to its category page,
+ *      which holds the complete server-rendered listing. The
+ *      full 144-card dump that used to be this page (56,531px
+ *      at 390px wide, UX_AUDIT F9) is gone; no tool became
+ *      unreachable — category pages list them all.
+ *   4. About.
+ *
+ * Representative tools are the first available tools in
+ * registry order — a deterministic sample, not a popularity
+ * claim (DESIGN_PRINCIPLES §7).
+ */
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
 import ToolCard from "@yunedia/ui/ToolCard.astro";
+import Icon from "@yunedia/ui/Icon.astro";
 import ToolSearch from "../ToolSearch";
 import CommandPalette from "../CommandPalette";
 import HomePersonal from "../HomePersonal";
@@ -25,6 +49,7 @@ const site = "https://tools.yunedia.com";
 
 const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
 const isAvailable = (tool: ToolDef) => AVAILABLE.has(tool.status);
+const REPRESENTATIVES = 4;
 
 const about = pick(homeAbout, locale);
 
@@ -46,9 +71,10 @@ const jsonLd = {
   site={site}
   jsonLd={jsonLd}
 >
-  <section class="yt-section">
+  <section class="yt-hero" data-mode="showcase">
+    <div class="yt-hero-accent" aria-hidden="true"></div>
     <h1>{t("site.name")}</h1>
-    <p>{t("site.tagline")}</p>
+    <p class="yt-hero-tagline">{t("site.tagline")}</p>
     <ToolSearch
       client:load
       locale={locale}
@@ -78,8 +104,10 @@ const jsonLd = {
   <HomePersonal
     client:load
     locale={locale}
-    recentLabel={t("nav.recent")}
-    favoritesLabel={t("nav.favorites")}
+    yourToolsLabel={t("home.yourTools")}
+    workspaceLabel={t("nav.workspace")}
+    workspaceBlurb={t("home.workspaceBlurb")}
+    myLabel={t("footer.my")}
     inProgressLabel={t("status.inProgress")}
     notStartedLabel={t("status.notStarted")}
   />
@@ -87,29 +115,32 @@ const jsonLd = {
   <section class="yt-section">
     <h2>{t("home.browseCategory")}</h2>
     {
-      categories.map((cat) => (
-        <section class="yt-section" id={`category-${cat.id}`}>
-          <h3>{lt(cat.name, locale)}</h3>
-          <div class="yt-grid">
-            {toolsByCategory(cat.id).map((tool) =>
-              isAvailable(tool) ? (
+      categories.map((cat) => {
+        const all = toolsByCategory(cat.id);
+        const representatives = all.filter(isAvailable).slice(0, REPRESENTATIVES);
+        const categoryPath = localePath(locale, `/categories/${cat.id}`);
+        return (
+          <section class="yt-cat-section" id={`category-${cat.id}`}>
+            <div class="yt-section-head">
+              <h3>
+                <a href={categoryPath}>{lt(cat.name, locale)}</a>
+              </h3>
+              <a class="yt-cat-more" href={categoryPath}>
+                {t("home.viewAll")}
+                <Icon name="chevron-right" size={15} />
+              </a>
+            </div>
+            <p class="yt-muted">
+              {t("home.resultsLabel").replace("{count}", String(all.length))}
+            </p>
+            <div class="yt-grid">
+              {representatives.map((tool) => (
                 <ToolCard tool={tool} locale={locale} href={toolUrl(tool, locale)} />
-              ) : (
-                <div class="yt-card" aria-disabled="true">
-                  <span class="yt-badge">{tool.subdomain}.yunedia.com</span>
-                  <h3>{lt(tool.name, locale)}</h3>
-                  <p>{lt(tool.description, locale)}</p>
-                  <p class="yt-muted">
-                    {tool.status === "IN_PROGRESS"
-                      ? t("status.inProgress")
-                      : t("status.notStarted")}
-                  </p>
-                </div>
-              ),
-            )}
-          </div>
-        </section>
-      ))
+              ))}
+            </div>
+          </section>
+        );
+      })
     }
   </section>
 

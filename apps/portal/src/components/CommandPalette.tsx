@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  OVERLAY_EXIT_MS,
+  useExitPresence,
+  useOverlayFocus,
+} from "@yunedia/ui/react/dialog";
 import { localePath, type Locale } from "@yunedia/i18n";
 import { lt, type LocalizedText } from "@yunedia/tool-registry";
 import {
@@ -67,7 +72,6 @@ export default function CommandPalette({
   );
   const [recents, setRecents] = useState<string[]>([]);
   const [active, setActive] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const openRef = useRef(false);
 
@@ -92,6 +96,20 @@ export default function CommandPalette({
 
   const closePalette = useCallback(() => setOpen(false), []);
 
+  // Shared overlay contract (UI-3 extraction): the hook owns
+  // initial focus (the input carries data-autofocus), the Tab
+  // trap, Escape, the body scroll lock, and focus restoration to
+  // the opener; exit presence keeps the panel mounted for one
+  // --yt-motion-base tail with `closing` set, inert meanwhile.
+  // The Dialog component itself is not used: its shell is a
+  // titled header + close button, while the palette is a
+  // combobox surface whose first element is the search input.
+  // The hooks are imported from the Dialog module directly (not
+  // the @yunedia/ui/react barrel) so pages that mount the
+  // palette do not pull in the component stylesheet.
+  const panelRef = useOverlayFocus<HTMLDivElement>(open, closePalette);
+  const { mounted, closing } = useExitPresence(open, OVERLAY_EXIT_MS);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -111,18 +129,6 @@ export default function CommandPalette({
       window.removeEventListener("yt:open-palette", onOpenEvent);
     };
   }, [openPalette]);
-
-  useEffect(() => {
-    if (open) {
-      inputRef.current?.focus();
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open ]);
 
   const results = useMemo(() => {
     if (!index) return [];
@@ -176,7 +182,7 @@ export default function CommandPalette({
     item?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   const showRecentHeading =
     query.trim().length === 0 &&
@@ -201,27 +207,31 @@ export default function CommandPalette({
       event.preventDefault();
       const entry = results[active];
       if (entry) goTo(entry);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      closePalette();
     }
+    // Escape is handled by useOverlayFocus (document-level,
+    // capture + stopPropagation), so it never reaches this
+    // handler while the palette is open.
   };
 
   return (
     <div
       className="yt-palette-overlay"
+      data-state={closing ? "closing" : "open"}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closePalette();
       }}
     >
       <div
+        ref={panelRef}
         className="yt-palette"
         role="dialog"
         aria-modal="true"
         aria-label={placeholder}
+        data-state={closing ? "closing" : "open"}
+        inert={closing}
       >
         <input
-          ref={inputRef}
+          data-autofocus
           className="yt-palette-input"
           type="search"
           value={query}

@@ -1,21 +1,74 @@
 ---
-import { lt, toolUrl, type ToolDef } from "@yunedia/tool-registry";
+/**
+ * The shared tool card (redesigned in UI-3). Hierarchy: the tool's
+ * icon (shared set, assigned in ./tool-icons.ts), its localized
+ * name, a one-line description, and its category as the quiet
+ * bottom label. The pre-UI-3 card led with the tool's hostname as
+ * a badge — a technical identifier presented as user-facing
+ * information, which DESIGN_PRINCIPLES §9 refuses; the hostname
+ * is gone, the category (which a person can act on) replaces it.
+ *
+ * Availability: with no `statusLabel` prop the card is always the
+ * link it has always been. When a caller passes `statusLabel`,
+ * an unavailable tool renders as the disabled variant (same box,
+ * status line instead of a link) — the markup the portal home
+ * and category pages used to hand-roll next to this component.
+ */
+import { categories, lt, toolUrl, type ToolDef } from "@yunedia/tool-registry";
 import type { Locale } from "@yunedia/i18n";
+import Icon from "./Icon.astro";
+import { toolIcon } from "./tool-icons.js";
 
 interface Props {
   tool: ToolDef;
   locale: Locale;
   /** Override the link target (used by the portal before a subdomain launches). */
   href?: string;
+  /**
+   * Status line for an unavailable tool (e.g. "In progress").
+   * When set and the tool is not available, the card renders as
+   * a disabled div instead of a link.
+   */
+  statusLabel?: string;
+  /**
+   * Heading level for the tool name (default h3, under a page or
+   * section heading). Listing pages whose own title is the h1 —
+   * the category pages — pass 2 so the document outline never
+   * skips a level (axe heading-order).
+   */
+  titleLevel?: 2 | 3;
 }
 
-const { tool, locale, href } = Astro.props;
+const { tool, locale, href, statusLabel, titleLevel = 3 } = Astro.props;
+const TitleTag = titleLevel === 2 ? "h2" : "h3";
 const name = lt(tool.name, locale);
 const desc = lt(tool.description, locale);
+const category = categories.find((cat) => cat.id === tool.category);
+const categoryName = category ? lt(category.name, locale) : tool.category;
+const icon = toolIcon(tool.id, tool.category);
+const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
+const linked = statusLabel === undefined || AVAILABLE.has(tool.status);
 ---
 
-<a class="yt-card" href={href ?? toolUrl(tool, locale)}>
-  <span class="yt-badge">{tool.subdomain}.yunedia.com</span>
-  <h3>{name}</h3>
-  <p>{desc}</p>
-</a>
+{
+  linked ? (
+    <a class="yt-card yt-tool-card" href={href ?? toolUrl(tool, locale)}>
+      <span class="yt-tool-card-icon">
+        <Icon name={icon} size={22} />
+      </span>
+      <TitleTag class="yt-tool-card-name">{name}</TitleTag>
+      <p>{desc}</p>
+      <span class="yt-tool-card-cat">{categoryName}</span>
+    </a>
+  ) : (
+    <div class="yt-card yt-tool-card" aria-disabled="true">
+      <span class="yt-tool-card-icon">
+        <Icon name={icon} size={22} />
+      </span>
+      <TitleTag class="yt-tool-card-name">{name}</TitleTag>
+      <p>{desc}</p>
+      <p class="yt-tool-card-status">{statusLabel}</p>
+      <span class="yt-tool-card-cat">{categoryName}</span>
+    </div>
+  )
+}

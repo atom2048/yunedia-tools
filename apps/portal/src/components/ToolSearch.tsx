@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { lt, type LocalizedText } from "@yunedia/tool-registry";
+import { iconSvgMarkup } from "@yunedia/ui/icons";
+import { toolIcon } from "@yunedia/ui/tool-icons";
 import {
   recordSearchMiss,
   searchTools,
@@ -65,6 +67,16 @@ export default function ToolSearch({
 
   const searching = query.trim().length > 0;
 
+  // Idle state (UI-3): with no query and no category chosen, only
+  // the input renders. The pre-UI-3 island rendered the category
+  // button wall and the full tool grid under the input, which
+  // duplicated the home page's directory dump inside the hero and
+  // popped in when the index arrived (layout shift). Filtering
+  // and results appear as soon as the search is engaged — a query
+  // typed, or a category picked from the zero-result browse row
+  // (which keeps the category active after the query clears).
+  const engaged = searching || category !== "all";
+
   // Zero-result help is computed against the full index, not the
   // category-filtered set: the tool the user wants may live in
   // another category.
@@ -97,7 +109,7 @@ export default function ToolSearch({
         placeholder={placeholder}
         aria-label={placeholder}
       />
-      {index ? (
+      {index && engaged ? (
         <>
           <div className="yt-row" role="group" aria-label={allLabel}>
             <button
@@ -173,24 +185,37 @@ export default function ToolSearch({
                 const name = lt(tool.name, locale);
                 const desc = lt(tool.description, locale);
                 const url = toolUrlFor(tool.subdomain, tool.path, locale);
-                const host = new URL(url).host;
+                // Same card hierarchy as the shared ToolCard
+                // (icon, name, description, category) — the
+                // hostname badge is gone here too (UI-3).
+                const inner = (
+                  <>
+                    <span
+                      className="yt-tool-card-icon"
+                      dangerouslySetInnerHTML={{
+                        __html: iconSvgMarkup(toolIcon(tool.id, tool.category), 22),
+                      }}
+                    />
+                    <h3>{name}</h3>
+                    <p>{desc}</p>
+                    {!tool.available ? (
+                      <p className="yt-muted">
+                        {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
+                      </p>
+                    ) : null}
+                    <span className="yt-tool-card-cat">{lt(tool.categoryName, locale)}</span>
+                  </>
+                );
                 if (tool.available) {
                   return (
-                    <a key={tool.id} className="yt-card" href={url}>
-                      <span className="yt-badge">{host}</span>
-                      <h3>{name}</h3>
-                      <p>{desc}</p>
+                    <a key={tool.id} className="yt-card yt-tool-card" href={url}>
+                      {inner}
                     </a>
                   );
                 }
                 return (
-                  <div key={tool.id} className="yt-card" aria-disabled="true">
-                    <span className="yt-badge">{host}</span>
-                    <h3>{name}</h3>
-                    <p>{desc}</p>
-                    <p className="yt-muted">
-                      {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
-                    </p>
+                  <div key={tool.id} className="yt-card yt-tool-card" aria-disabled="true">
+                    {inner}
                   </div>
                 );
               })}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { localePath, type Locale } from "@yunedia/i18n";
 import { lt } from "@yunedia/tool-registry";
+import { iconSvgMarkup } from "@yunedia/ui/icons";
+import { toolIcon } from "@yunedia/ui/tool-icons";
 import { toolUrlFor } from "../lib/search";
 import { useSearchIndex, type SearchIndexEntry } from "../lib/search-index";
 import { readSavedWorkflows } from "../lib/studio-engine";
@@ -40,9 +42,19 @@ interface Props {
 type ResolvedTool = SearchIndexEntry & {
   nameText: string;
   descText: string;
+  categoryText: string;
   url: string;
 };
 
+/**
+ * The same card hierarchy as the shared ToolCard (UI-3): icon
+ * chip from the one assignment map (tool-icons.ts, rendered via
+ * iconSvgMarkup — the React-island path, so /my does not pull in
+ * the component stylesheet), name, description, and the category
+ * as the quiet bottom label. The pre-UI-3 card led with the
+ * tool's hostname as a badge; that technical identifier is gone
+ * here too. Markup and classes mirror ToolCard.astro exactly.
+ */
 function ToolCards({
   entries,
   inProgressLabel,
@@ -55,24 +67,38 @@ function ToolCards({
   return (
     <div className="yt-grid">
       {entries.map((tool) => {
-        const host = new URL(tool.url).host;
+        const icon = (
+          <span
+            className="yt-tool-card-icon"
+            aria-hidden="true"
+            dangerouslySetInnerHTML={{
+              __html: iconSvgMarkup(toolIcon(tool.id, tool.category), 22),
+            }}
+          />
+        );
         if (tool.available) {
           return (
-            <a key={tool.id} className="yt-card" href={tool.url}>
-              <span className="yt-badge">{host}</span>
-              <h3>{tool.nameText}</h3>
+            <a key={tool.id} className="yt-card yt-tool-card" href={tool.url}>
+              {icon}
+              <h3 className="yt-tool-card-name">{tool.nameText}</h3>
               <p>{tool.descText}</p>
+              <span className="yt-tool-card-cat">{tool.categoryText}</span>
             </a>
           );
         }
         return (
-          <div key={tool.id} className="yt-card" aria-disabled="true">
-            <span className="yt-badge">{host}</span>
-            <h3>{tool.nameText}</h3>
+          <div
+            key={tool.id}
+            className="yt-card yt-tool-card"
+            aria-disabled="true"
+          >
+            {icon}
+            <h3 className="yt-tool-card-name">{tool.nameText}</h3>
             <p>{tool.descText}</p>
-            <p className="yt-muted">
+            <p className="yt-tool-card-status">
               {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
             </p>
+            <span className="yt-tool-card-cat">{tool.categoryText}</span>
           </div>
         );
       })}
@@ -118,6 +144,7 @@ export default function MyYunedia({ locale, strings }: Props) {
         ...entry,
         nameText: lt(entry.name, locale),
         descText: lt(entry.description, locale),
+        categoryText: lt(entry.categoryName, locale),
         url: toolUrlFor(entry.subdomain, entry.path, locale),
       }));
 

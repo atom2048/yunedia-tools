@@ -34,7 +34,12 @@ export type { SelectProps } from "./Select";
 export { Segmented, segmentedIndexFromKey } from "./Segmented";
 export type { SegmentedProps, SegmentedOption } from "./Segmented";
 
-export { Dialog, useOverlayFocus } from "./Dialog";
+export {
+  Dialog,
+  useOverlayFocus,
+  useExitPresence,
+  OVERLAY_EXIT_MS,
+} from "./Dialog";
 export type { DialogProps } from "./Dialog";
 
 export { Drawer } from "./Drawer";

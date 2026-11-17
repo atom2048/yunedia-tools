@@ -1,4 +1,4 @@
-import { tools } from "@yunedia/tool-registry";
+import { categories, tools } from "@yunedia/tool-registry";
 import { localePath, releasedLocales, type Locale } from "@yunedia/i18n";
 
 export const prerender = true;
@@ -18,6 +18,11 @@ function localizedUrls(path: string): string[] {
 
 export function GET(): Response {
   const paths = [...STATIC_PATHS];
+  // Category listings (UI-3): added when the full tool index moved
+  // off the home page; existing entries are unchanged.
+  for (const category of categories) {
+    paths.push(`/categories/${category.id}`);
+  }
   for (const tool of tools) {
     if (AVAILABLE.has(tool.status)) {
       paths.push(`/tools/${tool.id}`);
