@@ -11,7 +11,7 @@ reality wins and this file is corrected in the same session.
 
 | Gate | How it runs | Pass means |
 |---|---|---|
-| Unit tests | `pnpm -r test` | Every test passes. Current total: **608**. A failure is fixed, never skipped or deleted to get green. (One registered flake exception — see §5(b).) |
+| Unit tests | `pnpm -r test` | Every test passes. Current total: **632**. A failure is fixed, never skipped or deleted to get green. (One registered flake exception — see §5(b).) |
 | Typecheck | `pnpm -r typecheck` | Exit 0 across all packages that define it. |
 | Lint | `pnpm lint` | **0 errors.** Warnings are tolerated only if registered in §5; currently exactly one is. |
 | Registry / contract drift | `node scripts/check-contract.mjs` | Registry, tool contract, search index, sitemap paths and the derived E2E smoke set all agree. Run after any registry change, together with the generators listed in `AGENTS.md`. |
@@ -22,22 +22,31 @@ reality wins and this file is corrected in the same session.
 | Production E2E | `.github/workflows/e2e.yml` (Playwright, production URLs, Chromium/Firefox/WebKit) | Green on the deployed commit — **or** every failure is classified in `docs/e2e-failure-analysis.md` with an owner and a fix in flight. See the current-state note below. |
 | Production audit (after deploy) | `python3 scripts/audit-production.py`; `python3 scripts/check-all-urls.py` when URLs change | Sampled audit: **519 pages, 0 problems**. Full sitemap check: every published URL answers a direct 200. |
 
-**Current E2E state (honest, 2026-11-17):** the Production E2E suite
-has **never been fully green**. Its first two real runs —
-[43840133597](https://github.com/atom2048/yunedia-tools/actions/runs/43840133597)
-and
-[43944487585](https://github.com/atom2048/yunedia-tools/actions/runs/43944487585)
-— both failed. Every failure in both runs has been classified in
+**Current E2E state (2026-11-17, Phase U complete):** the Production
+E2E suite is **fully green**. Run #7 on GitHub commit `b5dd3a6`
+(local `21d3db8`) —
+[43993571556](https://github.com/atom2048/yunedia-tools/actions/runs/43993571556)
+— passed on all three browsers: chromium 183/183, firefox 183/183,
+webkit 177 passed + 6 skipped (the offline suite skips on WebKit by
+design). CI #31 on the same commit is green
+([43993571600](https://github.com/atom2048/yunedia-tools/actions/runs/43993571600)).
+Every earlier failure has been classified in
 `docs/e2e-failure-analysis.md` (product bug / test drift /
-environment), and the fixes — the React hydration #418 family across
-16 tools, the service-worker precache rewrite, and test-side
-hydration waits — are deployed (see the deploy log in §3). A green
-run on GitHub commit `0fe79383` is still pending. Until a run passes,
-no document, report or status line may describe E2E as green.
+environment), including the real production defects found along the
+way: the React hydration #418 family across 16 tools, the
+service-worker precache gap, the paint save race, the
+calendar/timezone SSR divergence, and the WebKit IndexedDB Blob
+persistence failure. The auto-filed failure issues #1–#3 are closed.
+This green state is a snapshot, not a permanent property: any future
+red run re-opens the classification duty, and no status line may
+describe E2E as green on the strength of an old run.
 
 Local Playwright cannot reach production from the development VM
-(proxy tunnel failure, see `AGENTS.md`), so E2E evidence comes only
-from GitHub Actions runs — never from a local run.
+(proxy tunnel failure, see `AGENTS.md`), so production E2E evidence
+comes only from GitHub Actions runs — never from a local run. (Local
+browsers, including WebKit since 2026-11-17, can verify behavior
+against locally served dists; that is how the WebKit IndexedDB
+defect was reproduced and its fix verified.)
 
 ## 2. Release blockers — any one stops the deploy
 
@@ -138,5 +147,5 @@ its review date without a decision becomes a release blocker.
 |---|---|---|---|---|
 | (a) | Lint warning `no-control-regex` in `packages/core-dev/src/index.ts` (`minifyHtml`, ~line 526) | Intentional: the HTML minifier stashes protected blocks behind `\u0000…\u0000` placeholder tokens; NUL is chosen precisely because it cannot occur in real HTML input. Rewriting it risks a behavior change for no user benefit. | Review by **2027-02-01** | Accepted; lint gate is "0 errors", this is the only tolerated warning |
 | (b) | Engine PDF unit tests intermittently hit the 5s timeout under load on the development VM (2 of 5 full runs during Phase T lost 1–3 tests to timeouts, never to assertion failures) | The timeout is deliberately **not** raised: raising it would mask real performance regressions. Failures of this shape are re-run once in isolation and the outcome recorded. | Review at **Phase Z** | Accepted |
-| (c) | `usePersistentState` reads storage in its initializer, so returning users with non-default saved state get a React #418 hydration warning in the console on reload | Functionally harmless: React discards the SSR tree, client-renders, and the saved value restores correctly. The fix (defer restore to an effect) touches every tool that persists state, so it is scheduled as its own change rather than bundled into U2. | Fix targeted at **Phase W** | Open — fix pending |
-| (d) | `.github/workflows/audit.yml` hid dependency-audit failures: `pnpm audit --prod --audit-level=high \|\| true` (line 144) | Historical accident, not a decision: a failing audit could never fail the workflow. The `\|\| true` is being removed via web-UI edit on 2026-11-17 (the GitHub App cannot write workflow files). | Removal on **2026-11-17** | **In flight, not done** — as of this writing the local copy still contains `\|\| true` at line 144 |
+| (c) | `usePersistentState` reads storage in its initializer, so returning users with non-default saved state get a React #418 hydration warning in the console on reload | Functionally harmless: React discards the SSR tree, client-renders, and the saved value restores correctly. The fix (defer restore to an effect) touches every tool that persists state, so it is scheduled as its own change rather than bundled into U2. | Fix targeted at **Phase W** | **Resolved 2026-11-17** — pulled forward into Phase U final (local `2473781` ≙ GitHub `b5dd3a6`): two-pass restore with save gating in `packages/state`, same pattern applied to Pomodoro/IntervalTimer/MultiTimer; cross-audit of all 139 components in `docs/hydration-audit.md`; verified by E2E run #7 |
+| (d) | `.github/workflows/audit.yml` hid dependency-audit failures: `pnpm audit --prod --audit-level=high \|\| true` (line 144) | Historical accident, not a decision: a failing audit could never fail the workflow. The `\|\| true` is being removed via web-UI edit on 2026-11-17 (the GitHub App cannot write workflow files). | Removal on **2026-11-17** | **Resolved 2026-11-17** — removed on GitHub in commit `ddefd2f`. Note the local copy of audit.yml still contains `\|\| true` (workflow files cannot be pushed via the GitHub App); GitHub is canonical for workflow files |

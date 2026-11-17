@@ -20,3 +20,8 @@ __pycache__/
 
 # self-hosted ffmpeg.wasm engine assets (regenerate: pnpm --filter @yunedia/app-video build)
 apps/video/public/ffmpeg/
+
+# design baseline screenshots are large binaries that cannot sync
+# through the GitHub connector; the tracked record is INDEX.md.
+# Regenerate with scripts/capture-design-baseline.mjs
+docs/design/baseline/*.png
