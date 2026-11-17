@@ -98,3 +98,9 @@
 .yt-map-pin-you {
   background: var(--yt-success);
 }
+
+/* Save-form fields (shared Input anatomy) keep the spacing the
+   hand-rolled inputs had. */
+.yt-map-save-field {
+  margin-bottom: 0.5rem;
+}

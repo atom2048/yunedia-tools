@@ -12,6 +12,7 @@ import {
 } from "@yunedia/core-study";
 import { getAll, newId, put, remove } from "../lib/idb";
 import { downloadText, safeFileName } from "../lib/download";
+import { Button, Input, Progress, Spinner, Textarea } from "@yunedia/ui/react";
 
 interface Deck {
   id: string;
@@ -828,7 +829,12 @@ export default function Flashcards({ locale }: { locale: Locale }) {
       .filter((c): c is Card => Boolean(c));
   }, [mode, order, cards]);
 
-  if (!loaded) return <p className="yt-muted">{s.loading}</p>;
+  if (!loaded)
+    return (
+      <p className="yt-muted" aria-busy="true">
+        <Spinner label={s.loading} /> {s.loading}
+      </p>
+    );
   if (loadError) {
     return (
       <p className="yt-error" role="alert">
@@ -845,9 +851,7 @@ export default function Flashcards({ locale }: { locale: Locale }) {
       mode.review && studyCards.length > 0 && position >= studyCards.length;
     return (
       <div>
-        <button type="button" className="yt-btn" onClick={() => setMode({ kind: "decks" })}>
-          ← {s.backToDecks}
-        </button>
+        <Button onClick={() => setMode({ kind: "decks" })}>← {s.backToDecks}</Button>
         <h3 style={{ marginBottom: "4px" }}>{deck?.name}</h3>
         {finishedReview ? (
           <p className="yt-muted">{s.reviewDone}</p>
@@ -863,6 +867,13 @@ export default function Flashcards({ locale }: { locale: Locale }) {
                 </>
               )}
             </p>
+            {mode.review && (
+              <Progress
+                label={s.progress}
+                value={position}
+                max={studyCards.length}
+              />
+            )}
             <button
               type="button"
               onClick={() => setFlipped((f) => !f)}
@@ -888,53 +899,38 @@ export default function Flashcards({ locale }: { locale: Locale }) {
             </p>
             {mode.review ? (
               <div className="yt-row" style={{ flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="yt-btn"
-                  onClick={() => void applyGrade(current, "again", true)}
-                >
+                <Button onClick={() => void applyGrade(current, "again", true)}>
                   {s.gradeAgain}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-primary"
+                </Button>
+                <Button
+                  variant="primary"
                   onClick={() => void applyGrade(current, "good", true)}
                 >
                   {s.gradeGood}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
-                  onClick={() => void applyGrade(current, "easy", true)}
-                >
+                </Button>
+                <Button onClick={() => void applyGrade(current, "easy", true)}>
                   {s.gradeEasy}
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="yt-row" style={{ flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="yt-btn"
+                <Button
                   onClick={() => {
                     setPosition((p) => (p - 1 + studyCards.length) % studyCards.length);
                     setFlipped(false);
                   }}
                 >
                   {s.prev}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   onClick={() => {
                     setPosition((p) => (p + 1) % studyCards.length);
                     setFlipped(false);
                   }}
                 >
                   {s.next}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   onClick={() => {
                     setOrder(shuffleArray(studyCards.map((c) => c.id)));
                     setPosition(0);
@@ -942,30 +938,25 @@ export default function Flashcards({ locale }: { locale: Locale }) {
                   }}
                 >
                   {s.shuffle}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-primary"
+                </Button>
+                <Button
+                  variant="primary"
                   onClick={() => {
                     setMarks((m) => ({ ...m, [current.id]: true }));
                     void applyGrade(current, "good", false);
                   }}
                 >
                   {s.know}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   onClick={() => {
                     setMarks((m) => ({ ...m, [current.id]: false }));
                     void applyGrade(current, "again", false);
                   }}
                 >
                   {s.dontKnow}
-                </button>
-                <button type="button" className="yt-btn" onClick={() => setMarks({})}>
-                  {s.resetMarks}
-                </button>
+                </Button>
+                <Button onClick={() => setMarks({})}>{s.resetMarks}</Button>
               </div>
             )}
           </>
@@ -979,9 +970,7 @@ export default function Flashcards({ locale }: { locale: Locale }) {
     const deckCards = cardsOf(mode.deckId);
     return (
       <div>
-        <button type="button" className="yt-btn" onClick={() => setMode({ kind: "decks" })}>
-          ← {s.backToDecks}
-        </button>
+        <Button onClick={() => setMode({ kind: "decks" })}>← {s.backToDecks}</Button>
         <h3 style={{ marginBottom: "8px" }}>{deck?.name}</h3>
         {deckCards.length === 0 ? (
           <p className="yt-muted">{s.noCards}</p>
@@ -1000,13 +989,13 @@ export default function Flashcards({ locale }: { locale: Locale }) {
                   <td style={{ whiteSpace: "pre-wrap" }}>{card.front}</td>
                   <td style={{ whiteSpace: "pre-wrap" }}>{card.back}</td>
                   <td>
-                    <button
-                      type="button"
-                      className="yt-btn yt-btn-danger"
+                    <Button
+                      variant="danger"
+                      size="sm"
                       onClick={() => void deleteCard(card)}
                     >
                       {s.deleteCard}
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -1014,40 +1003,24 @@ export default function Flashcards({ locale }: { locale: Locale }) {
           </table>
         )}
         <div style={{ display: "grid", gap: "8px", marginTop: "16px", maxWidth: "560px" }}>
+          <Textarea
+            id="fc-front"
+            label={s.front}
+            rows={2}
+            value={front}
+            onChange={(e) => setFront(e.target.value)}
+          />
+          <Textarea
+            id="fc-back"
+            label={s.back}
+            rows={2}
+            value={back}
+            onChange={(e) => setBack(e.target.value)}
+          />
           <div>
-            <label className="yt-label" htmlFor="fc-front">
-              {s.front}
-            </label>
-            <textarea
-              id="fc-front"
-              className="yt-textarea"
-              rows={2}
-              value={front}
-              onChange={(e) => setFront(e.target.value)}
-              style={{ width: "100%" }}
-            />
-          </div>
-          <div>
-            <label className="yt-label" htmlFor="fc-back">
-              {s.back}
-            </label>
-            <textarea
-              id="fc-back"
-              className="yt-textarea"
-              rows={2}
-              value={back}
-              onChange={(e) => setBack(e.target.value)}
-              style={{ width: "100%" }}
-            />
-          </div>
-          <div>
-            <button
-              type="button"
-              className="yt-btn yt-btn-primary"
-              onClick={() => void addCard(mode.deckId)}
-            >
+            <Button variant="primary" onClick={() => void addCard(mode.deckId)}>
               {s.addCard}
-            </button>
+            </Button>
           </div>
           {formError && (
             <p className="yt-error" role="alert" style={{ margin: 0 }}>
@@ -1056,23 +1029,17 @@ export default function Flashcards({ locale }: { locale: Locale }) {
           )}
         </div>
         <div className="yt-row" style={{ marginTop: "20px", flexWrap: "wrap" }}>
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             disabled={deckCards.length === 0}
             onClick={() => {
               if (deck) exportDeckCsv(deck);
             }}
           >
             {s.exportCsv}
-          </button>
-          <button
-            type="button"
-            className="yt-btn"
-            onClick={() => fileInputRef.current?.click()}
-          >
+          </Button>
+          <Button onClick={() => fileInputRef.current?.click()}>
             {s.importCsv}
-          </button>
+          </Button>
           <input
             ref={fileInputRef}
             type="file"
@@ -1129,20 +1096,15 @@ export default function Flashcards({ locale }: { locale: Locale }) {
                         value={renameValue}
                         onChange={(e) => setRenameValue(e.target.value)}
                       />
-                      <button
-                        type="button"
-                        className="yt-btn yt-btn-primary"
+                      <Button
+                        variant="primary"
                         onClick={() => void saveRenameDeck(deck)}
                       >
                         {s.save}
-                      </button>
-                      <button
-                        type="button"
-                        className="yt-btn"
-                        onClick={() => setRenamingId(null)}
-                      >
+                      </Button>
+                      <Button onClick={() => setRenamingId(null)}>
                         {s.cancel}
-                      </button>
+                      </Button>
                     </span>
                   ) : (
                     <span>
@@ -1154,45 +1116,26 @@ export default function Flashcards({ locale }: { locale: Locale }) {
                     </span>
                   )}
                   <span className="yt-row">
-                    <button
-                      type="button"
-                      className="yt-btn yt-btn-primary"
-                      onClick={() => startStudy(deck.id)}
-                    >
+                    <Button variant="primary" onClick={() => startStudy(deck.id)}>
                       {s.study}
-                    </button>
-                    <button
-                      type="button"
-                      className="yt-btn"
-                      disabled={due === 0}
-                      onClick={() => startReview(deck.id)}
-                    >
+                    </Button>
+                    <Button disabled={due === 0} onClick={() => startReview(deck.id)}>
                       {s.review} ({due})
-                    </button>
-                    <button
-                      type="button"
-                      className="yt-btn"
+                    </Button>
+                    <Button
                       onClick={() => {
                         setImportNote(null);
                         setMode({ kind: "edit", deckId: deck.id });
                       }}
                     >
                       {s.editCards}
-                    </button>
-                    <button
-                      type="button"
-                      className="yt-btn"
-                      onClick={() => startRenameDeck(deck)}
-                    >
+                    </Button>
+                    <Button onClick={() => startRenameDeck(deck)}>
                       {s.renameDeck}
-                    </button>
-                    <button
-                      type="button"
-                      className="yt-btn yt-btn-danger"
-                      onClick={() => void deleteDeck(deck)}
-                    >
+                    </Button>
+                    <Button variant="danger" onClick={() => void deleteDeck(deck)}>
                       {s.deleteDeck}
-                    </button>
+                    </Button>
                   </span>
                 </div>
                 {total > 0 && (
@@ -1260,21 +1203,16 @@ export default function Flashcards({ locale }: { locale: Locale }) {
         </div>
       )}
       <div className="yt-row" style={{ alignItems: "flex-end", marginTop: "16px" }}>
-        <div>
-          <label className="yt-label" htmlFor="fc-deck-name">
-            {s.deckName}
-          </label>
-          <input
-            id="fc-deck-name"
-            className="yt-input"
-            type="text"
-            value={deckName}
-            onChange={(e) => setDeckName(e.target.value)}
-          />
-        </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={() => void addDeck()}>
+        <Input
+          id="fc-deck-name"
+          label={s.deckName}
+          type="text"
+          value={deckName}
+          onChange={(e) => setDeckName(e.target.value)}
+        />
+        <Button variant="primary" onClick={() => void addDeck()}>
           {s.addDeck}
-        </button>
+        </Button>
       </div>
       {formError && (
         <p className="yt-error" role="alert" style={{ marginTop: "8px" }}>

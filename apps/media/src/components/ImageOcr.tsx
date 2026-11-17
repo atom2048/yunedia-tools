@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { FileDropzone, Progress } from "@yunedia/ui/react";
 
 const STR = {
   en: {
     chooseImage: "Choose an image",
     chooseImages: "Choose images",
+    unsupportedImage: "not an image file; it was skipped.",
     pageN: (n: number) => `Page ${n}`,
     removePage: "Remove",
     downloadAll: "Download all (.txt)",
@@ -33,6 +34,7 @@ const STR = {
   ja: {
     chooseImage: "画像を選択",
     chooseImages: "画像を選択",
+    unsupportedImage: "画像ファイルではないため除外しました。",
     pageN: (n: number) => `${n}ページ目`,
     removePage: "削除",
     downloadAll: "すべてを .txt でダウンロード",
@@ -58,6 +60,7 @@ const STR = {
   es: {
     chooseImage: "Elige una imagen",
     chooseImages: "Elige imágenes",
+    unsupportedImage: "no es un archivo de imagen; se omitió.",
     pageN: (n: number) => `Página ${n}`,
     removePage: "Eliminar",
     downloadAll: "Descargar todo (.txt)",
@@ -83,6 +86,7 @@ const STR = {
   fr: {
     chooseImage: "Choisir une image",
     chooseImages: "Choisir des images",
+    unsupportedImage: "n'est pas un fichier image; il a été ignoré.",
     pageN: (n: number) => `Page ${n}`,
     removePage: "Retirer",
     downloadAll: "Tout télécharger (.txt)",
@@ -108,6 +112,7 @@ const STR = {
   de: {
     chooseImage: "Bild auswählen",
     chooseImages: "Bilder auswählen",
+    unsupportedImage: "keine Bilddatei; sie wurde übersprungen.",
     pageN: (n: number) => `Seite ${n}`,
     removePage: "Entfernen",
     downloadAll: "Alle herunterladen (.txt)",
@@ -133,6 +138,7 @@ const STR = {
   "pt-BR": {
     chooseImage: "Escolher uma imagem",
     chooseImages: "Escolher imagens",
+    unsupportedImage: "não é um arquivo de imagem; foi ignorado.",
     pageN: (n: number) => `Página ${n}`,
     removePage: "Remover",
     downloadAll: "Baixar tudo (.txt)",
@@ -158,6 +164,7 @@ const STR = {
   ko: {
     chooseImage: "이미지 선택",
     chooseImages: "이미지 선택",
+    unsupportedImage: "이미지 파일이 아니어서 제외했습니다.",
     pageN: (n: number) => `${n}페이지`,
     removePage: "제거",
     downloadAll: "모두 다운로드 (.txt)",
@@ -183,6 +190,7 @@ const STR = {
   "zh-Hans": {
     chooseImage: "选择图片",
     chooseImages: "选择图片",
+    unsupportedImage: "不是图像文件，已跳过。",
     pageN: (n: number) => `第 ${n} 页`,
     removePage: "移除",
     downloadAll: "下载全部 (.txt)",
@@ -208,6 +216,7 @@ const STR = {
   "zh-Hant": {
     chooseImage: "選擇圖片",
     chooseImages: "選擇圖片",
+    unsupportedImage: "不是影像檔案，已跳過。",
     pageN: (n: number) => `第 ${n} 頁`,
     removePage: "移除",
     downloadAll: "下載全部 (.txt)",
@@ -233,6 +242,7 @@ const STR = {
   hi: {
     chooseImage: "एक छवि चुनें",
     chooseImages: "छवियाँ चुनें",
+    unsupportedImage: "छवि फ़ाइल नहीं है; छोड़ दिया गया।",
     pageN: (n: number) => `पेज ${n}`,
     removePage: "हटाएँ",
     downloadAll: "सभी डाउनलोड करें (.txt)",
@@ -258,6 +268,7 @@ const STR = {
   ar: {
     chooseImage: "اختر صورة",
     chooseImages: "اختر صورًا",
+    unsupportedImage: "ليس ملف صورة؛ تم تخطيه.",
     pageN: (n: number) => `الصفحة ${n}`,
     removePage: "إزالة",
     downloadAll: "تنزيل الكل (.txt)",
@@ -283,6 +294,7 @@ const STR = {
   id: {
     chooseImage: "Pilih gambar",
     chooseImages: "Pilih gambar",
+    unsupportedImage: "bukan file gambar; dilewati.",
     pageN: (n: number) => `Halaman ${n}`,
     removePage: "Hapus",
     downloadAll: "Unduh semua (.txt)",
@@ -383,8 +395,6 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
     ]);
   };
 
-  const dropProps = useFileDrop((dropped) => addFiles(dropped));
-
   const removePage = (id: number) => {
     setPages((prev) => {
       const target = prev.find((p) => p.id === id);
@@ -479,22 +489,12 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="ocr-input" style={{ marginTop: 0 }}>
-          {s.chooseImages}
-        </label>
-        <input
-          id="ocr-input"
-          className="yt-input"
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={(e) => {
-            if (e.target.files) addFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </div>
+      <FileDropzone
+        accept="image/*"
+        label={s.chooseImages}
+        onFiles={addFiles}
+        unsupportedMessage={s.unsupportedImage}
+      />
       <label className="yt-label" htmlFor="ocr-lang">
         {s.language}
       </label>
@@ -508,16 +508,18 @@ export default function ImageOcr({ locale }: { locale: Locale }) {
         <option value="jpn">{s.langJpn}</option>
         <option value="eng+jpn">{s.langBoth}</option>
       </select>
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {busy && (
-        <div style={{ marginTop: "1rem" }}>
+        <div style={{ marginTop: "1rem" }} aria-busy="true">
           <p className="yt-muted">
             {runPage ? `${s.recognizingPage(runPage.i, runPage.total)} ` : ""}
             {status || s.working}
           </p>
-          <div className="yt-progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <div style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
+          <Progress value={progress} max={1} label={status || s.working} />
         </div>
       )}
       <div className="yt-toolbar" style={{ marginTop: "1rem" }}>

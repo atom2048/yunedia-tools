@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Input } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import {
   formatSet,
@@ -251,34 +252,24 @@ export default function SetOperations({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="yt-grid" style={{ gap: "10px" }}>
-        <div>
-          <label className="yt-label" htmlFor="set-a">
-            {s.setA}
-          </label>
-          <input
-            id="set-a"
-            className="yt-input"
-            type="text"
-            value={textA}
-            placeholder={s.placeholder}
-            onChange={(e) => setTextA(e.target.value)}
-            style={{ width: "100%", fontFamily: "var(--yt-font-mono)" }}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="set-b">
-            {s.setB}
-          </label>
-          <input
-            id="set-b"
-            className="yt-input"
-            type="text"
-            value={textB}
-            placeholder={s.placeholder}
-            onChange={(e) => setTextB(e.target.value)}
-            style={{ width: "100%", fontFamily: "var(--yt-font-mono)" }}
-          />
-        </div>
+        <Input
+          id="set-a"
+          label={s.setA}
+          type="text"
+          value={textA}
+          placeholder={s.placeholder}
+          onChange={(e) => setTextA(e.target.value)}
+          style={{ width: "100%", fontFamily: "var(--yt-font-mono)" }}
+        />
+        <Input
+          id="set-b"
+          label={s.setB}
+          type="text"
+          value={textB}
+          placeholder={s.placeholder}
+          onChange={(e) => setTextB(e.target.value)}
+          style={{ width: "100%", fontFamily: "var(--yt-font-mono)" }}
+        />
       </div>
 
       <table className="yt-table" style={{ marginTop: "16px" }}>

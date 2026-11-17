@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Button, Input, Select, Textarea } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { copyText } from "../lib/clipboard";
 
@@ -573,72 +574,51 @@ export default function Bibliography({ locale }: { locale: Locale }) {
     setter: (v: string) => void,
     extra?: { type?: string; placeholder?: string },
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type={extra?.type ?? "text"}
-        value={value}
-        placeholder={extra?.placeholder}
-        onChange={(e) => setter(e.target.value)}
-        style={{ width: "100%" }}
-      />
-    </div>
+    <Input
+      id={id}
+      label={label}
+      type={extra?.type ?? "text"}
+      value={value}
+      placeholder={extra?.placeholder}
+      onChange={(e) => setter(e.target.value)}
+      style={{ width: "100%" }}
+    />
   );
 
   return (
     <div>
       <div className="yt-row" style={{ flexWrap: "wrap" }}>
-        <div>
-          <label className="yt-label" htmlFor="bib-type">
-            {s.sourceType}
-          </label>
-          <select
-            id="bib-type"
-            className="yt-select"
-            value={type}
-            onChange={(e) => setType(e.target.value as SourceType)}
-          >
-            <option value="book">{s.book}</option>
-            <option value="journal">{s.journal}</option>
-            <option value="website">{s.website}</option>
-          </select>
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="bib-style">
-            {s.style}
-          </label>
-          <select
-            id="bib-style"
-            className="yt-select"
-            value={style}
-            onChange={(e) => setStyle(e.target.value as Style)}
-          >
-            <option value="apa">APA (7th)</option>
-            <option value="mla">MLA (9th)</option>
-            <option value="chicago">Chicago (author-date)</option>
-          </select>
-        </div>
+        <Select
+          id="bib-type"
+          label={s.sourceType}
+          value={type}
+          onChange={(e) => setType(e.target.value as SourceType)}
+        >
+          <option value="book">{s.book}</option>
+          <option value="journal">{s.journal}</option>
+          <option value="website">{s.website}</option>
+        </Select>
+        <Select
+          id="bib-style"
+          label={s.style}
+          value={style}
+          onChange={(e) => setStyle(e.target.value as Style)}
+        >
+          <option value="apa">APA (7th)</option>
+          <option value="mla">MLA (9th)</option>
+          <option value="chicago">Chicago (author-date)</option>
+        </Select>
       </div>
 
       <div style={{ display: "grid", gap: "10px", marginTop: "14px", maxWidth: "640px" }}>
-        <div>
-          <label className="yt-label" htmlFor="bib-authors">
-            {s.authors}
-          </label>
-          <textarea
-            id="bib-authors"
-            className="yt-textarea"
-            rows={2}
-            value={authorsRaw}
-            placeholder={s.authorsPlaceholder}
-            onChange={(e) => setAuthorsRaw(e.target.value)}
-            style={{ width: "100%" }}
-          />
-        </div>
+        <Textarea
+          id="bib-authors"
+          label={s.authors}
+          rows={2}
+          value={authorsRaw}
+          placeholder={s.authorsPlaceholder}
+          onChange={(e) => setAuthorsRaw(e.target.value)}
+        />
         <div className="yt-grid" style={{ gap: "10px" }}>
           {field("bib-year", s.year, year, setYear)}
           {field("bib-title", s.title, title, setTitle)}
@@ -663,7 +643,7 @@ export default function Bibliography({ locale }: { locale: Locale }) {
         )}
       </div>
 
-      <div className="yt-card" style={{ marginTop: "20px" }}>
+      <div className="yt-result-panel" style={{ marginTop: "20px" }}>
         <div className="yt-label">{s.result}</div>
         {!hasInput ? (
           <p className="yt-muted" style={{ margin: 0 }}>
@@ -680,9 +660,9 @@ export default function Bibliography({ locale }: { locale: Locale }) {
                 seg.italic ? <i key={i}>{seg.text}</i> : <span key={i}>{seg.text}</span>,
               )}
             </p>
-            <button type="button" className="yt-btn" onClick={() => void doCopy()}>
+            <Button onClick={() => void doCopy()}>
               {s.copy}
-            </button>
+            </Button>
             {feedback && (
               <span className="yt-muted" style={{ marginLeft: "10px" }} role="status">
                 {feedback}

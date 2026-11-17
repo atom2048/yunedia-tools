@@ -71,6 +71,7 @@ export function FileDropzone({
   className,
 }: FileDropzoneProps) {
   const inputId = useId();
+  const labelId = `${inputId}-label`;
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -137,6 +138,7 @@ export function FileDropzone({
           accept={accept}
           multiple={multiple}
           disabled={disabled}
+          aria-labelledby={labelId}
           aria-describedby={
             [hint ? hintId : null, shownError ? errorId : null]
               .filter(Boolean)
@@ -151,7 +153,9 @@ export function FileDropzone({
         <span className="ytui-dropzone-icon" aria-hidden="true">
           <Icon name="upload" size={28} />
         </span>
-        <span className="ytui-dropzone-label">{label}</span>
+        <span className="ytui-dropzone-label" id={labelId}>
+          {label}
+        </span>
         {hint ? (
           <span className="ytui-dropzone-hint" id={hintId}>
             {hint}

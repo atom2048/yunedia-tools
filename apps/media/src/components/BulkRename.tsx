@@ -9,7 +9,7 @@ import {
   type RenameOptions,
 } from "../lib/bulk-rename";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { EmptyState, FileDropzone, Spinner } from "@yunedia/ui/react";
 
 const STR = {
   en: {
@@ -299,10 +299,10 @@ export default function BulkRename({ locale }: { locale: Locale }) {
   // File bodies are never persisted: warn before losing the selection.
   useUnsavedGuard(files.length > 0);
 
-  const dropProps = useFileDrop((dropped) => {
+  const addFiles = (dropped: File[]) => {
     setError("");
     setFiles((prev) => [...prev, ...dropped]);
-  });
+  };
 
   const plan = useMemo(
     () => planRenames(files.map((f) => f.name), options),
@@ -337,25 +337,8 @@ export default function BulkRename({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="rename-input" style={{ marginTop: 0 }}>
-          {s.chooseFiles}
-        </label>
-        <input
-          id="rename-input"
-          className="yt-input"
-          type="file"
-          multiple
-          onChange={(e) => {
-            if (e.target.files) {
-              setError("");
-              setFiles((prev) => [...prev, ...Array.from(e.target.files!)]);
-            }
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone label={s.chooseFiles} onFiles={addFiles} />
       {files.length > 0 && <p className="yt-muted">{s.filesCount(files.length)}</p>}
 
       <label className="yt-label" htmlFor="rename-prefix">
@@ -447,11 +430,15 @@ export default function BulkRename({ locale }: { locale: Locale }) {
       )}
 
       <p className="yt-muted">{s.collisionNote}</p>
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <h3>{s.preview}</h3>
       {files.length === 0 ? (
-        <p className="yt-muted">{s.noFiles}</p>
+        <EmptyState title={s.noFiles} />
       ) : (
         <div style={{ overflowX: "auto" }}>
           <table>
@@ -473,6 +460,7 @@ export default function BulkRename({ locale }: { locale: Locale }) {
         </div>
       )}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"

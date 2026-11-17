@@ -284,19 +284,8 @@ export default function UnicodeTool({ locale }: { locale: Locale }) {
   const shownInfo = info.slice(0, MAX_TABLE_CHARS);
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="uni-input">
-        {s.input}
-      </label>
-      <textarea
-        id="uni-input"
-        className="yt-textarea yt-code"
-        rows={5}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="uni-style">
             {s.style}
@@ -337,19 +326,36 @@ export default function UnicodeTool({ locale }: { locale: Locale }) {
           {s.swap}
         </button>
       </div>
-      <label className="yt-label" htmlFor="uni-output">
-        {s.output}
-      </label>
-      <textarea
-        id="uni-output"
-        className="yt-textarea yt-code"
-        rows={5}
-        value={output}
-        readOnly
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
-        <CopyButton locale={locale} text={output} />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="uni-input">
+            {s.input}
+          </label>
+          <textarea
+            id="uni-input"
+            className="yt-textarea yt-code"
+            rows={5}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="uni-output">
+            {s.output}
+          </label>
+          <textarea
+            id="uni-output"
+            className="yt-textarea yt-code"
+            rows={5}
+            value={output}
+            readOnly
+            spellCheck={false}
+          />
+          <div className="yt-toolbar">
+            <CopyButton locale={locale} text={output} />
+          </div>
+        </div>
       </div>
       {info.length > 0 && (
         <div>

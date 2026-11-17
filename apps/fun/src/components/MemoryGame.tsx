@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { shuffle } from "../lib/random";
 
@@ -240,8 +241,7 @@ export default function MemoryGame({ locale }: Props) {
     <div>
       <div className="yt-row">
         <div>
-          <label className="yt-label" htmlFor="memory-size">{s.size}</label>
-          <select id="memory-size" className="yt-select" value={size}
+          <Select label={s.size} id="memory-size" value={size}
             onChange={(e) => {
               const sz = e.target.value as SizeKey;
               setSize(sz);
@@ -250,11 +250,11 @@ export default function MemoryGame({ locale }: Props) {
             {(Object.keys(SIZES) as SizeKey[]).map((k) => (
               <option key={k} value={k}>{SIZES[k].label} ({SIZES[k].pairs} {s.pairs})</option>
             ))}
-          </select>
+          </Select>
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={() => deal(size)}>
+        <Button variant="primary" onClick={() => deal(size)}>
           {s.newGame}
-        </button>
+        </Button>
         <span role="status">{s.moves}: <strong>{moves}</strong></span>
         <span role="status">{s.time}: <strong>{seconds}s</strong></span>
         <span className="yt-muted">{s.best}: {bestFor !== undefined ? bestFor : s.noBest}</span>

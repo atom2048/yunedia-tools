@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { localePath, localeTag, type Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 import {
   getAllRecordings,
   putRecording,
@@ -549,20 +550,20 @@ export default function AudioRecorder({ locale }: Props) {
       </p>
       <div className="yt-row" style={{ marginTop: "8px" }}>
         {status === "idle" && (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => void start()}>
+          <Button variant="primary" onClick={() => void start()}>
             {s.start}
-          </button>
+          </Button>
         )}
         {status === "recording" && (
           <>
-            <button type="button" className="yt-btn" onClick={pause}>{s.pause}</button>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+            <Button onClick={pause}>{s.pause}</Button>
+            <Button variant="danger" onClick={stop}>{s.stop}</Button>
           </>
         )}
         {status === "paused" && (
           <>
-            <button type="button" className="yt-btn yt-btn-primary" onClick={resume}>{s.resume}</button>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+            <Button variant="primary" onClick={resume}>{s.resume}</Button>
+            <Button variant="danger" onClick={stop}>{s.stop}</Button>
           </>
         )}
       </div>
@@ -587,33 +588,31 @@ export default function AudioRecorder({ locale }: Props) {
                   {formatDuration(r.durationMs)} · {r.mimeType} · {(r.blob.size / 1024).toFixed(1)} KB
                 </span>
               </span>
-              <button type="button" className="yt-btn" onClick={() => togglePlay(r)}>
+              <Button onClick={() => togglePlay(r)}>
                 {playingId === r.id ? s.stopPlayback : s.play}
-              </button>
-              <button
-                type="button"
-                className="yt-btn"
+              </Button>
+              <Button
                 onClick={() => downloadBlob(`${r.id}.${extensionFor(r.mimeType)}`, r.blob)}
               >
                 {s.download}
-              </button>
+              </Button>
               <a className="yt-btn" href={localePath(locale, "/editor")}>
                 {s.edit}
               </a>
               {confirmId === r.id ? (
                 <>
                   <span className="yt-muted">{s.confirmDelete}</span>
-                  <button type="button" className="yt-btn yt-btn-danger" onClick={() => void doDelete(r.id)}>
+                  <Button variant="danger" onClick={() => void doDelete(r.id)}>
                     {s.delete}
-                  </button>
-                  <button type="button" className="yt-btn" onClick={() => setConfirmId(null)}>
+                  </Button>
+                  <Button onClick={() => setConfirmId(null)}>
                     {s.cancel}
-                  </button>
+                  </Button>
                 </>
               ) : (
-                <button type="button" className="yt-btn" onClick={() => setConfirmId(r.id)}>
+                <Button onClick={() => setConfirmId(r.id)}>
                   {s.delete}
-                </button>
+                </Button>
               )}
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Select } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -322,25 +323,22 @@ export default function ToneGenerator({ locale }: Props) {
             aria-label={s.frequency}
           />
           <span className="yt-muted">Hz (20 – 20,000)</span>
-          <button type="button" className="yt-btn" onClick={() => setFreq(440)}>440 Hz</button>
-          <button type="button" className="yt-btn" onClick={() => setFreq(1000)}>1000 Hz</button>
+          <Button onClick={() => setFreq(440)}>440 Hz</Button>
+          <Button onClick={() => setFreq(1000)}>1000 Hz</Button>
         </div>
       </div>
       <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", marginTop: "12px" }}>
-        <div>
-          <label className="yt-label" htmlFor="yt-tone-wave">{s.waveform}</label>
-          <select
-            id="yt-tone-wave"
-            className="yt-select"
-            value={waveform}
-            onChange={(e) => setWaveform(e.target.value as OscillatorType)}
-          >
-            <option value="sine">{s.sine}</option>
-            <option value="square">{s.square}</option>
-            <option value="triangle">{s.triangle}</option>
-            <option value="sawtooth">{s.sawtooth}</option>
-          </select>
-        </div>
+        <Select
+          id="yt-tone-wave"
+          label={s.waveform}
+          value={waveform}
+          onChange={(e) => setWaveform(e.target.value as OscillatorType)}
+        >
+          <option value="sine">{s.sine}</option>
+          <option value="square">{s.square}</option>
+          <option value="triangle">{s.triangle}</option>
+          <option value="sawtooth">{s.sawtooth}</option>
+        </Select>
         <div>
           <label className="yt-label" htmlFor="yt-tone-vol">
             {s.volume}: {Math.round(volume * 100)}%
@@ -359,9 +357,9 @@ export default function ToneGenerator({ locale }: Props) {
       </div>
       <div className="yt-row" style={{ marginTop: "14px" }}>
         {playing ? (
-          <button type="button" className="yt-btn yt-btn-danger" onClick={stopAll}>{s.stop}</button>
+          <Button variant="danger" onClick={stopAll}>{s.stop}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={play}>{s.play}</button>
+          <Button variant="primary" onClick={play}>{s.play}</Button>
         )}
         {playing && <span className="yt-muted" aria-live="polite">{s.playing}: {freq} Hz · {waveform === "sine" ? s.sine : waveform === "square" ? s.square : waveform === "triangle" ? s.triangle : s.sawtooth}</span>}
       </div>

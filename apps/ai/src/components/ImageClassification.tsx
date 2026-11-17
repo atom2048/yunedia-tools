@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, FileDropzone } from "@yunedia/ui/react";
 import { makeDownloadProgressTracker } from "../lib/transformers";
 import { PipelineCache, RunGuard, toErrorMessage } from "../lib/model-run";
 import {
@@ -26,6 +27,7 @@ const STR = {
       "Labels are the 1,000 ImageNet-1k classes, in English. Scores are the model's confidence, not a guarantee — this model is a general-purpose demo-grade classifier.",
     errorPrefix: "Something went wrong: ",
     noImage: "Choose an image first.",
+    unsupported: "Unsupported file type",
   },
   ja: {
     notice:
@@ -42,6 +44,7 @@ const STR = {
       "ラベルは ImageNet-1k の1,000クラスで、英語表記。スコアはモデルの確信度で、正しさの保証ではない（汎用のデモ水準の分類器）。",
     errorPrefix: "エラーが発生した：",
     noImage: "先に画像を選んでください。",
+    unsupported: "対応していないファイル形式です",
   },
   es: {
     notice:
@@ -58,6 +61,7 @@ const STR = {
       "Las etiquetas son las 1.000 clases de ImageNet-1k, en inglés. Las puntuaciones son la confianza del modelo, no una garantía: este modelo es un clasificador general de nivel de demostración.",
     errorPrefix: "Algo salió mal: ",
     noImage: "Primero elige una imagen.",
+    unsupported: "Tipo de archivo no compatible",
   },
   fr: {
     notice:
@@ -74,6 +78,7 @@ const STR = {
       "Les étiquettes sont les 1 000 classes d'ImageNet-1k, en anglais. Les scores correspondent à la confiance du modèle, pas à une garantie : ce modèle est un classifieur généraliste de niveau démonstration.",
     errorPrefix: "Une erreur s'est produite : ",
     noImage: "Choisissez d'abord une image.",
+    unsupported: "Type de fichier non pris en charge",
   },
   de: {
     notice:
@@ -90,6 +95,7 @@ const STR = {
       "Die Labels sind die 1.000 ImageNet-1k-Klassen auf Englisch. Die Werte geben die Sicherheit des Modells an, sind aber keine Garantie - dieses Modell ist ein allgemeiner Klassifizierer auf Demo-Niveau.",
     errorPrefix: "Etwas ist schiefgelaufen: ",
     noImage: "Wählen Sie zuerst ein Bild aus.",
+    unsupported: "Nicht unterstütztes Dateiformat",
   },
   "pt-BR": {
     notice:
@@ -106,6 +112,7 @@ const STR = {
       "Os rótulos são as 1.000 classes do ImageNet-1k, em inglês. As pontuações são a confiança do modelo, não uma garantia — este modelo é um classificador de uso geral, em nível de demonstração.",
     errorPrefix: "Algo deu errado: ",
     noImage: "Escolha uma imagem primeiro.",
+    unsupported: "Tipo de arquivo não suportado",
   },
   ko: {
     notice:
@@ -122,6 +129,7 @@ const STR = {
       "레이블은 ImageNet-1k의 1,000개 클래스로, 영어로 표시됩니다. 점수는 모델의 확신도일 뿐 정확성을 보장하지 않습니다. 이 모델은 범용 데모 수준의 분류기입니다.",
     errorPrefix: "문제가 발생했습니다: ",
     noImage: "먼저 이미지를 선택하세요.",
+    unsupported: "지원하지 않는 파일 형식입니다",
   },
   "zh-Hans": {
     notice:
@@ -138,6 +146,7 @@ const STR = {
       "标签是 ImageNet-1k 的 1,000 个类别，使用英文。分数是模型的置信度，并不保证正确——此模型是通用型演示级分类器。",
     errorPrefix: "出现错误：",
     noImage: "请先选择一张图片。",
+    unsupported: "不支持的文件类型",
   },
   "zh-Hant": {
     notice:
@@ -154,6 +163,7 @@ const STR = {
       "標籤是 ImageNet-1k 的 1,000 個類別，使用英文。分數是模型的信心程度，並不保證正確——此模型是通用型展示級分類器。",
     errorPrefix: "發生錯誤：",
     noImage: "請先選擇一張圖片。",
+    unsupported: "不支援的檔案類型",
   },
   hi: {
     notice:
@@ -170,6 +180,7 @@ const STR = {
       "लेबल ImageNet-1k की 1,000 श्रेणियाँ हैं, अंग्रेज़ी में। स्कोर मॉडल का आत्मविश्वास है, गारंटी नहीं — यह मॉडल सामान्य-उद्देश्य, डेमो-स्तर का क्लासिफ़ायर है।",
     errorPrefix: "कुछ गलत हो गया: ",
     noImage: "पहले एक इमेज चुनें।",
+    unsupported: "असमर्थित फ़ाइल प्रकार",
   },
   ar: {
     notice:
@@ -186,6 +197,7 @@ const STR = {
       "التسميات هي فئات ImageNet-1k الألف، باللغة الإنجليزية. الدرجات هي ثقة النموذج، وليست ضمانًا — هذا النموذج مصنّف عام للأغراض التجريبية.",
     errorPrefix: "حدث خطأ ما: ",
     noImage: "اختر صورة أولًا.",
+    unsupported: "نوع الملف غير مدعوم",
   },
   id: {
     notice:
@@ -202,6 +214,7 @@ const STR = {
       "Label adalah 1.000 kelas ImageNet-1k, dalam bahasa Inggris. Skor adalah tingkat keyakinan model, bukan jaminan — model ini adalah pengklasifikasi serbaguna tingkat demo.",
     errorPrefix: "Terjadi kesalahan: ",
     noImage: "Pilih gambar terlebih dahulu.",
+    unsupported: "Jenis file tidak didukung",
   },
 } as const;
 
@@ -222,7 +235,6 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [predictions, setPredictions] = useState<Prediction[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
   // Run guard for cancellation (lib/model-run): cancelling bumps the
   // generation, which invalidates the in-flight run; its late results
   // are then discarded.
@@ -299,16 +311,12 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
     <div>
       <p className="yt-muted">{s.notice}</p>
       <ModelDownloadSize locale={locale} modelId={MODEL_ID} />
-      <label className="yt-label" htmlFor="yt-ic-file">
-        {s.choose}
-      </label>
-      <input
-        id="yt-ic-file"
-        ref={fileRef}
-        className="yt-input"
-        type="file"
+      <FileDropzone
+        label={s.choose}
         accept="image/*"
-        onChange={(e) => onFile(e.target.files?.[0])}
+        multiple={false}
+        unsupportedMessage={s.unsupported}
+        onFiles={(files) => onFile(files[0])}
       />
       {imageUrl && (
         <div style={{ marginTop: "12px" }}>
@@ -320,18 +328,16 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
         </div>
       )}
       <div style={{ marginTop: "12px" }}>
-        <button type="button" className="yt-btn yt-btn-primary" disabled={busy} onClick={run}>
+        <Button variant="primary" disabled={busy} onClick={run}>
           {busy ? s.running : s.run}
-        </button>
+        </Button>
         {busy && (
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             style={{ marginLeft: "8px" }}
             onClick={cancel}
           >
             {s.cancel}
-          </button>
+          </Button>
         )}
       </div>
       {status && (
@@ -339,8 +345,12 @@ export default function ImageClassification({ locale }: { locale: Locale }) {
           {status}
         </pre>
       )}
-      <DownloadProgressBar percent={progress} />
-      {error && <p className="yt-error">{error}</p>}
+      <DownloadProgressBar percent={progress} label={s.downloading} />
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {predictions.length > 0 && (
         <div style={{ marginTop: "16px" }}>
           <h3>{s.results}</h3>

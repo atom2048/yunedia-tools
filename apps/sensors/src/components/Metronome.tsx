@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Select } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -379,41 +380,35 @@ export default function Metronome({ locale }: Props) {
         style={{ width: "100%" }}
       />
       <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", marginTop: "8px" }}>
-        <div>
-          <label className="yt-label" htmlFor="yt-metro-beats">{s.beatsPerBar}</label>
-          <select
-            id="yt-metro-beats"
-            className="yt-select"
-            value={settings.beatsPerBar}
-            onChange={(e) => setSettings((p) => ({ ...p, beatsPerBar: Number(e.target.value) }))}
-          >
-            {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-metro-sub">{s.subdivision}</label>
-          <select
-            id="yt-metro-sub"
-            className="yt-select"
-            value={settings.subdivision}
-            onChange={(e) => setSettings((p) => ({ ...p, subdivision: e.target.value }))}
-          >
-            <option value="quarter">{s.quarter}</option>
-            <option value="eighth">{s.eighth}</option>
-            <option value="triplet">{s.triplet}</option>
-            <option value="sixteenth">{s.sixteenth}</option>
-          </select>
-        </div>
+        <Select
+          id="yt-metro-beats"
+          label={s.beatsPerBar}
+          value={settings.beatsPerBar}
+          onChange={(e) => setSettings((p) => ({ ...p, beatsPerBar: Number(e.target.value) }))}
+        >
+          {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </Select>
+        <Select
+          id="yt-metro-sub"
+          label={s.subdivision}
+          value={settings.subdivision}
+          onChange={(e) => setSettings((p) => ({ ...p, subdivision: e.target.value }))}
+        >
+          <option value="quarter">{s.quarter}</option>
+          <option value="eighth">{s.eighth}</option>
+          <option value="triplet">{s.triplet}</option>
+          <option value="sixteenth">{s.sixteenth}</option>
+        </Select>
       </div>
       <div className="yt-row" style={{ marginTop: "14px" }}>
         {running ? (
-          <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+          <Button variant="danger" onClick={stop}>{s.stop}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={start}>{s.start}</button>
+          <Button variant="primary" onClick={start}>{s.start}</Button>
         )}
-        <button type="button" className="yt-btn" onClick={tapTempo}>{s.tap}</button>
+        <Button onClick={tapTempo}>{s.tap}</Button>
       </div>
       <p className="yt-muted" style={{ marginTop: "14px" }}>{s.note}</p>
     </div>

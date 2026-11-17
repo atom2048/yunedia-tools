@@ -300,30 +300,32 @@ export default function TextSimilarity({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-grid">
-        <div>
-          <label className="yt-label" htmlFor="yt-ts-a">
-            {s.textA}
-          </label>
-          <textarea
-            id="yt-ts-a"
-            className="yt-textarea"
-            rows={7}
-            value={textA}
-            onChange={(e) => setTextA(e.target.value)}
-          />
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-ts-b">
-            {s.textB}
-          </label>
-          <textarea
-            id="yt-ts-b"
-            className="yt-textarea"
-            rows={7}
-            value={textB}
-            onChange={(e) => setTextB(e.target.value)}
-          />
+      <div className="yt-editor">
+        <div className="yt-editor-panes">
+          <div className="yt-editor-pane">
+            <label className="yt-label" htmlFor="yt-ts-a">
+              {s.textA}
+            </label>
+            <textarea
+              id="yt-ts-a"
+              className="yt-textarea"
+              rows={7}
+              value={textA}
+              onChange={(e) => setTextA(e.target.value)}
+            />
+          </div>
+          <div className="yt-editor-pane">
+            <label className="yt-label" htmlFor="yt-ts-b">
+              {s.textB}
+            </label>
+            <textarea
+              id="yt-ts-b"
+              className="yt-textarea"
+              rows={7}
+              value={textB}
+              onChange={(e) => setTextB(e.target.value)}
+            />
+          </div>
         </div>
       </div>
       {result === null ? (

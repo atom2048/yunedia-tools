@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Select, Textarea } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -300,10 +301,9 @@ export default function TextToSpeech({ locale }: Props) {
 
   return (
     <div className="yt-tool-panel">
-      <label className="yt-label" htmlFor="yt-tts-text">{s.textLabel}</label>
-      <textarea
+      <Textarea
         id="yt-tts-text"
-        className="yt-textarea"
+        label={s.textLabel}
         rows={6}
         value={text}
         placeholder={s.placeholder}
@@ -314,22 +314,19 @@ export default function TextToSpeech({ locale }: Props) {
         {state === "speaking" ? ` · ${s.speaking}` : state === "paused" ? ` · ${s.pausedState}` : ""}
       </p>
       <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
-        <div>
-          <label className="yt-label" htmlFor="yt-tts-voice">{s.voice}</label>
-          <select
-            id="yt-tts-voice"
-            className="yt-select"
-            value={voiceUri}
-            onChange={(e) => setVoiceUri(e.target.value)}
-          >
-            <option value="">{s.defaultVoice}</option>
-            {voices.map((v) => (
-              <option key={v.voiceURI} value={v.voiceURI}>
-                {v.name} ({v.lang})
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="yt-tts-voice"
+          label={s.voice}
+          value={voiceUri}
+          onChange={(e) => setVoiceUri(e.target.value)}
+        >
+          <option value="">{s.defaultVoice}</option>
+          {voices.map((v) => (
+            <option key={v.voiceURI} value={v.voiceURI}>
+              {v.name} ({v.lang})
+            </option>
+          ))}
+        </Select>
         <div>
           <label className="yt-label" htmlFor="yt-tts-rate">
             {s.rate}: {rate.toFixed(2)}×
@@ -363,20 +360,20 @@ export default function TextToSpeech({ locale }: Props) {
       </div>
       <div className="yt-row" style={{ marginTop: "12px" }}>
         {state === "idle" && (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={speak} disabled={text.trim() === ""}>
+          <Button variant="primary" onClick={speak} disabled={text.trim() === ""}>
             {s.speak}
-          </button>
+          </Button>
         )}
         {state === "speaking" && (
           <>
-            <button type="button" className="yt-btn" onClick={pause}>{s.pause}</button>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+            <Button onClick={pause}>{s.pause}</Button>
+            <Button variant="danger" onClick={stop}>{s.stop}</Button>
           </>
         )}
         {state === "paused" && (
           <>
-            <button type="button" className="yt-btn yt-btn-primary" onClick={resume}>{s.resume}</button>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+            <Button variant="primary" onClick={resume}>{s.resume}</Button>
+            <Button variant="danger" onClick={stop}>{s.stop}</Button>
           </>
         )}
       </div>

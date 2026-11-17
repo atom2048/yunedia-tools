@@ -148,19 +148,8 @@ export default function HtmlEntities({ locale }: { locale: Locale }) {
   const [mode, setMode] = useState<Mode>("minimal");
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="he-input">
-        {s.input}
-      </label>
-      <textarea
-        id="he-input"
-        className="yt-textarea yt-code"
-        rows={6}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="he-mode">
             {s.mode}
@@ -201,19 +190,36 @@ export default function HtmlEntities({ locale }: { locale: Locale }) {
           {s.swap}
         </button>
       </div>
-      <label className="yt-label" htmlFor="he-output">
-        {s.output}
-      </label>
-      <textarea
-        id="he-output"
-        className="yt-textarea yt-code"
-        rows={6}
-        value={output}
-        readOnly
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
-        <CopyButton locale={locale} text={output} />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="he-input">
+            {s.input}
+          </label>
+          <textarea
+            id="he-input"
+            className="yt-textarea yt-code"
+            rows={6}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="he-output">
+            {s.output}
+          </label>
+          <textarea
+            id="he-output"
+            className="yt-textarea yt-code"
+            rows={6}
+            value={output}
+            readOnly
+            spellCheck={false}
+          />
+          <div className="yt-toolbar">
+            <CopyButton locale={locale} text={output} />
+          </div>
+        </div>
       </div>
     </div>
   );

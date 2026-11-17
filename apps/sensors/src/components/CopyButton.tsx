@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { CopyButton as SharedCopyButton } from "@yunedia/ui/react";
 
 const labels = {
   en: { copy: "Copy", copied: "Copied" },
@@ -16,7 +16,19 @@ const labels = {
   id: { copy: "Salin", copied: "Disalin" },
 } as const;
 
-/** Button that copies the given text (or the value returned by `getText`). */
+/**
+ * Label adapter over the shared CopyButton (@yunedia/ui/react).
+ *
+ * This file used to be one of six byte-identical copies of the
+ * copy-button implementation (UX_AUDIT §4 #1). All behaviour —
+ * the Clipboard API call, the execCommand fallback, the
+ * copy → check icon swap and the 1.6s "Copied" label — now comes
+ * from the shared component; what remains here is only this
+ * app's locale label table, supplied to the shared component
+ * the way its API intends (labels are caller-supplied so the
+ * shared layer carries no per-app tables, UX_AUDIT F8). The
+ * props are unchanged so every existing call site keeps working.
+ */
 export default function CopyButton({
   locale,
   text,
@@ -29,30 +41,12 @@ export default function CopyButton({
   label?: string;
 }) {
   const s = labels[locale] ?? labels.en;
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
-
-  const onClick = async () => {
-    const value = getText ? getText() : (text ?? "");
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  };
-
   return (
-    <button type="button" className="yt-btn" onClick={onClick}>
-      {copied ? s.copied : (label ?? s.copy)}
-    </button>
+    <SharedCopyButton
+      text={text}
+      getText={getText}
+      label={label ?? s.copy}
+      copiedLabel={s.copied}
+    />
   );
 }

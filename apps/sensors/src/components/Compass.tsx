@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -384,9 +385,9 @@ export default function Compass({ locale }: Props) {
       </div>
       <div className="yt-row" style={{ marginTop: "14px" }}>
         {running ? (
-          <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+          <Button variant="danger" onClick={stop}>{s.stop}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => void start()}>{s.start}</button>
+          <Button variant="primary" onClick={() => void start()}>{s.start}</Button>
         )}
         {!running && <span className="yt-muted">{s.waiting}</span>}
       </div>

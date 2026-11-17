@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { ErrorState } from "@yunedia/ui/react";
 import { formatBytes } from "../lib/files";
 import {
   downscalePhoto,
@@ -1159,7 +1160,7 @@ export default function Closet({ locale }: Props) {
   };
 
   if (loading) return <p className="yt-muted">{s.loading}</p>;
-  if (loadError) return <p className="yt-error" role="alert">{s.loadError}</p>;
+  if (loadError) return <ErrorState title={s.loadError} />;
 
   return (
     <div>

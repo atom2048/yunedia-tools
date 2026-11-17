@@ -32,7 +32,9 @@ test.describe("language persistence", () => {
     expect((await themeOf(page)).lang).toBe("ja-JP");
 
     // A tool card now leads to the Japanese version of that tool.
-    await page.locator('a.yt-card[href*="clock.yunedia.com"]').first().click();
+    // (UI-4: the card is a wrapper div; the link inside it carries
+    // .yt-tool-card-link — the star toggle is a separate button.)
+    await page.locator('a.yt-tool-card-link[href*="clock.yunedia.com"]').first().click();
     await expect(page).toHaveURL(/clock\.yunedia\.com\/ja\//);
 
     // Reload keeps Japanese (URL + shared cookie agree).

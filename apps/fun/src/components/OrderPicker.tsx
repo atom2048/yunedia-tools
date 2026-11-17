@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, Textarea } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { shuffle } from "../lib/random";
 import { copyText } from "../lib/clipboard";
@@ -167,16 +168,15 @@ export default function OrderPicker({ locale }: Props) {
 
   return (
     <div>
-      <label className="yt-label" htmlFor="order-items">{s.items}</label>
-      <textarea id="order-items" className="yt-textarea" rows={7} value={text}
+      <Textarea label={s.items} id="order-items" rows={7} value={text}
         placeholder={s.placeholder} onChange={(e) => setText(e.target.value)} />
       {error && <p className="yt-error" role="alert">{error}</p>}
       <div className="yt-row" style={{ marginTop: "0.75rem" }}>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={doShuffle}>
+        <Button variant="primary" onClick={doShuffle}>
           {order.length > 0 ? s.reshuffle : s.shuffle}
-        </button>
+        </Button>
         {order.length > 0 && (
-          <button type="button" className="yt-btn" onClick={doCopy}>{s.copy}</button>
+          <Button onClick={doCopy}>{s.copy}</Button>
         )}
         {feedback && <span className="yt-muted" role="status">{feedback}</span>}
       </div>

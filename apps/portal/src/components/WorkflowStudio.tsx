@@ -12,6 +12,7 @@
  */
 
 import type { Locale } from "@yunedia/i18n";
+import { Button, Input, Progress, Segmented, Select, Textarea } from "@yunedia/ui/react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { StudioContent } from "../i18n/content";
 import {
@@ -219,9 +220,9 @@ function ArtifactPreview({
               style={{ width: "100%", height: "16rem", border: "1px solid var(--yt-border, #ccc)" }}
             />
           )}
-          <button type="button" className="yt-btn" onClick={() => setShowRaw((value) => !value)}>
+          <Button onClick={() => setShowRaw((value) => !value)}>
             {showRaw ? "Preview" : "HTML"}
-          </button>
+          </Button>
         </>
       )}
       {artifact.kind === "audio" && audioUrl !== null && (
@@ -237,18 +238,17 @@ function ArtifactPreview({
       )}
       <div className="yt-toolbar" style={{ marginTop: "0.25rem" }}>
         {copyText !== null && (
-          <button type="button" className="yt-btn" onClick={onCopy}>
+          <Button onClick={onCopy}>
             {copied ? strings.copied : strings.copy}
-          </button>
+          </Button>
         )}
         {download !== null && (
-          <button
-            type="button"
-            className={isFinal ? "yt-btn yt-btn-primary" : "yt-btn"}
+          <Button
+            variant={isFinal ? "primary" : "secondary"}
             onClick={() => triggerDownload(download.blob, download.fileName)}
           >
             {strings.download}
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -268,9 +268,9 @@ function Thumb({ blob, index, strings }: { blob: Blob; index: number; strings: S
       <figcaption className="yt-muted">
         {index + 1} · {formatBytes(blob.size)}
       </figcaption>
-      <button type="button" className="yt-btn" onClick={() => triggerDownload(blob, `page-${index + 1}.png`)}>
+      <Button onClick={() => triggerDownload(blob, `page-${index + 1}.png`)}>
         {strings.download}
-      </button>
+      </Button>
     </figure>
   );
 }
@@ -290,11 +290,6 @@ function ConfigField({
   const field = def?.config?.find((candidate) => candidate.key === fieldKey);
   if (def === undefined || field === undefined) return null;
   const value = row.config[field.key] ?? field.default;
-  const label = (
-    <span className="yt-label" style={{ display: "block" }}>
-      {field.label}
-    </span>
-  );
 
   if (field.type === "boolean") {
     return (
@@ -310,10 +305,9 @@ function ConfigField({
   }
   if (field.type === "select") {
     return (
-      <label style={{ display: "block", marginTop: "0.25rem" }}>
-        {label}
-        <select
-          className="yt-select"
+      <div style={{ marginTop: "0.25rem" }}>
+        <Select
+          label={field.label}
           value={String(value)}
           onChange={(event) => {
             const option = (field.options ?? []).find(
@@ -327,16 +321,15 @@ function ConfigField({
               {String(option)}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </div>
     );
   }
   if (field.type === "number") {
     return (
-      <label style={{ display: "block", marginTop: "0.25rem" }}>
-        {label}
-        <input
-          className="yt-input"
+      <div style={{ marginTop: "0.25rem" }}>
+        <Input
+          label={field.label}
           type="number"
           step="any"
           value={typeof value === "number" ? value : String(value)}
@@ -345,34 +338,32 @@ function ConfigField({
             onChange(row.uid, field.key, Number.isNaN(parsed) ? 0 : parsed);
           }}
         />
-      </label>
+      </div>
     );
   }
   // type "text": the diff step's second text gets a textarea (per the
   // engine's v1 design, the revised text travels in config).
   if (field.key === "revised") {
     return (
-      <label style={{ display: "block", marginTop: "0.25rem" }}>
-        {label}
-        <textarea
-          className="yt-textarea"
+      <div style={{ marginTop: "0.25rem" }}>
+        <Textarea
+          label={field.label}
           rows={5}
           value={typeof value === "string" ? value : String(value)}
           onChange={(event) => onChange(row.uid, field.key, event.target.value)}
         />
-      </label>
+      </div>
     );
   }
   return (
-    <label style={{ display: "block", marginTop: "0.25rem" }}>
-      {label}
-      <input
-        className="yt-input"
+    <div style={{ marginTop: "0.25rem" }}>
+      <Input
+        label={field.label}
         type="text"
         value={typeof value === "string" ? value : String(value)}
         onChange={(event) => onChange(row.uid, field.key, event.target.value)}
       />
-    </label>
+    </div>
   );
 }
 
@@ -1251,63 +1242,37 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
       <div className="yt-toolbar" role="group" aria-label={strings.presetsLabel}>
         <span className="yt-label">{strings.presetsLabel}</span>
         {STUDIO_PRESETS.map((preset) => (
-          <button
+          <Button
             key={preset.id}
-            type="button"
-            className="yt-btn"
             onClick={() => void applyPreset(preset.id)}
           >
             {strings[preset.nameKey]}
-          </button>
+          </Button>
         ))}
       </div>
 
       {/* input */}
       <h3>{strings.inputLabel}</h3>
-      <div
-        className="yt-segmented"
-        role="group"
+      <Segmented
         aria-label={strings.inputLabel}
-        style={{ maxWidth: "100%", overflowX: "auto" }}
-      >
-        <button
-          type="button"
-          aria-pressed={inputMode === "text"}
-          onClick={() => setInputMode("text")}
-        >
-          {strings.inputTextTab}
-        </button>
-        <button
-          type="button"
-          aria-pressed={inputMode === "file"}
-          onClick={() => setInputMode("file")}
-        >
-          {strings.inputFileTab}
-        </button>
-      </div>
+        value={inputMode}
+        onChange={setInputMode}
+        options={[
+          { value: "text", label: strings.inputTextTab },
+          { value: "file", label: strings.inputFileTab },
+        ]}
+      />
       {inputMode === "text" ? (
         <div style={{ marginTop: "0.5rem" }}>
-          <div
-            className="yt-segmented"
-            role="group"
+          <Segmented
             aria-label={strings.kindText}
-            style={{ maxWidth: "100%", overflowX: "auto" }}
-          >
-            <button
-              type="button"
-              aria-pressed={textKind === "text"}
-              onClick={() => setTextKind("text")}
-            >
-              {strings.kindText}
-            </button>
-            <button
-              type="button"
-              aria-pressed={textKind === "data"}
-              onClick={() => setTextKind("data")}
-            >
-              {strings.kindJson}
-            </button>
-          </div>
+            value={textKind}
+            onChange={setTextKind}
+            options={[
+              { value: "text", label: strings.kindText },
+              { value: "data", label: strings.kindJson },
+            ]}
+          />
           <textarea
             className="yt-textarea"
             rows={7}
@@ -1383,41 +1348,33 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
             {strings.batchHint}
           </p>
           <div className="yt-toolbar" style={{ marginTop: "0.5rem" }}>
-            <button
-              type="button"
-              className="yt-btn yt-btn-primary"
+            <Button variant="primary"
               disabled={batchRunning || running || rows.length === 0}
               onClick={() => void runBatchAll()}
             >
               {strings.runBatch}
-            </button>
-            <button
-              type="button"
-              className="yt-btn"
+            </Button>
+            <Button
               disabled={!batchRunning}
               onClick={cancelBatch}
             >
               {strings.cancel}
-            </button>
+            </Button>
             {batchItems.some((item) => item.status === "error" && item.canRetry) && (
-              <button
-                type="button"
-                className="yt-btn"
+              <Button
                 disabled={batchRunning || running}
                 onClick={() => void retryBatchFailed()}
               >
                 {strings.batchRetryFailed}
-              </button>
+              </Button>
             )}
             {batchItems.some((item) => item.status === "done") && (
-              <button
-                type="button"
-                className="yt-btn"
+              <Button
                 disabled={batchRunning}
                 onClick={() => void downloadBatchZip()}
               >
                 {strings.batchDownloadZip}
-              </button>
+              </Button>
             )}
           </div>
           {batchItems.length > 0 && (
@@ -1459,7 +1416,10 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
                         style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}
                       >
                         {item.status === "running" && item.progress !== undefined && (
-                          <progress value={Math.round(item.progress * 100)} max={100} />
+                          <Progress
+                            label={item.name}
+                            value={Math.round(item.progress * 100)}
+                          />
                         )}
                         <span className="yt-badge" data-status={item.status}>
                           {batchStatusLabel(item.status)}
@@ -1468,23 +1428,19 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
                           item.status === "skipped" ||
                           item.status === "cancelled") &&
                           item.canRetry && (
-                            <button
-                              type="button"
-                              className="yt-btn"
+                            <Button
                               disabled={batchRunning || running}
                               onClick={() => void retryBatchItem(index)}
                             >
                               {strings.retry}
-                            </button>
+                            </Button>
                           )}
                         {download !== null && (
-                          <button
-                            type="button"
-                            className="yt-btn"
+                          <Button
                             onClick={() => triggerDownload(download.blob, download.fileName)}
                           >
                             {strings.download}
-                          </button>
+                          </Button>
                         )}
                       </span>
                       {item.error !== undefined && (
@@ -1511,22 +1467,18 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
       {rows.length > 0 && (
         <>
           <div className="yt-toolbar">
-            <button
-              type="button"
-              className="yt-btn"
+            <Button
               disabled={pastRef.current.length === 0}
               onClick={undo}
             >
               ↩ {strings.undo}
-            </button>
-            <button
-              type="button"
-              className="yt-btn"
+            </Button>
+            <Button
               disabled={futureRef.current.length === 0}
               onClick={redo}
             >
               ↪ {strings.redo}
-            </button>
+            </Button>
           </div>
           <div
             className="yt-tool-panel"
@@ -1589,10 +1541,13 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
                 </span>
               </div>
               {state.status === "running" && (
-                <progress
-                  value={state.progress !== undefined ? Math.round(state.progress * 100) : undefined}
-                  max={100}
-                  style={{ width: "100%" }}
+                <Progress
+                  label={def?.title ?? row.stepId}
+                  value={
+                    state.progress !== undefined
+                      ? Math.round(state.progress * 100)
+                      : undefined
+                  }
                 />
               )}
               {converted && <p className="yt-muted">{strings.convertedNote}</p>}
@@ -1611,13 +1566,11 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
                       : strings.incompatibleNote}
                   </p>
                   {issue?.suggestionStepId != null && suggestionDef !== undefined && (
-                    <button
-                      type="button"
-                      className="yt-btn"
+                    <Button
                       onClick={() => insertBridgeRow(index, issue.suggestionStepId as string)}
                     >
                       {strings.insertBridge}: {suggestionDef.title}
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
@@ -1625,65 +1578,53 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
                 <ConfigField key={field.key} row={row} fieldKey={field.key} onChange={changeConfig} />
               ))}
               <div className="yt-toolbar" style={{ marginTop: "0.5rem" }}>
-                <button
-                  type="button"
-                  className="yt-btn"
+                <Button
                   disabled={index === 0}
                   aria-label={`${strings.moveUp}: ${def?.title ?? row.stepId}`}
                   onClick={() => moveRow(index, -1)}
                 >
                   ↑ {strings.moveUp}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   disabled={index === rows.length - 1}
                   aria-label={`${strings.moveDown}: ${def?.title ?? row.stepId}`}
                   onClick={() => moveRow(index, 1)}
                 >
                   ↓ {strings.moveDown}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   aria-label={`${strings.duplicate}: ${def?.title ?? row.stepId}`}
                   onClick={() => duplicateRow(index)}
                 >
                   ⧉ {strings.duplicate}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   disabled={running}
                   onClick={() => void runChain(index)}
                 >
                   {strings.runUpTo}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn"
+                </Button>
+                <Button
                   disabled={running}
                   onClick={() => void runChain(null, index)}
                 >
                   {strings.rerunFromHere}
-                </button>
-                <button type="button" className="yt-btn yt-btn-danger" onClick={() => removeRow(index)}>
+                </Button>
+                <Button variant="danger" onClick={() => removeRow(index)}>
                   {strings.remove}
-                </button>
+                </Button>
               </div>
               {state.status === "error" && (
                 <div style={{ marginTop: "0.5rem" }}>
                   <p className="yt-error" role="alert" style={{ overflowWrap: "anywhere" }}>
                     {state.error}
                   </p>
-                  <button
-                    type="button"
-                    className="yt-btn"
+                  <Button
                     disabled={running}
                     onClick={() => void runChain(null, index)}
                   >
                     {strings.retryFromHere}
-                  </button>
+                  </Button>
                 </div>
               )}
               {output !== undefined && (
@@ -1711,28 +1652,26 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
             </option>
           ))}
         </select>
-        <button type="button" className="yt-btn" disabled={addChoice === ""} onClick={addStep}>
+        <Button disabled={addChoice === ""} onClick={addStep}>
           {strings.addStep}
-        </button>
+        </Button>
       </div>
 
       <div className="yt-toolbar" style={{ marginTop: "0.75rem" }}>
-        <button
-          type="button"
-          className="yt-btn yt-btn-primary"
+        <Button variant="primary"
           disabled={running || batchRunning || rows.length === 0}
           onClick={() => void runChain(null)}
         >
           {strings.runAll}
-        </button>
-        <button type="button" className="yt-btn" disabled={!running} onClick={cancelRun}>
+        </Button>
+        <Button disabled={!running} onClick={cancelRun}>
           {strings.cancel}
-        </button>
+        </Button>
       </div>
 
       {finalOutput !== undefined && (
-        <div style={{ marginTop: "1rem" }}>
-          <h3>{strings.finalOutput}</h3>
+        <div className="yt-result-panel" style={{ marginTop: "1rem" }}>
+          <h3 style={{ marginTop: 0 }}>{strings.finalOutput}</h3>
           <ArtifactPreview artifact={finalOutput} strings={strings} isFinal />
         </div>
       )}
@@ -1750,20 +1689,18 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
           style={{ flex: "1 1 10rem", minWidth: 0 }}
           onChange={(event) => setWorkflowName(event.target.value)}
         />
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           disabled={workflowName.trim() === "" || rows.length === 0}
           onClick={saveCurrent}
         >
           {strings.save}
-        </button>
-        <button type="button" className="yt-btn" disabled={saved.length === 0} onClick={exportSaved}>
+        </Button>
+        <Button disabled={saved.length === 0} onClick={exportSaved}>
           {strings.exportLabel}
-        </button>
-        <button type="button" className="yt-btn" onClick={() => importInputRef.current?.click()}>
+        </Button>
+        <Button onClick={() => importInputRef.current?.click()}>
           {strings.importLabel}
-        </button>
+        </Button>
         <input
           ref={importInputRef}
           type="file"
@@ -1813,16 +1750,14 @@ export default function WorkflowStudio({ locale: _locale, strings }: Props) {
                 {entry.name} <span className="yt-muted">({entry.steps.length})</span>
               </span>
               <span className="yt-toolbar">
-                <button type="button" className="yt-btn" onClick={() => void loadSaved(entry)}>
+                <Button onClick={() => void loadSaved(entry)}>
                   {strings.load}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-danger"
+                </Button>
+                <Button variant="danger"
                   onClick={() => deleteSaved(entry.name)}
                 >
                   {strings.deleteLabel}
-                </button>
+                </Button>
               </span>
             </li>
           ))}

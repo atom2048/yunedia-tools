@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { loadState, removeState, saveState } from "@yunedia/state";
+import { Button } from "@yunedia/ui/react";
 import { useScreenWakeLock } from "../lib/wake-lock";
 
 const STR = {
@@ -450,63 +451,43 @@ export default function Stopwatch({ locale }: { locale: Locale }) {
       <p className="yt-big-display" style={{ fontVariantNumeric: "tabular-nums" }}>
         {fmt(elapsed)}
       </p>
-      <div className="yt-row">
+      <div className="yt-action-row">
         {running ? (
-          <button
-            type="button"
-            className="yt-btn yt-btn-danger"
+          <Button
+            variant="danger"
             onClick={stop}
             title={`${s.stop} (Space)`}
             aria-keyshortcuts="Space"
           >
             {s.stop}
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
-            className="yt-btn yt-btn-primary"
+          <Button
+            variant="primary"
             onClick={start}
             title={`${elapsed > 0 ? s.resume : s.start} (Space)`}
             aria-keyshortcuts="Space"
           >
             {elapsed > 0 ? s.resume : s.start}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           onClick={lap}
           disabled={!running}
           title={`${s.lap} (L)`}
           aria-keyshortcuts="L"
         >
           {s.lap}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
-          onClick={reset}
-          title={`${s.reset} (R)`}
-          aria-keyshortcuts="R"
-        >
+        </Button>
+        <Button onClick={reset} title={`${s.reset} (R)`} aria-keyshortcuts="R">
           {s.reset}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
-          onClick={exportCsv}
-          disabled={laps.length === 0}
-        >
+        </Button>
+        <Button variant="ghost" onClick={exportCsv} disabled={laps.length === 0}>
           {s.exportCsv}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
-          onClick={copyTable}
-          disabled={laps.length === 0}
-        >
+        </Button>
+        <Button variant="ghost" onClick={copyTable} disabled={laps.length === 0}>
           {copied ? s.copied : s.copy}
-        </button>
+        </Button>
       </div>
       <p className="yt-muted">{s.shortcutsHelp}</p>
 

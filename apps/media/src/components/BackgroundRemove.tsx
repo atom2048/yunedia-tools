@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { formatBytes, stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { FileDropzone, Progress } from "@yunedia/ui/react";
 
 const STR = {
   en: {
     chooseImage: "Choose an image",
+    unsupportedImage: "not an image file; it was skipped.",
     run: "Remove background",
     working: "Processing…",
     stageFetch: "Downloading the model and runtime (first run only)…",
@@ -21,6 +22,7 @@ const STR = {
   },
   ja: {
     chooseImage: "画像を選択",
+    unsupportedImage: "画像ファイルではないため除外しました。",
     run: "背景を除去",
     working: "処理中…",
     stageFetch: "モデルとランタイムをダウンロード中（初回のみ）…",
@@ -35,6 +37,7 @@ const STR = {
   },
   es: {
     chooseImage: "Elige una imagen",
+    unsupportedImage: "no es un archivo de imagen; se omitió.",
     run: "Eliminar fondo",
     working: "Procesando…",
     stageFetch: "Descargando el modelo y el entorno de ejecución (solo la primera vez)…",
@@ -49,6 +52,7 @@ const STR = {
   },
   fr: {
     chooseImage: "Choisir une image",
+    unsupportedImage: "n'est pas un fichier image; il a été ignoré.",
     run: "Supprimer l'arrière-plan",
     working: "Traitement…",
     stageFetch: "Téléchargement du modèle et de l'environnement d'exécution (première fois uniquement)…",
@@ -63,6 +67,7 @@ const STR = {
   },
   de: {
     chooseImage: "Bild auswählen",
+    unsupportedImage: "keine Bilddatei; sie wurde übersprungen.",
     run: "Hintergrund entfernen",
     working: "Verarbeitung…",
     stageFetch: "Modell und Laufzeit werden heruntergeladen (nur beim ersten Start)…",
@@ -77,6 +82,7 @@ const STR = {
   },
   "pt-BR": {
     chooseImage: "Escolher uma imagem",
+    unsupportedImage: "não é um arquivo de imagem; foi ignorado.",
     run: "Remover fundo",
     working: "Processando…",
     stageFetch: "Baixando o modelo e o runtime (apenas na primeira vez)…",
@@ -91,6 +97,7 @@ const STR = {
   },
   ko: {
     chooseImage: "이미지 선택",
+    unsupportedImage: "이미지 파일이 아니어서 제외했습니다.",
     run: "배경 제거",
     working: "처리 중…",
     stageFetch: "모델과 런타임 다운로드 중 (첫 실행 시에만)…",
@@ -105,6 +112,7 @@ const STR = {
   },
   "zh-Hans": {
     chooseImage: "选择图片",
+    unsupportedImage: "不是图像文件，已跳过。",
     run: "去除背景",
     working: "处理中…",
     stageFetch: "正在下载模型和运行时（仅首次）…",
@@ -119,6 +127,7 @@ const STR = {
   },
   "zh-Hant": {
     chooseImage: "選擇圖片",
+    unsupportedImage: "不是影像檔案，已跳過。",
     run: "去除背景",
     working: "處理中…",
     stageFetch: "正在下載模型和執行環境（僅首次）…",
@@ -133,6 +142,7 @@ const STR = {
   },
   hi: {
     chooseImage: "एक छवि चुनें",
+    unsupportedImage: "छवि फ़ाइल नहीं है; छोड़ दिया गया।",
     run: "पृष्ठभूमि हटाएँ",
     working: "प्रोसेस हो रहा है…",
     stageFetch: "मॉडल और रनटाइम डाउनलोड हो रहा है (केवल पहली बार)…",
@@ -147,6 +157,7 @@ const STR = {
   },
   ar: {
     chooseImage: "اختر صورة",
+    unsupportedImage: "ليس ملف صورة؛ تم تخطيه.",
     run: "إزالة الخلفية",
     working: "جارٍ المعالجة…",
     stageFetch: "جارٍ تنزيل النموذج وبيئة التشغيل (في المرة الأولى فقط)…",
@@ -161,6 +172,7 @@ const STR = {
   },
   id: {
     chooseImage: "Pilih gambar",
+    unsupportedImage: "bukan file gambar; dilewati.",
     run: "Hapus latar belakang",
     working: "Memproses…",
     stageFetch: "Mengunduh model dan runtime (hanya penggunaan pertama)…",
@@ -218,8 +230,6 @@ export default function BackgroundRemove({ locale }: { locale: Locale }) {
     setPreviewUrl(url);
   };
 
-  const dropProps = useFileDrop((dropped) => pick(dropped[0]));
-
   const run = async () => {
     if (!file) return;
     setBusy(true);
@@ -250,35 +260,25 @@ export default function BackgroundRemove({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="bg-input" style={{ marginTop: 0 }}>
-          {s.chooseImage}
-        </label>
-        <input
-          id="bg-input"
-          className="yt-input"
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            pick(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
-      {error && <p className="yt-error">{error}</p>}
+      <FileDropzone
+        accept="image/*"
+        multiple={false}
+        label={s.chooseImage}
+        onFiles={(selected) => pick(selected[0])}
+        unsupportedMessage={s.unsupportedImage}
+      />
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {busy && (
-        <div style={{ marginTop: "1rem" }}>
+        <div style={{ marginTop: "1rem" }} aria-busy="true">
           <p className="yt-muted">{stage || s.working}</p>
-          {progress !== null && (
-            <div
-              className="yt-progress"
-              role="progressbar"
-              aria-valuenow={Math.round(progress * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div style={{ width: `${Math.round(progress * 100)}%` }} />
-            </div>
+          {progress !== null ? (
+            <Progress value={progress} max={1} label={stage || s.working} />
+          ) : (
+            <Progress label={stage || s.working} />
           )}
         </div>
       )}

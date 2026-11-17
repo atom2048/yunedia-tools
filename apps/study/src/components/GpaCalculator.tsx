@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 
 const STORAGE_KEY = "yt-gpa-calculator";
@@ -369,26 +370,20 @@ export default function GpaCalculator({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ alignItems: "flex-end" }}>
         <div>
-          <label className="yt-label" htmlFor="gpa-scale">
-            {s.scale}
-          </label>
-          <select
+          <Select label={s.scale}
             id="gpa-scale"
-            className="yt-select"
             value={scale}
             onChange={(e) => changeScale(e.target.value as ScaleId)}
           >
             <option value="us">{s.scaleUs}</option>
             <option value="jp">{s.scaleJp}</option>
-          </select>
+          </Select>
         </div>
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           onClick={() => setRows([emptyRow()])}
         >
           {s.clear}
-        </button>
+        </Button>
       </div>
 
       <div style={{ marginTop: "16px", display: "grid", gap: "8px" }}>
@@ -399,24 +394,16 @@ export default function GpaCalculator({ locale }: { locale: Locale }) {
             style={{ alignItems: "flex-end", flexWrap: "wrap" }}
           >
             <div style={{ flex: "2 1 160px" }}>
-              <label className="yt-label" htmlFor={`course-${row.id}`}>
-                {s.course}
-              </label>
-              <input
+              <Input label={s.course}
                 id={`course-${row.id}`}
-                className="yt-input"
                 type="text"
                 value={row.course}
                 onChange={(e) => updateRow(row.id, { course: e.target.value })}
               />
             </div>
             <div style={{ flex: "1 1 110px" }}>
-              <label className="yt-label" htmlFor={`grade-${row.id}`}>
-                {s.grade}
-              </label>
-              <select
+              <Select label={s.grade}
                 id={`grade-${row.id}`}
-                className="yt-select"
                 value={row.gradeIndex}
                 onChange={(e) =>
                   updateRow(row.id, { gradeIndex: Number(e.target.value) })
@@ -427,15 +414,11 @@ export default function GpaCalculator({ locale }: { locale: Locale }) {
                     {g.label} ({g.points.toFixed(1)})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div style={{ flex: "1 1 90px" }}>
-              <label className="yt-label" htmlFor={`credits-${row.id}`}>
-                {s.credits}
-              </label>
-              <input
+              <Input label={s.credits}
                 id={`credits-${row.id}`}
-                className="yt-input"
                 type="number"
                 min="0"
                 step="0.5"
@@ -443,9 +426,7 @@ export default function GpaCalculator({ locale }: { locale: Locale }) {
                 onChange={(e) => updateRow(row.id, { credits: e.target.value })}
               />
             </div>
-            <button
-              type="button"
-              className="yt-btn yt-btn-danger"
+            <Button variant="danger"
               onClick={() =>
                 setRows((prev) =>
                   prev.length > 1 ? prev.filter((r) => r.id !== row.id) : prev,
@@ -453,21 +434,19 @@ export default function GpaCalculator({ locale }: { locale: Locale }) {
               }
             >
               {s.remove}
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
-        type="button"
-        className="yt-btn"
+      <Button
         style={{ marginTop: "12px" }}
         onClick={() => setRows((prev) => [...prev, emptyRow()])}
       >
         {s.addRow}
-      </button>
+      </Button>
 
-      <div className="yt-card" style={{ marginTop: "20px" }}>
+      <div className="yt-result-panel" style={{ marginTop: "20px" }}>
         {result.gpa === null ? (
           <p className="yt-muted" style={{ margin: 0 }}>
             {s.empty}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Segmented } from "@yunedia/ui/react";
 import {
   idbDelete,
   idbGet,
@@ -554,26 +555,18 @@ export default function Paint({ locale }: { locale: Locale }) {
     }, "image/png");
   };
 
-  const toolButton = (value: Tool, label: string) => (
-    <button
-      type="button"
-      aria-pressed={tool === value}
-      onClick={() => setTool(value)}
-    >
-      {label}
-    </button>
-  );
-
   return (
     <div>
       <div className="yt-toolbar">
-        <div className="yt-segmented" role="group" aria-label={s.tools}>
-          {toolButton("pen", s.pen)}
-          {toolButton("eraser", s.eraser)}
-          {toolButton("line", s.line)}
-          {toolButton("rect", s.rect)}
-          {toolButton("ellipse", s.ellipse)}
-        </div>
+        <Segmented<Tool>
+          aria-label={s.tools}
+          value={tool}
+          onChange={setTool}
+          options={TOOL_VALUES.map((value) => ({
+            value,
+            label: s[value],
+          }))}
+        />
 
         <span
           style={{
@@ -682,15 +675,15 @@ export default function Paint({ locale }: { locale: Locale }) {
       </div>
 
       <div className="yt-toolbar" style={{ marginTop: "12px", marginBottom: 0 }}>
-        <button type="button" className="yt-btn" onClick={undo} disabled={!canUndo}>
+        <Button onClick={undo} disabled={!canUndo}>
           ↩ {s.undo}
-        </button>
-        <button type="button" className="yt-btn" onClick={redo} disabled={!canRedo}>
+        </Button>
+        <Button onClick={redo} disabled={!canRedo}>
           ↪ {s.redo}
-        </button>
-        <button type="button" className="yt-btn" onClick={() => fileRef.current?.click()}>
+        </Button>
+        <Button onClick={() => fileRef.current?.click()}>
           {s.open}
-        </button>
+        </Button>
         <input
           ref={fileRef}
           type="file"
@@ -702,12 +695,12 @@ export default function Paint({ locale }: { locale: Locale }) {
             e.target.value = "";
           }}
         />
-        <button type="button" className="yt-btn yt-btn-primary" onClick={save}>
+        <Button variant="primary" onClick={save}>
           {s.save}
-        </button>
-        <button type="button" className="yt-btn yt-btn-danger" onClick={clear}>
+        </Button>
+        <Button variant="danger" onClick={clear}>
           {s.clear}
-        </button>
+        </Button>
       </div>
     </div>
   );

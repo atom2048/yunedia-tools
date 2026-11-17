@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Button, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { randomInt } from "../lib/random";
 
@@ -200,26 +201,24 @@ export default function DiceRoller({ locale }: Props) {
       <style>{`@keyframes yt-dice-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }`}</style>
       <div className="yt-row">
         <div>
-          <label className="yt-label" htmlFor="dice-count">{s.count}</label>
-          <select id="dice-count" className="yt-select" value={count}
+          <Select label={s.count} id="dice-count" value={count}
             onChange={(e) => setCount(Number(e.target.value))}>
             {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
-          <label className="yt-label" htmlFor="dice-sides">{s.sides}</label>
-          <select id="dice-sides" className="yt-select" value={sides}
+          <Select label={s.sides} id="dice-sides" value={sides}
             onChange={(e) => setSides(Number(e.target.value))}>
             {SIDE_OPTIONS.map((n) => (
               <option key={n} value={n}>d{n}</option>
             ))}
-          </select>
+          </Select>
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={roll} disabled={rolling}>
+        <Button variant="primary" onClick={roll} disabled={rolling}>
           {rolling ? s.rolling : s.roll}
-        </button>
+        </Button>
       </div>
       {values.length === 0 ? (
         <p className="yt-muted" style={{ marginTop: "1rem" }}>{s.noRolls}</p>

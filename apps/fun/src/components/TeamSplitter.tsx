@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, Input, Select, Textarea } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { shuffle } from "../lib/random";
 import { copyText } from "../lib/clipboard";
@@ -266,32 +267,28 @@ export default function TeamSplitter({ locale }: Props) {
 
   return (
     <div>
-      <label className="yt-label" htmlFor="teams-names">{s.names}</label>
-      <textarea id="teams-names" className="yt-textarea" rows={7} value={text}
+      <Textarea label={s.names} id="teams-names" rows={7} value={text}
         placeholder={s.placeholder} onChange={(e) => setText(e.target.value)} />
       <div className="yt-row" style={{ marginTop: "0.75rem" }}>
         <div>
-          <label className="yt-label" htmlFor="teams-mode">{s.mode}</label>
-          <select id="teams-mode" className="yt-select" value={mode}
+          <Select label={s.mode} id="teams-mode" value={mode}
             onChange={(e) => setMode(e.target.value as "teams" | "size")}>
             <option value="teams">{s.byTeams}</option>
             <option value="size">{s.bySize}</option>
-          </select>
+          </Select>
         </div>
         {mode === "teams" ? (
           <div>
-            <label className="yt-label" htmlFor="teams-count">{s.teamCount}</label>
-            <input id="teams-count" className="yt-input" type="number" min={2} max={8}
+            <Input label={s.teamCount} id="teams-count" type="number" min={2} max={8}
               value={teamCount} onChange={(e) => setTeamCount(e.target.value)} />
           </div>
         ) : (
           <div>
-            <label className="yt-label" htmlFor="teams-size">{s.teamSize}</label>
-            <input id="teams-size" className="yt-input" type="number" min={1}
+            <Input label={s.teamSize} id="teams-size" type="number" min={1}
               value={teamSize} onChange={(e) => setTeamSize(e.target.value)} />
           </div>
         )}
-        <button type="button" className="yt-btn yt-btn-primary" onClick={split}>{s.split}</button>
+        <Button variant="primary" onClick={split}>{s.split}</Button>
       </div>
       {error && <p className="yt-error" role="alert">{error}</p>}
       {teams.length > 0 && (
@@ -307,7 +304,7 @@ export default function TeamSplitter({ locale }: Props) {
             ))}
           </div>
           <div className="yt-row" style={{ marginTop: "0.75rem" }}>
-            <button type="button" className="yt-btn" onClick={doCopy}>{s.copyAll}</button>
+            <Button onClick={doCopy}>{s.copyAll}</Button>
             {feedback && <span className="yt-muted" role="status">{feedback}</span>}
           </div>
         </>

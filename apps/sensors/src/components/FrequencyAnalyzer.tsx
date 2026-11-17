@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Segmented } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -469,28 +470,18 @@ export default function FrequencyAnalyzer({ locale }: Props) {
 
   return (
     <div className="yt-tool-panel">
-      <div className="yt-row" role="tablist" aria-label={s.modeLabel}>
-        <button
-          type="button"
-          className={`yt-btn ${mode === "mic" ? "yt-btn-primary" : ""}`}
-          onClick={() => {
-            teardown();
-            setMode("mic");
-          }}
-        >
-          {s.modeMic}
-        </button>
-        <button
-          type="button"
-          className={`yt-btn ${mode === "file" ? "yt-btn-primary" : ""}`}
-          onClick={() => {
-            teardown();
-            setMode("file");
-          }}
-        >
-          {s.modeFile}
-        </button>
-      </div>
+      <Segmented<"mic" | "file">
+        aria-label={s.modeLabel}
+        value={mode}
+        onChange={(next) => {
+          teardown();
+          setMode(next);
+        }}
+        options={[
+          { value: "mic", label: s.modeMic },
+          { value: "file", label: s.modeFile },
+        ]}
+      />
 
       <canvas
         ref={canvasRef}
@@ -520,11 +511,11 @@ export default function FrequencyAnalyzer({ locale }: Props) {
       <div className="yt-row" style={{ marginTop: "12px" }}>
         {mode === "mic" &&
           (active ? (
-            <button type="button" className="yt-btn yt-btn-danger" onClick={teardown}>{s.stop}</button>
+            <Button variant="danger"  onClick={teardown}>{s.stop}</Button>
           ) : (
-            <button type="button" className="yt-btn yt-btn-primary" onClick={() => void startMic()}>
+            <Button variant="primary"  onClick={() => void startMic()}>
               {s.startMic}
-            </button>
+            </Button>
           ))}
         {mode === "file" && (
           <>
@@ -544,12 +535,12 @@ export default function FrequencyAnalyzer({ locale }: Props) {
             {fileName && <span className="yt-muted">{fileName}</span>}
             {active &&
               (playing ? (
-                <button type="button" className="yt-btn" onClick={pauseFile}>{s.pause}</button>
+                <Button  onClick={pauseFile}>{s.pause}</Button>
               ) : (
-                <button type="button" className="yt-btn yt-btn-primary" onClick={playFile}>{s.play}</button>
+                <Button variant="primary"  onClick={playFile}>{s.play}</Button>
               ))}
             {active && (
-              <button type="button" className="yt-btn yt-btn-danger" onClick={teardown}>{s.stop}</button>
+              <Button variant="danger"  onClick={teardown}>{s.stop}</Button>
             )}
           </>
         )}

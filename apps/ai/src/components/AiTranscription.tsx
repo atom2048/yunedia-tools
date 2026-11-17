@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, FileDropzone, Select } from "@yunedia/ui/react";
 import { makeDownloadProgressTracker } from "../lib/transformers";
 import { PipelineCache, RunGuard, toErrorMessage } from "../lib/model-run";
 import { chunksToCues, serializeSrt, serializeVtt } from "../lib/subtitles";
@@ -52,6 +53,7 @@ const STR = {
     errorPrefix: "Something went wrong: ",
     noAudio: "Choose an audio file or record a clip first.",
     micDenied: "Microphone access was not granted, so recording is unavailable. You can still upload an audio file.",
+    unsupported: "Unsupported file type",
   },
   "ja": {
     notice: "初回利用時に選択した Whisper モデルを Hugging Face からダウンロードする（サイズはモデル一覧に記載）。その後は文字起こしはすべて端末上で行われ、音声がどこかへアップロードされることは決してない。ダウンロードされるのはモデルファイルのみ。",
@@ -79,6 +81,7 @@ const STR = {
     errorPrefix: "エラーが発生した：",
     noAudio: "先に音声ファイルを選ぶか、録音してください。",
     micDenied: "マイクの許可が得られなかったため録音は使えない。音声ファイルのアップロードは引き続き可能。",
+    unsupported: "対応していないファイル形式です",
   },
   "es": {
     notice: "En el primer uso se descarga el modelo Whisper seleccionado desde Hugging Face (consulta los tamaños en la lista de modelos). Después, la transcripción se ejecuta por completo en tu dispositivo: tu audio nunca se sube a ningún sitio, solo se descargan los archivos del modelo.",
@@ -106,6 +109,7 @@ const STR = {
     errorPrefix: "Algo salió mal: ",
     noAudio: "Elige primero un archivo de audio o graba un clip.",
     micDenied: "No se concedió el acceso al micrófono, por lo que la grabación no está disponible. Aún puedes subir un archivo de audio.",
+    unsupported: "Tipo de archivo no compatible",
   },
   "fr": {
     notice: "Lors de la première utilisation, le modèle Whisper sélectionné est téléchargé depuis Hugging Face (voir les tailles dans la liste des modèles). Ensuite, la transcription s'exécute entièrement sur votre appareil : votre audio n'est jamais envoyé nulle part — seuls les fichiers du modèle sont téléchargés.",
@@ -133,6 +137,7 @@ const STR = {
     errorPrefix: "Une erreur s'est produite : ",
     noAudio: "Choisissez d'abord un fichier audio ou enregistrez un clip.",
     micDenied: "L'accès au microphone n'a pas été accordé, l'enregistrement est donc indisponible. Vous pouvez toujours importer un fichier audio.",
+    unsupported: "Type de fichier non pris en charge",
   },
   "de": {
     notice: "Beim ersten Gebrauch wird das ausgewählte Whisper-Modell von Hugging Face heruntergeladen (Größen siehe Modellauswahl). Danach läuft die Transkription vollständig auf Ihrem Gerät: Ihr Audio wird nirgendwo hochgeladen — nur die Modelldateien werden heruntergeladen.",
@@ -160,6 +165,7 @@ const STR = {
     errorPrefix: "Etwas ist schiefgelaufen: ",
     noAudio: "Wählen Sie zuerst eine Audiodatei oder nehmen Sie einen Clip auf.",
     micDenied: "Der Mikrofonzugriff wurde nicht erteilt, daher ist die Aufnahme nicht verfügbar. Sie können weiterhin eine Audiodatei hochladen.",
+    unsupported: "Nicht unterstütztes Dateiformat",
   },
   "pt-BR": {
     notice: "No primeiro uso, o modelo Whisper selecionado é baixado do Hugging Face (veja os tamanhos na lista de modelos). Depois disso, a transcrição é executada inteiramente no seu dispositivo: seu áudio nunca é enviado para lugar nenhum — apenas os arquivos do modelo são baixados.",
@@ -187,6 +193,7 @@ const STR = {
     errorPrefix: "Algo deu errado: ",
     noAudio: "Escolha primeiro um arquivo de áudio ou grave um clipe.",
     micDenied: "O acesso ao microfone não foi concedido, portanto a gravação está indisponível. Você ainda pode enviar um arquivo de áudio.",
+    unsupported: "Tipo de arquivo não suportado",
   },
   "ko": {
     notice: "처음 사용할 때 선택한 Whisper 모델을 Hugging Face에서 다운로드합니다(크기는 모델 목록 참조). 그 이후 전사는 전적으로 기기에서 실행됩니다. 오디오는 어디에도 업로드되지 않으며, 다운로드되는 것은 모델 파일뿐입니다.",
@@ -214,6 +221,7 @@ const STR = {
     errorPrefix: "문제가 발생했습니다: ",
     noAudio: "먼저 오디오 파일을 선택하거나 클립을 녹음하세요.",
     micDenied: "마이크 접근이 허용되지 않아 녹음을 사용할 수 없습니다. 오디오 파일은 계속 업로드할 수 있습니다.",
+    unsupported: "지원하지 않는 파일 형식입니다",
   },
   "zh-Hans": {
     notice: "首次使用时会从 Hugging Face 下载所选的 Whisper 模型（大小见模型列表）。之后，转录完全在您的设备上运行：您的音频永远不会上传到任何地方——只会下载模型文件。",
@@ -241,6 +249,7 @@ const STR = {
     errorPrefix: "出错了：",
     noAudio: "请先选择音频文件或录制一段音频。",
     micDenied: "未获得麦克风访问权限，因此无法录音。您仍然可以上传音频文件。",
+    unsupported: "不支持的文件类型",
   },
   "zh-Hant": {
     notice: "首次使用時會從 Hugging Face 下載所選的 Whisper 模型（大小見模型清單）。之後，轉錄完全在您的裝置上執行：您的音訊永遠不會上傳到任何地方——只會下載模型檔案。",
@@ -268,6 +277,7 @@ const STR = {
     errorPrefix: "發生錯誤：",
     noAudio: "請先選擇音訊檔案或錄製一段音訊。",
     micDenied: "未獲得麥克風存取權限，因此無法錄音。您仍然可以上傳音訊檔案。",
+    unsupported: "不支援的檔案類型",
   },
   "hi": {
     notice: "पहली बार उपयोग करने पर चयनित Whisper मॉडल Hugging Face से डाउनलोड होता है (आकार मॉडल सूची में देखें)। उसके बाद, ट्रांसक्रिप्शन पूरी तरह आपके डिवाइस पर चलता है: आपका ऑडियो कभी कहीं अपलोड नहीं होता — केवल मॉडल फ़ाइलें डाउनलोड होती हैं।",
@@ -295,6 +305,7 @@ const STR = {
     errorPrefix: "कुछ गलत हो गया: ",
     noAudio: "पहले ऑडियो फ़ाइल चुनें या क्लिप रिकॉर्ड करें।",
     micDenied: "माइक्रोफ़ोन की अनुमति नहीं मिली, इसलिए रिकॉर्डिंग उपलब्ध नहीं है। आप अभी भी ऑडियो फ़ाइल अपलोड कर सकते हैं।",
+    unsupported: "असमर्थित फ़ाइल प्रकार",
   },
   "ar": {
     notice: "عند الاستخدام الأول يتم تنزيل نموذج Whisper المحدد من Hugging Face (راجع الأحجام في قائمة النماذج). بعد ذلك، يعمل النسخ بالكامل على جهازك: لا يتم رفع الصوت الخاص بك إلى أي مكان أبدًا — يتم تنزيل ملفات النموذج فقط.",
@@ -322,6 +333,7 @@ const STR = {
     errorPrefix: "حدث خطأ ما: ",
     noAudio: "اختر ملفًا صوتيًا أو سجّل مقطعًا أولًا.",
     micDenied: "لم يتم منح إذن الوصول إلى الميكروفون، لذا التسجيل غير متاح. لا يزال بإمكانك رفع ملف صوتي.",
+    unsupported: "نوع الملف غير مدعوم",
   },
   "id": {
     notice: "Pada penggunaan pertama, model Whisper yang dipilih diunduh dari Hugging Face (lihat ukuran di daftar model). Setelah itu, transkripsi berjalan sepenuhnya di perangkat Anda: audio Anda tidak pernah diunggah ke mana pun — hanya file model yang diunduh.",
@@ -349,6 +361,7 @@ const STR = {
     errorPrefix: "Terjadi kesalahan: ",
     noAudio: "Pilih file audio atau rekam klip terlebih dahulu.",
     micDenied: "Akses mikrofon tidak diberikan, jadi perekaman tidak tersedia. Anda tetap dapat mengunggah file audio.",
+    unsupported: "Jenis file tidak didukung",
   },
 } as const;
 
@@ -558,60 +571,48 @@ export default function AiTranscription({ locale }: { locale: Locale }) {
       <p className="yt-muted">{s.notice}</p>
       <ModelDownloadSize locale={locale} modelId={modelId} />
       <div className="yt-grid">
-        <div>
-          <label className="yt-label" htmlFor="yt-stt-model">
-            {s.model}
-          </label>
-          <select
-            id="yt-stt-model"
-            className="yt-select"
-            value={modelId}
-            onChange={(e) => setModelId(e.target.value)}
-          >
-            {MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.labels[locale] ?? m.labels.en}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-stt-lang">
-            {s.language}
-          </label>
-          <select
-            id="yt-stt-lang"
-            className="yt-select"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.labels[locale] ?? l.labels.en}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="yt-stt-model"
+          label={s.model}
+          value={modelId}
+          onChange={(e) => setModelId(e.target.value)}
+        >
+          {MODELS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.labels[locale] ?? m.labels.en}
+            </option>
+          ))}
+        </Select>
+        <Select
+          id="yt-stt-lang"
+          label={s.language}
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.labels[locale] ?? l.labels.en}
+            </option>
+          ))}
+        </Select>
       </div>
 
-      <label className="yt-label" htmlFor="yt-stt-file" style={{ marginTop: "12px" }}>
-        {s.file}
-      </label>
-      <input
-        id="yt-stt-file"
-        className="yt-input"
-        type="file"
-        accept="audio/*"
-        onChange={(e) => void onFile(e.target.files?.[0])}
-      />
+      <div style={{ marginTop: "12px" }}>
+        <FileDropzone
+          label={s.file}
+          accept="audio/*"
+          multiple={false}
+          unsupportedMessage={s.unsupported}
+          onFiles={(files) => void onFile(files[0])}
+        />
+      </div>
       <p className="yt-muted">{s.orRecord}</p>
-      <button
-        type="button"
-        className={recording ? "yt-btn yt-btn-danger" : "yt-btn"}
+      <Button
+        variant={recording ? "danger" : "secondary"}
         onClick={() => void toggleRecord()}
       >
         {recording ? s.stop : s.record}
-      </button>
+      </Button>
       {recording && <span className="yt-badge" style={{ marginLeft: "8px" }}>{s.recording}</span>}
       {audioName && !recording && <p className="yt-muted">{audioName}</p>}
 
@@ -625,18 +626,16 @@ export default function AiTranscription({ locale }: { locale: Locale }) {
       </label>
 
       <div style={{ marginTop: "12px" }}>
-        <button type="button" className="yt-btn yt-btn-primary" disabled={busy} onClick={run}>
+        <Button variant="primary" disabled={busy} onClick={run}>
           {busy ? s.running : s.run}
-        </button>
+        </Button>
         {busy && (
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             style={{ marginLeft: "8px" }}
             onClick={cancel}
           >
             {s.cancel}
-          </button>
+          </Button>
         )}
       </div>
       {status && (
@@ -644,8 +643,12 @@ export default function AiTranscription({ locale }: { locale: Locale }) {
           {status}
         </pre>
       )}
-      <DownloadProgressBar percent={progress} />
-      {error && <p className="yt-error">{error}</p>}
+      <DownloadProgressBar percent={progress} label={s.downloading} />
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {text && (
         <div style={{ marginTop: "16px" }}>
@@ -666,20 +669,20 @@ export default function AiTranscription({ locale }: { locale: Locale }) {
             </div>
           )}
           <div className="yt-row" style={{ marginTop: "8px" }}>
-            <button type="button" className="yt-btn" onClick={copy}>
+            <Button onClick={copy}>
               {copied ? s.copied : s.copy}
-            </button>
-            <button type="button" className="yt-btn" onClick={download}>
+            </Button>
+            <Button onClick={download}>
               {s.download}
-            </button>
+            </Button>
             {chunks.length > 0 && (
               <>
-                <button type="button" className="yt-btn" onClick={() => downloadSubtitles("srt")}>
+                <Button onClick={() => downloadSubtitles("srt")}>
                   {s.downloadSrt}
-                </button>
-                <button type="button" className="yt-btn" onClick={() => downloadSubtitles("vtt")}>
+                </Button>
+                <Button onClick={() => downloadSubtitles("vtt")}>
                   {s.downloadVtt}
-                </button>
+                </Button>
               </>
             )}
           </div>

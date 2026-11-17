@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { convertUnit, formatNumber, unitCategories } from "@yunedia/core-math";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -1045,35 +1046,27 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="unit-category">
-            {s.category}
-          </label>
-          <select
+          <Select
             id="unit-category"
-            className="yt-select"
+            label={s.category}
             value={categoryId}
             onChange={(e) => changeCategory(e.target.value)}
-            style={{ width: "100%" }}
           >
             {unitCategories.map((c) => (
               <option key={c.id} value={c.id}>
                 {categoryLabel(c.id, locale)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="unit-value">
-            {s.value}
-          </label>
-          <input
+          <Input
             id="unit-value"
-            className="yt-input"
+            label={s.value}
             type="number"
             inputMode="decimal"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -1083,26 +1076,20 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
         style={{ flexWrap: "wrap", marginTop: "1rem", alignItems: "flex-end" }}
       >
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="unit-from">
-            {s.from}
-          </label>
-          <select
+          <Select
             id="unit-from"
-            className="yt-select"
+            label={s.from}
             value={fromId}
             onChange={(e) => setFromId(e.target.value)}
-            style={{ width: "100%" }}
           >
             {category.units.map((u) => (
               <option key={u.id} value={u.id}>
                 {unitLabel(u.id, locale)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           aria-label={s.swap}
           onClick={() => {
             setFromId(toId);
@@ -1110,24 +1097,20 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
           }}
         >
           ⇄ {s.swap}
-        </button>
+        </Button>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="unit-to">
-            {s.to}
-          </label>
-          <select
+          <Select
             id="unit-to"
-            className="yt-select"
+            label={s.to}
             value={toId}
             onChange={(e) => setToId(e.target.value)}
-            style={{ width: "100%" }}
           >
             {category.units.map((u) => (
               <option key={u.id} value={u.id}>
                 {unitLabel(u.id, locale)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -1138,7 +1121,7 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
       )}
 
       {result !== null && valueNum !== null && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <div className="yt-big-display" style={{ overflowWrap: "anywhere" }}>
             {formatNumber(valueNum)} {unitLabel(fromId, locale)} = {formatNumber(result)}{" "}
             {unitLabel(toId, locale)}

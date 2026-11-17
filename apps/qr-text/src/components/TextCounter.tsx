@@ -301,65 +301,70 @@ export default function TextCounter({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="tc-input">{s.input}</label>
-      <textarea
-        id="tc-input"
-        className="yt-textarea"
-        rows={10}
-        value={text}
-        placeholder={s.inputPlaceholder}
-        onChange={(e) => setText(e.target.value)}
-      />
-
-      <div className="yt-grid mt-4">
-        {stats.map((st) => (
-          <div key={st.label} className="yt-card">
-            <div className="text-2xl font-bold">{fmt.format(st.value)}</div>
-            <div className="yt-muted">{st.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <section className="mt-6" aria-label={s.target}>
-        <span className="yt-label">{s.target}</span>
-        <div className="yt-row">
-          {presets.map((p) => (
-            <button
-              key={p}
-              type="button"
-              className={target === p ? "yt-btn yt-btn-primary" : "yt-btn"}
-              onClick={() => setTarget(p)}
-            >
-              {fmt.format(p)}
-            </button>
-          ))}
-          <input
-            className="yt-input w-32"
-            type="number"
-            min={0}
-            aria-label={s.customTarget}
-            value={target}
-            onChange={(e) => setTarget(Math.max(0, Number(e.target.value) || 0))}
+    <div className="yt-editor">
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="tc-input">{s.input}</label>
+          <textarea
+            id="tc-input"
+            className="yt-textarea"
+            rows={10}
+            value={text}
+            placeholder={s.inputPlaceholder}
+            onChange={(e) => setText(e.target.value)}
           />
         </div>
-        <div
-          className="mt-3 h-3 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10"
-          role="progressbar"
-          aria-valuenow={Math.round(pct)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className="h-full bg-blue-600" style={{ width: `${pct}%` }} />
-        </div>
-        <p className="yt-muted mt-2">
-          {fmt.format(counts.reportCharacters)} / {fmt.format(target)} ({pct.toFixed(1)}%)
-          {" — "}
-          {diff > 0 ? `${fmt.format(diff)} ${s.remaining}` : diff < 0 ? `${fmt.format(-diff)} ${s.over}` : s.reached}
-        </p>
-      </section>
+        <div className="yt-editor-pane">
+          <div className="yt-grid" aria-live="polite">
+            {stats.map((st) => (
+              <div key={st.label} className="yt-card">
+                <div className="text-2xl font-bold">{fmt.format(st.value)}</div>
+                <div className="yt-muted">{st.label}</div>
+              </div>
+            ))}
+          </div>
 
-      <div className="yt-row mt-4">
+          <section className="mt-6" aria-label={s.target}>
+            <span className="yt-label">{s.target}</span>
+            <div className="yt-row">
+              {presets.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  className={target === p ? "yt-btn yt-btn-primary" : "yt-btn"}
+                  onClick={() => setTarget(p)}
+                >
+                  {fmt.format(p)}
+                </button>
+              ))}
+              <input
+                className="yt-input w-32"
+                type="number"
+                min={0}
+                aria-label={s.customTarget}
+                value={target}
+                onChange={(e) => setTarget(Math.max(0, Number(e.target.value) || 0))}
+              />
+            </div>
+            <div
+              className="mt-3 h-3 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10"
+              role="progressbar"
+              aria-valuenow={Math.round(pct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div className="h-full bg-blue-600" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="yt-muted mt-2">
+              {fmt.format(counts.reportCharacters)} / {fmt.format(target)} ({pct.toFixed(1)}%)
+              {" — "}
+              {diff > 0 ? `${fmt.format(diff)} ${s.remaining}` : diff < 0 ? `${fmt.format(-diff)} ${s.over}` : s.reached}
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <div className="yt-row">
         <button type="button" className="yt-btn" onClick={() => void copyText()}>
           {copied ? s.copied : s.copy}
         </button>

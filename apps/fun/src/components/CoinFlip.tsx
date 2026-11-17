@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { Button } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { randomInt } from "../lib/random";
 
@@ -255,10 +256,10 @@ export default function CoinFlip({ locale }: Props) {
           </div>
         </div>
         <div className="yt-row">
-          <button type="button" className="yt-btn yt-btn-primary" onClick={flip} disabled={flipping}>
+          <Button variant="primary" onClick={flip} disabled={flipping}>
             {flipping ? s.flipping : s.flip}
-          </button>
-          <button type="button" className="yt-btn" onClick={reset}>{s.reset}</button>
+          </Button>
+          <Button onClick={reset}>{s.reset}</Button>
         </div>
         {hasFlipped ? (
           <table className="yt-table" style={{ maxWidth: "320px" }}>

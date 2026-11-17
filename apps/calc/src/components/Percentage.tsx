@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { percentChange, percentOf, whatPercent } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -275,85 +276,67 @@ export default function Percentage({ locale }: { locale: Locale }) {
         ? s.increase
         : s.decrease;
 
-  const inputStyle = { width: "100%" } as const;
-
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <section aria-label={s.aTitle}>
         <h3 style={{ marginTop: 0 }}>{s.aTitle}</h3>
         <div className="yt-row" style={{ flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 10rem" }}>
-            <label className="yt-label" htmlFor="pct-a-p">
-              {s.aPercent}
-            </label>
-            <input
+            <Input
               id="pct-a-p"
-              className="yt-input"
+              label={s.aPercent}
               type="number"
               inputMode="decimal"
               value={aP}
               onChange={(e) => setAP(e.target.value)}
-              style={inputStyle}
             />
           </div>
           <div style={{ flex: "1 1 10rem" }}>
-            <label className="yt-label" htmlFor="pct-a-b">
-              {s.aBase}
-            </label>
-            <input
+            <Input
               id="pct-a-b"
-              className="yt-input"
+              label={s.aBase}
               type="number"
               inputMode="decimal"
               value={aB}
               onChange={(e) => setAB(e.target.value)}
-              style={inputStyle}
             />
           </div>
         </div>
         <p className="yt-muted">{s.aFormula}</p>
-        <div className="yt-big-display" aria-live="polite">
-          {aResult === null ? "—" : fmt.format(aResult)}
-        </div>
-        {aResult !== null && (
-          <div style={{ marginTop: "0.5rem" }}>
+        <div className="yt-result-panel">
+          <div className="yt-big-display" aria-live="polite">
+            {aResult === null ? "—" : fmt.format(aResult)}
+          </div>
+          {aResult !== null && (
             <CopyButton
               locale={locale}
               getText={() => `${s.aPercent}: ${aP}%, ${s.aBase}: ${aB} -> ${fmt.format(aResult)}`}
             />
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       <section aria-label={s.bTitle}>
         <h3 style={{ marginTop: 0 }}>{s.bTitle}</h3>
         <div className="yt-row" style={{ flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 10rem" }}>
-            <label className="yt-label" htmlFor="pct-b-a">
-              {s.bPart}
-            </label>
-            <input
+            <Input
               id="pct-b-a"
-              className="yt-input"
+              label={s.bPart}
               type="number"
               inputMode="decimal"
               value={bA}
               onChange={(e) => setBA(e.target.value)}
-              style={inputStyle}
             />
           </div>
           <div style={{ flex: "1 1 10rem" }}>
-            <label className="yt-label" htmlFor="pct-b-b">
-              {s.bWhole}
-            </label>
-            <input
+            <Input
               id="pct-b-b"
-              className="yt-input"
+              label={s.bWhole}
               type="number"
               inputMode="decimal"
               value={bB}
               onChange={(e) => setBB(e.target.value)}
-              style={inputStyle}
             />
           </div>
         </div>
@@ -363,16 +346,16 @@ export default function Percentage({ locale }: { locale: Locale }) {
             {bError}
           </p>
         ) : (
-          <div className="yt-big-display" aria-live="polite">
-            {bResult === null ? "—" : `${fmtPct.format(bResult)}%`}
-          </div>
-        )}
-        {!bError && bResult !== null && (
-          <div style={{ marginTop: "0.5rem" }}>
-            <CopyButton
-              locale={locale}
-              getText={() => `${s.bPart}: ${bA}, ${s.bWhole}: ${bB} -> ${fmtPct.format(bResult)}%`}
-            />
+          <div className="yt-result-panel">
+            <div className="yt-big-display" aria-live="polite">
+              {bResult === null ? "—" : `${fmtPct.format(bResult)}%`}
+            </div>
+            {bResult !== null && (
+              <CopyButton
+                locale={locale}
+                getText={() => `${s.bPart}: ${bA}, ${s.bWhole}: ${bB} -> ${fmtPct.format(bResult)}%`}
+              />
+            )}
           </div>
         )}
       </section>
@@ -381,31 +364,23 @@ export default function Percentage({ locale }: { locale: Locale }) {
         <h3 style={{ marginTop: 0 }}>{s.cTitle}</h3>
         <div className="yt-row" style={{ flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 10rem" }}>
-            <label className="yt-label" htmlFor="pct-c-from">
-              {s.cFrom}
-            </label>
-            <input
+            <Input
               id="pct-c-from"
-              className="yt-input"
+              label={s.cFrom}
               type="number"
               inputMode="decimal"
               value={cFrom}
               onChange={(e) => setCFrom(e.target.value)}
-              style={inputStyle}
             />
           </div>
           <div style={{ flex: "1 1 10rem" }}>
-            <label className="yt-label" htmlFor="pct-c-to">
-              {s.cTo}
-            </label>
-            <input
+            <Input
               id="pct-c-to"
-              className="yt-input"
+              label={s.cTo}
               type="number"
               inputMode="decimal"
               value={cTo}
               onChange={(e) => setCTo(e.target.value)}
-              style={inputStyle}
             />
           </div>
         </div>
@@ -415,20 +390,20 @@ export default function Percentage({ locale }: { locale: Locale }) {
             {cError}
           </p>
         ) : (
-          <div className="yt-big-display" aria-live="polite">
-            {cResult === null
-              ? "—"
-              : `${cResult > 0 ? "+" : ""}${fmtPct.format(cResult)}% (${cWord})`}
-          </div>
-        )}
-        {!cError && cResult !== null && (
-          <div style={{ marginTop: "0.5rem" }}>
-            <CopyButton
-              locale={locale}
-              getText={() =>
-                `${s.cFrom}: ${cFrom}, ${s.cTo}: ${cTo} -> ${cResult > 0 ? "+" : ""}${fmtPct.format(cResult)}% (${cWord})`
-              }
-            />
+          <div className="yt-result-panel">
+            <div className="yt-big-display" aria-live="polite">
+              {cResult === null
+                ? "—"
+                : `${cResult > 0 ? "+" : ""}${fmtPct.format(cResult)}% (${cWord})`}
+            </div>
+            {cResult !== null && (
+              <CopyButton
+                locale={locale}
+                getText={() =>
+                  `${s.cFrom}: ${cFrom}, ${s.cTo}: ${cTo} -> ${cResult > 0 ? "+" : ""}${fmtPct.format(cResult)}% (${cWord})`
+                }
+              />
+            )}
           </div>
         )}
       </section>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
 import {
   CLOSE,
@@ -807,29 +808,23 @@ export default function CameraShare({ locale }: Props) {
 
       {phase === "entry" && (
         <div style={{ display: "grid", gap: "18px" }}>
-          <div>
-            <label htmlFor="cam-ttl" style={{ display: "block", marginBottom: "6px" }}>
-              {s.ttlLabel}
-            </label>
-            <div className="yt-row">
-              <select
-                id="cam-ttl"
-                value={ttl}
-                onChange={(e) => setTtl(Number(e.target.value))}
-              >
-                <option value={15}>{s.ttl15}</option>
-                <option value={30}>{s.ttl30}</option>
-                <option value={60}>{s.ttl60}</option>
-              </select>
-              <button
-                type="button"
-                className="yt-btn yt-btn-primary"
-                disabled={busy}
-                onClick={() => void startHost()}
-              >
-                {busy ? s.starting : s.startHost}
-              </button>
-            </div>
+          <div className="yt-row" style={{ alignItems: "flex-end" }}>
+            <Select
+              id="cam-ttl"
+              label={s.ttlLabel}
+              value={ttl}
+              onChange={(e) => setTtl(Number(e.target.value))}
+            >
+              <option value={15}>{s.ttl15}</option>
+              <option value={30}>{s.ttl30}</option>
+              <option value={60}>{s.ttl60}</option>
+            </Select>
+            <Button variant="primary"
+              loading={busy}
+              onClick={() => void startHost()}
+            >
+              {busy ? s.starting : s.startHost}
+            </Button>
           </div>
           <form
             onSubmit={(e) => {
@@ -837,12 +832,10 @@ export default function CameraShare({ locale }: Props) {
               startViewer(joinCode);
             }}
           >
-            <label htmlFor="cam-code" style={{ display: "block", marginBottom: "6px" }}>
-              {s.orWatch} — {s.codeLabel}
-            </label>
-            <div className="yt-row">
-              <input
+            <div className="yt-row" style={{ alignItems: "flex-end" }}>
+              <Input
                 id="cam-code"
+                label={`${s.orWatch} — ${s.codeLabel}`}
                 type="text"
                 value={joinCode}
                 onChange={(e) => setJoinCode(sanitizeCode(e.target.value))}
@@ -850,9 +843,9 @@ export default function CameraShare({ locale }: Props) {
                 autoComplete="off"
                 style={{ textTransform: "uppercase" }}
               />
-              <button type="submit" className="yt-btn" disabled={!joinCode}>
+              <Button type="submit" disabled={!joinCode}>
                 {s.watch}
-              </button>
+              </Button>
             </div>
           </form>
           {error && (
@@ -867,9 +860,9 @@ export default function CameraShare({ locale }: Props) {
             <span>
               {s.yourCode}: <strong style={{ letterSpacing: "0.08em" }}>{code}</strong>
             </span>
-            <button type="button" className="yt-btn" onClick={() => void copyLink()}>
+            <Button onClick={() => void copyLink()}>
               {copied ? s.copied : s.copyLink}
-            </button>
+            </Button>
             {expiry && (
               <span className="yt-muted">
                 {s.expires}: {expiry.toLocaleTimeString(localeTag(locale))}
@@ -881,9 +874,9 @@ export default function CameraShare({ locale }: Props) {
             <span className="yt-muted" aria-live="polite">
               {connLabel}
             </span>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>
+            <Button variant="danger" onClick={stop}>
               {s.stopSharing}
-            </button>
+            </Button>
           </div>
           <p aria-live="polite" className="yt-muted" style={{ margin: 0 }}>
             {viewerCount > 0 ? s.hostWatching : statusText}
@@ -911,9 +904,9 @@ export default function CameraShare({ locale }: Props) {
             <span className="yt-muted" aria-live="polite">
               {connLabel}
             </span>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>
+            <Button variant="danger" onClick={stop}>
               {s.stopViewing}
-            </button>
+            </Button>
           </div>
           {error && (
             <p className="yt-error" role="alert">{error}</p>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, Input } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { copyText } from "../lib/clipboard";
 
@@ -386,22 +387,21 @@ export default function DoiLookup({ locale }: { locale: Locale }) {
           void lookup();
         }}
       >
-        <label className="yt-label" htmlFor="doi-input">
-          {s.input}
-        </label>
-        <div className="yt-row">
-          <input
-            id="doi-input"
-            className="yt-input"
-            type="text"
-            value={input}
-            placeholder={s.placeholder}
-            onChange={(e) => setInput(e.target.value)}
-            style={{ flex: "1 1 320px", fontFamily: "var(--yt-font-mono)" }}
-          />
-          <button type="submit" className="yt-btn yt-btn-primary" disabled={busy}>
+        <div className="yt-row" style={{ alignItems: "flex-end" }}>
+          <div style={{ flex: "1 1 320px" }}>
+            <Input
+              id="doi-input"
+              label={s.input}
+              type="text"
+              value={input}
+              placeholder={s.placeholder}
+              onChange={(e) => setInput(e.target.value)}
+              style={{ width: "100%", fontFamily: "var(--yt-font-mono)" }}
+            />
+          </div>
+          <Button variant="primary" type="submit" loading={busy}>
             {busy ? s.lookingUp : s.lookup}
-          </button>
+          </Button>
         </div>
       </form>
       <p className="yt-muted" style={{ fontSize: "0.85rem" }}>
@@ -415,7 +415,7 @@ export default function DoiLookup({ locale }: { locale: Locale }) {
       )}
 
       {work && (
-        <div className="yt-card" style={{ marginTop: "16px" }}>
+        <div className="yt-result-panel" style={{ marginTop: "16px" }}>
           <dl style={{ display: "grid", gap: "8px", margin: 0 }}>
             <div>
               <dt className="yt-muted">{s.title}</dt>
@@ -452,9 +452,9 @@ export default function DoiLookup({ locale }: { locale: Locale }) {
             <div style={{ marginTop: "16px" }}>
               <div className="yt-label">{s.citation}</div>
               <p style={{ margin: "4px 0 10px", lineHeight: 1.7 }}>{citation}</p>
-              <button type="button" className="yt-btn" onClick={() => void doCopy()}>
+              <Button onClick={() => void doCopy()}>
                 {s.copy}
-              </button>
+              </Button>
               {feedback && (
                 <span className="yt-muted" style={{ marginLeft: "10px" }} role="status">
                   {feedback}

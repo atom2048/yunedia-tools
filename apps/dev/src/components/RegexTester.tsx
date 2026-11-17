@@ -294,75 +294,84 @@ export default function RegexTester({ locale }: { locale: Locale }) {
   }, [result.matches, text]);
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="re-pattern">
-        {s.pattern}
-      </label>
-      <div className="yt-row" style={{ flexWrap: "wrap" }}>
-        <span aria-hidden="true">/</span>
-        <input
-          id="re-pattern"
-          className="yt-input yt-code"
-          type="text"
-          value={pattern}
-          onChange={(e) => setPattern(e.target.value)}
-          spellCheck={false}
-          style={{ flex: "1 1 260px" }}
-        />
-        <span aria-hidden="true">/{flagString}</span>
-      </div>
-      <fieldset>
-        <legend className="yt-label">{s.flags}</legend>
-        <div className="yt-row" style={{ flexWrap: "wrap" }}>
-          {FLAG_LIST.map((flag) => (
-            <label key={flag}>
-              <input
-                type="checkbox"
-                checked={flags.has(flag)}
-                onChange={() => toggleFlag(flag)}
-              />{" "}
-              {flag}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label className="yt-label" htmlFor="re-text">
-        {s.text}
-      </label>
-      <textarea
-        id="re-text"
-        className="yt-textarea yt-code"
-        rows={6}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        spellCheck={false}
-      />
-      {result.patternTooLong && (
-        <p className="yt-error" role="alert">
-          {s.patternTooLong}
-        </p>
-      )}
-      {result.error && (
-        <p className="yt-error" role="alert">
-          {s.errorPrefix} {result.error}
-        </p>
-      )}
-      {result.truncated && <p className="yt-muted">{s.textTruncated}</p>}
-      {result.capped && <p className="yt-muted">{s.matchCap}</p>}
-      {!result.error && !result.patternTooLong && (
-        <div>
-          <h3>
-            {s.preview} ({result.matches.length})
-          </h3>
-          <p style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{preview}</p>
-          {result.matches.length === 0 ? (
-            <p className="yt-muted">{s.noMatches}</p>
-          ) : (
-            <>
-            <div className="yt-toolbar">
-              <CopyButton locale={locale} getText={matchesText} />
+    <div className="yt-editor">
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="re-pattern">
+            {s.pattern}
+          </label>
+          <div className="yt-row" style={{ flexWrap: "wrap" }}>
+            <span aria-hidden="true">/</span>
+            <input
+              id="re-pattern"
+              className="yt-input yt-code"
+              type="text"
+              value={pattern}
+              onChange={(e) => setPattern(e.target.value)}
+              spellCheck={false}
+              style={{ flex: "1 1 260px" }}
+            />
+            <span aria-hidden="true">/{flagString}</span>
+          </div>
+          <fieldset>
+            <legend className="yt-label">{s.flags}</legend>
+            <div className="yt-row" style={{ flexWrap: "wrap" }}>
+              {FLAG_LIST.map((flag) => (
+                <label key={flag}>
+                  <input
+                    type="checkbox"
+                    checked={flags.has(flag)}
+                    onChange={() => toggleFlag(flag)}
+                  />{" "}
+                  {flag}
+                </label>
+              ))}
             </div>
-            <div style={{ overflowX: "auto" }}>
+          </fieldset>
+          <label className="yt-label" htmlFor="re-text">
+            {s.text}
+          </label>
+          <textarea
+            id="re-text"
+            className="yt-textarea yt-code"
+            rows={6}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            spellCheck={false}
+          />
+          {result.patternTooLong && (
+            <p className="yt-error" role="alert">
+              {s.patternTooLong}
+            </p>
+          )}
+          {result.error && (
+            <p className="yt-error" role="alert">
+              {s.errorPrefix} {result.error}
+            </p>
+          )}
+          {result.truncated && <p className="yt-muted">{s.textTruncated}</p>}
+          {result.capped && <p className="yt-muted">{s.matchCap}</p>}
+        </div>
+        <div className="yt-editor-pane">
+          {!result.error && !result.patternTooLong && (
+            <>
+              <h3>
+                {s.preview} ({result.matches.length})
+              </h3>
+              <p style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{preview}</p>
+              {result.matches.length === 0 ? (
+                <p className="yt-muted">{s.noMatches}</p>
+              ) : (
+                <div className="yt-toolbar">
+                  <CopyButton locale={locale} getText={matchesText} />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+      {!result.error && !result.patternTooLong && result.matches.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
               <table className="yt-table">
                 <thead>
                   <tr>
@@ -396,9 +405,6 @@ export default function RegexTester({ locale }: { locale: Locale }) {
                   ))}
                 </tbody>
               </table>
-            </div>
-            </>
-          )}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import type { TextareaHTMLAttributes } from "react";
+import type { Ref, TextareaHTMLAttributes } from "react";
 import { FieldShell, useFieldIds } from "./Field";
 import { Icon } from "./Icon";
 
@@ -6,6 +6,8 @@ export interface TextareaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> {
   label: string;
   id?: string;
+  /** Forwarded to the native textarea (React 19 ref-as-prop). */
+  ref?: Ref<HTMLTextAreaElement>;
   hint?: string;
   error?: string;
   successText?: string;
@@ -15,6 +17,7 @@ export interface TextareaProps
 export function Textarea({
   label,
   id,
+  ref,
   hint,
   error,
   successText,
@@ -49,6 +52,7 @@ export function Textarea({
     >
       <span className="ytui-field-control">
         <textarea
+          ref={ref}
           id={ids.id}
           className={classes}
           aria-invalid={error ? true : undefined}

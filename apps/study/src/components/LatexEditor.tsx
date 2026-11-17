@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, Textarea } from "@yunedia/ui/react";
 import katex from "katex";
 import type { Locale } from "@yunedia/i18n";
 
@@ -254,13 +255,9 @@ export default function LatexEditor({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 320px" }}>
-          <label className="yt-label" htmlFor="latex-input">
-            {s.input}
-          </label>
-          <textarea
+          <Textarea label={s.input}
             id="latex-input"
             ref={textareaRef}
-            className="yt-textarea"
             rows={5}
             value={tex}
             onChange={(e) => setTex(e.target.value)}
@@ -279,24 +276,22 @@ export default function LatexEditor({ locale }: { locale: Locale }) {
           />
           {s.displayMode}
         </label>
-        <button type="button" className="yt-btn" onClick={() => setTex("")}>
+        <Button onClick={() => setTex("")}>
           {s.clear}
-        </button>
+        </Button>
       </div>
 
       <div style={{ marginTop: "16px" }}>
         <div className="yt-label">{s.palette}</div>
         <div className="yt-row" style={{ flexWrap: "wrap", gap: "6px" }}>
           {PALETTE.map((item) => (
-            <button
+            <Button
               key={item.label}
-              type="button"
-              className="yt-btn"
               style={{ fontFamily: "var(--yt-font-mono)", fontSize: "0.85rem" }}
               onClick={() => insertSnippet(item.snippet)}
             >
               {item.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -305,14 +300,12 @@ export default function LatexEditor({ locale }: { locale: Locale }) {
         <div className="yt-label">{s.examples}</div>
         <div className="yt-row" style={{ flexWrap: "wrap", gap: "6px" }}>
           {EXAMPLES.map((ex, i) => (
-            <button
+            <Button
               key={ex.label}
-              type="button"
-              className="yt-btn"
               onClick={() => setTex(ex.tex)}
             >
               {exampleLabels[i] ?? ex.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@yunedia/ui/react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { ApiError, fetchEvent, respondToEvent, type ScheduleEvent } from "../lib/api";
 
@@ -663,9 +664,7 @@ export default function EventView({ locale }: { locale: Locale }) {
               style={{ flexWrap: "nowrap", marginTop: i === 0 ? 0 : "8px" }}
             >
               <span style={{ flex: 1, minWidth: 0 }}>{slotFormatter.format(new Date(slot))}</span>
-              <button
-                type="button"
-                className="yt-btn"
+              <Button
                 onClick={() => cycleMark(i)}
                 aria-label={`${slotFormatter.format(new Date(slot))}: ${markLabel(value)}`}
                 style={{
@@ -680,7 +679,7 @@ export default function EventView({ locale }: { locale: Locale }) {
                 }}
               >
                 {value === undefined ? "–" : symbols[value]} {markLabel(value)}
-              </button>
+              </Button>
             </div>
           );
         })}
@@ -693,14 +692,12 @@ export default function EventView({ locale }: { locale: Locale }) {
       )}
 
       <div className="yt-row" style={{ marginTop: "16px" }}>
-        <button
-          type="button"
-          className="yt-btn yt-btn-primary"
+        <Button variant="primary"
           onClick={handleSave}
           disabled={saving}
         >
           {saving ? s.saving : s.save}
-        </button>
+        </Button>
         {saved && (
           <span role="status" style={{ fontSize: "0.9rem", color: "var(--yt-success)" }}>
             {s.saved}

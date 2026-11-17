@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Input, Select } from "@yunedia/ui/react";
 
 interface Preset {
   id: string;
@@ -397,30 +398,22 @@ export default function VramCalculator({ locale }: { locale: Locale }) {
     set: (v: string) => void,
     step?: string,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type="number"
-        min={0}
-        step={step}
-        value={value}
-        onChange={(e) => set(e.target.value)}
-      />
-    </div>
+    <Input
+      id={id}
+      label={label}
+      type="number"
+      min={0}
+      step={step}
+      value={value}
+      onChange={(e) => set(e.target.value)}
+    />
   );
 
   return (
     <div>
-      <label className="yt-label" htmlFor="yt-vram-preset">
-        {s.preset}
-      </label>
-      <select
+      <Select
         id="yt-vram-preset"
-        className="yt-select"
+        label={s.preset}
         value={presetId}
         onChange={(e) => applyPreset(e.target.value)}
       >
@@ -430,27 +423,22 @@ export default function VramCalculator({ locale }: { locale: Locale }) {
             {p.name}
           </option>
         ))}
-      </select>
+      </Select>
 
       <div className="yt-grid" style={{ marginTop: "12px" }}>
         {field("yt-vram-params", s.params, paramsB, (v) => { setParamsB(v); setPresetId("custom"); }, "0.1")}
-        <div>
-          <label className="yt-label" htmlFor="yt-vram-quant">
-            {s.quant}
-          </label>
-          <select
-            id="yt-vram-quant"
-            className="yt-select"
-            value={quantId}
-            onChange={(e) => setQuantId(e.target.value)}
-          >
-            {QUANTS.map((q) => (
-              <option key={q.id} value={q.id}>
-                {quantLabel(q.id)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="yt-vram-quant"
+          label={s.quant}
+          value={quantId}
+          onChange={(e) => setQuantId(e.target.value)}
+        >
+          {QUANTS.map((q) => (
+            <option key={q.id} value={q.id}>
+              {quantLabel(q.id)}
+            </option>
+          ))}
+        </Select>
         {field("yt-vram-context", s.context, context, setContext)}
         {field("yt-vram-batch", s.batch, batch, setBatch)}
         {field("yt-vram-layers", s.layers, layers, (v) => { setLayers(v); setPresetId("custom"); })}
@@ -478,7 +466,9 @@ export default function VramCalculator({ locale }: { locale: Locale }) {
         {result.fitsTier !== null ? (
           <span className="yt-badge">{s.fits(result.fitsTier)}</span>
         ) : (
-          <span className="yt-error">{s.tooBig}</span>
+          <span className="yt-error" role="alert">
+            {s.tooBig}
+          </span>
         )}
       </p>
       <p className="yt-muted">{s.kvNote}</p>

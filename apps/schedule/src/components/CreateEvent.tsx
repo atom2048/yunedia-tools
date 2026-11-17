@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Button, Input } from "@yunedia/ui/react";
 import { localePath, localeTag, type Locale } from "@yunedia/i18n";
 import { ApiError, createEvent } from "../lib/api";
 import { copyText } from "../lib/clipboard";
@@ -397,9 +398,9 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
             onFocus={(e) => e.target.select()}
             style={{ fontFamily: "var(--yt-font-mono)", flex: 1 }}
           />
-          <button type="button" className="yt-btn yt-btn-primary" onClick={doCopy} style={{ flexShrink: 0 }}>
+          <Button variant="primary" onClick={doCopy} style={{ flexShrink: 0 }}>
             {s.copyLink}
-          </button>
+          </Button>
         </div>
         {feedback && (
           <p role="status" style={{ fontSize: "0.9rem", margin: "6px 0 0" }}>
@@ -418,12 +419,8 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <label className="yt-label" htmlFor="yt-sc-title">
-        {s.titleLabel}
-      </label>
-      <input
+      <Input label={s.titleLabel}
         id="yt-sc-title"
-        className="yt-input"
         type="text"
         value={title}
         maxLength={MAX_TITLE}
@@ -432,12 +429,8 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      <label className="yt-label" htmlFor="yt-sc-organizer">
-        {s.organizerLabel}
-      </label>
-      <input
+      <Input label={s.organizerLabel}
         id="yt-sc-organizer"
-        className="yt-input"
         type="text"
         value={organizerName}
         maxLength={MAX_NAME}
@@ -460,15 +453,13 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
               onChange={(e) => setSlot(i, e.target.value)}
               style={{ flex: 1 }}
             />
-            <button
-              type="button"
-              className="yt-btn"
+            <Button
               onClick={() => removeSlot(i)}
               disabled={slots.length <= 1}
               style={{ flexShrink: 0 }}
             >
               {s.removeSlot}
-            </button>
+            </Button>
           </div>
         ))}
       </div>
@@ -476,9 +467,9 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
         {s.slotsHint}
       </p>
       <div className="yt-row" style={{ marginTop: "10px" }}>
-        <button type="button" className="yt-btn" onClick={addSlot} disabled={slots.length >= MAX_SLOTS}>
+        <Button onClick={addSlot} disabled={slots.length >= MAX_SLOTS}>
           {s.addSlot}
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -488,14 +479,12 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
       )}
 
       <div className="yt-row" style={{ marginTop: "16px" }}>
-        <button
-          type="button"
-          className="yt-btn yt-btn-primary"
+        <Button variant="primary"
           onClick={handleCreate}
-          disabled={submitting}
+          loading={submitting}
         >
           {submitting ? s.creating : s.create}
-        </button>
+        </Button>
       </div>
     </div>
   );

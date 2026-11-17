@@ -231,19 +231,8 @@ export default function MermaidEditor({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="mm-source">
-        {s.source}
-      </label>
-      <textarea
-        id="mm-source"
-        className="yt-textarea yt-code"
-        rows={10}
-        value={source}
-        onChange={(e) => setSource(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <span className="yt-muted">{s.examples}:</span>
         {(Object.keys(EXAMPLES) as (keyof typeof EXAMPLES)[]).map((key) => (
           <button
@@ -263,6 +252,7 @@ export default function MermaidEditor({ locale }: { locale: Locale }) {
           className="yt-btn yt-btn-primary"
           onClick={() => void render(source)}
           disabled={busy}
+          aria-busy={busy}
         >
           {busy ? s.rendering : s.render}
         </button>
@@ -280,17 +270,34 @@ export default function MermaidEditor({ locale }: { locale: Locale }) {
           {error}
         </p>
       )}
-      <span className="yt-label">{s.preview}</span>
-      {svg ? (
-        // Mermaid output with securityLevel "strict" is sanitized by the library.
-        <div
-          className="yt-card"
-          style={{ overflowX: "auto" }}
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-      ) : (
-        <p className="yt-muted">{s.empty}</p>
-      )}
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="mm-source">
+            {s.source}
+          </label>
+          <textarea
+            id="mm-source"
+            className="yt-textarea yt-code"
+            rows={10}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <span className="yt-label">{s.preview}</span>
+          {svg ? (
+            // Mermaid output with securityLevel "strict" is sanitized by the library.
+            <div
+              className="yt-card"
+              style={{ overflowX: "auto" }}
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+          ) : (
+            <p className="yt-muted">{s.empty}</p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Input } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { pick } from "../lib/random";
 
@@ -253,13 +254,12 @@ export default function LunchPicker({ locale }: Props) {
     <div>
       <div className="yt-row">
         <div style={{ flex: 1, minWidth: "200px" }}>
-          <label className="yt-label" htmlFor="lunch-input">{s.addLabel}</label>
-          <input id="lunch-input" className="yt-input" type="text" value={input}
+          <Input label={s.addLabel} id="lunch-input" type="text" value={input}
             placeholder={s.addPlaceholder}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") add(); }} />
         </div>
-        <button type="button" className="yt-btn" onClick={add}>{s.add}</button>
+        <Button onClick={add}>{s.add}</Button>
       </div>
       {candidates.length === 0 ? (
         <p className="yt-muted" style={{ marginTop: "1rem" }}>{s.empty}</p>
@@ -270,24 +270,24 @@ export default function LunchPicker({ locale }: Props) {
             {candidates.map((c, i) => (
               <li key={i} className="yt-row" style={{ justifyContent: "space-between" }}>
                 <span>{c}</span>
-                <button type="button" className="yt-btn yt-btn-danger"
+                <Button variant="danger"
                   onClick={() => setCandidates((list) => list.filter((_, j) => j !== i))}>
                   {s.remove}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
-          <button type="button" className="yt-btn" style={{ marginTop: "0.5rem" }}
+          <Button style={{ marginTop: "0.5rem" }}
             onClick={() => setCandidates([])}>
             {s.clear}
-          </button>
+          </Button>
         </div>
       )}
       {error && <p className="yt-error" role="alert">{error}</p>}
       <div style={{ textAlign: "center", marginTop: "1.25rem" }}>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={doPick} disabled={picking}>
+        <Button variant="primary" onClick={doPick} disabled={picking}>
           {picking ? s.picking : s.pick}
-        </button>
+        </Button>
         {display && (
           <p className="yt-big-display" role="status" style={{ marginTop: "0.75rem" }}>
             {!picking && `${s.result}: `}{display}

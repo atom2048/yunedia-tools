@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -642,9 +643,9 @@ export default function VisionCheck({ locale }: Props) {
       {colorPhase === "intro" && (
         <>
           <p className="yt-muted">{s.colorIntro}</p>
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => setColorPhase("plates")}>
+          <Button variant="primary" onClick={() => setColorPhase("plates")}>
             {s.start}
-          </button>
+          </Button>
         </>
       )}
       {colorPhase === "plates" && (
@@ -672,17 +673,15 @@ export default function VisionCheck({ locale }: Props) {
               }}
               style={{ width: "150px" }}
             />
-            <button
-              type="button"
-              className="yt-btn yt-btn-primary"
+            <Button variant="primary"
               onClick={() => submitPlate(answer)}
               disabled={answer === ""}
             >
               {s.next}
-            </button>
-            <button type="button" className="yt-btn" onClick={() => submitPlate("")}>
+            </Button>
+            <Button onClick={() => submitPlate("")}>
               {s.nothing}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -692,9 +691,7 @@ export default function VisionCheck({ locale }: Props) {
             {s.colorResult} <strong>{score}</strong> {s.colorResultSuffix}
           </p>
           <p className="yt-muted">{s.colorNote}</p>
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             onClick={() => {
               setScore(0);
               setPlateIndex(0);
@@ -702,7 +699,7 @@ export default function VisionCheck({ locale }: Props) {
             }}
           >
             {s.restart}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -726,9 +723,8 @@ export default function VisionCheck({ locale }: Props) {
             />
           </div>
           <p className="yt-muted">{calibrated ? s.calibrated : s.uncalibrated}</p>
-          <button
-            type="button"
-            className="yt-btn yt-btn-primary"
+          <Button
+            variant="primary"
             onClick={() => {
               setLevelIndex(0);
               setAttempts(0);
@@ -740,7 +736,7 @@ export default function VisionCheck({ locale }: Props) {
             }}
           >
             {s.startAcuity}
-          </button>
+          </Button>
         </>
       )}
       {acuityPhase === "testing" && (
@@ -757,16 +753,14 @@ export default function VisionCheck({ locale }: Props) {
           />
           <div className="yt-row" style={{ marginTop: "10px" }}>
             {directionButtons.map((b) => (
-              <button
+              <Button
                 key={b.d}
-                type="button"
-                className="yt-btn"
                 style={{ fontSize: "1.3rem", minWidth: "56px" }}
                 onClick={() => answerDirection(b.d)}
                 aria-label={b.aria}
               >
                 {b.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -780,13 +774,11 @@ export default function VisionCheck({ locale }: Props) {
           {lastPassed === null && <p className="yt-muted">{s.largerThan}</p>}
           <p className="yt-muted">{s.approxNote}</p>
           <p className="yt-muted">{s.disclaimer}</p>
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             onClick={() => setAcuityPhase("intro")}
           >
             {s.restart}
-          </button>
+          </Button>
         </div>
       )}
     </div>
