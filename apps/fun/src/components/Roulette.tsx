@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Textarea } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { randomInt } from "../lib/random";
 
@@ -231,8 +232,7 @@ export default function Roulette({ locale }: Props) {
 
   return (
     <div>
-      <label className="yt-label" htmlFor="roulette-entries">{s.entries}</label>
-      <textarea id="roulette-entries" className="yt-textarea" rows={6} value={text}
+      <Textarea label={s.entries} id="roulette-entries" rows={6} value={text}
         onChange={(e) => setText(e.target.value)} disabled={spinning} />
       {error && <p className="yt-error" role="alert">{error}</p>}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem", marginTop: "1rem" }}>
@@ -255,9 +255,9 @@ export default function Roulette({ locale }: Props) {
           <canvas ref={canvasRef} width={SIZE} height={SIZE}
             style={{ width: "100%", height: "auto", display: "block" }} />
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={spin} disabled={spinning}>
+        <Button variant="primary" onClick={spin} disabled={spinning}>
           {spinning ? s.spinning : s.spin}
-        </button>
+        </Button>
         {winner && (
           <p className="yt-big-display" role="status" style={{ margin: 0 }}>
             {s.winner}: {winner}

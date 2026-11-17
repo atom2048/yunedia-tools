@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Input, Progress } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { pick, randInt } from "../lib/random";
 
@@ -368,39 +369,19 @@ export default function ArithmeticPractice({ locale }: { locale: Locale }) {
           </div>
         </div>
         {phase !== "running" ? (
-          <button
-            type="button"
-            className="yt-btn yt-btn-primary"
+          <Button variant="primary"
             onClick={start}
             disabled={ops.length === 0}
           >
             {phase === "done" ? s.restart : s.start}
-          </button>
+          </Button>
         ) : (
-          <div>
+          <div style={{ width: "180px" }}>
             <div className="yt-muted">
               {s.timeLeft}: <strong>{timeLeft}</strong>
               {s.seconds}
             </div>
-            <div
-              style={{
-                height: "8px",
-                width: "180px",
-                borderRadius: "4px",
-                background: "var(--yt-bg-soft)",
-                border: "1px solid var(--yt-border)",
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  height: "100%",
-                  width: `${(timeLeft / DURATION) * 100}%`,
-                  background: "var(--yt-accent)",
-                  transition: "width 1s linear",
-                }}
-              />
-            </div>
+            <Progress label={s.timeLeft} value={timeLeft} max={DURATION} />
           </div>
         )}
       </div>
@@ -436,13 +417,10 @@ export default function ArithmeticPractice({ locale }: { locale: Locale }) {
               submit();
             }}
           >
-            <label className="yt-label" htmlFor="ap-answer">
-              {s.yourAnswer}
-            </label>
-            <input
+            <Input
               id="ap-answer"
+              label={s.yourAnswer}
               ref={inputRef}
-              className="yt-input"
               type="number"
               value={input}
               onChange={(e) => setInput(e.target.value)}

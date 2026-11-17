@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Button } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { shuffle } from "../lib/random";
 
@@ -391,20 +392,20 @@ export default function CardGame({ locale }: Props) {
           <p className="yt-big-display" style={{ margin: "0 0 0.5rem" }}>
             {s.gameOver} — {s.finalStreak}: {streak}
           </p>
-          <button type="button" className="yt-btn yt-btn-primary" onClick={startGame}>
+          <Button variant="primary" onClick={startGame}>
             {s.playAgain}
-          </button>
+          </Button>
         </div>
       ) : (
         <div style={{ marginTop: "0.5rem" }}>
           <p>{s.guessPrompt}</p>
           <div className="yt-row">
-            <button type="button" className="yt-btn yt-btn-primary" onClick={() => guess(true)}>
+            <Button variant="primary" onClick={() => guess(true)}>
               {s.higher} ↑
-            </button>
-            <button type="button" className="yt-btn yt-btn-primary" onClick={() => guess(false)}>
+            </Button>
+            <Button variant="primary" onClick={() => guess(false)}>
               {s.lower} ↓
-            </button>
+            </Button>
           </div>
         </div>
       )}

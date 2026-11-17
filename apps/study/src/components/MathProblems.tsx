@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { pick, randInt } from "../lib/random";
 
@@ -587,12 +588,8 @@ export default function MathProblems({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
         <div>
-          <label className="yt-label" htmlFor="mp-type">
-            {s.type}
-          </label>
-          <select
+          <Select label={s.type}
             id="mp-type"
-            className="yt-select"
             value={type}
             onChange={(e) => setType(e.target.value as ProblemType)}
           >
@@ -601,41 +598,33 @@ export default function MathProblems({ locale }: { locale: Locale }) {
             <option value="quadratic">{s.quadratic}</option>
             <option value="percentages">{s.percentages}</option>
             <option value="exponents">{s.exponents}</option>
-          </select>
+          </Select>
         </div>
         <div>
-          <label className="yt-label" htmlFor="mp-diff">
-            {s.difficulty}
-          </label>
-          <select
+          <Select label={s.difficulty}
             id="mp-diff"
-            className="yt-select"
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value as Difficulty)}
           >
             <option value="easy">{s.easy}</option>
             <option value="normal">{s.normal}</option>
             <option value="hard">{s.hard}</option>
-          </select>
+          </Select>
         </div>
         <div>
-          <label className="yt-label" htmlFor="mp-count">
-            {s.count}
-          </label>
-          <select
+          <Select label={s.count}
             id="mp-count"
-            className="yt-select"
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
           >
             <option value={5}>5</option>
             <option value={10}>10</option>
             <option value={20}>20</option>
-          </select>
+          </Select>
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={generate}>
+        <Button variant="primary" onClick={generate}>
           {s.generate}
-        </button>
+        </Button>
         <label style={{ display: "inline-flex", gap: "6px", alignItems: "center" }}>
           <input
             type="checkbox"

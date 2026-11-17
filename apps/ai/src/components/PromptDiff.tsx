@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Segmented } from "@yunedia/ui/react";
 import { diffChars, diffLines, diffWordsWithSpace, type Change } from "diff";
 
 type Mode = "words" | "chars" | "lines";
@@ -238,46 +239,46 @@ export default function PromptDiff({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-grid">
-        <div>
-          <label className="yt-label" htmlFor="yt-pd-original">
-            {s.original}
-          </label>
-          <textarea
-            id="yt-pd-original"
-            className="yt-textarea"
-            rows={8}
-            value={original}
-            onChange={(e) => setOriginal(e.target.value)}
+      <div className="yt-editor">
+        <div className="yt-editor-toolbar">
+          <Segmented<Mode>
+            aria-label={s.mode}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "words", label: s.words },
+              { value: "chars", label: s.chars },
+              { value: "lines", label: s.lines },
+            ]}
           />
         </div>
-        <div>
-          <label className="yt-label" htmlFor="yt-pd-revised">
-            {s.revised}
-          </label>
-          <textarea
-            id="yt-pd-revised"
-            className="yt-textarea"
-            rows={8}
-            value={revised}
-            onChange={(e) => setRevised(e.target.value)}
-          />
+        <div className="yt-editor-panes">
+          <div className="yt-editor-pane">
+            <label className="yt-label" htmlFor="yt-pd-original">
+              {s.original}
+            </label>
+            <textarea
+              id="yt-pd-original"
+              className="yt-textarea"
+              rows={8}
+              value={original}
+              onChange={(e) => setOriginal(e.target.value)}
+            />
+          </div>
+          <div className="yt-editor-pane">
+            <label className="yt-label" htmlFor="yt-pd-revised">
+              {s.revised}
+            </label>
+            <textarea
+              id="yt-pd-revised"
+              className="yt-textarea"
+              rows={8}
+              value={revised}
+              onChange={(e) => setRevised(e.target.value)}
+            />
+          </div>
         </div>
       </div>
-
-      <label className="yt-label" htmlFor="yt-pd-mode" style={{ marginTop: "12px" }}>
-        {s.mode}
-      </label>
-      <select
-        id="yt-pd-mode"
-        className="yt-select"
-        value={mode}
-        onChange={(e) => setMode(e.target.value as Mode)}
-      >
-        <option value="words">{s.words}</option>
-        <option value="chars">{s.chars}</option>
-        <option value="lines">{s.lines}</option>
-      </select>
 
       {result === null ? (
         <p className="yt-muted">{s.empty}</p>

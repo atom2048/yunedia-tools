@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 
 interface Props {
   locale: Locale;
@@ -328,18 +329,16 @@ export default function VolumeMeter({ locale }: Props) {
       </div>
       <div className="yt-row" style={{ marginTop: "12px" }}>
         {running ? (
-          <button type="button" className="yt-btn yt-btn-danger" onClick={stopAll}>{s.stop}</button>
+          <Button variant="danger" onClick={stopAll}>{s.stop}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => void start()}>{s.start}</button>
+          <Button variant="primary" onClick={() => void start()}>{s.start}</Button>
         )}
-        <button
-          type="button"
-          className="yt-btn"
+        <Button
           onClick={() => setPeak(db)}
           disabled={peak === null}
         >
           {s.resetPeak}
-        </button>
+        </Button>
         {!running && <span className="yt-muted">{s.waiting}</span>}
       </div>
       {error && (

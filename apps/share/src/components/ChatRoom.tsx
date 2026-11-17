@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
 import {
   CLOSE,
@@ -880,43 +881,33 @@ export default function ChatRoom({ locale }: Props) {
 
       {phase === "entry" ? (
         <div style={{ display: "grid", gap: "18px" }}>
-          <div>
-            <label htmlFor="chat-name" style={{ display: "block", marginBottom: "6px" }}>
-              {s.nameLabel}
-            </label>
-            <input
-              id="chat-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={s.namePlaceholder}
-              maxLength={30}
-              autoComplete="off"
-            />
-          </div>
-          <div>
-            <label htmlFor="chat-ttl" style={{ display: "block", marginBottom: "6px" }}>
-              {s.ttlLabel}
-            </label>
-            <div className="yt-row">
-              <select
-                id="chat-ttl"
-                value={ttl}
-                onChange={(e) => setTtl(Number(e.target.value))}
-              >
-                <option value={30}>{s.ttl30}</option>
-                <option value={120}>{s.ttl120}</option>
-                <option value={1440}>{s.ttl1440}</option>
-              </select>
-              <button
-                type="button"
-                className="yt-btn yt-btn-primary"
-                disabled={busy}
-                onClick={() => void startHost()}
-              >
-                {busy ? s.creating : s.create}
-              </button>
-            </div>
+          <Input
+            id="chat-name"
+            label={s.nameLabel}
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={s.namePlaceholder}
+            maxLength={30}
+            autoComplete="off"
+          />
+          <div className="yt-row" style={{ alignItems: "flex-end" }}>
+            <Select
+              id="chat-ttl"
+              label={s.ttlLabel}
+              value={ttl}
+              onChange={(e) => setTtl(Number(e.target.value))}
+            >
+              <option value={30}>{s.ttl30}</option>
+              <option value={120}>{s.ttl120}</option>
+              <option value={1440}>{s.ttl1440}</option>
+            </Select>
+            <Button variant="primary"
+              loading={busy}
+              onClick={() => void startHost()}
+            >
+              {busy ? s.creating : s.create}
+            </Button>
           </div>
           <form
             onSubmit={(e) => {
@@ -924,12 +915,10 @@ export default function ChatRoom({ locale }: Props) {
               startGuest();
             }}
           >
-            <label htmlFor="chat-code" style={{ display: "block", marginBottom: "6px" }}>
-              {s.orJoin} — {s.codeLabel}
-            </label>
-            <div className="yt-row">
-              <input
+            <div className="yt-row" style={{ alignItems: "flex-end" }}>
+              <Input
                 id="chat-code"
+                label={`${s.orJoin} — ${s.codeLabel}`}
                 type="text"
                 value={joinCode}
                 onChange={(e) => setJoinCode(sanitizeCode(e.target.value))}
@@ -937,9 +926,9 @@ export default function ChatRoom({ locale }: Props) {
                 autoComplete="off"
                 style={{ textTransform: "uppercase" }}
               />
-              <button type="submit" className="yt-btn" disabled={!joinCode}>
+              <Button type="submit" disabled={!joinCode}>
                 {s.join}
-              </button>
+              </Button>
             </div>
           </form>
           {error && (
@@ -952,9 +941,9 @@ export default function ChatRoom({ locale }: Props) {
             <span>
               {s.yourCode}: <strong style={{ letterSpacing: "0.08em" }}>{code}</strong>
             </span>
-            <button type="button" className="yt-btn" onClick={() => void copyLink()}>
+            <Button onClick={() => void copyLink()}>
               {copied ? s.copied : s.copyLink}
-            </button>
+            </Button>
             {expiry && (
               <span className="yt-muted">
                 {s.expires}:{" "}
@@ -975,9 +964,9 @@ export default function ChatRoom({ locale }: Props) {
                       : s.connected
                     : s.connecting}
             </span>
-            <button type="button" className="yt-btn yt-btn-danger" onClick={leave}>
+            <Button variant="danger" onClick={leave}>
               {s.leave}
-            </button>
+            </Button>
           </div>
           {error && (
             <p className="yt-error" role="alert">{error}</p>
@@ -1043,13 +1032,12 @@ export default function ChatRoom({ locale }: Props) {
               disabled={!connected}
               style={{ flex: "1 1 auto" }}
             />
-            <button
+            <Button variant="primary"
               type="submit"
-              className="yt-btn yt-btn-primary"
               disabled={!connected || !draft.trim()}
             >
               {s.send}
-            </button>
+            </Button>
           </form>
         </div>
       )}

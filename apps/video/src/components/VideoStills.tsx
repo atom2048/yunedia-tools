@@ -6,7 +6,7 @@ import { parseTimecode } from "../lib/time";
 import { downloadBlob, formatBytes, stripExt } from "../lib/files";
 import { buildZip, type ZipEntryInput } from "../lib/zip";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { FileDropzone, Progress, Segmented } from "@yunedia/ui/react";
 import { STILLS_STR } from "./native-strings";
 
 interface Capture {
@@ -54,10 +54,6 @@ export default function VideoStills({ locale }: { locale: Locale }) {
   }, []);
 
   useUnsavedGuard(captures.length > 0);
-  const dropProps = useFileDrop((list) => {
-    const f = Array.from(list).find((x) => x.type.startsWith("video/") || x.type === "");
-    if (f) selectFile(f);
-  });
 
   function selectFile(f: File) {
     for (const c of captures) URL.revokeObjectURL(c.url);
@@ -128,21 +124,16 @@ export default function VideoStills({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div>
-      <div className="yt-field" {...dropProps}>
-        <label htmlFor="vs-file">{t.chooseVideo}</label>
-        <input
-          id="vs-file"
-          type="file"
-          accept="video/*"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) selectFile(f);
-            e.target.value = "";
-          }}
-        />
-        <span className="yt-note">{t.dropHint}</span>
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        multiple={false}
+        label={t.chooseVideo}
+        hint={t.dropHint}
+        onFiles={(list) => {
+          const f = list.find((x) => x.type.startsWith("video/") || x.type === "");
+          if (f) selectFile(f);
+        }}
+      />
 
       {videoUrl ? (
         <video
@@ -157,12 +148,17 @@ export default function VideoStills({ locale }: { locale: Locale }) {
       ) : null}
 
       <div className="yt-field">
-        <label htmlFor="vs-mode">{t.modeLabel}</label>
-        <select id="vs-mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
-          <option value="current">{t.modeCurrent}</option>
-          <option value="interval">{t.modeInterval}</option>
-          <option value="evenly">{t.modeEvenly}</option>
-        </select>
+        <div className="yt-label">{t.modeLabel}</div>
+        <Segmented
+          aria-label={t.modeLabel}
+          value={mode}
+          onChange={(v) => setMode(v as Mode)}
+          options={[
+            { value: "current", label: t.modeCurrent },
+            { value: "interval", label: t.modeInterval },
+            { value: "evenly", label: t.modeEvenly },
+          ]}
+        />
       </div>
       {mode === "current" ? (
         <div className="yt-field">
@@ -207,13 +203,18 @@ export default function VideoStills({ locale }: { locale: Locale }) {
           </button>
         ) : null}
         {progress ? (
-          <span className="yt-note" role="status">
-            {progress.done} / {progress.total}
-          </span>
+          <>
+            <span style={{ flex: "1 1 160px" }}>
+              <Progress value={progress.done} max={progress.total} label={t.capturing} />
+            </span>
+            <span className="yt-note" role="status">
+              {progress.done} / {progress.total}
+            </span>
+          </>
         ) : null}
       </div>
       {error ? (
-        <p role="alert" style={{ color: "var(--yt-danger, #c0392b)" }}>
+        <p className="yt-error" role="alert">
           {error}
         </p>
       ) : null}

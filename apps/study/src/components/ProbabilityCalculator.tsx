@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Input, Segmented } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import {
   binomialCdf,
@@ -14,6 +15,7 @@ type Tab = "counting" | "binomial" | "normal" | "dice";
 
 const STR = {
   en: {
+    modeLabel: "Mode",
     tabCounting: "Permutations & combinations",
     tabBinomial: "Binomial",
     tabNormal: "Normal distribution",
@@ -44,6 +46,7 @@ const STR = {
     invalid: "Check the inputs.",
   },
   ja: {
+    modeLabel: "モード",
     tabCounting: "順列・組み合わせ",
     tabBinomial: "二項分布",
     tabNormal: "正規分布",
@@ -74,6 +77,7 @@ const STR = {
     invalid: "入力を確認してください。",
   },
   es: {
+    modeLabel: "Modo",
     tabCounting: "Permutaciones y combinaciones",
     tabBinomial: "Binomial",
     tabNormal: "Distribución normal",
@@ -104,6 +108,7 @@ const STR = {
     invalid: "Comprueba los datos introducidos.",
   },
   fr: {
+    modeLabel: "Mode",
     tabCounting: "Permutations et combinaisons",
     tabBinomial: "Binomiale",
     tabNormal: "Loi normale",
@@ -134,6 +139,7 @@ const STR = {
     invalid: "Vérifiez les saisies.",
   },
   de: {
+    modeLabel: "Modus",
     tabCounting: "Permutationen & Kombinationen",
     tabBinomial: "Binomialverteilung",
     tabNormal: "Normalverteilung",
@@ -164,6 +170,7 @@ const STR = {
     invalid: "Überprüfe die Eingaben.",
   },
   "pt-BR": {
+    modeLabel: "Modo",
     tabCounting: "Permutações e combinações",
     tabBinomial: "Binomial",
     tabNormal: "Distribuição normal",
@@ -194,6 +201,7 @@ const STR = {
     invalid: "Verifique os dados inseridos.",
   },
   ko: {
+    modeLabel: "모드",
     tabCounting: "순열·조합",
     tabBinomial: "이항분포",
     tabNormal: "정규분포",
@@ -224,6 +232,7 @@ const STR = {
     invalid: "입력을 확인하세요.",
   },
   "zh-Hans": {
+    modeLabel: "模式",
     tabCounting: "排列与组合",
     tabBinomial: "二项分布",
     tabNormal: "正态分布",
@@ -254,6 +263,7 @@ const STR = {
     invalid: "请检查输入。",
   },
   "zh-Hant": {
+    modeLabel: "模式",
     tabCounting: "排列與組合",
     tabBinomial: "二項分布",
     tabNormal: "常態分布",
@@ -284,6 +294,7 @@ const STR = {
     invalid: "請檢查輸入。",
   },
   hi: {
+    modeLabel: "मोड",
     tabCounting: "क्रमचय और संचय",
     tabBinomial: "द्विपद वितरण",
     tabNormal: "प्रसामान्य वितरण",
@@ -314,6 +325,7 @@ const STR = {
     invalid: "इनपुट जाँचें।",
   },
   ar: {
+    modeLabel: "الوضع",
     tabCounting: "التباديل والتوافيق",
     tabBinomial: "ذو الحدين",
     tabNormal: "التوزيع الطبيعي",
@@ -344,6 +356,7 @@ const STR = {
     invalid: "تحقق من المدخلات.",
   },
   id: {
+    modeLabel: "Mode",
     tabCounting: "Permutasi & kombinasi",
     tabBinomial: "Binomial",
     tabNormal: "Distribusi normal",
@@ -566,22 +579,17 @@ export default function ProbabilityCalculator({ locale }: { locale: Locale }) {
     setter: (v: string) => void,
     extra?: { step?: string; min?: string; max?: string },
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="yt-input"
-        type="number"
-        value={value}
-        step={extra?.step}
-        min={extra?.min}
-        max={extra?.max}
-        onChange={(e) => setter(e.target.value)}
-        style={{ width: "130px" }}
-      />
-    </div>
+    <Input
+      id={id}
+      label={label}
+      type="number"
+      value={value}
+      step={extra?.step}
+      min={extra?.min}
+      max={extra?.max}
+      onChange={(e) => setter(e.target.value)}
+      style={{ width: "130px" }}
+    />
   );
 
   const tabs: { id: Tab; label: string }[] = [
@@ -593,20 +601,12 @@ export default function ProbabilityCalculator({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-row" role="tablist" style={{ flexWrap: "wrap" }}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`yt-btn${tab === t.id ? " yt-btn-primary" : ""}`}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        aria-label={s.modeLabel}
+        value={tab}
+        onChange={setTab}
+        options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+      />
 
       {tab === "counting" && (
         <div style={{ marginTop: "16px" }}>
@@ -677,22 +677,15 @@ export default function ProbabilityCalculator({ locale }: { locale: Locale }) {
 
       {tab === "normal" && (
         <div style={{ marginTop: "16px" }}>
-          <div className="yt-row">
-            <button
-              type="button"
-              className={`yt-btn${zMode === "single" ? " yt-btn-primary" : ""}`}
-              onClick={() => setZMode("single")}
-            >
-              {s.zModeSingle}
-            </button>
-            <button
-              type="button"
-              className={`yt-btn${zMode === "range" ? " yt-btn-primary" : ""}`}
-              onClick={() => setZMode("range")}
-            >
-              {s.zModeRange}
-            </button>
-          </div>
+          <Segmented
+            aria-label={s.modeLabel}
+            value={zMode}
+            onChange={setZMode}
+            options={[
+              { value: "single", label: s.zModeSingle },
+              { value: "range", label: s.zModeRange },
+            ]}
+          />
           <div className="yt-row" style={{ alignItems: "flex-end", marginTop: "10px" }}>
             {zMode === "single" ? (
               numField("pb-z", s.z, z, setZ, { step: "0.01" })

@@ -5,7 +5,7 @@ import {
   useOverlayFocus,
 } from "@yunedia/ui/react/dialog";
 import { localePath, type Locale } from "@yunedia/i18n";
-import { lt, type LocalizedText } from "@yunedia/tool-registry";
+import { lt, type LocalizedText } from "@yunedia/tool-registry/localized";
 import {
   recordSearchMiss,
   searchTools,

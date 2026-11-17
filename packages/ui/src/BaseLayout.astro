@@ -38,9 +38,16 @@ interface Props {
    * do not opt in emit neither the link nor the registration code.
    */
   offline?: boolean;
+  /**
+   * Wide workbench layout (UI-4, DESIGN_SYSTEM.md §5.8): <main>
+   * uses .yt-container--wide (1440px) instead of the standard
+   * 1080px column. Pair with ToolShell layout="wide" on the
+   * same page. Default false renders exactly as before.
+   */
+  wide?: boolean;
 }
 
-const { title, description, locale, path, site, jsonLd, robots, offline, alternates = true } = Astro.props;
+const { title, description, locale, path, site, jsonLd, robots, offline, wide = false, alternates = true } = Astro.props;
 const t = createTranslator(locale);
 const portal = "https://tools.yunedia.com";
 const isPortal = site === portal;
@@ -154,7 +161,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         </nav>
       </div>
     </header>
-    <main id="main" class="yt-container">
+    <main id="main" class={wide ? "yt-container yt-container--wide" : "yt-container"}>
       <slot />
     </main>
     <footer class="yt-footer">

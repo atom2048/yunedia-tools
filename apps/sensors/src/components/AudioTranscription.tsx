@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Button, Select } from "@yunedia/ui/react";
 import { copyText, downloadText } from "../lib/download";
 
 interface Props {
@@ -433,20 +434,17 @@ export default function AudioTranscription({ locale }: Props) {
   return (
     <div className="yt-tool-panel">
       <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
-        <div>
-          <label className="yt-label" htmlFor="yt-tr-lang">{s.language}</label>
-          <select
-            id="yt-tr-lang"
-            className="yt-select"
-            value={lang}
-            disabled={listening}
-            onChange={(e) => setLang(e.target.value)}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l} value={l}>{l}</option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="yt-tr-lang"
+          label={s.language}
+          value={lang}
+          disabled={listening}
+          onChange={(e) => setLang(e.target.value)}
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l} value={l}>{l}</option>
+          ))}
+        </Select>
         <label style={{ display: "flex", gap: "8px", alignItems: "center", alignSelf: "end", paddingBottom: "6px" }}>
           <input
             type="checkbox"
@@ -459,9 +457,9 @@ export default function AudioTranscription({ locale }: Props) {
       </div>
       <div className="yt-row" style={{ marginTop: "10px" }}>
         {listening ? (
-          <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.stop}</button>
+          <Button variant="danger" onClick={stop}>{s.stop}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={start}>{s.start}</button>
+          <Button variant="primary" onClick={start}>{s.start}</Button>
         )}
         <span className="yt-muted" aria-live="polite">{listening ? s.listening : s.idle}</span>
       </div>
@@ -487,20 +485,16 @@ export default function AudioTranscription({ locale }: Props) {
         {!finalText && !interimText && <span className="yt-muted">{s.placeholder}</span>}
       </div>
       <div className="yt-row" style={{ marginTop: "10px" }}>
-        <button type="button" className="yt-btn" onClick={() => void doCopy()} disabled={finalText === ""}>
+        <Button onClick={() => void doCopy()} disabled={finalText === ""}>
           {s.copy}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
+        </Button>
+        <Button
           onClick={() => downloadText("transcript.txt", finalText, "text/plain")}
           disabled={finalText === ""}
         >
           {s.download}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
+        </Button>
+        <Button
           onClick={() => {
             setFinalText("");
             setInterimText("");
@@ -508,7 +502,7 @@ export default function AudioTranscription({ locale }: Props) {
           disabled={finalText === "" && interimText === ""}
         >
           {s.clear}
-        </button>
+        </Button>
         {feedback && <span className="yt-muted" aria-live="polite">{feedback}</span>}
       </div>
       <p className="yt-muted" style={{ marginTop: "14px" }}>{s.note}</p>

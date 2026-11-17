@@ -20,6 +20,18 @@
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
+/* Inside a Template C editor pane (.yt-editor-pane) the code
+   area fills the pane height like the plain textareas do: the
+   wrapper becomes a flex column so the textarea grows past its
+   rows height. The gutter and backdrop are absolutely
+   positioned, so they are unaffected by the flex layout. */
+.yt-editor-pane > .yt-codearea {
+  display: flex;
+  flex-direction: column;
+}
+.yt-editor-pane > .yt-codearea > .yt-codearea-text {
+  flex: 1 1 auto;
+}
 .yt-codearea:hover {
   border-color: color-mix(in srgb, var(--yt-accent) 45%, var(--yt-border));
 }

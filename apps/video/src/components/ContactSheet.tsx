@@ -4,7 +4,7 @@ import { canvasToBlob, seekTo } from "../lib/capture";
 import { contactSheetLayout, evenlySpacedTimes } from "../lib/frames";
 import { downloadBlob, stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { FileDropzone, Spinner } from "@yunedia/ui/react";
 import { SHEET_STR } from "./native-strings";
 
 /**
@@ -38,10 +38,6 @@ export default function ContactSheet({ locale }: { locale: Locale }) {
   }, []);
 
   useUnsavedGuard(result !== null);
-  const dropProps = useFileDrop((list) => {
-    const f = Array.from(list).find((x) => x.type.startsWith("video/") || x.type === "");
-    if (f) selectFile(f);
-  });
 
   function selectFile(f: File) {
     setFile(f);
@@ -91,21 +87,16 @@ export default function ContactSheet({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div>
-      <div className="yt-field" {...dropProps}>
-        <label htmlFor="cs-file">{t.chooseVideo}</label>
-        <input
-          id="cs-file"
-          type="file"
-          accept="video/*"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) selectFile(f);
-            e.target.value = "";
-          }}
-        />
-        <span className="yt-note">{t.dropHint}</span>
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        multiple={false}
+        label={t.chooseVideo}
+        hint={t.dropHint}
+        onFiles={(list) => {
+          const f = list.find((x) => x.type.startsWith("video/") || x.type === "");
+          if (f) selectFile(f);
+        }}
+      />
 
       {videoUrl ? (
         <video
@@ -135,11 +126,14 @@ export default function ContactSheet({ locale }: { locale: Locale }) {
         <input id="cs-cellw" type="number" min={16} step={8} value={cellWidth} onChange={(e) => setCellWidth(e.target.value)} />
       </div>
 
-      <button type="button" className="yt-btn" onClick={generate} disabled={!file || busy || duration == null}>
-        {busy ? t.generating : t.generateButton}
-      </button>
+      <div className="yt-row">
+        <button type="button" className="yt-btn" onClick={generate} disabled={!file || busy || duration == null}>
+          {busy ? t.generating : t.generateButton}
+        </button>
+        {busy ? <Spinner label={t.generating} /> : null}
+      </div>
       {error ? (
-        <p role="alert" style={{ color: "var(--yt-danger, #c0392b)" }}>
+        <p className="yt-error" role="alert">
           {error}
         </p>
       ) : null}

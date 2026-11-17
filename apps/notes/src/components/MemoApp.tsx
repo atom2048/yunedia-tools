@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, Input, Textarea } from "@yunedia/ui/react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { countText } from "@yunedia/core-text";
@@ -559,16 +560,12 @@ export default function MemoApp({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-4 md:flex-row">
         <aside className="md:w-72 md:shrink-0">
           <div className="yt-row">
-            <button type="button" className="yt-btn yt-btn-primary" onClick={() => void createNote()}>
+            <Button variant="primary" onClick={() => void createNote()}>
               {t.newNote}
-            </button>
+            </Button>
           </div>
-          <label className="yt-label" htmlFor="memo-search">
-            {t.searchPlaceholder}
-          </label>
-          <input
+          <Input label={t.searchPlaceholder}
             id="memo-search"
-            className="yt-input"
             type="search"
             value={query}
             placeholder={t.searchPlaceholder}
@@ -613,36 +610,28 @@ export default function MemoApp({ locale }: { locale: Locale }) {
         <div className="min-w-0 flex-1">
           {current ? (
             <div>
-              <label className="yt-label" htmlFor="memo-title">
-                {t.titlePlaceholder}
-              </label>
-              <input
+              <Input label={t.titlePlaceholder}
                 id="memo-title"
-                className="yt-input"
                 type="text"
                 value={current.title}
                 placeholder={t.titlePlaceholder}
                 onChange={(e) => updateCurrent({ title: e.target.value })}
               />
               <div className="yt-row">
-                <button
-                  type="button"
-                  className="yt-btn"
+                <Button
                   aria-pressed={preview}
                   onClick={() => setPreview((v) => !v)}
                 >
                   {preview ? t.edit : t.preview}
-                </button>
-                <button type="button" className="yt-btn" onClick={exportCurrent}>
+                </Button>
+                <Button onClick={exportCurrent}>
                   {t.exportMd}
-                </button>
-                <button
-                  type="button"
-                  className="yt-btn yt-btn-danger"
+                </Button>
+                <Button variant="danger"
                   onClick={() => void deleteCurrent()}
                 >
                   {t.deleteNote}
-                </button>
+                </Button>
               </div>
               {preview ? (
                 <div
@@ -652,12 +641,8 @@ export default function MemoApp({ locale }: { locale: Locale }) {
                 />
               ) : (
                 <>
-                  <label className="yt-label" htmlFor="memo-body">
-                    Markdown
-                  </label>
-                  <textarea
+                  <Textarea label="Markdown"
                     id="memo-body"
-                    className="yt-textarea"
                     rows={16}
                     value={current.body}
                     placeholder={t.bodyPlaceholder}
@@ -685,16 +670,14 @@ export default function MemoApp({ locale }: { locale: Locale }) {
       </div>
 
       <div className="yt-row">
-        <button type="button" className="yt-btn" onClick={exportAll} disabled={notes.length === 0}>
+        <Button onClick={exportAll} disabled={notes.length === 0}>
           {t.exportAll}
-        </button>
-        <button
-          type="button"
-          className="yt-btn"
+        </Button>
+        <Button
           onClick={() => fileInputRef.current?.click()}
         >
           {t.importJson}
-        </button>
+        </Button>
         <input
           ref={fileInputRef}
           type="file"
@@ -706,14 +689,12 @@ export default function MemoApp({ locale }: { locale: Locale }) {
             e.target.value = "";
           }}
         />
-        <button
-          type="button"
-          className="yt-btn yt-btn-danger"
+        <Button variant="danger"
           onClick={() => void deleteAll()}
           disabled={notes.length === 0}
         >
           {t.deleteAll}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { convertBase } from "@yunedia/core-study";
 import { copyText } from "../lib/clipboard";
@@ -278,35 +279,27 @@ export default function BaseConverter({ locale }: { locale: Locale }) {
     current: number,
     setter: (n: number) => void,
   ) => (
-    <div>
-      <label className="yt-label" htmlFor={id}>
-        {label}
-      </label>
-      <select
-        id={id}
-        className="yt-select"
-        value={current}
-        onChange={(e) => setter(Number(e.target.value))}
-      >
-        {BASES.map((b) => (
-          <option key={b} value={b}>
-            {b}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Select
+      id={id}
+      label={label}
+      value={current}
+      onChange={(e) => setter(Number(e.target.value))}
+    >
+      {BASES.map((b) => (
+        <option key={b} value={b}>
+          {b}
+        </option>
+      ))}
+    </Select>
   );
 
   return (
     <div>
       <div className="yt-row" style={{ alignItems: "flex-end", flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 220px" }}>
-          <label className="yt-label" htmlFor="bc-value">
-            {s.value}
-          </label>
-          <input
+          <Input
             id="bc-value"
-            className="yt-input"
+            label={s.value}
             type="text"
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -321,7 +314,7 @@ export default function BaseConverter({ locale }: { locale: Locale }) {
         {s.digitsHint}
       </p>
 
-      <div className="yt-card" style={{ marginTop: "12px" }}>
+      <div className="yt-result-panel" style={{ marginTop: "12px" }}>
         <div className="yt-label">{s.result}</div>
         {value.trim() === "" ? (
           <p className="yt-muted" style={{ margin: 0 }}>
@@ -339,9 +332,9 @@ export default function BaseConverter({ locale }: { locale: Locale }) {
             >
               {outcome.result}
             </div>
-            <button type="button" className="yt-btn" onClick={() => void doCopy()}>
+            <Button onClick={() => void doCopy()}>
               {s.copy}
-            </button>
+            </Button>
             {feedback && (
               <span className="yt-muted" style={{ marginLeft: "10px" }} role="status">
                 {feedback}

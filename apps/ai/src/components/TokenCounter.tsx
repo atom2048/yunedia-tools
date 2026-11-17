@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Select, Textarea } from "@yunedia/ui/react";
 
 type EncodingName = "cl100k_base" | "o200k_base";
 type EncodeFn = (text: string) => number[];
@@ -341,12 +342,9 @@ export default function TokenCounter({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <label className="yt-label" htmlFor="yt-tc-model">
-        {s.model}
-      </label>
-      <select
+      <Select
         id="yt-tc-model"
-        className="yt-select"
+        label={s.model}
         value={model}
         onChange={(e) => handleModelChange(e.target.value)}
       >
@@ -357,19 +355,18 @@ export default function TokenCounter({ locale }: { locale: Locale }) {
               : MODEL_LABELS[id]}
           </option>
         ))}
-      </select>
+      </Select>
 
-      <label className="yt-label" htmlFor="yt-tc-text" style={{ marginTop: "16px" }}>
-        {s.label}
-      </label>
-      <textarea
-        id="yt-tc-text"
-        className="yt-textarea"
-        rows={8}
-        value={text}
-        placeholder={s.placeholder}
-        onChange={(e) => setText(e.target.value)}
-      />
+      <div style={{ marginTop: "16px" }}>
+        <Textarea
+          id="yt-tc-text"
+          label={s.label}
+          rows={8}
+          value={text}
+          placeholder={s.placeholder}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </div>
 
       {text.length === 0 ? (
         <p className="yt-muted">{s.empty}</p>

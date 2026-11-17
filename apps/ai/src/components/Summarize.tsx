@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Segmented } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const EN_STOPWORDS = new Set(
@@ -20,6 +21,7 @@ type Str = {
   method: string;
   modeCount: string;
   modeRatio: string;
+  mode: string;
   run: string;
   summary: string;
   stats: (before: number, after: number, sentences: number) => string;
@@ -35,6 +37,7 @@ const STR: Record<Locale, Str> = {
       "Method: extractive, frequency-based. Sentences are scored by how often their important words appear in the whole text, with a small bonus for early sentences. The output is original sentences copied as-is — nothing is rewritten or generated.",
     modeCount: "Number of sentences",
     modeRatio: "Keep ratio (%)",
+    mode: "Summary length",
     run: "Summarize",
     summary: "Summary (extracted sentences)",
     stats: (before: number, after: number, sentences: number) =>
@@ -49,6 +52,7 @@ const STR: Record<Locale, Str> = {
       "手法：抽出型・頻度ベース。文中の重要語がテキスト全体に何回出るかで文を採点し、冒頭の文に小さなボーナスを付ける。出力は元の文をそのまま抜き出したもので、書き換えや生成は一切しない。",
     modeCount: "文の数",
     modeRatio: "残す割合（%）",
+    mode: "要約の長さ",
     run: "要約する",
     summary: "要約（抽出された文）",
     stats: (before: number, after: number, sentences: number) =>
@@ -63,6 +67,7 @@ const STR: Record<Locale, Str> = {
       "Método: extractivo, basado en frecuencias. Las oraciones se puntúan según la frecuencia con la que sus palabras importantes aparecen en todo el texto, con una pequeña bonificación para las primeras oraciones. El resultado son oraciones originales copiadas tal cual: no se reescribe ni se genera nada.",
     modeCount: "Número de oraciones",
     modeRatio: "Proporción a conservar (%)",
+    mode: "Longitud del resumen",
     run: "Resumir",
     summary: "Resumen (oraciones extraídas)",
     stats: (before: number, after: number, sentences: number) =>
@@ -77,6 +82,7 @@ const STR: Record<Locale, Str> = {
       "Méthode : extractive, basée sur la fréquence. Les phrases sont notées selon la fréquence à laquelle leurs mots importants apparaissent dans l'ensemble du texte, avec un petit bonus pour les premières phrases. Le résultat est constitué de phrases originales copiées telles quelles — rien n'est réécrit ni généré.",
     modeCount: "Nombre de phrases",
     modeRatio: "Proportion à conserver (%)",
+    mode: "Longueur du résumé",
     run: "Résumer",
     summary: "Résumé (phrases extraites)",
     stats: (before: number, after: number, sentences: number) =>
@@ -91,6 +97,7 @@ const STR: Record<Locale, Str> = {
       "Methode: extraktiv, frequenzbasiert. Sätze werden danach bewertet, wie oft ihre wichtigen Wörter im gesamten Text vorkommen, mit einem kleinen Bonus für frühe Sätze. Die Ausgabe besteht aus Originalsätzen, die unverändert übernommen werden — nichts wird umgeschrieben oder generiert.",
     modeCount: "Anzahl der Sätze",
     modeRatio: "Anteil behalten (%)",
+    mode: "Länge der Zusammenfassung",
     run: "Zusammenfassen",
     summary: "Zusammenfassung (extrahierte Sätze)",
     stats: (before: number, after: number, sentences: number) =>
@@ -105,6 +112,7 @@ const STR: Record<Locale, Str> = {
       "Método: extrativo, baseado em frequência. As frases são pontuadas pela frequência com que suas palavras importantes aparecem em todo o texto, com um pequeno bônus para as primeiras frases. O resultado são frases originais copiadas como estão — nada é reescrito ou gerado.",
     modeCount: "Número de frases",
     modeRatio: "Proporção a manter (%)",
+    mode: "Tamanho do resumo",
     run: "Resumir",
     summary: "Resumo (frases extraídas)",
     stats: (before: number, after: number, sentences: number) =>
@@ -119,6 +127,7 @@ const STR: Record<Locale, Str> = {
       "방식: 추출형, 빈도 기반. 각 문장은 중요한 단어가 전체 텍스트에 얼마나 자주 등장하는지로 점수가 매겨지며, 앞부분의 문장에는 작은 보너스가 부여됩니다. 출력은 원문 문장을 그대로 복사한 것으로, 다시 쓰거나 생성하는 것은 없습니다.",
     modeCount: "문장 수",
     modeRatio: "유지 비율 (%)",
+    mode: "요약 길이",
     run: "요약하기",
     summary: "요약 (추출된 문장)",
     stats: (before: number, after: number, sentences: number) =>
@@ -133,6 +142,7 @@ const STR: Record<Locale, Str> = {
       "方法：抽取式，基于词频。系统会根据每个句子中的重要词语在全文中出现的频率为句子打分，并为靠前的句子给予少量加分。输出是原样复制的原文句子——不会改写或生成任何内容。",
     modeCount: "句子数量",
     modeRatio: "保留比例 (%)",
+    mode: "摘要长度",
     run: "生成摘要",
     summary: "摘要（抽取的句子）",
     stats: (before: number, after: number, sentences: number) =>
@@ -147,6 +157,7 @@ const STR: Record<Locale, Str> = {
       "方法：擷取式，基於詞頻。系統會根據每個句子中的重要詞語在全文中出現的頻率為句子評分，並為靠前的句子給予少量加分。輸出是原樣複製的原文句子——不會改寫或生成任何內容。",
     modeCount: "句子數量",
     modeRatio: "保留比例 (%)",
+    mode: "摘要長度",
     run: "產生摘要",
     summary: "摘要（擷取的句子）",
     stats: (before: number, after: number, sentences: number) =>
@@ -161,6 +172,7 @@ const STR: Record<Locale, Str> = {
       "विधि: निष्कर्षण-आधारित, आवृत्ति पर आधारित। वाक्यों को इस आधार पर अंक दिए जाते हैं कि उनके महत्वपूर्ण शब्द पूरे पाठ में कितनी बार आते हैं, और शुरुआती वाक्यों को छोटा बोनस मिलता है। आउटपुट मूल वाक्य हैं, जैसे हैं वैसे ही कॉपी किए गए — कुछ भी दोबारा नहीं लिखा जाता या उत्पन्न नहीं किया जाता।",
     modeCount: "वाक्यों की संख्या",
     modeRatio: "रखने का अनुपात (%)",
+    mode: "सारांश की लंबाई",
     run: "सारांश बनाएँ",
     summary: "सारांश (निकाले गए वाक्य)",
     stats: (before: number, after: number, sentences: number) =>
@@ -175,6 +187,7 @@ const STR: Record<Locale, Str> = {
       "الطريقة: استخراجية، تعتمد على التكرار. تُقيَّم الجمل وفقًا لعدد مرات ظهور كلماتها المهمة في النص بأكمله، مع مكافأة صغيرة للجمل الأولى. الناتج هو جمل أصلية منسوخة كما هي — لا يُعاد صياغة أي شيء ولا يُولَّد.",
     modeCount: "عدد الجمل",
     modeRatio: "نسبة الاحتفاظ (%)",
+    mode: "طول الملخص",
     run: "لخّص",
     summary: "الملخص (الجمل المستخرجة)",
     stats: (before: number, after: number, sentences: number) =>
@@ -189,6 +202,7 @@ const STR: Record<Locale, Str> = {
       "Metode: ekstraktif, berbasis frekuensi. Kalimat dinilai berdasarkan seberapa sering kata-kata pentingnya muncul di seluruh teks, dengan bonus kecil untuk kalimat-kalimat awal. Hasilnya adalah kalimat asli yang disalin apa adanya — tidak ada yang ditulis ulang atau dihasilkan.",
     modeCount: "Jumlah kalimat",
     modeRatio: "Rasio yang dipertahankan (%)",
+    mode: "Panjang ringkasan",
     run: "Ringkas",
     summary: "Ringkasan (kalimat yang diekstrak)",
     stats: (before: number, after: number, sentences: number) =>
@@ -287,74 +301,84 @@ export default function Summarize({ locale }: { locale: Locale }) {
   return (
     <div>
       <p className="yt-muted">{s.method}</p>
-      <label className="yt-label" htmlFor="yt-sm-text">
-        {s.label}
-      </label>
-      <textarea
-        id="yt-sm-text"
-        className="yt-textarea"
-        rows={10}
-        value={text}
-        placeholder={s.placeholder}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <div className="yt-row" style={{ marginTop: "12px", alignItems: "end" }}>
-        <div>
-          <label className="yt-label" htmlFor="yt-sm-mode">
-            {mode === "count" ? s.modeCount : s.modeRatio}
-          </label>
-          <select
-            id="yt-sm-mode"
-            className="yt-select"
+      <div className="yt-editor">
+        <div className="yt-editor-toolbar">
+          <Segmented<"count" | "ratio">
+            aria-label={s.mode}
             value={mode}
-            onChange={(e) => setMode(e.target.value as "count" | "ratio")}
-          >
-            <option value="count">{s.modeCount}</option>
-            <option value="ratio">{s.modeRatio}</option>
-          </select>
+            onChange={setMode}
+            options={[
+              { value: "count", label: s.modeCount },
+              { value: "ratio", label: s.modeRatio },
+            ]}
+          />
+          {mode === "count" ? (
+            <input
+              className="yt-input"
+              type="number"
+              min={1}
+              max={10}
+              value={count}
+              onChange={(e) => setCount(e.target.value)}
+              aria-label={s.modeCount}
+              style={{ width: "90px" }}
+            />
+          ) : (
+            <input
+              className="yt-input"
+              type="number"
+              min={1}
+              max={100}
+              value={ratio}
+              onChange={(e) => setRatio(e.target.value)}
+              aria-label={s.modeRatio}
+              style={{ width: "90px" }}
+            />
+          )}
+          <Button variant="primary" onClick={run}>
+            {s.run}
+          </Button>
         </div>
-        {mode === "count" ? (
-          <input
-            className="yt-input"
-            type="number"
-            min={1}
-            max={10}
-            value={count}
-            onChange={(e) => setCount(e.target.value)}
-            aria-label={s.modeCount}
-          />
-        ) : (
-          <input
-            className="yt-input"
-            type="number"
-            min={1}
-            max={100}
-            value={ratio}
-            onChange={(e) => setRatio(e.target.value)}
-            aria-label={s.modeRatio}
-          />
-        )}
-        <button type="button" className="yt-btn yt-btn-primary" onClick={run}>
-          {s.run}
-        </button>
-      </div>
-      {result !== null &&
-        (result.length === 0 ? (
-          <p className="yt-error">{s.empty}</p>
-        ) : (
-          <div style={{ marginTop: "16px" }}>
-            <h3>{s.summary}</h3>
-            <div className="yt-card" style={{ lineHeight: 1.8 }}>
-              {summaryText}
-            </div>
-            <p className="yt-muted">
-              {s.stats(beforeChars, afterChars, result.length)} / {totalSentences}
-            </p>
-            <div className="yt-row" style={{ marginTop: "8px" }}>
-              <CopyButton locale={locale} text={summaryText} />
+        <div className="yt-editor-panes">
+          <div className="yt-editor-pane">
+            <label className="yt-label" htmlFor="yt-sm-text">
+              {s.label}
+            </label>
+            <textarea
+              id="yt-sm-text"
+              className="yt-textarea"
+              rows={10}
+              value={text}
+              placeholder={s.placeholder}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </div>
+          <div className="yt-editor-pane">
+            <span className="yt-label" id="yt-sm-out-label">
+              {s.summary}
+            </span>
+            <div role="region" aria-labelledby="yt-sm-out-label">
+              {result === null ? null : result.length === 0 ? (
+                <p className="yt-error" role="alert">
+                  {s.empty}
+                </p>
+              ) : (
+                <>
+                  <div className="yt-card" style={{ lineHeight: 1.8 }}>
+                    {summaryText}
+                  </div>
+                  <p className="yt-muted">
+                    {s.stats(beforeChars, afterChars, result.length)} / {totalSentences}
+                  </p>
+                  <div className="yt-row" style={{ marginTop: "8px" }}>
+                    <CopyButton locale={locale} text={summaryText} />
+                  </div>
+                </>
+              )}
             </div>
           </div>
-        ))}
+        </div>
+      </div>
     </div>
   );
 }

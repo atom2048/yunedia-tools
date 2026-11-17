@@ -41,9 +41,10 @@ is not.
 | `--yt-success` | #15803d | #22c55e | Success states |
 | `--yt-warning` | #b45309 | #fbbf24 | Warnings and caution states (added UI-2; Toast `warning` variant) |
 
-There is deliberately no warning colour token yet; states that
-need one use text + icon, not an invented colour (audit F2
-backlog — add the token here first if a phase ever needs it).
+`--yt-warning` was added in UI-2 (the paragraph that used to sit
+here said it did not exist yet — stale since then, removed in
+UI-4). Caution states use the token together with text + icon,
+never colour alone.
 
 ### 1.2 Spacing — 4px base scale (new in UI-1)
 
@@ -347,6 +348,400 @@ section is server-rendered at final size and hydration is a
 same-box swap. Any future "personal" surface follows the same
 rule: reserve the final box in SSR, never pop in.
 
+### 5.8 Page templates A / B / C (UI-4)
+
+Tool pages stop being composed ad hoc: every tool page is one
+of three templates, assembled from the shared components and
+the patterns below. A template is a *composition contract*,
+not a new component — it names which shared pieces appear, in
+which order, and which states the page must be able to
+express.
+
+**State vocabulary (all templates).** Every template page
+must be able to express, distinctly: **idle** (no input yet —
+placeholder readout or empty result region, never a fake
+result), **inputting** (controls live, result follows the
+input or waits for an explicit action), **processing**
+(shared `Progress` / `Spinner` + `aria-busy` where work is
+async; never a fabricated percentage), **done** (result
+region populated, copy/save actions adjacent to the result),
+**error** (`.yt-error` with `role="alert"`, adjacent to the
+control or result it belongs to, in the locale's words).
+State is never conveyed by colour or motion alone (§4).
+
+**Wide workbench variant.** `ToolShell` takes
+`layout="wide"` and `BaseLayout` the matching `wide` prop;
+together they raise the content column from 1080px to
+`.yt-container--wide` (1440px). Opt-in per page, for
+workbench tools whose panes or tables are squeezed at
+1080px (Template C editors, media workbenches). The default
+is unchanged — a page that does not ask for it renders
+exactly as before.
+
+**Template A — readout + actions (time tools).** One primary
+readout (`.yt-big-display`, tabular numerals) dominates the
+panel; below it a single `.yt-action-row` (centred flex row,
+`--yt-space-3` gap): the primary action is the shared
+`Button variant="primary"`, destructive is `danger`, the
+rest are default or `ghost` — one dominant action per state,
+never two primaries. Mode switching is the shared
+`Segmented` (the pre-UI-4 aria-pressed / radio / segmented
+idioms are retired in this template). Settings are shared
+`Input` / `Select` in a `.yt-row`. Persistence and timing
+semantics are the tool's own and are never changed by the
+template (Phase U two-pass restore is part of the contract).
+
+**Template B — form → result (calculators, finance).**
+Labelled inputs grouped in a `.yt-row` (shared `Input` /
+`Select`, labels always visible — never placeholder-only);
+mode switches are the shared `Segmented`; the result is a
+`.yt-result-panel`: a recessed `--yt-bg-soft` region,
+`--yt-radius-card`, `--yt-space-5` above it, holding the
+`.yt-big-display` value and/or the breakdown table, with the
+copy action inside the panel next to the result it copies
+(shared `CopyButton`). Errors render outside the panel, next
+to the form. A keypad or instrument surface (the basic
+calculator's key grid, a calendar's day grid) is not a form
+and keeps its own idiom — the template governs the
+form/result frame around it, not the instrument itself.
+
+**Template C — two-pane editor (text / dev tools; adopted
+in UI-4 workstream 2).** `.yt-editor` wraps a
+`.yt-editor-toolbar` row (actions for both panes, shared
+`Button`s) and `.yt-editor-panes`: one column on small
+screens, two equal columns from 1024px up; each
+`.yt-editor-pane` is a labelled column whose textarea/field
+stretches to the pane height. Editor pages use the wide workbench variant. Input
+pane is editable, output pane is read-only and announced
+(`aria-live` where it updates automatically); processing
+state lives in the toolbar, not over the text.
+
+Adopted (WS2) by: JSON formatter, data converter, Base64,
+URL encode, HTML entities, code minifier, Unicode tools,
+Markdown preview, Mermaid editor, JSON Schema validator,
+regex tester and the CSV workbench (dev); text compare,
+text counter, text transform and the translator (qr-text).
+Per-tool adaptations inside the pattern, all recorded here:
+the JSON Schema tool's two panes are both inputs (schema +
+data) and its verdict block is the result region below the
+panes; the regex tester's panes are input (pattern + flags +
+test text) and live results (highlight preview + copy), with
+the matches table full-width below; the CSV workbench keeps
+its file dropzone above the editor and puts the paste field
+in the input pane and the loaded-file summary/actions in the
+output pane, table below; the text counter's output pane is
+its live stats grid (`aria-live`) plus the target section.
+Single-field utilities (hash, UUID, cron, password
+generator, browser info, HTTP check, speed test, SEO suite,
+UI reference, Excel→HTML, QR generator/scanner) do not fit
+two panes and keep their layout — they are Template B/D
+shapes, not editors. The dev `CodeArea` stretches inside a
+pane via a `.yt-codearea` flex rule in the dev stylesheet.
+
+### 5.9 Template D — media workbench (UI-4 workstream 3)
+
+The file-processing shape (PDF / image / video tools):
+file intake first, options below, one run action, then the
+result with its download. Composition contract:
+
+- **Intake is the shared `FileDropzone`** — one idiom for
+  click, drag and keyboard (the input covers the zone, Tab
+  reaches it, the ring shows focus). Each tool keeps its own
+  accept rules and file handling exactly; rejections are
+  surfaced by name via the zone (`unsupportedMessage` /
+  `validate`, localized per tool), never silently dropped.
+  Where a tool's accept rule cannot be expressed as an
+  accept list (the video tools also accept files whose MIME
+  type is empty), the zone takes no `accept` and the tool's
+  own intake filter runs unchanged — the trade-off is an
+  unfiltered OS picker, recorded per tool below.
+- **Processing state is the §5.8 vocabulary**: shared
+  `Progress` where the engine reports real progress
+  (pdf.js page renders, tesseract, background removal,
+  ffmpeg), indeterminate `Spinner` + `aria-busy` where it
+  does not (pdf-lib runs, engine load), never a fabricated
+  percentage.
+- **Outcomes are announced twice, deliberately**: the
+  persistent inline record (`.yt-error` with `role="alert"`,
+  or the done line / result card with its download action)
+  and a `Toast` (success / error) from a per-island
+  `ToastProvider` whose dismiss label is the shared
+  `action.dismiss` string (all 12 locales). A failed run
+  keeps the user's files selected; nothing about a failure
+  clears the intake.
+- **Mode switches are the shared `Segmented`** (PDF extract
+  keep/remove, document-scan enhancement mode, stills
+  capture mode, the PDF tools' own operation tabs).
+  Option selects that are settings, not modes (angle,
+  preset, format), stay selects.
+- Workbench pages use the wide variant (1440px) where
+  previews, thumbnail grids or tables are squeezed at
+  1080px.
+
+Adopted (WS3) by: PDF tools (all eight panels), image
+tools, background removal, document scan, image OCR,
+table-to-CSV, bulk rename (media); the eight ffmpeg tools,
+stills and contact sheet (video). Per-tool notes: the
+video dropzones take no `accept` (see above) and the
+stills/contact-sheet pickers now apply the same
+video-or-empty-type filter the drop path always had;
+table-to-CSV previously accepted any dropped file and now
+rejects non-images by name at the zone; PDF-to-images
+keeps its result grid as the done state (no toast — the
+grid is the feedback) and OCR/table runs likewise report
+through their persistent per-page states. Background
+removal and the closet keep the standard width (previews
+are height-capped, single column); the closet's add-item
+form field and the subtitle editor's load-file button are
+not dropzones and were not converted; the closet's
+whole-surface load failure is now the shared `ErrorState`.
+The two per-app `use-file-drop` hooks and the
+`[data-active]` dropzone rules were deleted once the last
+consumers converted (zero references, verified by search).
+
+### 5.10 Templates E and F — instruments and AI (UI-4 workstream 4)
+
+Template E is the canvas / instrument shape (paint, the
+color tools, the map, the sensor tools): the working
+surface — canvas, dial, map, live readout — is the tool
+and keeps its instrument character; the shared layer
+adopts only the chrome around it. Composition contract:
+
+- **Toolbars and actions are the shared `Button`**
+  (variants carry the semantics the gradient used to:
+  primary for the one main action, danger for stop /
+  destructive). Multi-button groups that are modes, not
+  actions, are the shared `Segmented` (paint's tool
+  group, the frequency analyzer's mic/file source).
+- **Settings are the shared `Input` / `Select`** wherever
+  the field has a visible label of its own. Fields whose
+  only name is an `aria-label` by design stay raw, with
+  the reason recorded per tool: a shared field would
+  print a second visible label over an instrument
+  readout (the paint brush-size slider beside its live
+  px value, the tone frequency number beside its slider,
+  the hex text paired with the native swatch under one
+  label, the contrast checker's swatch composites).
+- **State vocabulary without disturbing live surfaces**:
+  permission / unavailable / failure states keep their
+  existing localized copy — the sensors' permission-error
+  wording is the platform's best and is preserved
+  verbatim — and gain the shared presentation where a
+  whole-surface state exists (the map's load failure is
+  now `ErrorState`; its loading line carries a `Spinner`).
+  Live readouts (heading, dB level, waveform canvas,
+  scoreboard digits, vision-test optotypes) are never
+  re-wrapped, re-timed or re-rendered by the adoption.
+- **Wide layout only where the surface is squeezed**:
+  the map page (map + sidebar at 1080px). Paint's canvas
+  is intrinsically 960px and the sensor panels are
+  single-column instruments, so their pages stay standard
+  width — deliberately.
+
+Adopted (WS4) by: paint, color picker, contrast checker,
+gradient and palette generators (visual); the map app;
+compass, step counter, volume meter, audio recorder,
+audio editor, scoreboard, measure tool, metronome, tone
+generator, text-to-speech, speech transcription, vision
+check, frequency analyzer, sound effects, health
+calculators and the BMI calculator (sensors). Per-tool
+notes: paint's preset swatches and the palette
+generator's swatch cards stay custom buttons (they ARE
+color data, not actions); the scoreboard's per-team
+steppers keep their compact sizing via style on the
+shared button; the audio editor's file input stays raw
+(the sensors app has no drag-drop idiom and the input is
+one step of a recorder-library picker flow); health and
+BMI results keep their aria-live result regions, with
+the BMI result now also framed as a Template B
+`.yt-result-panel`.
+
+Template F is the AI shape: each tool adopts by its own
+form — editor-shaped text tools take the Template C
+editor pattern, file/model tools take the Template D
+feedback pattern. Contract additions for model work:
+
+- **Model state is explicit**: loading (real download
+  progress via the shared `Progress` where the runtime
+  reports it — the transformers.js progress events are
+  real bytes, shown as a bar with the localized
+  "downloading" label), ready, or failed with the actual
+  reason in a `role="alert"` region. Never a fabricated
+  percentage, never a spinner dressed as progress.
+- **Intake is the shared `FileDropzone`** where a
+  hand-rolled one existed (image classification, AI
+  transcription), with rejections surfaced by name.
+- Inference semantics, model choices, pricing data and
+  cancellation behavior are untouched by the adoption.
+
+Adopted (WS4) by: summarize, text similarity and prompt
+diff (Template C editors); token counter, API cost and
+VRAM calculators (Template B fields, mode switches as
+`Segmented`); image classification and AI transcription
+(Template D intake + download progress); semantic search
+and model compare (fields + alert semantics); the model
+environment panel's download bar rebuilt on the shared
+`Progress`. Deliberate non-adoptions: the translator
+stays as built in WS-2's Template C pass; API pricing
+keeps its external-link anchors styled as buttons (they
+navigate, they are not actions).
+
+CopyButton consolidation completed in WS4: the ai and
+sensors local copies became the same thin adapter as
+calc / finance / dev / qr-text (locale label table
+supplied per app, shared component underneath) — no
+byte-identical local implementations remain anywhere.
+
+### 5.11 Templates G, H and I — study, workspace, realtime (UI-4 workstream 5)
+
+Template G is the study shape: drill and calculation
+tools whose chrome is forms and results, plus one
+instrument surface — the flashcard itself. Contract:
+
+- **Forms and results follow Templates B/C**: fields are
+  the shared `Input` / `Select` / `Textarea`, mode
+  switches are the shared `Segmented`, and a distinct
+  result region is framed as `.yt-result-panel`
+  (bibliography, base converter, DOI lookup, GPA).
+- **The flashcard review surface is exempt**: the flip
+  card is the study instrument (WS-4's §5.10 rule), so
+  it stays a raw button; grading, deck actions and the
+  edit forms around it are shared `Button`s (Good/know
+  is the one primary, delete is danger). Review mode
+  carries a shared `Progress` bar (position over deck
+  size, localized "Progress" label) because review is a
+  finite sequence; free-study mode deliberately has
+  none — its navigation is circular and a bar would
+  claim an endpoint that does not exist. Loading is
+  `Spinner` + `aria-busy`; the load failure stays
+  `.yt-error` with `role="alert"` — the localized string
+  is one full sentence, and `ErrorState` needs a short
+  title plus a retry label that do not exist in the
+  12-locale table. The deck-rename input stays raw
+  (aria-label only, inline in a card row — the §5.10
+  precedent). SM-2 scheduling, CSV import/export and
+  the forecast are untouched.
+- **Grid instruments stay raw**: matrix grid cells are
+  not fields (their heading is a div, not a label);
+  circuit resistor-row fields and the function graph's
+  colour-coded expression fields keep their styled
+  labels. The arithmetic practice countdown — a real,
+  measured value — moved from a hand-rolled bar to the
+  shared `Progress`.
+
+Adopted (WS5) by: flashcards, GPA calculator, credit
+manager, math problems, statistics, probability, circuit
+and matrix calculators, LaTeX editor, function graph,
+bibliography, base converter, set operations, truth
+table, DOI lookup and arithmetic practice (study). A
+`mode` label key was added to four study tools' string
+tables in all 12 locales (the canonical translations
+first set by WS-4's API-cost adoption) to name the new
+`Segmented` groups. The shared `Textarea` gained ref
+forwarding (React 19 ref-as-prop, mirroring `Input`) —
+the LaTeX editor's insert-at-cursor depends on it.
+
+Template H is the workspace shape: the portal's
+/workspace page — personal collections plus the
+Workflow Studio flagship. Contract:
+
+- **Cards mirror the platform card**: Workspace tool
+  cards now render exactly the ToolCard anatomy
+  (wrapper, stretched link, icon chip, name, description,
+  category label pinned to the bottom; the hostname
+  badge is gone), and the star toggle is the portal's
+  shared `FavoriteToggle` component, which owns the
+  `yt-workspace-favorites` store — the Workspace's
+  hand-rolled toggle was deleted rather than kept as a
+  second writer. An `onToggle` callback re-reads the
+  store so the page's sections stay consistent.
+- **Studio controls are shared components**: step
+  config fields (`ConfigField`) render through shared
+  `Select` / `Input` / `Textarea`; the input-mode and
+  text-kind `aria-pressed` groups are `Segmented`; the
+  batch-item and running-step native `<progress>`
+  elements are the shared `Progress` (an undefined
+  value stays indeterminate, matching the native
+  no-value behaviour); the final-output region is a
+  `.yt-result-panel`. The run-state vocabulary was
+  already in place and is now the contract: a per-step
+  status badge (waiting / running / done / error /
+  cached / blocked, localized), errors as `.yt-error`
+  with `role="alert"`, the batch summary in
+  `role="status"`.
+- **Deliberate keeps**: the boolean config checkbox
+  (the wrapping label is the correct idiom; the shared
+  layer has no Checkbox), the studio dropzone
+  (multi-file artifact intake wired to the batch
+  runner — `FileDropzone`'s contract does not cover
+  it), the add-step select, workflow-name input and
+  input textarea (aria-label-named toolbar fields), and
+  the step rows as `li.yt-card`. The workflow engine,
+  the `yt-workspace-workflows` storage format and step
+  semantics are untouched. Perf after adoption:
+  /workspace initial JS is 363,178 B of its 750,000 B
+  budget (was 352,225 B before WS5; the delta is the
+  studio's newly adopted components).
+
+Template I is the realtime share shape (file, chat,
+camera, location). Its connection-state copy is the
+platform's best state writing and is preserved verbatim;
+the adoption aligns the chrome around it:
+
+- **Entry forms are shared components**: the display
+  name, TTL select and room-code input in all four
+  tools are shared `Input` / `Select`; the create
+  buttons carry `loading` while creating (their labels
+  already swap to the creating string). File transfer
+  progress — real byte counts — moved from native
+  `<progress>` to the shared `Progress` with the
+  localized sending/receiving labels.
+- **The status region is the live line**: an
+  `aria-live="polite"` muted line is this app's uniform
+  status presentation, and the state vocabulary is the
+  contract — creating / connecting / waiting /
+  connected / reconnecting / closed / error
+  (`.yt-error`, `role="alert"`). No badge or panel was
+  introduced: the line sits inside a metadata row with
+  the room code, expiry and peer count, and a second
+  idiom would fragment it.
+- **Kept raw, with reasons**: the chat composer input
+  (a placeholder-named message box, not a form field),
+  the file-share picker input (one step of a send flow
+  with its own selected-file summary; not a dropzone
+  surface), and the received-file download anchor
+  styled as a button (it navigates/downloads — the
+  WS-4 API-pricing precedent). WebRTC behaviour, room
+  codes, TTLs and the live-worker protocol are
+  untouched.
+
+The remaining apps adopt at chrome level. **notes**:
+memo (search/title `Input`, Markdown `Textarea`),
+list (`Input`/`Select`) and counter (`Input`) take
+shared fields and buttons; the memo note-list row stays
+raw — it is a navigation surface with selected-state
+styling, not an action button. **fun**: controls and
+feedback align (dice/math/memory/puzzle mode `Select`s,
+lunch-picker `Input`, order-picker and roulette
+`Textarea`s, random-number fields, team-splitter
+fields) while the play surfaces stay exempt —
+memory-game cards, puzzle tiles and the fortune draw
+are the game, not chrome, and were not converted.
+**schedule**: the create form's title/organizer are
+shared `Input` and its submit carries
+`loading={submitting}`; slot datetime inputs stay raw
+(aria-label-named, in flex rows), the created-link
+readout stays raw (a monospace share-link field), and
+the event view's actions are shared `Button`s.
+
+Housekeeping (WS5): no client island in the touched
+apps imports `lt` from the `@yunedia/tool-registry`
+barrel — the study, share, notes, fun and schedule
+islands do not import `lt` at all, and the portal
+islands already resolve it from
+`@yunedia/tool-registry/localized` (WS-2.5). Verified
+by search; no change was needed.
+
 ## 6. Migration rules for later phases
 
 Binding on UI-2 and later work (and on any new tool):
@@ -405,13 +800,119 @@ consumer nor a plan at that point is removed then.
 | Component | Planned consumer |
 |---|---|
 | Button, IconButton | UI-3 portal surfaces, then UI-4 templates |
-| CopyButton | UI-4 C/D templates — replaces the 6 byte-identical per-app copies |
+| CopyButton | Adopted UI-4 WS1–WS4 — all six per-app copies (calc, finance, dev, qr-text, ai, sensors) are now thin locale-label adapters over the shared component; consolidation complete |
 | Input, Textarea, Select | UI-4 B/C templates |
 | Segmented | UI-4 templates (mode switching, one idiom) |
 | Dialog | Adopted UI-3 by the command palette — via its hooks, not the component: the palette is a combobox surface whose first element is the search input, so Dialog's titled-header shell does not fit, and `useOverlayFocus` + `useExitPresence` give it the focus trap, focus restoration, scroll lock and exit tail directly (imported via the `@yunedia/ui/react/dialog` subpath so palette pages do not pull in the component stylesheet). The Dialog component itself: UI-4 confirmations |
 | Drawer | UI-5 mobile sheets/filters |
-| Toast | UI-4 processing feedback (save/copy/download outcomes) |
-| Progress, Spinner | UI-4 D/H processing states |
-| Skeleton, EmptyState, ErrorState | UI-4 templates. The UI-3 personal rail uses the skeleton *treatment* in global-CSS form (`.yt-mini-skeleton`: same bg/border/1.4s pulse) — importing the React barrel for three placeholder chips would pull the whole component stylesheet onto the portal home, the platform's highest-traffic page. The rail needs no EmptyState: with no personal entries it collapses to the Workspace entry card |
-| FileDropzone | UI-4 D template — replaces 3 hand-rolled dropzones |
+| Toast | Adopted UI-4 WS3 (Template D run outcomes in the PDF tools and the ffmpeg video tools; per-island `ToastProvider`, dismiss label from the shared `action.dismiss` key) |
+| Progress, Spinner | Adopted UI-4 WS3 (Template D processing states: real progress from pdf.js / tesseract / background-removal / ffmpeg via `Progress`; `Spinner` + `aria-busy` for unmeasured waits) |
+| Skeleton, EmptyState, ErrorState | EmptyState adopted UI-4 WS3 (image tools idle state, bulk-rename preview); ErrorState adopted UI-4 WS3 (closet load failure). Skeleton: the UI-3 personal rail uses the skeleton *treatment* in global-CSS form (`.yt-mini-skeleton`: same bg/border/1.4s pulse) — importing the React barrel for three placeholder chips would pull the whole component stylesheet onto the portal home, the platform's highest-traffic page. The rail needs no EmptyState: with no personal entries it collapses to the Workspace entry card |
+| FileDropzone | Adopted UI-4 WS3 (Template D) — replaced every hand-rolled dropzone in the media and video apps (13 surfaces); the per-app `use-file-drop` hooks were deleted |
 | Icon (+ `Icon.astro`) | Chrome adopted UI-2; tool surfaces adopted UI-3 — every tool card and personal-rail card wears an icon from the one assignment map, `packages/ui/src/tool-icons.ts` (per-tool override → category → generic), rendered via `Icon.astro` in Astro and `iconSvgMarkup` in React islands |
+
+**UI-4 workstream 1 update (Templates A + B).** Button,
+Input, Select and Segmented are now adopted across the time
+app (Template A: clock, stopwatch, multi-timer, pomodoro,
+interval, calendar navigation, timezone converter,
+business-days mode) and the calc app (Template B: tax,
+percentage, split-bill, discount, mortgage, compound
+interest, FIRE, unit converter, scientific calculator) plus
+the finance app's asset tracker form. CopyButton: the calc
+and finance copies of the six identical files are now thin
+locale-label adapters over the shared component (same props,
+same call sites); the other four copies (ai, dev, qr-text,
+sensors) convert when their templates adopt in later UI-4
+workstreams. Toast / Progress / Spinner / Dialog remain
+planned for the workstreams named above — Templates A and B
+are synchronous tools whose feedback is the live result
+region itself, so no processing surface was forced in here.
+
+**UI-4 workstream 2 update (Template C + card favourites).**
+CopyButton: the dev and qr-text copies are now the same thin
+locale-label adapters (the ai and sensors copies remain for
+their own templates). Tool cards gained favourite toggling:
+the card is a wrapper div (`.yt-tool-card-wrap`) holding a
+stretched-link anchor (`.yt-tool-card-link`, `::after`
+overlay) and a sibling star toggle (`.yt-fav-toggle`, the
+shared `.yt-icon-btn`; outline ↔ filled star from the shared
+icon set, `aria-pressed`, localized name from the new
+`tool.addFavorite` / `tool.removeFavorite` i18n keys in all
+12 locales). A button inside the anchor would be invalid
+HTML, hence the restructure; focus shows as the shared ring
+on the wrapper (`:focus-within`) for the link and on the
+button itself for the toggle. The toggle reads/writes the
+Workspace's existing store — localStorage
+`yt-workspace-favorites`, a JSON array of tool ids — from a
+small script in `ToolCard.astro` (Astro pages) and the
+portal's `FavoriteToggle` component (ToolSearch results and
+/my cards, which also keep their sections consistent via an
+`onToggle` callback). No second store, no migration. The
+home personal rail stays a read-only display: it is a
+fixed-height 72px quick-launch rail whose zero-layout-shift
+contract (UI-3) has no room for a 44px toggle target, and
+its filled star is a status marker, not a control —
+favourites are changed on cards, in search results, on /my
+and in the Workspace, and the rail reflects them on load.
+
+**UI-4 workstream 3 update (Template D — media workbench).**
+FileDropzone, Progress, Spinner, Toast, EmptyState,
+ErrorState and Segmented are adopted across the media and
+video apps per §5.9; sixteen workbench pages moved to the
+wide layout. Two findings came out of the adoption. First,
+the shared `FileDropzone` input had no accessible name
+(the visible label was an unassociated span): axe flagged
+`label` on its first real consumer pages, and the component
+now names the input via `aria-labelledby` to its label
+span — fixed in the component, not per consumer. Second,
+media's `/pdf/` initial JS is 364,876 B of its 380,000 B
+budget (96%): the PDF island now pulls the shared component
+stylesheet and the adopted components; it passes, but the
+margin is recorded here so a future addition to that island
+budgets for it. The video tools' error paragraphs, which
+were colour-only inline styles, are now `.yt-error` with
+`role="alert"` per the §5.8 vocabulary.
+
+**UI-4 workstream 4 update (Templates E + F).** Button,
+Segmented, Input, Select, Textarea, FileDropzone, Progress,
+Spinner and ErrorState are adopted across the visual, map
+and sensors apps (Template E, §5.10 — chrome only, live
+surfaces untouched) and the ai app (Template F, §5.10 —
+editors as Template C, calculators as Template B, model
+tools with explicit loading/ready/failed states and real
+download progress). CopyButton consolidation is complete:
+the ai and sensors adapters were the last two, and no
+byte-identical local copy remains. Two new localized keys
+were needed by the adoption and added in all 12 locales:
+`mode` in the API-cost and summarize tools (the Segmented
+aria-label / visible group label) and `unsupported` in
+image classification and AI transcription (the dropzone
+rejection message). The map page moved to the wide layout;
+paint and the sensor pages stay standard width by the
+reasoning in §5.10. The sensors' permission-error copy is
+unchanged — only its surrounding chrome moved.
+
+**UI-4 workstream 5 update (Templates G + H + I, and the
+remaining apps).** Button, Input, Select, Textarea,
+Segmented, Progress and Spinner are adopted across the
+study app (Template G, §5.11 — flashcards chrome and SRS
+review states; the flip card itself is an exempt study
+surface), the portal Workspace and Workflow Studio
+(Template H, §5.11 — cards mirror ToolCard, the shared
+`FavoriteToggle` owns the favourites store on every
+surface, studio run states use the shared `Progress`
+and the badge vocabulary), and the share app (Template I,
+§5.11 — entry forms and transfer progress; the
+connection-state live line and its copy are unchanged).
+Notes, fun and schedule adopt at chrome level per §5.11,
+with the game play surfaces (memory cards, puzzle tiles,
+fortune draw) and the memo note-list rows recorded as
+exemptions. With WS5, every published tool has an
+explicit classification in §§5.8–5.11: an adopted
+template (A–I), an instrument/play-surface exemption, or
+a deliberate non-adoption with its reason recorded.
+Component deltas from this workstream: the shared
+`Textarea` gained ref forwarding (LaTeX editor
+insert-at-cursor); no component was added or removed.
+The `lt` housekeeping check found no barrel imports left
+to re-point (§5.11).

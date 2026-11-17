@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 import { staleStepKeys, stepDayKey } from "../lib/step-keys";
 
 interface Props {
@@ -437,15 +438,15 @@ export default function StepCounter({ locale }: Props) {
       </div>
       <div className="yt-row" style={{ marginTop: "10px" }}>
         {running ? (
-          <button type="button" className="yt-btn yt-btn-danger" onClick={stop}>{s.pause}</button>
+          <Button variant="danger" onClick={stop}>{s.pause}</Button>
         ) : (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={() => void start()}>
+          <Button variant="primary" onClick={() => void start()}>
             {sessionSteps > 0 ? s.resume : s.start}
-          </button>
+          </Button>
         )}
-        <button type="button" className="yt-btn" onClick={reset} disabled={sessionSteps === 0}>
+        <Button onClick={reset} disabled={sessionSteps === 0}>
           {s.reset}
-        </button>
+        </Button>
         {!running && <span className="yt-muted">{s.waiting}</span>}
       </div>
       {error && (

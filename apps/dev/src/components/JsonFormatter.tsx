@@ -293,20 +293,8 @@ export default function JsonFormatter({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="json-input">
-        {s.input}
-      </label>
-      <CodeArea
-        id="json-input"
-        rows={10}
-        value={input}
-        placeholder={s.placeholder}
-        onChange={(e) => setInput(e.target.value)}
-        errorLine={errorLoc?.line ?? null}
-        ariaInvalid={error !== null}
-      />
-      <div className="yt-row" style={{ alignItems: "end", flexWrap: "wrap" }}>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="json-indent">
             {s.indent}
@@ -351,10 +339,28 @@ export default function JsonFormatter({ locale }: { locale: Locale }) {
         </p>
       )}
       {message && <p role="status">{message}</p>}
-      <label className="yt-label" htmlFor="json-output">
-        {s.output}
-      </label>
-      <CodeArea id="json-output" rows={10} value={output} readOnly />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="json-input">
+            {s.input}
+          </label>
+          <CodeArea
+            id="json-input"
+            rows={10}
+            value={input}
+            placeholder={s.placeholder}
+            onChange={(e) => setInput(e.target.value)}
+            errorLine={errorLoc?.line ?? null}
+            ariaInvalid={error !== null}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="json-output">
+            {s.output}
+          </label>
+          <CodeArea id="json-output" rows={10} value={output} readOnly />
+        </div>
+      </div>
       <div className="yt-toolbar">
         <CopyButton locale={locale} text={output} />
         <span className="yt-muted">

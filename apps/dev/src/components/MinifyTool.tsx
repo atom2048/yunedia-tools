@@ -192,19 +192,8 @@ export default function MinifyTool({ locale }: { locale: Locale }) {
   const saving = inBytes > 0 && output !== "" ? ((1 - outBytes / inBytes) * 100).toFixed(1) : null;
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="min-input">
-        {s.input}
-      </label>
-      <textarea
-        id="min-input"
-        className="yt-textarea yt-code"
-        rows={10}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="min-lang">
             {s.language}
@@ -226,11 +215,12 @@ export default function MinifyTool({ locale }: { locale: Locale }) {
           className="yt-btn yt-btn-primary"
           onClick={onMinify}
           disabled={busy}
+          aria-busy={busy}
         >
           {busy ? s.working : s.minify}
         </button>
         {output !== "" && (
-          <span className="yt-muted">
+          <span className="yt-muted" role="status">
             {s.original}: {inBytes} {s.bytes} → {s.minified}: {outBytes} {s.bytes}
             {saving !== null && ` (${saving}% ${s.saved})`}
           </span>
@@ -241,19 +231,36 @@ export default function MinifyTool({ locale }: { locale: Locale }) {
           {error}
         </p>
       )}
-      <label className="yt-label" htmlFor="min-output">
-        {s.output}
-      </label>
-      <textarea
-        id="min-output"
-        className="yt-textarea yt-code"
-        rows={10}
-        value={output}
-        readOnly
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
-        <CopyButton locale={locale} text={output} />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="min-input">
+            {s.input}
+          </label>
+          <textarea
+            id="min-input"
+            className="yt-textarea yt-code"
+            rows={10}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="min-output">
+            {s.output}
+          </label>
+          <textarea
+            id="min-output"
+            className="yt-textarea yt-code"
+            rows={10}
+            value={output}
+            readOnly
+            spellCheck={false}
+          />
+          <div className="yt-toolbar">
+            <CopyButton locale={locale} text={output} />
+          </div>
+        </div>
       </div>
     </div>
   );

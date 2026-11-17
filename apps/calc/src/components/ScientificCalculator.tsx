@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { evaluateExpression, formatNumber } from "@yunedia/core-math";
 import type { Locale } from "@yunedia/i18n";
+import { Input, Segmented } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -432,32 +433,22 @@ export default function ScientificCalculator({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-row" role="group" aria-label={s.angleUnit} style={{ marginBottom: "0.75rem" }}>
-        <button
-          type="button"
-          className={unit === "deg" ? "yt-btn yt-btn-primary" : "yt-btn"}
-          aria-pressed={unit === "deg"}
-          onClick={() => setUnit("deg")}
-        >
-          {s.degrees}
-        </button>
-        <button
-          type="button"
-          className={unit === "rad" ? "yt-btn yt-btn-primary" : "yt-btn"}
-          aria-pressed={unit === "rad"}
-          onClick={() => setUnit("rad")}
-        >
-          {s.radians}
-        </button>
+      <div style={{ marginBottom: "0.75rem" }}>
+        <Segmented<"deg" | "rad">
+          aria-label={s.angleUnit}
+          value={unit}
+          onChange={setUnit}
+          options={[
+            { value: "deg", label: s.degrees },
+            { value: "rad", label: s.radians },
+          ]}
+        />
       </div>
 
-      <label className="yt-label" htmlFor="sci-expr">
-        {s.expression}
-      </label>
-      <input
+      <Input
         id="sci-expr"
         ref={inputRef}
-        className="yt-input"
+        label={s.expression}
         type="text"
         inputMode="text"
         autoComplete="off"
@@ -471,7 +462,7 @@ export default function ScientificCalculator({ locale }: { locale: Locale }) {
             run();
           }
         }}
-        style={{ width: "100%", fontSize: "1.25rem" }}
+        style={{ fontSize: "1.25rem" }}
       />
 
       <div className="yt-row" style={{ flexWrap: "wrap", marginTop: "0.75rem" }}>
@@ -534,7 +525,7 @@ export default function ScientificCalculator({ locale }: { locale: Locale }) {
         </p>
       )}
       {result !== null && (
-        <div aria-live="polite" style={{ marginTop: "1rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <span className="yt-muted">{s.result}</span>
           <div className="yt-big-display" style={{ textAlign: "right", overflowWrap: "anywhere" }}>
             {result}

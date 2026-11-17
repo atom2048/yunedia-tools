@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Button, Input } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { evaluateLogic, type TruthTable as TruthTableData } from "@yunedia/core-study";
 
@@ -509,33 +510,30 @@ export default function TruthTable({ locale }: { locale: Locale }) {
           setSubmitted(formula);
         }}
       >
-        <label className="yt-label" htmlFor="tt-formula">
-          {s.formula}
-        </label>
-        <div className="yt-row">
-          <input
-            id="tt-formula"
-            className="yt-input"
-            type="text"
-            value={formula}
-            placeholder={s.placeholder}
-            onChange={(e) => setFormula(e.target.value)}
-            spellCheck={false}
-            style={{ flex: "1 1 280px", fontFamily: "var(--yt-font-mono)" }}
-          />
-          <button type="submit" className="yt-btn yt-btn-primary">
+        <div className="yt-row" style={{ alignItems: "flex-end" }}>
+          <div style={{ flex: "1 1 280px" }}>
+            <Input
+              id="tt-formula"
+              label={s.formula}
+              type="text"
+              value={formula}
+              placeholder={s.placeholder}
+              onChange={(e) => setFormula(e.target.value)}
+              spellCheck={false}
+              style={{ width: "100%", fontFamily: "var(--yt-font-mono)" }}
+            />
+          </div>
+          <Button variant="primary" type="submit">
             {s.generate}
-          </button>
+          </Button>
         </div>
       </form>
 
       <div className="yt-row" style={{ marginTop: "10px", flexWrap: "wrap" }}>
         <span className="yt-muted">{s.examples}:</span>
         {EXAMPLES.map((ex) => (
-          <button
+          <Button
             key={ex}
-            type="button"
-            className="yt-btn"
             style={{ fontFamily: "var(--yt-font-mono)" }}
             onClick={() => {
               setFormula(ex);
@@ -543,7 +541,7 @@ export default function TruthTable({ locale }: { locale: Locale }) {
             }}
           >
             {ex}
-          </button>
+          </Button>
         ))}
       </div>
 

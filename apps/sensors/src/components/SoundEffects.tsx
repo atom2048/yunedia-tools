@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 import { EFFECTS } from "../lib/effects";
 
 interface Props {
@@ -146,10 +147,9 @@ export default function SoundEffects({ locale }: Props) {
         }}
       >
         {EFFECTS.map((effect) => (
-          <button
+          <Button
             key={effect.id}
-            type="button"
-            className={`yt-btn ${lastPlayed === effect.id ? "yt-btn-primary" : ""}`}
+            variant={lastPlayed === effect.id ? "primary" : "secondary"}
             style={{ padding: "18px 10px", fontSize: "1.05rem" }}
             onClick={() => {
               const { ctx, gain } = ensureCtx();
@@ -159,7 +159,7 @@ export default function SoundEffects({ locale }: Props) {
             }}
           >
             {effect.name[locale] ?? effect.name.en}
-          </button>
+          </Button>
         ))}
       </div>
       <p className="yt-muted" style={{ marginTop: "14px" }}>{s.note}</p>

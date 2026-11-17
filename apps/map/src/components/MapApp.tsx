@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, ErrorState, Input, Spinner } from "@yunedia/ui/react";
 import type {
   LayerGroup as LeafletLayerGroup,
   Map as LeafletMap,
@@ -698,12 +699,12 @@ export default function MapApp({ locale }: Props) {
           placeholder={s.searchPlaceholder}
           aria-label={s.search}
         />
-        <button className="yt-btn yt-btn-primary" type="submit" disabled={searching}>
+        <Button variant="primary" type="submit" disabled={searching}>
           {searching ? s.searching : s.search}
-        </button>
-        <button className="yt-btn" type="button" onClick={onMyLocation}>
+        </Button>
+        <Button onClick={onMyLocation}>
           {s.myLocation}
-        </button>
+        </Button>
       </form>
 
       {status && (
@@ -719,12 +720,23 @@ export default function MapApp({ locale }: Props) {
           style={{ height: "70vh", minHeight: "320px" }}
         >
           {!mapReady && !mapError && (
-            <p className="yt-muted" style={{ padding: "1rem" }}>
+            <p
+              className="yt-muted"
+              style={{
+                padding: "1rem",
+                display: "flex",
+                gap: "8px",
+                alignItems: "center",
+              }}
+            >
+              <Spinner label={s.mapLoading} />
               {s.mapLoading}
             </p>
           )}
           {mapError && (
-            <p style={{ padding: "1rem", color: "var(--yt-danger)" }}>{mapError}</p>
+            <div style={{ padding: "1rem" }}>
+              <ErrorState title={mapError} />
+            </div>
           )}
         </div>
 
@@ -740,38 +752,30 @@ export default function MapApp({ locale }: Props) {
               <p className="yt-muted" style={{ margin: "0.25rem 0" }}>
                 {formatCoords(selected.lat, selected.lng)}
               </p>
-              <label className="yt-label" htmlFor="yt-map-save-name">
-                {s.nameLabel}
-              </label>
-              <input
+              <Input
                 id="yt-map-save-name"
-                className="yt-input"
+                label={s.nameLabel}
                 type="text"
                 value={saveName}
                 onChange={(e) => setSaveName(e.target.value)}
                 maxLength={100}
-                style={{ width: "100%", marginBottom: "0.5rem" }}
+                fieldClassName="yt-map-save-field"
               />
-              <label className="yt-label" htmlFor="yt-map-save-note">
-                {s.noteLabel}
-              </label>
-              <input
+              <Input
                 id="yt-map-save-note"
-                className="yt-input"
+                label={s.noteLabel}
                 type="text"
                 value={saveNote}
                 onChange={(e) => setSaveNote(e.target.value)}
                 maxLength={200}
-                style={{ width: "100%", marginBottom: "0.5rem" }}
+                fieldClassName="yt-map-save-field"
               />
-              <button
-                className="yt-btn yt-btn-primary"
-                type="button"
+              <Button variant="primary"
                 onClick={onSavePlace}
                 disabled={saving}
               >
                 {s.savePlace}
-              </button>
+              </Button>
             </section>
           )}
 
@@ -831,30 +835,24 @@ export default function MapApp({ locale }: Props) {
                     </button>
                     {confirmDeleteId === place.id ? (
                       <span className="yt-row" style={{ marginTop: "0.5rem" }}>
-                        <button
-                          className="yt-btn yt-btn-danger"
-                          type="button"
+                        <Button variant="danger"
                           onClick={() => onDeletePlace(place)}
                         >
                           {s.confirmDelete.replace("{name}", place.name)}
-                        </button>
-                        <button
-                          className="yt-btn"
-                          type="button"
+                        </Button>
+                        <Button
                           onClick={() => setConfirmDeleteId(null)}
                         >
                           {s.cancel}
-                        </button>
+                        </Button>
                       </span>
                     ) : (
-                      <button
-                        className="yt-btn"
-                        type="button"
+                      <Button
                         onClick={() => setConfirmDeleteId(place.id)}
                         style={{ marginTop: "0.5rem" }}
                       >
                         {s.deleteBtn}
-                      </button>
+                      </Button>
                     )}
                   </li>
                 ))}

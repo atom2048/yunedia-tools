@@ -224,8 +224,8 @@ export default function DataConvert({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="yt-row" style={{ flexWrap: "wrap", alignItems: "end" }}>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="dc-in-format">
             {s.inputFormat}
@@ -266,17 +266,6 @@ export default function DataConvert({ locale }: { locale: Locale }) {
           {s.sample}
         </button>
       </div>
-      <label className="yt-label" htmlFor="dc-input">
-        {s.input}
-      </label>
-      <CodeArea
-        id="dc-input"
-        rows={10}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        errorLine={errorLoc?.line ?? null}
-        ariaInvalid={error !== null}
-      />
       {error && (
         <p className="yt-error" role="alert">
           {error}
@@ -292,10 +281,27 @@ export default function DataConvert({ locale }: { locale: Locale }) {
           )}
         </p>
       )}
-      <label className="yt-label" htmlFor="dc-output">
-        {s.output}
-      </label>
-      <CodeArea id="dc-output" rows={10} value={output} readOnly />
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="dc-input">
+            {s.input}
+          </label>
+          <CodeArea
+            id="dc-input"
+            rows={10}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            errorLine={errorLoc?.line ?? null}
+            ariaInvalid={error !== null}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="dc-output">
+            {s.output}
+          </label>
+          <CodeArea id="dc-output" rows={10} value={output} readOnly />
+        </div>
+      </div>
       <div className="yt-toolbar">
         <CopyButton locale={locale} text={output} />
       </div>

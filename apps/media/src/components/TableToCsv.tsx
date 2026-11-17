@@ -3,12 +3,13 @@ import type { Locale } from "@yunedia/i18n";
 import { downloadBlob, stripExt } from "../lib/files";
 import { gridToCsv, tsvToGrid } from "../lib/table-grid";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { FileDropzone, Progress } from "@yunedia/ui/react";
 
 const STR = {
 
   en: {
     chooseImage: "Choose an image",
+    unsupportedImage: "not an image file; it was skipped.",
     language: "Recognition language",
     langEng: "English",
     langJpn: "Japanese",
@@ -27,6 +28,7 @@ const STR = {
   },
   ja: {
     chooseImage: "画像を選択",
+    unsupportedImage: "画像ファイルではないため除外しました。",
     language: "認識言語",
     langEng: "英語",
     langJpn: "日本語",
@@ -45,6 +47,7 @@ const STR = {
   },
   es: {
     chooseImage: "Elige una imagen",
+    unsupportedImage: "no es un archivo de imagen; se omitió.",
     language: "Idioma de reconocimiento",
     langEng: "Inglés",
     langJpn: "Japonés",
@@ -63,6 +66,7 @@ const STR = {
   },
   fr: {
     chooseImage: "Choisir une image",
+    unsupportedImage: "n'est pas un fichier image; il a été ignoré.",
     language: "Langue de reconnaissance",
     langEng: "Anglais",
     langJpn: "Japonais",
@@ -81,6 +85,7 @@ const STR = {
   },
   de: {
     chooseImage: "Bild auswählen",
+    unsupportedImage: "keine Bilddatei; sie wurde übersprungen.",
     language: "Erkennungssprache",
     langEng: "Englisch",
     langJpn: "Japanisch",
@@ -99,6 +104,7 @@ const STR = {
   },
   "pt-BR": {
     chooseImage: "Escolher uma imagem",
+    unsupportedImage: "não é um arquivo de imagem; foi ignorado.",
     language: "Idioma de reconhecimento",
     langEng: "Inglês",
     langJpn: "Japonês",
@@ -117,6 +123,7 @@ const STR = {
   },
   ko: {
     chooseImage: "이미지 선택",
+    unsupportedImage: "이미지 파일이 아니어서 제외했습니다.",
     language: "인식 언어",
     langEng: "영어",
     langJpn: "일본어",
@@ -135,6 +142,7 @@ const STR = {
   },
   "zh-Hans": {
     chooseImage: "选择图片",
+    unsupportedImage: "不是图像文件，已跳过。",
     language: "识别语言",
     langEng: "英语",
     langJpn: "日语",
@@ -153,6 +161,7 @@ const STR = {
   },
   "zh-Hant": {
     chooseImage: "選擇圖片",
+    unsupportedImage: "不是影像檔案，已跳過。",
     language: "辨識語言",
     langEng: "英語",
     langJpn: "日語",
@@ -171,6 +180,7 @@ const STR = {
   },
   hi: {
     chooseImage: "एक इमेज चुनें",
+    unsupportedImage: "छवि फ़ाइल नहीं है; छोड़ दिया गया।",
     language: "पहचान की भाषा",
     langEng: "अंग्रेज़ी",
     langJpn: "जापानी",
@@ -189,6 +199,7 @@ const STR = {
   },
   ar: {
     chooseImage: "اختر صورة",
+    unsupportedImage: "ليس ملف صورة؛ تم تخطيه.",
     language: "لغة التعرف",
     langEng: "الإنجليزية",
     langJpn: "اليابانية",
@@ -207,6 +218,7 @@ const STR = {
   },
   id: {
     chooseImage: "Pilih gambar",
+    unsupportedImage: "bukan file gambar; dilewati.",
     language: "Bahasa pengenalan",
     langEng: "Inggris",
     langJpn: "Jepang",
@@ -282,8 +294,6 @@ export default function TableToCsv({ locale }: { locale: Locale }) {
     setPreviewUrl(URL.createObjectURL(f));
   };
 
-  const dropProps = useFileDrop((dropped) => pick(dropped[0]));
-
   const run = async () => {
     if (!file || busy) return;
     setBusy(true);
@@ -338,21 +348,13 @@ export default function TableToCsv({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="table-input" style={{ marginTop: 0 }}>
-          {s.chooseImage}
-        </label>
-        <input
-          id="table-input"
-          className="yt-input"
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            pick(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+      <FileDropzone
+        accept="image/*"
+        multiple={false}
+        label={s.chooseImage}
+        onFiles={(selected) => pick(selected[0])}
+        unsupportedMessage={s.unsupportedImage}
+      />
       {previewUrl && (
         <div className="yt-surface-frame" style={{ marginTop: "12px" }}>
           <img
@@ -377,14 +379,16 @@ export default function TableToCsv({ locale }: { locale: Locale }) {
         <option value="eng+jpn">{s.langBoth}</option>
       </select>
       <p className="yt-muted">{s.estimateNote}</p>
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {notice && <p>{notice}</p>}
       {busy && (
-        <div style={{ marginTop: "1rem" }}>
+        <div style={{ marginTop: "1rem" }} aria-busy="true">
           <p className="yt-muted">{status || s.working}</p>
-          <div className="yt-progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <div style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
+          <Progress value={progress} max={1} label={status || s.working} />
         </div>
       )}
       <div className="yt-toolbar" style={{ marginTop: "1rem" }}>

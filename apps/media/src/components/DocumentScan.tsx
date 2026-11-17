@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { MAX_TOTAL_BYTES, downloadBlob, stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import { FileDropzone, Segmented, Spinner } from "@yunedia/ui/react";
 import {
   detectDocumentQuad,
   enhanceDocument,
@@ -479,8 +479,6 @@ export default function DocumentScan({ locale }: { locale: Locale }) {
     el.src = url;
   };
 
-  const dropProps = useFileDrop((dropped) => pick(dropped[0]));
-
   const newPhoto = () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl("");
@@ -599,23 +597,20 @@ export default function DocumentScan({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="scan-input" style={{ marginTop: 0 }}>
-          {s.chooseImage}
-        </label>
-        <input
-          id="scan-input"
-          className="yt-input"
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            pick(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
-      {error && <p className="yt-error">{error}</p>}
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="image/*"
+        multiple={false}
+        label={s.chooseImage}
+        onFiles={(selected) => pick(selected[0])}
+        validate={(f) => (f.size > MAX_TOTAL_BYTES ? s.tooBig : null)}
+        unsupportedMessage={s.notImage}
+      />
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {previewUrl && corners && (
         <>
           <p className="yt-muted" style={{ marginTop: "12px" }}>
@@ -701,20 +696,19 @@ export default function DocumentScan({ locale }: { locale: Locale }) {
               {s.newPhoto}
             </button>
           </div>
-          <label className="yt-label" htmlFor="scan-mode">
-            {s.mode}
-          </label>
-          <select
-            id="scan-mode"
-            className="yt-select"
+          <div className="yt-label">{s.mode}</div>
+          <Segmented
+            aria-label={s.mode}
             value={mode}
-            onChange={(e) => setMode(e.target.value as Mode)}
-          >
-            <option value="original">{s.modeOriginal}</option>
-            <option value="document">{s.modeDocument}</option>
-            <option value="bw">{s.modeBw}</option>
-          </select>
+            onChange={(v) => setMode(v as Mode)}
+            options={[
+              { value: "original", label: s.modeOriginal },
+              { value: "document", label: s.modeDocument },
+              { value: "bw", label: s.modeBw },
+            ]}
+          />
           <div className="yt-toolbar" style={{ marginTop: "1rem" }}>
+            {busy && <Spinner label={s.working} />}
             <button
               type="button"
               className="yt-btn yt-btn-primary"

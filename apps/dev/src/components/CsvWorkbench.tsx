@@ -286,7 +286,7 @@ export default function CsvWorkbench({ locale }: { locale: Locale }) {
   const shown = table ? Math.min(DISPLAY_CAP, table.rows.length) : 0;
 
   return (
-    <div>
+    <div className="yt-editor">
       <div
         className="yt-dropzone"
         onDragOver={(e) => e.preventDefault()}
@@ -310,64 +310,77 @@ export default function CsvWorkbench({ locale }: { locale: Locale }) {
         />
       </div>
 
-      <label className="yt-label" htmlFor="csv-paste">
-        {t.orPaste}
-      </label>
-      <textarea
-        id="csv-paste"
-        className="yt-textarea"
-        rows={5}
-        value={paste}
-        onChange={(e) => setPaste(e.target.value)}
-      />
-      <div className="yt-toolbar">
-        <button
-          type="button"
-          className="yt-btn"
-          disabled={!paste.trim()}
-          onClick={() => loadText(paste, "pasted.csv")}
-        >
-          {t.loadPasted}
-        </button>
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="csv-paste">
+            {t.orPaste}
+          </label>
+          <textarea
+            id="csv-paste"
+            className="yt-textarea"
+            rows={5}
+            value={paste}
+            onChange={(e) => setPaste(e.target.value)}
+          />
+          <div className="yt-toolbar">
+            <button
+              type="button"
+              className="yt-btn"
+              disabled={!paste.trim()}
+              onClick={() => loadText(paste, "pasted.csv")}
+            >
+              {t.loadPasted}
+            </button>
+          </div>
+          {error && (
+            <p className="yt-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="yt-editor-pane">
+          {!table && <p className="yt-muted">{t.empty}</p>}
+          {table && (
+            <>
+              <p role="status">
+                {fill(t.fileLoaded, {
+                  name: fileName,
+                  rows: table.rows.length,
+                  cols: table.headers.length,
+                })}
+              </p>
+              <div className="yt-toolbar">
+                <button type="button" className="yt-btn" onClick={doDedupe}>
+                  {t.dedupe}
+                </button>
+                <button
+                  type="button"
+                  className="yt-btn"
+                  onClick={() => downloadText(tableToCsv(table), `${baseName}.csv`, "text/csv;charset=utf-8")}
+                >
+                  {t.downloadCsv}
+                </button>
+                <button
+                  type="button"
+                  className="yt-btn"
+                  onClick={() => downloadText(tableToJson(table), `${baseName}.json`, "application/json;charset=utf-8")}
+                >
+                  {t.downloadJson}
+                </button>
+              </div>
+              {dedupeMsg && <p aria-live="polite">{dedupeMsg}</p>}
+              {table.rows.length > DISPLAY_CAP && (
+                <p className="yt-muted">
+                  {fill(t.rowsShown, { shown, total: table.rows.length })}
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
-
-      {error && <p className="yt-error">{error}</p>}
-      {!table && <p className="yt-muted">{t.empty}</p>}
 
       {table && (
         <>
-          <p>
-            {fill(t.fileLoaded, {
-              name: fileName,
-              rows: table.rows.length,
-              cols: table.headers.length,
-            })}
-          </p>
-          <div className="yt-toolbar">
-            <button type="button" className="yt-btn" onClick={doDedupe}>
-              {t.dedupe}
-            </button>
-            <button
-              type="button"
-              className="yt-btn"
-              onClick={() => downloadText(tableToCsv(table), `${baseName}.csv`, "text/csv;charset=utf-8")}
-            >
-              {t.downloadCsv}
-            </button>
-            <button
-              type="button"
-              className="yt-btn"
-              onClick={() => downloadText(tableToJson(table), `${baseName}.json`, "application/json;charset=utf-8")}
-            >
-              {t.downloadJson}
-            </button>
-          </div>
-          {dedupeMsg && <p aria-live="polite">{dedupeMsg}</p>}
-          {table.rows.length > DISPLAY_CAP && (
-            <p className="yt-muted">
-              {fill(t.rowsShown, { shown, total: table.rows.length })}
-            </p>
-          )}
           <div style={{ overflowX: "auto" }}>
             <table>
               <thead>

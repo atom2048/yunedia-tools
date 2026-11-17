@@ -292,41 +292,45 @@ export default function JsonSchemaTool({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="yt-toolbar">
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <button type="button" className="yt-btn" onClick={() => loadExample("person")}>
           {s.personExample}
         </button>
         <button type="button" className="yt-btn" onClick={() => loadExample("product")}>
           {s.productExample}
         </button>
-      </div>
-      <label className="yt-label" htmlFor="schema-input">
-        {s.schema}
-      </label>
-      <textarea
-        id="schema-input"
-        className="yt-textarea yt-code"
-        rows={12}
-        value={schema}
-        onChange={(e) => setSchema(e.target.value)}
-        spellCheck={false}
-      />
-      <label className="yt-label" htmlFor="schema-data">
-        {s.data}
-      </label>
-      <textarea
-        id="schema-data"
-        className="yt-textarea yt-code"
-        rows={8}
-        value={data}
-        onChange={(e) => setData(e.target.value)}
-        spellCheck={false}
-      />
-      <div className="yt-toolbar">
         <button type="button" className="yt-btn yt-btn-primary" onClick={onValidate}>
           {s.validate}
         </button>
+      </div>
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="schema-input">
+            {s.schema}
+          </label>
+          <textarea
+            id="schema-input"
+            className="yt-textarea yt-code"
+            rows={12}
+            value={schema}
+            onChange={(e) => setSchema(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="schema-data">
+            {s.data}
+          </label>
+          <textarea
+            id="schema-data"
+            className="yt-textarea yt-code"
+            rows={8}
+            value={data}
+            onChange={(e) => setData(e.target.value)}
+            spellCheck={false}
+          />
+        </div>
       </div>
       {fatal && (
         <p className="yt-error" role="alert">

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { localePath, type Locale } from "@yunedia/i18n";
-import { lt } from "@yunedia/tool-registry";
+import { createTranslator, localePath, type Locale } from "@yunedia/i18n";
+import { lt } from "@yunedia/tool-registry/localized";
 import { iconSvgMarkup } from "@yunedia/ui/icons";
 import { toolIcon } from "@yunedia/ui/tool-icons";
+import FavoriteToggle from "./FavoriteToggle";
 import { toolUrlFor } from "../lib/search";
 import { useSearchIndex, type SearchIndexEntry } from "../lib/search-index";
 import { readSavedWorkflows } from "../lib/studio-engine";
@@ -59,10 +60,16 @@ function ToolCards({
   entries,
   inProgressLabel,
   notStartedLabel,
+  addFavoriteLabel,
+  removeFavoriteLabel,
+  onToggleFavorite,
 }: {
   entries: ResolvedTool[];
   inProgressLabel: string;
   notStartedLabel: string;
+  addFavoriteLabel: string;
+  removeFavoriteLabel: string;
+  onToggleFavorite: (toolId: string, nowFavorite: boolean) => void;
 }) {
   return (
     <div className="yt-grid">
@@ -76,29 +83,46 @@ function ToolCards({
             }}
           />
         );
+        // Card structure mirrors ToolCard.astro (UI-4): wrapper
+        // div, stretched-link anchor, favourite toggle as a
+        // sibling button. Toggling here writes the same store
+        // and reports back so the sections stay consistent —
+        // unstarring in the favourites section removes the card,
+        // starring a recent adds it to the favourites section.
+        const toggle = (
+          <FavoriteToggle
+            toolId={tool.id}
+            toolName={tool.nameText}
+            addLabel={addFavoriteLabel}
+            removeLabel={removeFavoriteLabel}
+            onToggle={onToggleFavorite}
+          />
+        );
         if (tool.available) {
           return (
-            <a key={tool.id} className="yt-card yt-tool-card" href={tool.url}>
-              {icon}
-              <h3 className="yt-tool-card-name">{tool.nameText}</h3>
-              <p>{tool.descText}</p>
-              <span className="yt-tool-card-cat">{tool.categoryText}</span>
-            </a>
+            <div key={tool.id} className="yt-card yt-tool-card yt-tool-card-wrap">
+              <a className="yt-tool-card-link" href={tool.url}>
+                {icon}
+                <h3 className="yt-tool-card-name">{tool.nameText}</h3>
+                <p>{tool.descText}</p>
+                <span className="yt-tool-card-cat">{tool.categoryText}</span>
+              </a>
+              {toggle}
+            </div>
           );
         }
         return (
-          <div
-            key={tool.id}
-            className="yt-card yt-tool-card"
-            aria-disabled="true"
-          >
-            {icon}
-            <h3 className="yt-tool-card-name">{tool.nameText}</h3>
-            <p>{tool.descText}</p>
-            <p className="yt-tool-card-status">
-              {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
-            </p>
-            <span className="yt-tool-card-cat">{tool.categoryText}</span>
+          <div key={tool.id} className="yt-card yt-tool-card yt-tool-card-wrap">
+            <div className="yt-tool-card-body" aria-disabled="true">
+              {icon}
+              <h3 className="yt-tool-card-name">{tool.nameText}</h3>
+              <p>{tool.descText}</p>
+              <p className="yt-tool-card-status">
+                {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
+              </p>
+              <span className="yt-tool-card-cat">{tool.categoryText}</span>
+            </div>
+            {toggle}
           </div>
         );
       })}
@@ -151,6 +175,16 @@ export default function MyYunedia({ locale, strings }: Props) {
   const favorites = resolve(favoriteIds);
   const recents = resolve(recentIds);
   const studioUrl = localePath(locale, "/workspace");
+  const t = createTranslator(locale);
+  const onToggleFavorite = (toolId: string, nowFavorite: boolean) => {
+    setFavoriteIds((prev) =>
+      nowFavorite
+        ? prev.includes(toolId)
+          ? prev
+          : [...prev, toolId]
+        : prev.filter((id) => id !== toolId),
+    );
+  };
 
   if (favorites.length === 0 && recents.length === 0 && workflows.length === 0) {
     return (
@@ -169,6 +203,9 @@ export default function MyYunedia({ locale, strings }: Props) {
             entries={favorites}
             inProgressLabel={strings.inProgressLabel}
             notStartedLabel={strings.notStartedLabel}
+            addFavoriteLabel={t("tool.addFavorite")}
+            removeFavoriteLabel={t("tool.removeFavorite")}
+            onToggleFavorite={onToggleFavorite}
           />
         </section>
       ) : null}
@@ -179,6 +216,9 @@ export default function MyYunedia({ locale, strings }: Props) {
             entries={recents}
             inProgressLabel={strings.inProgressLabel}
             notStartedLabel={strings.notStartedLabel}
+            addFavoriteLabel={t("tool.addFavorite")}
+            removeFavoriteLabel={t("tool.removeFavorite")}
+            onToggleFavorite={onToggleFavorite}
           />
         </section>
       ) : null}

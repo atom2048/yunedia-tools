@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button } from "@yunedia/ui/react";
 import {
   contrastRatio,
   hexToRgb,
@@ -206,9 +207,7 @@ export default function ContrastChecker({ locale }: { locale: Locale }) {
           }}
         />
         <div style={{ paddingBottom: "2px" }}>
-          <button
-            type="button"
-            className="yt-btn"
+          <Button
             onClick={() => {
               setFgHex(bgHex);
               setBgHex(fgHex);
@@ -216,7 +215,7 @@ export default function ContrastChecker({ locale }: { locale: Locale }) {
             }}
           >
             ⇄ {s.swap}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -261,9 +260,9 @@ export default function ContrastChecker({ locale }: { locale: Locale }) {
       </table>
 
       <div className="yt-row" style={{ marginTop: "16px" }}>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={handleAdjust}>
+        <Button variant="primary" onClick={handleAdjust}>
           {s.adjust}
-        </button>
+        </Button>
         {message && (
           <span role="status" style={{ fontSize: "0.9rem" }}>
             {message}

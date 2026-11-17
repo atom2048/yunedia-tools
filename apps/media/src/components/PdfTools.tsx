@@ -9,7 +9,14 @@ import {
   type PageRangeMessages,
 } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
+import {
+  FileDropzone,
+  Progress,
+  Segmented,
+  Spinner,
+  ToastProvider,
+  useToast,
+} from "@yunedia/ui/react";
 import { buildZip } from "../lib/zip";
 import {
   EMPTY_METADATA,
@@ -48,7 +55,9 @@ const STR = {
     totalSize: "Total",
     tooBig: `The total input size exceeds the 50 MB limit.`,
     notPdf: (name: string) => `"${name}" is not a PDF file and was skipped.`,
+    unsupportedPdf: "not a PDF file; it was skipped.",
     notImage: (name: string) => `"${name}" is not a PNG or JPEG image and was skipped.`,
+    unsupportedImage: "not a PNG or JPEG image; it was skipped.",
     invalidPdf: (name: string) => `"${name}" could not be read as a PDF. It may be corrupted or password-protected.`,
     needTwo: "Add at least 2 PDF files to merge.",
     merge: "Merge and download",
@@ -158,7 +167,9 @@ const STR = {
     totalSize: "合計",
     tooBig: "入力ファイルの合計が上限の50 MBを超えています。",
     notPdf: (name: string) => `「${name}」はPDFファイルではないため除外しました。`,
+    unsupportedPdf: "PDFファイルではないため除外しました。",
     notImage: (name: string) => `「${name}」はPNG/JPEG画像ではないため除外しました。`,
+    unsupportedImage: "PNG/JPEG画像ではないため除外しました。",
     invalidPdf: (name: string) =>
       `「${name}」をPDFとして読み込めませんでした。破損しているか、パスワード保護されている可能性があります。`,
     needTwo: "結合するにはPDFを2つ以上追加してください。",
@@ -269,7 +280,9 @@ const STR = {
     totalSize: "Total",
     tooBig: "El tamaño total de entrada supera el límite de 50 MB.",
     notPdf: (name: string) => `"${name}" no es un archivo PDF y se omitió.`,
+    unsupportedPdf: "no es un archivo PDF; se omitió.",
     notImage: (name: string) => `"${name}" no es una imagen PNG o JPEG y se omitió.`,
+    unsupportedImage: "no es una imagen PNG o JPEG; se omitió.",
     invalidPdf: (name: string) => `"${name}" no se pudo leer como PDF. Puede estar dañado o protegido con contraseña.`,
     needTwo: "Añade al menos 2 archivos PDF para combinarlos.",
     merge: "Combinar y descargar",
@@ -379,7 +392,9 @@ const STR = {
     totalSize: "Total",
     tooBig: "La taille totale des fichiers dépasse la limite de 50 MB.",
     notPdf: (name: string) => `"${name}" n'est pas un fichier PDF et a été ignoré.`,
+    unsupportedPdf: "n'est pas un fichier PDF; il a été ignoré.",
     notImage: (name: string) => `"${name}" n'est pas une image PNG ou JPEG et a été ignoré.`,
+    unsupportedImage: "n'est pas une image PNG ou JPEG; elle a été ignorée.",
     invalidPdf: (name: string) =>
       `"${name}" n'a pas pu être lu comme un PDF. Il est peut-être endommagé ou protégé par un mot de passe.`,
     needTwo: "Ajoutez au moins 2 fichiers PDF à fusionner.",
@@ -490,7 +505,9 @@ const STR = {
     totalSize: "Gesamt",
     tooBig: "Die Gesamtgröße der Eingabedateien überschreitet das Limit von 50 MB.",
     notPdf: (name: string) => `"${name}" ist keine PDF-Datei und wurde übersprungen.`,
+    unsupportedPdf: "keine PDF-Datei; sie wurde übersprungen.",
     notImage: (name: string) => `"${name}" ist kein PNG- oder JPEG-Bild und wurde übersprungen.`,
+    unsupportedImage: "kein PNG- oder JPEG-Bild; es wurde übersprungen.",
     invalidPdf: (name: string) =>
       `"${name}" konnte nicht als PDF gelesen werden. Die Datei ist möglicherweise beschädigt oder passwortgeschützt.`,
     needTwo: "Fügen Sie mindestens 2 PDF-Dateien zum Zusammenführen hinzu.",
@@ -601,7 +618,9 @@ const STR = {
     totalSize: "Total",
     tooBig: "O tamanho total de entrada excede o limite de 50 MB.",
     notPdf: (name: string) => `"${name}" não é um arquivo PDF e foi ignorado.`,
+    unsupportedPdf: "não é um arquivo PDF; foi ignorado.",
     notImage: (name: string) => `"${name}" não é uma imagem PNG ou JPEG e foi ignorado.`,
+    unsupportedImage: "não é uma imagem PNG ou JPEG; foi ignorada.",
     invalidPdf: (name: string) => `"${name}" não pôde ser lido como PDF. Pode estar corrompido ou protegido por senha.`,
     needTwo: "Adicione pelo menos 2 arquivos PDF para mesclar.",
     merge: "Mesclar e baixar",
@@ -711,7 +730,9 @@ const STR = {
     totalSize: "합계",
     tooBig: "입력 파일의 전체 크기가 50 MB 제한을 초과합니다.",
     notPdf: (name: string) => `"${name}" 파일은 PDF 파일이 아니어서 제외했습니다.`,
+    unsupportedPdf: "PDF 파일이 아니어서 제외했습니다.",
     notImage: (name: string) => `"${name}" 파일은 PNG 또는 JPEG 이미지가 아니어서 제외했습니다.`,
+    unsupportedImage: "PNG 또는 JPEG 이미지가 아니어서 제외했습니다.",
     invalidPdf: (name: string) =>
       `"${name}" 파일을 PDF로 읽을 수 없습니다. 파일이 손상되었거나 비밀번호로 보호되어 있을 수 있습니다.`,
     needTwo: "병합하려면 PDF 파일을 2개 이상 추가하세요.",
@@ -822,7 +843,9 @@ const STR = {
     totalSize: "总计",
     tooBig: "输入文件总大小超过 50 MB 的上限。",
     notPdf: (name: string) => `"${name}" 不是 PDF 文件，已跳过。`,
+    unsupportedPdf: "不是 PDF 文件，已跳过。",
     notImage: (name: string) => `"${name}" 不是 PNG 或 JPEG 图片，已跳过。`,
+    unsupportedImage: "不是 PNG 或 JPEG 图像，已跳过。",
     invalidPdf: (name: string) => `无法将 "${name}" 作为 PDF 读取。该文件可能已损坏或受密码保护。`,
     needTwo: "请至少添加 2 个 PDF 文件进行合并。",
     merge: "合并并下载",
@@ -932,7 +955,9 @@ const STR = {
     totalSize: "總計",
     tooBig: "輸入檔案總大小超過 50 MB 的上限。",
     notPdf: (name: string) => `"${name}" 不是 PDF 檔案，已略過。`,
+    unsupportedPdf: "不是 PDF 檔案，已跳過。",
     notImage: (name: string) => `"${name}" 不是 PNG 或 JPEG 圖片，已略過。`,
+    unsupportedImage: "不是 PNG 或 JPEG 影像，已跳過。",
     invalidPdf: (name: string) => `無法將 "${name}" 作為 PDF 讀取。該檔案可能已損毀或受密碼保護。`,
     needTwo: "請至少新增 2 個 PDF 檔案進行合併。",
     merge: "合併並下載",
@@ -1042,7 +1067,9 @@ const STR = {
     totalSize: "कुल",
     tooBig: "कुल इनपुट आकार 50 MB की सीमा से अधिक है।",
     notPdf: (name: string) => `"${name}" PDF फ़ाइल नहीं है और इसे छोड़ दिया गया।`,
+    unsupportedPdf: "PDF फ़ाइल नहीं है; छोड़ दिया गया।",
     notImage: (name: string) => `"${name}" PNG या JPEG छवि नहीं है और इसे छोड़ दिया गया।`,
+    unsupportedImage: "PNG या JPEG छवि नहीं है; छोड़ दिया गया।",
     invalidPdf: (name: string) => `"${name}" को PDF के रूप में नहीं पढ़ा जा सका। यह क्षतिग्रस्त या पासवर्ड-सुरक्षित हो सकता है।`,
     needTwo: "मर्ज करने के लिए कम से कम 2 PDF फ़ाइलें जोड़ें।",
     merge: "मर्ज करें और डाउनलोड करें",
@@ -1152,7 +1179,9 @@ const STR = {
     totalSize: "المجموع",
     tooBig: "يتجاوز الحجم الإجمالي للإدخال حد 50 MB.",
     notPdf: (name: string) => `"${name}" ليس ملف PDF وتم تخطيه.`,
+    unsupportedPdf: "ليس ملف PDF؛ تم تخطيه.",
     notImage: (name: string) => `"${name}" ليست صورة PNG أو JPEG وتم تخطيها.`,
+    unsupportedImage: "ليست صورة PNG أو JPEG؛ تم تخطيها.",
     invalidPdf: (name: string) => `تعذرت قراءة "${name}" كملف PDF. قد يكون تالفًا أو محميًا بكلمة مرور.`,
     needTwo: "أضف ملفي PDF على الأقل للدمج.",
     merge: "دمج وتنزيل",
@@ -1264,7 +1293,9 @@ const STR = {
     totalSize: "Total",
     tooBig: "Ukuran total masukan melebihi batas 50 MB.",
     notPdf: (name: string) => `"${name}" bukan file PDF dan dilewati.`,
+    unsupportedPdf: "bukan file PDF; dilewati.",
     notImage: (name: string) => `"${name}" bukan gambar PNG atau JPEG dan dilewati.`,
+    unsupportedImage: "bukan gambar PNG atau JPEG; dilewati.",
     invalidPdf: (name: string) => `"${name}" tidak dapat dibaca sebagai PDF. File mungkin rusak atau dilindungi kata sandi.`,
     needTwo: "Tambahkan setidaknya 2 file PDF untuk digabungkan.",
     merge: "Gabungkan dan unduh",
@@ -1556,16 +1587,15 @@ function MergePanel({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
+  const { toast } = useToast();
   useUnsavedGuard(files.length > 0);
-  const dropProps = useFileDrop((dropped) => addFiles(dropped));
 
-  const addFiles = (list: FileList | null) => {
+  const addFiles = (list: File[]) => {
     setError("");
     setDone("");
-    if (!list) return;
     const next = [...files];
     const problems: string[] = [];
-    for (const f of Array.from(list)) {
+    for (const f of list) {
       if (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) {
         next.push(f);
       } else {
@@ -1612,32 +1642,26 @@ function MergePanel({
       const bytes = await out.save();
       const name = `${stripExt(files[0]!.name)}-merged.pdf`;
       downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
-      setDone(s.madePages(out.getPageCount(), name));
+      const message = s.madePages(out.getPageCount(), name);
+      setDone(message);
+      toast({ variant: "success", title: message });
     } catch (e) {
-      setError(e instanceof Error ? e.message : s.genericError);
+      const message = e instanceof Error ? e.message : s.genericError;
+      setError(message);
+      toast({ variant: "error", title: message });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="merge-input" style={{ marginTop: 0 }}>
-          {files.length === 0 ? s.choosePdfs : s.addMore}
-        </label>
-        <input
-          id="merge-input"
-          className="yt-input"
-          type="file"
-          accept="application/pdf,.pdf"
-          multiple
-          onChange={(e) => {
-            addFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        label={files.length === 0 ? s.choosePdfs : s.addMore}
+        onFiles={addFiles}
+        unsupportedMessage={s.unsupportedPdf}
+      />
       <FileList
         files={files}
         onRemove={(i) => setFiles(files.filter((_, j) => j !== i))}
@@ -1648,9 +1672,14 @@ function MergePanel({
         s={s}
       />
       {files.length === 1 && <p className="yt-muted">{s.needTwo}</p>}
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {done && <p>{done}</p>}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -1681,9 +1710,7 @@ function RangePanel({
   const [extractMode, setExtractMode] = useState<"keep" | "remove">("keep");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
-  const dropProps = useFileDrop((dropped) => {
-    void load(dropped[0]);
-  });
+  const { toast } = useToast();
   const removing = mode === "extract" && extractMode === "remove";
 
   const run = async () => {
@@ -1713,58 +1740,49 @@ function RangePanel({
       const suffix = mode === "split" ? "split" : removing ? "removed" : "extract";
       const name = `${stripExt(pdf.file.name)}-${suffix}.pdf`;
       downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
-      setDone(s.madePages(pages.length, name));
+      const message = s.madePages(pages.length, name);
+      setDone(message);
+      toast({ variant: "success", title: message });
     } catch (e) {
-      setError(e instanceof Error ? s.rangeError(e.message) : s.genericError);
+      const message = e instanceof Error ? s.rangeError(e.message) : s.genericError;
+      setError(message);
+      toast({ variant: "error", title: message });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor={`${mode}-input`} style={{ marginTop: 0 }}>
-          {s.choosePdf}
-        </label>
-        <input
-          id={`${mode}-input`}
-          className="yt-input"
-          type="file"
-          accept="application/pdf,.pdf"
-          onChange={(e) => {
-            void load(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        multiple={false}
+        label={s.choosePdf}
+        onFiles={(selected) => {
+          if (selected[0]) void load(selected[0]);
+        }}
+        validate={(f) => (f.size > MAX_TOTAL_BYTES ? s.tooBig : null)}
+        unsupportedMessage={s.unsupportedPdf}
+      />
       {pdf && (
         <p className="yt-muted">
           {pdf.file.name} — {s.pages(pdf.pageCount)}
         </p>
       )}
       {mode === "extract" && (
-        <div className="yt-segmented" role="group" style={{ marginBottom: "0.75rem" }}>
-          <button
-            type="button"
-            aria-pressed={extractMode === "keep"}
-            onClick={() => {
-              setExtractMode("keep");
+        <div style={{ marginBottom: "0.75rem" }}>
+          <Segmented
+            aria-label={s.tabExtract}
+            value={extractMode}
+            onChange={(v) => {
+              setExtractMode(v as "keep" | "remove");
               setDone("");
             }}
-          >
-            {s.keepMode}
-          </button>
-          <button
-            type="button"
-            aria-pressed={extractMode === "remove"}
-            onClick={() => {
-              setExtractMode("remove");
-              setDone("");
-            }}
-          >
-            {s.removeMode}
-          </button>
+            options={[
+              { value: "keep", label: s.keepMode },
+              { value: "remove", label: s.removeMode },
+            ]}
+          />
         </div>
       )}
       <label className="yt-label" htmlFor={`${mode}-range`}>
@@ -1779,9 +1797,14 @@ function RangePanel({
         onChange={(e) => setRange(e.target.value)}
       />
       <p className="yt-muted">{s.pageRangesHint}</p>
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {done && <p>{done}</p>}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -1799,9 +1822,7 @@ function RangePanel({
 
 function RotatePanel({ s }: { s: Strings }) {
   const { pdf, error, setError, load } = useSinglePdf(s);
-  const dropProps = useFileDrop((dropped) => {
-    void load(dropped[0]);
-  });
+  const { toast } = useToast();
   const [angle, setAngle] = useState(90);
   const [scope, setScope] = useState<"all" | "range">("all");
   const [range, setRange] = useState("");
@@ -1827,31 +1848,30 @@ function RotatePanel({ s }: { s: Strings }) {
       const bytes = await doc.save();
       const name = `${stripExt(pdf.file.name)}-rotated.pdf`;
       downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
-      setDone(s.madePages(pdf.pageCount, name));
+      const message = s.madePages(pdf.pageCount, name);
+      setDone(message);
+      toast({ variant: "success", title: message });
     } catch (e) {
-      setError(e instanceof Error ? s.rangeError(e.message) : s.genericError);
+      const message = e instanceof Error ? s.rangeError(e.message) : s.genericError;
+      setError(message);
+      toast({ variant: "error", title: message });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="rotate-input" style={{ marginTop: 0 }}>
-          {s.choosePdf}
-        </label>
-        <input
-          id="rotate-input"
-          className="yt-input"
-          type="file"
-          accept="application/pdf,.pdf"
-          onChange={(e) => {
-            void load(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        multiple={false}
+        label={s.choosePdf}
+        onFiles={(selected) => {
+          if (selected[0]) void load(selected[0]);
+        }}
+        validate={(f) => (f.size > MAX_TOTAL_BYTES ? s.tooBig : null)}
+        unsupportedMessage={s.unsupportedPdf}
+      />
       {pdf && (
         <p className="yt-muted">
           {pdf.file.name} — {s.pages(pdf.pageCount)}
@@ -1898,9 +1918,14 @@ function RotatePanel({ s }: { s: Strings }) {
           <p className="yt-muted">{s.pageRangesHint}</p>
         </>
       )}
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {done && <p>{done}</p>}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -1929,6 +1954,7 @@ function ToImagesPanel({ s }: { s: Strings }) {
   const [busy, setBusy] = useState(false);
   const [zipBusy, setZipBusy] = useState(false);
   const [progress, setProgress] = useState("");
+  const [renderProgress, setRenderProgress] = useState<{ done: number; total: number } | null>(null);
   const [rendered, setRendered] = useState<RenderedPage[]>([]);
   const urlsRef = useRef<string[]>([]);
 
@@ -1937,11 +1963,6 @@ function ToImagesPanel({ s }: { s: Strings }) {
     urlsRef.current = [];
     setRendered([]);
   };
-
-  const dropProps = useFileDrop((dropped) => {
-    clearRendered();
-    void load(dropped[0]);
-  });
 
   useEffect(() => {
     return () => {
@@ -1961,6 +1982,7 @@ function ToImagesPanel({ s }: { s: Strings }) {
       const out: RenderedPage[] = [];
       for (let i = 1; i <= doc.numPages; i++) {
         setProgress(s.rendering(i, doc.numPages));
+        setRenderProgress({ done: i, total: doc.numPages });
         const page = await doc.getPage(i);
         const viewport = page.getViewport({ scale });
         const canvas = document.createElement("canvas");
@@ -1984,28 +2006,24 @@ function ToImagesPanel({ s }: { s: Strings }) {
       setError(s.genericError);
     } finally {
       setProgress("");
+      setRenderProgress(null);
       setBusy(false);
     }
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="toimages-input" style={{ marginTop: 0 }}>
-          {s.choosePdf}
-        </label>
-        <input
-          id="toimages-input"
-          className="yt-input"
-          type="file"
-          accept="application/pdf,.pdf"
-          onChange={(e) => {
-            clearRendered();
-            void load(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        multiple={false}
+        label={s.choosePdf}
+        onFiles={(selected) => {
+          clearRendered();
+          if (selected[0]) void load(selected[0]);
+        }}
+        validate={(f) => (f.size > MAX_TOTAL_BYTES ? s.tooBig : null)}
+        unsupportedMessage={s.unsupportedPdf}
+      />
       {pdf && (
         <p className="yt-muted">
           {pdf.file.name} — {s.pages(pdf.pageCount)}
@@ -2025,8 +2043,15 @@ function ToImagesPanel({ s }: { s: Strings }) {
         <option value={2}>2×</option>
       </select>
       <p className="yt-muted">{s.toImagesNote}</p>
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {progress && <p className="yt-muted">{progress}</p>}
+      {renderProgress && (
+        <Progress value={renderProgress.done} max={renderProgress.total} label={progress} />
+      )}
       <div className="yt-toolbar">
         <button
           type="button"
@@ -2097,16 +2122,15 @@ function FromImagesPanel({ s }: { s: Strings }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
+  const { toast } = useToast();
   useUnsavedGuard(files.length > 0);
-  const dropProps = useFileDrop((dropped) => addFiles(dropped));
 
-  const addFiles = (list: FileList | null) => {
+  const addFiles = (list: File[]) => {
     setError("");
     setDone("");
-    if (!list) return;
     const next = [...files];
     const problems: string[] = [];
-    for (const f of Array.from(list)) {
+    for (const f of list) {
       const lower = f.name.toLowerCase();
       if (f.type === "image/png" || f.type === "image/jpeg" || lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
         next.push(f);
@@ -2147,36 +2171,34 @@ function FromImagesPanel({ s }: { s: Strings }) {
       const bytes = await doc.save();
       const name = files.length ? `${stripExt(files[0]!.name)}-images.pdf` : "images.pdf";
       downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
-      setDone(s.madePages(files.length, name));
+      const message = s.madePages(files.length, name);
+      setDone(message);
+      toast({ variant: "success", title: message });
     } catch {
       setError(s.genericError);
+      toast({ variant: "error", title: s.genericError });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="fromimages-input" style={{ marginTop: 0 }}>
-          {files.length === 0 ? s.chooseImages : s.addMore}
-        </label>
-        <input
-          id="fromimages-input"
-          className="yt-input"
-          type="file"
-          accept="image/png,image/jpeg,.png,.jpg,.jpeg"
-          multiple
-          onChange={(e) => {
-            addFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+        label={files.length === 0 ? s.chooseImages : s.addMore}
+        onFiles={addFiles}
+        unsupportedMessage={s.unsupportedImage}
+      />
       <FileList files={files} onRemove={(i) => setFiles(files.filter((_, j) => j !== i))} s={s} />
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {done && <p>{done}</p>}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -2215,9 +2237,7 @@ function isWinAnsiText(text: string): boolean {
 
 function FinishingPanel({ s }: { s: Strings }) {
   const { pdf, error, setError, load } = useSinglePdf(s);
-  const dropProps = useFileDrop((dropped) => {
-    void load(dropped[0]);
-  });
+  const { toast } = useToast();
   const [addNumbers, setAddNumbers] = useState(true);
   const [position, setPosition] = useState<NumPosition>("bottom-center");
   const [style, setStyle] = useState<NumStyle>("slash");
@@ -2293,31 +2313,29 @@ function FinishingPanel({ s }: { s: Strings }) {
       const bytes = await doc.save();
       const name = `${stripExt(pdf.file.name)}-finished.pdf`;
       downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
-      setDone(s.finishingDone(total, name, formatBytes(bytes.length)));
+      const message = s.finishingDone(total, name, formatBytes(bytes.length));
+      setDone(message);
+      toast({ variant: "success", title: message });
     } catch {
       setError(s.genericError);
+      toast({ variant: "error", title: s.genericError });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="finishing-input" style={{ marginTop: 0 }}>
-          {s.choosePdf}
-        </label>
-        <input
-          id="finishing-input"
-          className="yt-input"
-          type="file"
-          accept="application/pdf,.pdf"
-          onChange={(e) => {
-            void load(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        multiple={false}
+        label={s.choosePdf}
+        onFiles={(selected) => {
+          if (selected[0]) void load(selected[0]);
+        }}
+        validate={(f) => (f.size > MAX_TOTAL_BYTES ? s.tooBig : null)}
+        unsupportedMessage={s.unsupportedPdf}
+      />
       {pdf && (
         <p className="yt-muted">
           {pdf.file.name} — {s.pages(pdf.pageCount)}
@@ -2423,7 +2441,11 @@ function FinishingPanel({ s }: { s: Strings }) {
         value={watermark}
         onChange={(e) => setWatermark(e.target.value)}
       />
-      {wmInvalid && <p className="yt-error">{s.watermarkNonLatin}</p>}
+      {wmInvalid && (
+        <p className="yt-error" role="alert">
+          {s.watermarkNonLatin}
+        </p>
+      )}
       <label>
         {s.watermarkSize}: {wmSize}{" "}
         <input
@@ -2436,9 +2458,14 @@ function FinishingPanel({ s }: { s: Strings }) {
         />
       </label>
 
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {done && <p>{done}</p>}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -2537,9 +2564,7 @@ function OrganizeThumb({
 
 function OrganizePanel({ s }: { s: Strings }) {
   const { pdf, error, setError, load } = useSinglePdf(s);
-  const dropProps = useFileDrop((dropped) => {
-    void load(dropped[0]);
-  });
+  const { toast } = useToast();
   const [order, setOrder] = useState<number[]>([]);
   const [meta, setMeta] = useState<PdfMetadata>(EMPTY_METADATA);
   const [docPromise, setDocPromise] = useState<Promise<PDFDocumentProxy> | null>(null);
@@ -2611,9 +2636,12 @@ function OrganizePanel({ s }: { s: Strings }) {
       const bytes = await out.save();
       const name = `${stripExt(pdf.file.name)}-organized.pdf`;
       downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), name);
-      setDone(s.organizeDone(order.length, name, formatBytes(bytes.length)));
+      const message = s.organizeDone(order.length, name, formatBytes(bytes.length));
+      setDone(message);
+      toast({ variant: "success", title: message });
     } catch {
       setError(s.genericError);
+      toast({ variant: "error", title: s.genericError });
     } finally {
       setBusy(false);
     }
@@ -2641,22 +2669,17 @@ function OrganizePanel({ s }: { s: Strings }) {
   );
 
   return (
-    <div>
-      <div className="yt-dropzone" {...dropProps}>
-        <label className="yt-label" htmlFor="organize-input" style={{ marginTop: 0 }}>
-          {s.choosePdf}
-        </label>
-        <input
-          id="organize-input"
-          className="yt-input"
-          type="file"
-          accept="application/pdf,.pdf"
-          onChange={(e) => {
-            void load(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+    <div aria-busy={busy}>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        multiple={false}
+        label={s.choosePdf}
+        onFiles={(selected) => {
+          if (selected[0]) void load(selected[0]);
+        }}
+        validate={(f) => (f.size > MAX_TOTAL_BYTES ? s.tooBig : null)}
+        unsupportedMessage={s.unsupportedPdf}
+      />
       {pdf && (
         <p className="yt-muted">
           {pdf.file.name} — {s.pages(pdf.pageCount)} — {formatBytes(pdf.file.size)}
@@ -2742,9 +2765,14 @@ function OrganizePanel({ s }: { s: Strings }) {
         </>
       )}
 
-      {error && <p className="yt-error">{error}</p>}
+      {error && (
+        <p className="yt-error" role="alert">
+          {error}
+        </p>
+      )}
       {done && <p>{done}</p>}
       <div className="yt-toolbar">
+        {busy && <Spinner label={s.working} />}
         <button
           type="button"
           className="yt-btn yt-btn-primary"
@@ -2785,30 +2813,25 @@ export default function PdfTools({ locale }: { locale: Locale }) {
     { id: "organize", label: s.tabOrganize },
   ];
   return (
-    <div>
-      <div className="yt-segmented" role="tablist" aria-label="PDF operations">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
+    <ToastProvider closeLabel={t("action.dismiss")}>
+      <div>
+        <Segmented
+          aria-label="PDF operations"
+          value={tab}
+          onChange={(v) => setTab(v as Tab)}
+          options={tabs.map((tb) => ({ value: tb.id, label: tb.label }))}
+        />
+        {tab === "merge" && (
+          <MergePanel s={s} moveUpLabel={t("action.moveUp")} moveDownLabel={t("action.moveDown")} />
+        )}
+        {tab === "split" && <RangePanel s={s} mode="split" />}
+        {tab === "rotate" && <RotatePanel s={s} />}
+        {tab === "extract" && <RangePanel s={s} mode="extract" />}
+        {tab === "toImages" && <ToImagesPanel s={s} />}
+        {tab === "fromImages" && <FromImagesPanel s={s} />}
+        {tab === "finishing" && <FinishingPanel s={s} />}
+        {tab === "organize" && <OrganizePanel s={s} />}
       </div>
-      {tab === "merge" && (
-        <MergePanel s={s} moveUpLabel={t("action.moveUp")} moveDownLabel={t("action.moveDown")} />
-      )}
-      {tab === "split" && <RangePanel s={s} mode="split" />}
-      {tab === "rotate" && <RotatePanel s={s} />}
-      {tab === "extract" && <RangePanel s={s} mode="extract" />}
-      {tab === "toImages" && <ToImagesPanel s={s} />}
-      {tab === "fromImages" && <FromImagesPanel s={s} />}
-      {tab === "finishing" && <FinishingPanel s={s} />}
-      {tab === "organize" && <OrganizePanel s={s} />}
-    </div>
+    </ToastProvider>
   );
 }

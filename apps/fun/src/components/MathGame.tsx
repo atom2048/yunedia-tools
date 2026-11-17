@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { pick, randomIntBetween } from "../lib/random";
 
@@ -434,19 +435,18 @@ export default function MathGame({ locale }: Props) {
     <div>
       <div className="yt-row">
         <div>
-          <label className="yt-label" htmlFor="math-difficulty">{s.difficulty}</label>
-          <select id="math-difficulty" className="yt-select" value={difficulty}
+          <Select label={s.difficulty} id="math-difficulty" value={difficulty}
             disabled={phase === "playing"}
             onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
             <option value="easy">{s.easy}</option>
             <option value="normal">{s.normal}</option>
             <option value="hard">{s.hard}</option>
-          </select>
+          </Select>
         </div>
         {phase !== "playing" && (
-          <button type="button" className="yt-btn yt-btn-primary" onClick={start}>
+          <Button variant="primary" onClick={start}>
             {phase === "over" ? s.restart : s.start}
-          </button>
+          </Button>
         )}
         <span className="yt-muted">
           {s.best}: {bestFor !== undefined ? bestFor : s.noBest}
@@ -469,7 +469,7 @@ export default function MathGame({ locale }: Props) {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
               style={{ maxWidth: "180px", fontSize: "1.2rem" }} />
-            <button type="button" className="yt-btn yt-btn-primary" onClick={submit}>{s.submit}</button>
+            <Button variant="primary" onClick={submit}>{s.submit}</Button>
           </div>
           {feedback && <p role="status" style={{ marginTop: "0.5rem" }}>{feedback}</p>}
         </div>

@@ -572,18 +572,8 @@ export default function TextTransform({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <label className="yt-label" htmlFor="tt-input">{s.input}</label>
-      <textarea
-        id="tt-input"
-        className="yt-textarea"
-        rows={8}
-        value={input}
-        placeholder={s.inputPlaceholder}
-        onChange={(e) => setInput(e.target.value)}
-      />
-
-      <div className="yt-row mt-4">
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
         <div>
           <label className="yt-label" htmlFor="tt-op">{s.operation}</label>
           <select id="tt-op" className="yt-select" value={op} onChange={(e) => setOp(e.target.value as Op)}>
@@ -667,22 +657,37 @@ export default function TextTransform({ locale }: { locale: Locale }) {
         )}
       </div>
 
-      <div className="yt-row mt-4">
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="tt-input">{s.input}</label>
+          <textarea
+            id="tt-input"
+            className="yt-textarea"
+            rows={8}
+            value={input}
+            placeholder={s.inputPlaceholder}
+            onChange={(e) => setInput(e.target.value)}
+          />
+        </div>
+        <div className="yt-editor-pane">
+          <label className="yt-label" htmlFor="tt-output">{s.output}</label>
+          <textarea id="tt-output" className="yt-textarea" rows={8} readOnly value={output} />
+        </div>
+      </div>
+
+      <div className="yt-row">
         <button type="button" className="yt-btn yt-btn-primary" onClick={apply}>
           {s.apply}
         </button>
-        {feedback && <span className="yt-muted">{feedback}</span>}
+        {feedback && <span className="yt-muted" role="status">{feedback}</span>}
       </div>
       {error && (
-        <p className="yt-error mt-2" role="alert">
+        <p className="yt-error" role="alert">
           {error}
         </p>
       )}
 
-      <label className="yt-label mt-6" htmlFor="tt-output">{s.output}</label>
-      <textarea id="tt-output" className="yt-textarea" rows={8} readOnly value={output} />
-
-      <div className="yt-row mt-4">
+      <div className="yt-row">
         <button type="button" className="yt-btn" onClick={() => void copyOutput()}>
           {copied ? s.copied : s.copyOutput}
         </button>
@@ -709,7 +714,7 @@ export default function TextTransform({ locale }: { locale: Locale }) {
         </button>
       </div>
 
-      <div className="yt-row mt-4">
+      <div className="yt-row">
         <span className="yt-muted">{t("handoff.next")}</span>
         {outputFrag ? (
           <a className="yt-btn" href={`${toolUrl(counterTool, locale)}${outputFrag}`}>

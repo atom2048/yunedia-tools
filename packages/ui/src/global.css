@@ -249,6 +249,16 @@ dd a {
   margin: 0 auto;
   padding: 0 16px;
 }
+/* Wide workbench variant (UI-4 template foundation): pages whose
+   tool is a workbench — two-pane editors, canvases, wide tables —
+   opt in via BaseLayout's `wide` prop (which puts this class on
+   <main>) paired with ToolShell's layout="wide". The standard
+   1080px column stays the default for form/display tools; this
+   wider measure exists so editor panes and workbench surfaces
+   are not squeezed into a reading column (UX_AUDIT F5). */
+.yt-container--wide {
+  max-width: 1440px;
+}
 
 .yt-skip-link {
   position: absolute;
@@ -625,6 +635,61 @@ progress.yt-progress::-moz-progress-bar {
   font-weight: 650;
   color: var(--yt-text);
 }
+/* Tool card structure since UI-4: the card box is a wrapper div
+   (.yt-tool-card-wrap, position: relative) so the favourite star
+   toggle can be a SIBLING of the link — a button inside an
+   anchor is invalid HTML. The link is a stretched link: its
+   ::after overlay covers the wrapper, so the whole card stays
+   clickable exactly as it was when the anchor was the card. The
+   disabled variant's body div mirrors the link's column. */
+.yt-tool-card-wrap {
+  position: relative;
+}
+.yt-tool-card-link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+.yt-tool-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--yt-radius-card);
+}
+.yt-tool-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+/* Focus belongs on the card outline, not on the link's inner
+   box: the link's own ring is suppressed and the wrapper takes
+   the ring whenever anything inside it is focused (the forced-
+   colors outline on :focus-visible is unaffected). */
+.yt-tool-card-link:focus-visible {
+  box-shadow: none;
+}
+.yt-tool-card-wrap:focus-within {
+  box-shadow: var(--yt-ring);
+}
+/* The favourite toggle: the shared 44px icon button, parked at
+   the card's top end corner (next to the icon chip's row, clear
+   of the name below it), above the stretched link's overlay.
+   Its surface background keeps the star legible over the card. */
+.yt-fav-toggle {
+  position: absolute;
+  top: var(--yt-space-2);
+  inset-inline-end: var(--yt-space-2);
+  z-index: 1;
+  background: var(--yt-surface);
+}
+.yt-fav-star {
+  display: inline-flex;
+}
+.yt-fav-star[hidden] {
+  display: none;
+}
 
 /* Portal hero — the platform's one Showcase surface
    (DESIGN_SYSTEM.md §3). Layout basics are mode-neutral; the
@@ -803,6 +868,83 @@ progress.yt-progress::-moz-progress-bar {
   padding: 22px;
   margin: 20px 0;
   box-shadow: var(--yt-shadow-sm);
+}
+/* Wide-panel marker (UI-4): ToolShell layout="wide" adds this to
+   the panel. It carries no visual change by itself — the width
+   comes from .yt-container--wide on <main> — but gives wide
+   templates one stable hook for panel-level rules instead of
+   per-app overrides. */
+.yt-tool-panel--wide {
+}
+
+/* Page-template patterns (UI-4; DESIGN_SYSTEM.md §5.8). */
+
+/* Template A action row: the primary action sits under a big
+   display, centred with it, dominant; secondary actions share
+   the row in quieter variants. One row, wrap-safe on mobile. */
+.yt-action-row {
+  display: flex;
+  gap: var(--yt-space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Template B result panel: the answer to a calculation is a
+   distinct recessed panel, never loose text under the form.
+   The form above it stays on the surface; the result reads as
+   output. Big displays and result tables placed inside keep
+   their own classes. */
+.yt-result-panel {
+  background: var(--yt-bg-soft);
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius-card);
+  padding: var(--yt-space-4);
+  margin-top: var(--yt-space-5);
+}
+.yt-result-panel .yt-big-display {
+  margin: 4px 0;
+}
+
+/* Template C two-pane editor: a toolbar row above two panes.
+   Panes stack on narrow screens and sit side-by-side from
+   1024px up — the platform's second breakpoint, introduced
+   here because editors are the first layout that genuinely
+   needs it (UX_AUDIT F5: the platform had exactly one
+   breakpoint, 640px). Each pane is a labelled column; the
+   control inside (textarea/pre) stretches to the pane's
+   height so both panes read as one workbench. */
+.yt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yt-space-3);
+}
+.yt-editor-toolbar {
+  display: flex;
+  gap: var(--yt-space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.yt-editor-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yt-space-3);
+}
+@media (min-width: 1024px) {
+  .yt-editor-panes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.yt-editor-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.yt-editor-pane > .yt-textarea,
+.yt-editor-pane > .ytui-field,
+.yt-editor-pane > .yt-codearea,
+.yt-editor-pane > .yt-card {
+  flex: 1;
 }
 .yt-btn {
   display: inline-flex;

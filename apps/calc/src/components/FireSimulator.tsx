@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { fireProjection } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 import { downloadText } from "../lib/download";
 
@@ -354,80 +355,60 @@ export default function FireSimulator({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="fire-assets">
-            {s.currentAssets}
-          </label>
-          <input
+          <Input
             id="fire-assets"
-            className="yt-input"
+            label={s.currentAssets}
             type="number"
             inputMode="decimal"
             min="0"
             value={assets}
             onChange={(e) => setAssets(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="fire-monthly">
-            {s.monthly}
-          </label>
-          <input
+          <Input
             id="fire-monthly"
-            className="yt-input"
+            label={s.monthly}
             type="number"
             inputMode="decimal"
             min="0"
             value={monthly}
             onChange={(e) => setMonthly(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-          <label className="yt-label" htmlFor="fire-return">
-            {s.returnRate}
-          </label>
-          <input
+          <Input
             id="fire-return"
-            className="yt-input"
+            label={s.returnRate}
             type="number"
             inputMode="decimal"
             min="-10"
             max="30"
             value={returnRate}
             onChange={(e) => setReturnRate(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="fire-spending">
-            {s.spending}
-          </label>
-          <input
+          <Input
             id="fire-spending"
-            className="yt-input"
+            label={s.spending}
             type="number"
             inputMode="decimal"
             min="0"
             value={spending}
             onChange={(e) => setSpending(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-          <label className="yt-label" htmlFor="fire-multiplier">
-            {s.multiplier}
-          </label>
-          <input
+          <Input
             id="fire-multiplier"
-            className="yt-input"
+            label={s.multiplier}
             type="number"
             inputMode="decimal"
             min="10"
             max="40"
             value={multiplier}
             onChange={(e) => setMultiplier(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -459,7 +440,7 @@ export default function FireSimulator({ locale }: { locale: Locale }) {
       )}
 
       {result && assetsNum !== null && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <table className="yt-table">
             <tbody>
               <tr>

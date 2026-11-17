@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import { type Locale } from "@yunedia/i18n";
 import { getAll, put, remove } from "../lib/idb";
 
@@ -436,24 +437,16 @@ export default function ListApp({ locale }: { locale: Locale }) {
         }}
       >
         <div>
-          <label className="yt-label" htmlFor="list-new-name">
-            {t.newListName}
-          </label>
-          <input
+          <Input label={t.newListName}
             id="list-new-name"
-            className="yt-input"
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
           />
         </div>
         <div>
-          <label className="yt-label" htmlFor="list-new-kind">
-            {t.kind}
-          </label>
-          <select
+          <Select label={t.kind}
             id="list-new-kind"
-            className="yt-select"
             value={newKind}
             onChange={(e) => setNewKind(e.target.value as ListKind)}
           >
@@ -462,23 +455,19 @@ export default function ListApp({ locale }: { locale: Locale }) {
                 {t.kinds[kind]}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
-        <button type="submit" className="yt-btn yt-btn-primary" disabled={!newName.trim()}>
+        <Button variant="primary" type="submit" disabled={!newName.trim()}>
           {t.createList}
-        </button>
+        </Button>
       </form>
 
       {lists.length === 0 ? (
         <p className="yt-muted">{t.emptyLists}</p>
       ) : (
         <div>
-          <label className="yt-label" htmlFor="list-select">
-            {t.selectList}
-          </label>
-          <select
+          <Select label={t.selectList}
             id="list-select"
-            className="yt-select"
             value={selectedId ?? ""}
             onChange={(e) => setSelectedId(e.target.value)}
           >
@@ -487,19 +476,15 @@ export default function ListApp({ locale }: { locale: Locale }) {
                 {list.name} ({t.kinds[list.kind]})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
 
       {current ? (
         <div>
-          <label className="yt-label" htmlFor="list-rename">
-            {t.rename}
-          </label>
-          <input
+          <Input label={t.rename}
             key={current.id}
             id="list-rename"
-            className="yt-input"
             type="text"
             defaultValue={current.name}
             onBlur={(e) => commitRename(e.currentTarget.value)}
@@ -556,32 +541,26 @@ export default function ListApp({ locale }: { locale: Locale }) {
                   >
                     {item.text}
                   </span>
-                  <button
-                    type="button"
-                    className="yt-btn"
+                  <Button
                     disabled={index === 0}
                     aria-label={`${t.moveUp}: ${item.text}`}
                     onClick={() => moveItem(item.id, -1)}
                   >
                     ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="yt-btn"
+                  </Button>
+                  <Button
                     disabled={index === current.items.length - 1}
                     aria-label={`${t.moveDown}: ${item.text}`}
                     onClick={() => moveItem(item.id, 1)}
                   >
                     ↓
-                  </button>
-                  <button
-                    type="button"
-                    className="yt-btn yt-btn-danger"
+                  </Button>
+                  <Button variant="danger"
                     aria-label={`${t.deleteItem}: ${item.text}`}
                     onClick={() => deleteItem(item.id)}
                   >
                     ×
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -602,27 +581,23 @@ export default function ListApp({ locale }: { locale: Locale }) {
               aria-label={t.addItemPlaceholder}
               onChange={(e) => setItemText(e.target.value)}
             />
-            <button type="submit" className="yt-btn yt-btn-primary" disabled={!itemText.trim()}>
+            <Button variant="primary" type="submit" disabled={!itemText.trim()}>
               {t.addItem}
-            </button>
+            </Button>
           </form>
 
           <div className="yt-row">
-            <button
-              type="button"
-              className="yt-btn"
+            <Button
               onClick={clearCompleted}
               disabled={doneCount === 0}
             >
               {t.clearCompleted}
-            </button>
-            <button
-              type="button"
-              className="yt-btn yt-btn-danger"
+            </Button>
+            <Button variant="danger"
               onClick={() => void deleteCurrentList()}
             >
               {t.deleteList}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (

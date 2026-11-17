@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { Decimal, splitBill } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input, Select } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -271,52 +272,40 @@ export default function SplitBill({ locale }: { locale: Locale }) {
     <div>
       <div className="yt-row" style={{ flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 10rem", maxWidth: "14rem" }}>
-          <label className="yt-label" htmlFor="split-total">
-            {s.total}
-          </label>
-          <input
+          <Input
             id="split-total"
-            className="yt-input"
+            label={s.total}
             type="number"
             inputMode="decimal"
             min="0"
             value={total}
             onChange={(e) => setTotal(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 8rem", maxWidth: "10rem" }}>
-          <label className="yt-label" htmlFor="split-people">
-            {s.people}
-          </label>
-          <input
+          <Input
             id="split-people"
-            className="yt-input"
+            label={s.people}
             type="number"
             inputMode="numeric"
             min="1"
             step="1"
             value={people}
             onChange={(e) => setPeople(e.target.value)}
-            style={{ width: "100%" }}
           />
         </div>
         <div style={{ flex: "1 1 12rem", maxWidth: "18rem" }}>
-          <label className="yt-label" htmlFor="split-rounding">
-            {s.rounding}
-          </label>
-          <select
+          <Select
             id="split-rounding"
-            className="yt-select"
+            label={s.rounding}
             value={rounding}
             onChange={(e) => setRounding(e.target.value as Rounding)}
-            style={{ width: "100%" }}
           >
             <option value="exact">{s.roundNone}</option>
             <option value="1">{s.round1}</option>
             <option value="10">{s.round10}</option>
             <option value="100">{s.round100}</option>
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -332,7 +321,7 @@ export default function SplitBill({ locale }: { locale: Locale }) {
       )}
 
       {view && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <span className="yt-muted">{s.perPerson}</span>
           <div className="yt-big-display">
             {view.perPerson} {s.yen}

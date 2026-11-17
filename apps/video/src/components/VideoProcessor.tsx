@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Locale } from "@yunedia/i18n";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import {
+  FileDropzone,
+  Progress,
+  Spinner,
+  ToastProvider,
+  useToast,
+} from "@yunedia/ui/react";
 import { fetchFile } from "@ffmpeg/util";
 import {
   ENGINE_DOWNLOAD_BYTES,
@@ -30,7 +37,6 @@ import {
 import { clampRange, parseTimecode } from "../lib/time";
 import { downloadBlob, formatBytes, stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
-import { useFileDrop } from "../lib/use-file-drop";
 import { STR } from "./video-processor-strings";
 
 export type FfmpegToolKind =
@@ -61,7 +67,17 @@ const RESIZE_PRESETS = ["1080", "720", "480", "360", "custom"] as const;
  * run reloads it.
  */
 export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind; locale: Locale }) {
+  const t = createTranslator(locale);
+  return (
+    <ToastProvider closeLabel={t("action.dismiss")}>
+      <VideoProcessorInner kind={kind} locale={locale} />
+    </ToastProvider>
+  );
+}
+
+function VideoProcessorInner({ kind, locale }: { kind: FfmpegToolKind; locale: Locale }) {
   const t = STR[locale] ?? STR.en;
+  const { toast } = useToast();
   const multi = kind === "join";
   const [files, setFiles] = useState<File[]>([]);
   const [duration, setDuration] = useState<number | null>(null);
@@ -108,7 +124,6 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
   }, []);
 
   useUnsavedGuard(files.length > 0 || result !== null);
-  const dropProps = useFileDrop((list) => addFiles(list));
 
   function addFiles(list: FileList | File[]) {
     const incoming = Array.from(list).filter((f) => f.type.startsWith("video/") || f.type === "");
@@ -226,6 +241,7 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
     const built = await buildJob();
     if ("error" in built) {
       setError(built.error);
+      toast({ variant: "error", title: built.error });
       return;
     }
     setRunning(true);
@@ -236,12 +252,14 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
       const url = URL.createObjectURL(blob);
       resultUrlRef.current = url;
       setResult({ url, name: built.job.outputName, size: blob.size, mime: blob.type, blob });
+      toast({ variant: "success", title: t.done, description: built.job.outputName });
     } catch (err) {
       if (err instanceof EngineCancelledError) {
         setNotice(t.cancelled);
         setEngineReady(false);
       } else {
         setError(t.errorGeneric);
+        toast({ variant: "error", title: t.errorGeneric });
       }
     } finally {
       setRunning(false);
@@ -258,18 +276,21 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
   };
 
   return (
-    <div>
+    <div aria-busy={running}>
       {!engineReady ? (
         <div className="yt-card" style={{ marginBottom: "1rem" }}>
           <p style={{ fontWeight: 600, margin: "0 0 0.35rem" }}>{t.engineTitle}</p>
           <p className="yt-note" style={{ margin: "0 0 0.75rem" }}>
             {t.engineBody.replace("{size}", engineSizeText)}
           </p>
-          <button type="button" className="yt-btn" onClick={loadEngine} disabled={engineLoading}>
-            {engineLoading ? t.engineLoading : t.engineLoad.replace("{size}", engineSizeText)}
-          </button>
+          <div className="yt-row">
+            <button type="button" className="yt-btn" onClick={loadEngine} disabled={engineLoading}>
+              {engineLoading ? t.engineLoading : t.engineLoad.replace("{size}", engineSizeText)}
+            </button>
+            {engineLoading ? <Spinner label={t.engineLoading} /> : null}
+          </div>
           {engineError ? (
-            <p role="alert" style={{ color: "var(--yt-danger, #c0392b)", margin: "0.5rem 0 0" }}>
+            <p className="yt-error" role="alert" style={{ margin: "0.5rem 0 0" }}>
               {engineError}
             </p>
           ) : null}
@@ -278,20 +299,12 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
         <p className="yt-note">{t.engineReady}</p>
       )}
 
-      <div className="yt-field" {...dropProps}>
-        <label htmlFor={`vp-file-${kind}`}>{multi ? t.chooseVideos : t.chooseVideo}</label>
-        <input
-          id={`vp-file-${kind}`}
-          type="file"
-          accept="video/*"
-          multiple={multi}
-          onChange={(e) => {
-            if (e.target.files) addFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        <span className="yt-note">{t.dropHint}</span>
-      </div>
+      <FileDropzone
+        multiple={multi}
+        label={multi ? t.chooseVideos : t.chooseVideo}
+        hint={t.dropHint}
+        onFiles={addFiles}
+      />
 
       {files.length > 0 ? (
         <div className="yt-card" style={{ marginBottom: "1rem" }}>
@@ -486,7 +499,9 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
         ) : null}
       </div>
       {running ? (
-        <progress className="yt-progress" value={progress} max={1} aria-label={t.running} style={{ marginTop: "0.5rem" }} />
+        <div style={{ marginTop: "0.5rem" }}>
+          <Progress value={progress} max={1} label={t.running} />
+        </div>
       ) : null}
       {notice ? (
         <p className="yt-note" role="status" style={{ marginTop: "0.5rem" }}>
@@ -494,7 +509,7 @@ export default function VideoProcessor({ kind, locale }: { kind: FfmpegToolKind;
         </p>
       ) : null}
       {error ? (
-        <p role="alert" style={{ color: "var(--yt-danger, #c0392b)", marginTop: "0.5rem" }}>
+        <p className="yt-error" role="alert" style={{ marginTop: "0.5rem" }}>
           {error}
         </p>
       ) : null}

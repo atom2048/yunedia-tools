@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import { getAllRecordings, type RecordingRecord } from "../lib/idb";
 import { downloadBlob } from "../lib/download";
 import {
@@ -1041,9 +1042,9 @@ export default function AudioEditor({ locale }: Props) {
                 style={{ display: "flex", gap: "10px", alignItems: "center", padding: "6px 0" }}
               >
                 <span style={{ flex: 1 }}>{record.name}</span>
-                <button type="button" className="yt-btn" onClick={() => void loadRecording(record)}>
+                <Button onClick={() => void loadRecording(record)}>
                   {s.open}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -1079,22 +1080,20 @@ export default function AudioEditor({ locale }: Props) {
             />
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px" }}>
               {playing ? (
-                <button type="button" className="yt-btn yt-btn-danger" onClick={stopPlayback}>
+                <Button variant="danger" onClick={stopPlayback}>
                   {s.stop}
-                </button>
+                </Button>
               ) : (
-                <button type="button" className="yt-btn yt-btn-primary" onClick={() => play(0, duration)}>
+                <Button variant="primary" onClick={() => play(0, duration)}>
                   {s.play}
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
-                className="yt-btn"
+              <Button
                 disabled={!selection || playing}
                 onClick={() => selection && play(selection.start, selection.end)}
               >
                 {s.playSelection}
-              </button>
+              </Button>
             </div>
             <p style={{ marginTop: "12px" }}>
               {s.selectionLabel}:{" "}
@@ -1103,124 +1102,102 @@ export default function AudioEditor({ locale }: Props) {
                 : s.noSelection}
             </p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="yt-btn"
+              <Button
                 disabled={!selection}
                 onClick={trimToSelection}
               >
                 {s.trimToSelection}
-              </button>
-              <button
-                type="button"
-                className="yt-btn"
+              </Button>
+              <Button
                 disabled={!selection}
                 onClick={() => setSelection(null)}
               >
                 {s.clearSelection}
-              </button>
+              </Button>
             </div>
           </div>
 
           <div className="yt-card" style={{ padding: "16px", marginTop: "16px" }}>
             <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-              <div>
-                <label className="yt-label" htmlFor="yt-editor-fadein">{s.fadeInLabel}</label>
-                <input
-                  id="yt-editor-fadein"
-                  className="yt-input"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={fadeInSec}
-                  onChange={(event) => setFadeInSec(event.target.value)}
-                />
-              </div>
-              <div>
-                <label className="yt-label" htmlFor="yt-editor-fadeout">{s.fadeOutLabel}</label>
-                <input
-                  id="yt-editor-fadeout"
-                  className="yt-input"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={fadeOutSec}
-                  onChange={(event) => setFadeOutSec(event.target.value)}
-                />
-              </div>
-              <div>
-                <label className="yt-label" htmlFor="yt-editor-curve">{s.curveLabel}</label>
-                <select
-                  id="yt-editor-curve"
-                  className="yt-select"
-                  value={curve}
-                  onChange={(event) => setCurve(event.target.value as FadeCurve)}
-                >
-                  <option value="linear">{s.curveLinear}</option>
-                  <option value="exponential">{s.curveExponential}</option>
-                </select>
-              </div>
+              <Input
+                id="yt-editor-fadein"
+                label={s.fadeInLabel}
+                type="number"
+                min="0"
+                step="0.1"
+                value={fadeInSec}
+                onChange={(event) => setFadeInSec(event.target.value)}
+              />
+              <Input
+                id="yt-editor-fadeout"
+                label={s.fadeOutLabel}
+                type="number"
+                min="0"
+                step="0.1"
+                value={fadeOutSec}
+                onChange={(event) => setFadeOutSec(event.target.value)}
+              />
+              <Select
+                id="yt-editor-curve"
+                label={s.curveLabel}
+                value={curve}
+                onChange={(event) => setCurve(event.target.value as FadeCurve)}
+              >
+                <option value="linear">{s.curveLinear}</option>
+                <option value="exponential">{s.curveExponential}</option>
+              </Select>
             </div>
-            <button type="button" className="yt-btn" style={{ marginTop: "12px" }} onClick={applyFadeClick}>
+            <Button style={{ marginTop: "12px" }} onClick={applyFadeClick}>
               {s.applyFades}
-            </button>
+            </Button>
           </div>
 
           <div className="yt-card" style={{ padding: "16px", marginTop: "16px" }}>
             <h2 style={{ marginTop: 0 }}>{s.normalizeTitle}</h2>
             <p>{s.normalizeNote}</p>
-            <div>
-              <label className="yt-label" htmlFor="yt-editor-target">{s.targetPeakLabel}</label>
-              <input
-                id="yt-editor-target"
-                className="yt-input"
-                type="number"
-                max="0"
-                step="0.5"
-                value={targetDb}
-                onChange={(event) => setTargetDb(event.target.value)}
-              />
-            </div>
-            <button type="button" className="yt-btn" style={{ marginTop: "12px" }} onClick={applyNormalizeClick}>
+            <Input
+              id="yt-editor-target"
+              label={s.targetPeakLabel}
+              type="number"
+              max="0"
+              step="0.5"
+              value={targetDb}
+              onChange={(event) => setTargetDb(event.target.value)}
+            />
+            <Button style={{ marginTop: "12px" }} onClick={applyNormalizeClick}>
               {s.applyNormalize}
-            </button>
+            </Button>
           </div>
 
           <div className="yt-card" style={{ padding: "16px", marginTop: "16px" }}>
             <h2 style={{ marginTop: 0 }}>{s.silenceTitle}</h2>
             <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-              <div>
-                <label className="yt-label" htmlFor="yt-editor-threshold">{s.thresholdLabel}</label>
-                <input
-                  id="yt-editor-threshold"
-                  className="yt-input"
-                  type="number"
-                  max="0"
-                  step="1"
-                  value={thresholdDb}
-                  onChange={(event) => setThresholdDb(event.target.value)}
-                />
-              </div>
-              <div>
-                <label className="yt-label" htmlFor="yt-editor-minsilence">{s.minSilenceLabel}</label>
-                <input
-                  id="yt-editor-minsilence"
-                  className="yt-input"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={minSilenceSec}
-                  onChange={(event) => setMinSilenceSec(event.target.value)}
-                />
-              </div>
+              <Input
+                id="yt-editor-threshold"
+                label={s.thresholdLabel}
+                type="number"
+                max="0"
+                step="1"
+                value={thresholdDb}
+                onChange={(event) => setThresholdDb(event.target.value)}
+              />
+              <Input
+                id="yt-editor-minsilence"
+                label={s.minSilenceLabel}
+                type="number"
+                min="0"
+                step="0.1"
+                value={minSilenceSec}
+                onChange={(event) => setMinSilenceSec(event.target.value)}
+              />
             </div>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px" }}>
-              <button type="button" className="yt-btn" onClick={detectSilenceClick}>
+              <Button onClick={detectSilenceClick}>
                 {s.detectSilence}
-              </button>
-              <button type="button" className="yt-btn" onClick={trimSilenceClick}>
+              </Button>
+              <Button onClick={trimSilenceClick}>
                 {s.trimSilence}
-              </button>
+              </Button>
             </div>
             {silenceMsg && <p style={{ marginTop: "10px" }}>{silenceMsg}</p>}
             {silenceRanges !== null && silenceRanges.length > 0 && (
@@ -1242,9 +1219,9 @@ export default function AudioEditor({ locale }: Props) {
           <div className="yt-card" style={{ padding: "16px", marginTop: "16px" }}>
             <h2 style={{ marginTop: 0 }}>{s.exportLabel}</h2>
             <p>{s.exportNote}</p>
-            <button type="button" className="yt-btn yt-btn-primary" onClick={exportWav}>
+            <Button variant="primary" onClick={exportWav}>
               {s.exportWav}
-            </button>
+            </Button>
           </div>
         </>
       )}

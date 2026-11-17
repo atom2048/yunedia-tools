@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, Input, Select } from "@yunedia/ui/react";
 import type { Locale } from "@yunedia/i18n";
 import { randomFloat, randomInt } from "../lib/random";
 import { copyText } from "../lib/clipboard";
@@ -306,32 +307,27 @@ export default function RandomNumber({ locale }: Props) {
     <div>
       <div className="yt-row">
         <div>
-          <label className="yt-label" htmlFor="rn-count">{s.count}</label>
-          <input id="rn-count" className="yt-input" type="number" min={1} max={100} value={count}
+          <Input label={s.count} id="rn-count" type="number" min={1} max={100} value={count}
             onChange={(e) => setCount(e.target.value)} />
         </div>
         <div>
-          <label className="yt-label" htmlFor="rn-min">{s.min}</label>
-          <input id="rn-min" className="yt-input" type="number" value={min}
+          <Input label={s.min} id="rn-min" type="number" value={min}
             onChange={(e) => setMin(e.target.value)} />
         </div>
         <div>
-          <label className="yt-label" htmlFor="rn-max">{s.max}</label>
-          <input id="rn-max" className="yt-input" type="number" value={max}
+          <Input label={s.max} id="rn-max" type="number" value={max}
             onChange={(e) => setMax(e.target.value)} />
         </div>
         <div>
-          <label className="yt-label" htmlFor="rn-mode">{s.mode}</label>
-          <select id="rn-mode" className="yt-select" value={mode}
+          <Select label={s.mode} id="rn-mode" value={mode}
             onChange={(e) => setMode(e.target.value as "integer" | "decimal")}>
             <option value="integer">{s.integer}</option>
             <option value="decimal">{s.decimal}</option>
-          </select>
+          </Select>
         </div>
         {mode === "decimal" && (
           <div>
-            <label className="yt-label" htmlFor="rn-places">{s.decimalPlaces}</label>
-            <input id="rn-places" className="yt-input" type="number" min={0} max={10} value={places}
+            <Input label={s.decimalPlaces} id="rn-places" type="number" min={0} max={10} value={places}
               onChange={(e) => setPlaces(e.target.value)} />
           </div>
         )}
@@ -348,9 +344,9 @@ export default function RandomNumber({ locale }: Props) {
       </div>
       {error && <p className="yt-error" role="alert">{error}</p>}
       <div className="yt-row" style={{ marginTop: "0.75rem" }}>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={generate}>{s.generate}</button>
+        <Button variant="primary" onClick={generate}>{s.generate}</Button>
         {results.length > 0 && (
-          <button type="button" className="yt-btn" onClick={doCopy}>{s.copy}</button>
+          <Button onClick={doCopy}>{s.copy}</Button>
         )}
         {feedback && <span className="yt-muted" role="status">{feedback}</span>}
       </div>

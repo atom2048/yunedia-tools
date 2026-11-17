@@ -1,7 +1,10 @@
 import { localeTag, type Locale } from "@yunedia/i18n";
-import { lt, type LocalizedText } from "@yunedia/tool-registry";
+import { Button } from "@yunedia/ui/react";
+import { lt, type LocalizedText } from "@yunedia/tool-registry/localized";
 import { iconSvgMarkup } from "@yunedia/ui/icons";
+import { toolIcon } from "@yunedia/ui/tool-icons";
 import { useEffect, useRef, useState } from "react";
+import FavoriteToggle, { readFavoriteIds } from "./FavoriteToggle";
 
 export interface WorkspaceTool {
   id: string;
@@ -403,14 +406,6 @@ export default function Workspace({
     setReady(true);
   }, []);
 
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) => {
-      const next = prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id];
-      writeJson(FAVORITES_KEY, next);
-      return next;
-    });
-  };
-
   const recordUse = (id: string) => {
     setRecent((prev) => {
       const next = [{ id, at: Date.now() }, ...prev.filter((entry) => entry.id !== id)].slice(
@@ -465,46 +460,68 @@ export default function Workspace({
     writeJson(TODOS_KEY, next);
   };
 
+  const categoryName = (id: string) => {
+    const cat = categories.find((c) => c.id === id);
+    return cat ? lt(cat.name, locale) : id;
+  };
+
+  // Card structure mirrors ToolCard.astro / MyYunedia (UI-3/UI-4):
+  // wrapper div, stretched-link anchor, favourite toggle as a
+  // sibling control. The toggle owns the storage write (the same
+  // store this page reads); onToggle re-reads it so the sections
+  // above stay consistent in the same tab.
   const renderCard = (tool: WorkspaceTool, extra?: string) => {
     const name = lt(tool.name, locale);
     const desc = lt(tool.description, locale);
-    const host = new URL(tool.url).host;
-    const isFavorite = favorites.includes(tool.id);
-    return (
-      <div key={tool.id} style={{ position: "relative" }}>
-        {tool.available ? (
-          <a className="yt-card" href={tool.url} onClick={() => recordUse(tool.id)}>
-            <span className="yt-badge">{host}</span>
-            <h3>{name}</h3>
+    const icon = (
+      <span
+        className="yt-tool-card-icon"
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{
+          __html: iconSvgMarkup(toolIcon(tool.id, tool.category), 22),
+        }}
+      />
+    );
+    const toggle = (
+      <FavoriteToggle
+        toolId={tool.id}
+        toolName={name}
+        addLabel={s.addFavorite}
+        removeLabel={s.removeFavorite}
+        onToggle={() => setFavorites(readFavoriteIds())}
+      />
+    );
+    if (tool.available) {
+      return (
+        <div key={tool.id} className="yt-card yt-tool-card yt-tool-card-wrap">
+          <a
+            className="yt-tool-card-link"
+            href={tool.url}
+            onClick={() => recordUse(tool.id)}
+          >
+            {icon}
+            <h3 className="yt-tool-card-name">{name}</h3>
             <p>{desc}</p>
             {extra ? <p className="yt-muted">{extra}</p> : null}
+            <span className="yt-tool-card-cat">{categoryName(tool.category)}</span>
           </a>
-        ) : (
-          <div className="yt-card" aria-disabled="true">
-            <span className="yt-badge">{host}</span>
-            <h3>{name}</h3>
-            <p>{desc}</p>
-            <p className="yt-muted">
-              {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
-            </p>
-            {extra ? <p className="yt-muted">{extra}</p> : null}
-          </div>
-        )}
-        <button
-          type="button"
-          className="yt-icon-btn"
-          style={{ position: "absolute", top: "8px", right: "8px", zIndex: 1 }}
-          aria-pressed={isFavorite}
-          aria-label={`${isFavorite ? s.removeFavorite : s.addFavorite}: ${name}`}
-          title={isFavorite ? s.removeFavorite : s.addFavorite}
-          onClick={() => toggleFavorite(tool.id)}
-        >
-          <span
-            dangerouslySetInnerHTML={{
-              __html: iconSvgMarkup(isFavorite ? "star-filled" : "star", 20),
-            }}
-          />
-        </button>
+          {toggle}
+        </div>
+      );
+    }
+    return (
+      <div key={tool.id} className="yt-card yt-tool-card yt-tool-card-wrap">
+        <div className="yt-tool-card-body" aria-disabled="true">
+          {icon}
+          <h3 className="yt-tool-card-name">{name}</h3>
+          <p>{desc}</p>
+          <p className="yt-tool-card-status">
+            {tool.status === "IN_PROGRESS" ? inProgressLabel : notStartedLabel}
+          </p>
+          {extra ? <p className="yt-muted">{extra}</p> : null}
+          <span className="yt-tool-card-cat">{categoryName(tool.category)}</span>
+        </div>
+        {toggle}
       </div>
     );
   };
@@ -573,13 +590,12 @@ export default function Workspace({
                 <span className="yt-muted" role="status">
                   {memoSaved ? s.saved : ""}
                 </span>
-                <button
-                  type="button"
-                  className={confirmClear ? "yt-btn yt-btn-danger" : "yt-btn"}
+                <Button
+                  variant={confirmClear ? "danger" : "secondary"}
                   onClick={onClearMemo}
                 >
                   {confirmClear ? s.confirmClear : s.clear}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -606,9 +622,9 @@ export default function Workspace({
                   placeholder={s.todoPlaceholder}
                   aria-label={s.todoPlaceholder}
                 />
-                <button type="button" className="yt-btn yt-btn-primary" onClick={addTodo}>
+                <Button variant="primary" onClick={addTodo}>
                   {s.add}
-                </button>
+                </Button>
               </div>
               <p className="yt-muted">{s.remaining(remaining)}</p>
               {todos.length > 0 && (
@@ -635,14 +651,12 @@ export default function Workspace({
                           {item.text}
                         </span>
                       </label>
-                      <button
-                        type="button"
-                        className="yt-btn"
+                      <Button
                         aria-label={`${s.deleteItem}: ${item.text}`}
                         onClick={() => deleteTodo(item.id)}
                       >
                         {s.deleteItem}
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

@@ -154,9 +154,15 @@ export default function MarkdownPreview({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div>
-      <div className="yt-grid">
-        <div>
+    <div className="yt-editor">
+      <div className="yt-editor-toolbar">
+        <CopyButton locale={locale} label={s.copyHtml} text={html} />
+        <button type="button" className="yt-btn" disabled={!html} onClick={printPreview}>
+          {s.print}
+        </button>
+      </div>
+      <div className="yt-editor-panes">
+        <div className="yt-editor-pane">
           <label className="yt-label" htmlFor="md-input">
             {s.input}
           </label>
@@ -169,7 +175,7 @@ export default function MarkdownPreview({ locale }: { locale: Locale }) {
             spellCheck={false}
           />
         </div>
-        <div>
+        <div className="yt-editor-pane">
           <span className="yt-label">{s.preview}</span>
           {/* HTML is sanitized with DOMPurify before insertion. */}
           <div
@@ -178,12 +184,6 @@ export default function MarkdownPreview({ locale }: { locale: Locale }) {
             dangerouslySetInnerHTML={{ __html: html }}
           />
         </div>
-      </div>
-      <div className="yt-toolbar">
-        <CopyButton locale={locale} label={s.copyHtml} text={html} />
-        <button type="button" className="yt-btn" disabled={!html} onClick={printPreview}>
-          {s.print}
-        </button>
       </div>
     </div>
   );

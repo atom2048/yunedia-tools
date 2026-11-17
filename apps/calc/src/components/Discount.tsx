@@ -1,6 +1,7 @@
 import { usePersistentState } from "@yunedia/state/react";
 import { addTax, applyDiscounts, Decimal } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
+import { Input } from "@yunedia/ui/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -276,30 +277,23 @@ export default function Discount({ locale }: { locale: Locale }) {
   return (
     <div>
       <div style={{ maxWidth: "16rem" }}>
-        <label className="yt-label" htmlFor="disc-price">
-          {s.price}
-        </label>
-        <input
+        <Input
           id="disc-price"
-          className="yt-input"
+          label={s.price}
           type="number"
           inputMode="decimal"
           min="0"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          style={{ width: "100%" }}
         />
       </div>
 
       <div className="yt-row" style={{ flexWrap: "wrap", marginTop: "1rem" }}>
         {discounts.map((d, i) => (
           <div key={i} style={{ flex: "1 1 8rem", maxWidth: "12rem" }}>
-            <label className="yt-label" htmlFor={`disc-${i}`}>
-              {s.discount} {i + 1} (%)
-            </label>
-            <input
+            <Input
               id={`disc-${i}`}
-              className="yt-input"
+              label={`${s.discount} ${i + 1} (%)`}
               type="number"
               inputMode="decimal"
               min="0"
@@ -310,7 +304,6 @@ export default function Discount({ locale }: { locale: Locale }) {
                 next[i] = e.target.value;
                 setDiscounts(next);
               }}
-              style={{ width: "100%" }}
             />
           </div>
         ))}
@@ -327,18 +320,14 @@ export default function Discount({ locale }: { locale: Locale }) {
         </label>
         {taxOn && (
           <div style={{ maxWidth: "10rem" }}>
-            <label className="yt-label" htmlFor="disc-tax-rate">
-              {s.taxRate}
-            </label>
-            <input
+            <Input
               id="disc-tax-rate"
-              className="yt-input"
+              label={s.taxRate}
               type="number"
               inputMode="decimal"
               min="0"
               value={taxRate}
               onChange={(e) => setTaxRate(e.target.value)}
-              style={{ width: "100%" }}
             />
           </div>
         )}
@@ -356,7 +345,7 @@ export default function Discount({ locale }: { locale: Locale }) {
       )}
 
       {!priceError && !rangeError && finalPrice !== null && (
-        <div aria-live="polite" style={{ marginTop: "1.25rem" }}>
+        <div aria-live="polite" className="yt-result-panel">
           <h3>{s.breakdown}</h3>
           <table className="yt-table">
             <tbody>

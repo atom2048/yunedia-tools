@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { localePath, type Locale } from "@yunedia/i18n";
-import { lt } from "@yunedia/tool-registry";
+import { lt } from "@yunedia/tool-registry/localized";
 import { iconSvgMarkup } from "@yunedia/ui/icons";
 import { toolIcon } from "@yunedia/ui/tool-icons";
 import { toolUrlFor } from "../lib/search";
