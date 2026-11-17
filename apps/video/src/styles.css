@@ -2,9 +2,11 @@
 @import "@yunedia/ui/global.css";
 @source "../../../packages/ui/src";
 
-/* Video app additions: frame thumbnail grids, progress bars and the
-   video preview frame. Mirrors the media app's helper classes so the
-   two media-heavy apps look the same. */
+/* Video app additions: frame thumbnail grids and the video preview
+   frame. Mirrors the media app's helper classes so the two
+   media-heavy apps look the same. (Progress bars come from the
+   shared design system — .yt-progress in @yunedia/ui global.css,
+   which also styles the native <progress> element this app uses.) */
 .yt-thumb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -23,19 +25,6 @@
   max-width: 100%;
   height: auto;
   border-radius: 4px;
-}
-.yt-progress {
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--yt-bg-soft);
-  border: 1px solid var(--yt-border);
-  overflow: hidden;
-}
-.yt-progress > div {
-  height: 100%;
-  background: var(--yt-accent);
-  transition: width 0.2s ease;
 }
 .yt-file-list {
   list-style: none;

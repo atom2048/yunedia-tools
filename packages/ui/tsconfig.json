@@ -1,1 +1,1 @@
-{"compilerOptions":{"forceConsistentCasingInFileNames":true,"module":"ESNext","moduleResolution":"bundler","noEmit":true,"skipLibCheck":true,"strict":true,"target":"ES2022","types":[]},"include":["src/handoff.ts","src/handoff.test.ts"]}
+{"compilerOptions":{"forceConsistentCasingInFileNames":true,"jsx":"react-jsx","module":"ESNext","moduleResolution":"bundler","noEmit":true,"skipLibCheck":true,"strict":true,"target":"ES2022","types":[]},"include":["src/handoff.ts","src/handoff.test.ts","src/react"]}

@@ -23,11 +23,58 @@
   --yt-accent-grad-strong: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a21caf 130%);
   --yt-danger: #dc2626;
   --yt-success: #15803d;
-  --yt-radius: 14px;
-  --yt-shadow-sm: 0 1px 2px rgba(16, 18, 27, 0.05), 0 1px 3px rgba(16, 18, 27, 0.06);
-  --yt-shadow-md: 0 4px 12px rgba(16, 18, 27, 0.07), 0 12px 32px -8px rgba(79, 70, 229, 0.16);
+  /* Spacing scale (4px base). New UI composes layout from these
+     tokens only; a literal that duplicates a step is a defect
+     (docs/design/DESIGN_SYSTEM.md, migration rules). */
+  --yt-space-1: 4px;
+  --yt-space-2: 8px;
+  --yt-space-3: 12px;
+  --yt-space-4: 16px;
+  --yt-space-5: 24px;
+  --yt-space-6: 32px;
+  --yt-space-7: 48px;
+  --yt-space-8: 64px;
+  /* Radius tiers. The values are the steps the shared classes
+     already used (buttons/inputs 10px, cards/panels 14px,
+     palette/dialog 16px), so wiring the classes to the tokens
+     changes nothing visually. --yt-radius is the legacy
+     single-step name, kept as an alias of the card tier because
+     app stylesheets reference it. */
+  --yt-radius-input: 10px;
+  --yt-radius-button: 10px;
+  --yt-radius-card: 14px;
+  --yt-radius-modal: 16px;
+  --yt-radius: var(--yt-radius-card);
+  /* Shadows are neutral at every level — no accent-tinted layer.
+     The old level-2 value carried an indigo-tinted layer that put
+     coloured shadow under every card hover and menu; UI-1 removed
+     the tint (DESIGN_PRINCIPLES.md §9 refuses tinted shadows).
+     --yt-shadow-sm / --yt-shadow-md are legacy aliases of levels
+     1 / 2 and keep working. */
+  --yt-shadow-1: 0 1px 2px rgba(16, 18, 27, 0.05), 0 1px 3px rgba(16, 18, 27, 0.06);
+  --yt-shadow-2: 0 4px 12px rgba(16, 18, 27, 0.07), 0 12px 32px -8px rgba(16, 18, 27, 0.16);
+  --yt-shadow-3: 0 8px 24px rgba(16, 18, 27, 0.1), 0 24px 48px -12px rgba(16, 18, 27, 0.22);
+  --yt-shadow-sm: var(--yt-shadow-1);
+  --yt-shadow-md: var(--yt-shadow-2);
   --yt-ring: 0 0 0 3px var(--yt-accent-soft), 0 0 0 4px var(--yt-accent);
+  /* Motion scale (DESIGN_PRINCIPLES.md §5): fast = presses and
+     selections, base = buttons/icons and small state changes,
+     slow = dialogs/drawers and major in-page transitions.
+     --yt-ease is the historical name of the ease-out curve and
+     stays as an alias-grade synonym of --yt-ease-out. */
+  --yt-motion-fast: 120ms;
+  --yt-motion-base: 200ms;
+  --yt-motion-slow: 300ms;
   --yt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --yt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --yt-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Layer scale. Values match the stacking the chrome already
+     used (header and its menus 50, palette overlay 200); toast
+     sits above dialogs for the shared feedback layer. */
+  --yt-z-header: 50;
+  --yt-z-popover: 50;
+  --yt-z-dialog: 200;
+  --yt-z-toast: 300;
   --yt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Yu Gothic", sans-serif;
   --yt-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -46,9 +93,24 @@
   --yt-accent-soft: #262450;
   --yt-danger: #f87171;
   --yt-success: #22c55e;
-  --yt-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --yt-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 12px 32px -8px rgba(99, 102, 241, 0.28);
+  --yt-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --yt-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45), 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  --yt-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.5), 0 24px 48px -12px rgba(0, 0, 0, 0.65);
   color-scheme: dark;
+}
+
+/* Display modes (DESIGN_PRINCIPLES.md §3). Every surface is
+   Utility Mode by default: no attribute, decoration suppressed.
+   Showcase Mode is opt-in per surface via [data-mode="showcase"]
+   on that surface's root element. Stronger decoration (entrance
+   motion, glass, brand gradient beyond the primary action) may
+   only be declared inside this scope, and it spends from the
+   same tokens as utility mode so the brand never splits. No
+   surface opts in yet — the scope exists so showcase styling
+   has a fence to live inside instead of leaking into the
+   shared rules. */
+[data-mode="showcase"] {
+  /* Reserved for showcase-only decoration (UI-3 and later). */
 }
 
 * {
@@ -148,9 +210,26 @@ dd a {
   text-underline-offset: 2px;
 }
 
+/* One focus mechanism platform-wide: the --yt-ring token (a soft
+   halo plus a 1px accent edge that follows the element's own
+   border-radius). Form controls opt into the same ring in their
+   :focus rules below; the palette input is the one exception —
+   it keeps an inset outline because its overlay clips outer
+   shadows. Before UI-1, focus existed in three idioms at once
+   (this outline, a bare 3px halo on inputs, the palette's inset
+   outline) and --yt-ring itself was referenced nowhere. */
 :focus-visible {
-  outline: 2px solid var(--yt-accent);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--yt-ring);
+}
+/* Forced-colors mode strips box-shadows, so fall back to a real
+   outline there or focus would vanish entirely. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
 }
 
 .yt-container {
@@ -161,7 +240,13 @@ dd a {
 
 .yt-skip-link {
   position: absolute;
-  left: -9999px;
+  /* Logical property, never physical left: with left:-9999px the
+     link sits in negative-x space, which is exactly the side RTL
+     pages scroll toward — every Arabic page exposed a ~10,000px
+     sideways scroll region. The inline-start side is the
+     non-scrollable side in both writing directions, so the link
+     stays unreachable by scroll yet fully focusable. */
+  inset-inline-start: -9999px;
   top: 0;
   background: var(--yt-accent);
   color: #fff;
@@ -169,7 +254,7 @@ dd a {
   z-index: 100;
 }
 .yt-skip-link:focus {
-  left: 8px;
+  inset-inline-start: 8px;
   top: 8px;
 }
 
@@ -181,7 +266,7 @@ dd a {
   backdrop-filter: blur(12px) saturate(1.5);
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: var(--yt-z-header);
 }
 .yt-header-inner {
   display: flex;
@@ -266,7 +351,7 @@ dd a {
   border: 1px solid var(--yt-border);
   background: var(--yt-surface);
   color: var(--yt-text);
-  border-radius: 10px;
+  border-radius: var(--yt-radius-button);
   padding: 6px 10px;
   /* Match the 44px interactive standard of .yt-btn / header nav: the
      button measured ~37px tall from padding alone. */
@@ -330,6 +415,17 @@ dd a {
   border: 1px solid var(--yt-border);
   border-radius: 999px;
   background: var(--yt-bg-soft);
+  /* Narrow screens: the row scrolls inside its own pill (with the
+     scrollbar hidden) instead of widening the page. The 8-tab PDF
+     operations bar overflowed a 390px viewport by ~298px before
+     this; on desktop widths nothing changes — the row simply
+     fits, as it always did. */
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.yt-segmented::-webkit-scrollbar {
+  display: none;
 }
 .yt-segmented button {
   border: none;
@@ -341,6 +437,8 @@ dd a {
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
   transition:
     background 0.15s ease,
     color 0.15s ease,
@@ -357,7 +455,7 @@ dd a {
 }
 .yt-surface-frame {
   border: 1px solid var(--yt-border);
-  border-radius: var(--yt-radius);
+  border-radius: var(--yt-radius-card);
   background: var(--yt-surface);
   box-shadow: var(--yt-shadow-sm);
   overflow: hidden;
@@ -370,7 +468,7 @@ dd a {
 }
 .yt-dropzone {
   border: 1.5px dashed color-mix(in srgb, var(--yt-accent) 40%, var(--yt-border));
-  border-radius: var(--yt-radius);
+  border-radius: var(--yt-radius-card);
   background: var(--yt-accent-soft);
   padding: 22px;
   text-align: center;
@@ -383,6 +481,48 @@ dd a {
   border-color: var(--yt-accent);
 }
 
+/* Progress — the one canonical implementation, supporting both
+   idioms in use:
+   1. a track div (role="progressbar") with an inner fill div
+      whose width is the measured percentage;
+   2. a native <progress> element, restyled so the element itself
+      is the track and the UA value pseudo-element is the fill.
+   Before UI-1 this class existed only as two duplicated copies in
+   the media and video app stylesheets, written for idiom 1 — so
+   the video tools' native <progress> never rendered as the pill
+   bar. Only ever show measured progress; an indeterminate state
+   must look indeterminate (DESIGN_PRINCIPLES.md §6). */
+.yt-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--yt-bg-soft);
+  border: 1px solid var(--yt-border);
+  overflow: hidden;
+}
+.yt-progress > div {
+  height: 100%;
+  background: var(--yt-accent);
+  transition: width var(--yt-motion-base) var(--yt-ease-in-out);
+}
+progress.yt-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+}
+progress.yt-progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress.yt-progress::-webkit-progress-value {
+  background: var(--yt-accent);
+  border-radius: 999px;
+  transition: width var(--yt-motion-base) var(--yt-ease-in-out);
+}
+progress.yt-progress::-moz-progress-bar {
+  background: var(--yt-accent);
+  border-radius: 999px;
+}
+
 /* Cards and grids */
 .yt-grid {
   display: grid;
@@ -392,7 +532,7 @@ dd a {
 .yt-card {
   display: block;
   border: 1px solid var(--yt-border);
-  border-radius: var(--yt-radius);
+  border-radius: var(--yt-radius-card);
   padding: 16px;
   background: var(--yt-surface);
   color: var(--yt-text);
@@ -435,7 +575,7 @@ dd a {
 /* Tool panels and controls */
 .yt-tool-panel {
   border: 1px solid var(--yt-border);
-  border-radius: var(--yt-radius);
+  border-radius: var(--yt-radius-card);
   background: var(--yt-surface);
   padding: 22px;
   margin: 20px 0;
@@ -448,7 +588,7 @@ dd a {
   border: 1px solid var(--yt-border);
   background: var(--yt-surface);
   color: var(--yt-text);
-  border-radius: 10px;
+  border-radius: var(--yt-radius-button);
   padding: 8px 16px;
   min-height: 44px;
   font: inherit;
@@ -485,6 +625,24 @@ dd a {
 .yt-btn-danger {
   color: var(--yt-danger);
 }
+/* Ghost button: the quiet tier for secondary, in-context actions
+   (remove a file, cancel, clear, download one item). Composed as
+   .yt-btn.yt-btn-ghost — it strips the border, surface and shadow
+   so the action reads as text until hovered. This class was used
+   across the video app for a full release cycle while defined
+   nowhere, so those buttons silently rendered as ordinary
+   bordered buttons (UX_AUDIT.md F3); it is defined here, next to
+   the button it modifies, so the cascade order is stable. */
+.yt-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.yt-btn-ghost:hover {
+  background: var(--yt-bg-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
 .yt-btn[disabled] {
   opacity: 0.5;
   cursor: not-allowed;
@@ -494,7 +652,7 @@ dd a {
 .yt-textarea {
   width: 100%;
   border: 1px solid var(--yt-border);
-  border-radius: 10px;
+  border-radius: var(--yt-radius-input);
   background: var(--yt-bg);
   color: var(--yt-text);
   padding: 10px 12px;
@@ -512,7 +670,10 @@ dd a {
 .yt-select:focus,
 .yt-textarea:focus {
   border-color: var(--yt-accent);
-  box-shadow: 0 0 0 3px var(--yt-accent-soft);
+  /* The same --yt-ring the global :focus-visible style uses, so
+     a form control's focus looks identical however it was
+     reached (this rule used to draw a bare 3px halo instead). */
+  box-shadow: var(--yt-ring);
   outline: none;
 }
 .yt-textarea {
@@ -570,6 +731,16 @@ dd a {
 }
 .yt-error {
   color: var(--yt-danger);
+}
+/* Note: the caption tier for hints, caveats and inline annotations
+   (file sizes next to a name, "engine ready" status lines, drop
+   hints). Works on block and inline elements alike — margins stay
+   with the caller. Like .yt-btn-ghost, this class was used (18
+   times, all in the video app) while defined nowhere, so notes
+   rendered as full-size body text (UX_AUDIT.md F3). */
+.yt-note {
+  color: var(--yt-text-soft);
+  font-size: 0.85rem;
 }
 .yt-search-input {
   width: 100%;
@@ -642,9 +813,14 @@ dd a {
 }
 .yt-lang-menu {
   position: absolute;
-  right: 0;
+  /* Logical inset, never physical right: in RTL the physical
+     right anchor hangs the menu off the page's scrollable side
+     (and partly off-screen); the inline-end anchor mirrors the
+     LTR placement and keeps the menu on the non-scrollable side
+     in both directions. */
+  inset-inline-end: 0;
   top: calc(100% + 6px);
-  z-index: 50;
+  z-index: var(--yt-z-popover);
   display: flex;
   flex-direction: column;
   min-width: 10rem;
@@ -711,7 +887,7 @@ body,
 .yt-palette-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: var(--yt-z-dialog);
   background: rgba(10, 11, 18, 0.48);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
@@ -729,7 +905,7 @@ body,
   background: var(--yt-surface);
   color: var(--yt-text);
   border: 1px solid var(--yt-border);
-  border-radius: 16px;
+  border-radius: var(--yt-radius-modal);
   box-shadow: var(--yt-shadow-md);
   overflow: hidden;
   animation: yt-pop 0.16s var(--yt-ease) both;
@@ -745,10 +921,14 @@ body,
   font-size: 1.05rem;
 }
 .yt-palette-input:focus {
-  /* Same 2px accent ring as the global :focus-visible style; the negative
-     offset keeps it inside the palette's overflow-hidden frame. */
+  /* The one deliberate exception to the shared --yt-ring: the
+     palette's overflow-hidden frame would clip an outer
+     box-shadow, so the ring is drawn as an inset outline instead.
+     box-shadow: none also suppresses the global :focus-visible
+     ring for this element. */
   outline: 2px solid var(--yt-accent);
   outline-offset: -2px;
+  box-shadow: none;
 }
 .yt-palette-count {
   margin: 0;

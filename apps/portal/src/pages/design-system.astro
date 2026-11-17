@@ -1,0 +1,117 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import DesignSystemGallery from "../components/DesignSystemGallery";
+import "../styles.css";
+
+/**
+ * Component Gallery (UI-1 proof page). Internal reference surface:
+ * noindex, unlinked, absent from the tool registry, the search
+ * index and the sitemap's static path list. English only — the
+ * repo's locale-wrapper generator mirrors hand-written `ja/`
+ * wrappers, and this page deliberately has none: its copy is
+ * component documentation, not product UI, and inventing 11
+ * translations for it would violate the no-untranslated-strings
+ * rule in the other direction. If the gallery ever becomes a
+ * public page, it gains a ja wrapper + generated locales then.
+ */
+---
+
+<BaseLayout
+  title="Design system — Yunedia Tools"
+  description="Component gallery for the shared @yunedia/ui React component layer: every component in its states, live."
+  locale="en"
+  path="/design-system"
+  site="https://tools.yunedia.com"
+  robots="noindex"
+>
+  <section class="yt-section">
+    <h1>Design system</h1>
+    <p class="yt-muted ds-intro">
+      The shared React component layer of <code>@yunedia/ui</code>, rendered
+      live in every state. Switch theme or language from the header — the
+      components spend only design tokens, so both themes and RTL apply
+      without per-component work.
+    </p>
+    <DesignSystemGallery client:load />
+  </section>
+  {/* is:global — the gallery island is React-rendered, so Astro's
+      scoped styles (which tag template elements with a cid) would
+      never reach it. These classes exist only on this page. */}
+  <style is:global>
+    .ds-intro {
+      max-width: 68ch;
+    }
+    .ds-section {
+      margin: 36px 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--yt-border);
+    }
+    .ds-note {
+      margin-top: -4px;
+      max-width: 68ch;
+    }
+    .ds-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .ds-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 8px;
+    }
+    .ds-icon-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 6px;
+      border: 1px solid var(--yt-border);
+      border-radius: var(--yt-radius-card);
+      color: var(--yt-text);
+    }
+    .ds-icon-name {
+      font-size: 0.75rem;
+      color: var(--yt-text-soft);
+      font-family: var(--yt-font-mono);
+    }
+    .ds-fields {
+      max-width: 520px;
+    }
+    .ds-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .ds-skeletons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 520px;
+      margin-top: 16px;
+    }
+    .ds-states {
+      display: grid;
+      gap: 16px;
+      max-width: 640px;
+    }
+    .ds-file-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ds-file-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+  </style>
+</BaseLayout>

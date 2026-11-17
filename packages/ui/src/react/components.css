@@ -1,0 +1,713 @@
+/* Yunedia Tools — shared React component layer (UI-1).
+   Styles for packages/ui/src/react/*.tsx. Consumes only design
+   tokens from global.css (colour, spacing, radius, shadow, motion,
+   layer) so the token layer stays the single source of truth.
+   Class prefix `ytui-` keeps this layer distinct from the shared
+   Astro/CSS classes (yt-*) until tools migrate onto the components.
+   prefers-reduced-motion is handled globally in global.css; no
+   rule here needs its own exception. */
+
+/* --- utilities ---------------------------------------------------- */
+
+.ytui-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes ytui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ytui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ytui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@keyframes ytui-slide-from-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ytui-slide-from-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ytui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ytui-progress-slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(280%);
+  }
+}
+@keyframes ytui-progress-slide-rtl {
+  from {
+    transform: translateX(110%);
+  }
+  to {
+    transform: translateX(-280%);
+  }
+}
+@keyframes ytui-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* --- Spinner ------------------------------------------------------- */
+
+.ytui-spinner {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  animation: ytui-spin 0.7s linear infinite;
+}
+
+/* --- Button -------------------------------------------------------- */
+
+.ytui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--yt-space-2);
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius-button);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    transform var(--yt-motion-fast) var(--yt-ease-out),
+    box-shadow var(--yt-motion-fast) ease,
+    border-color var(--yt-motion-fast) ease,
+    background-color var(--yt-motion-base) ease,
+    filter var(--yt-motion-fast) ease;
+}
+.ytui-btn--sm {
+  min-height: 36px;
+  padding: var(--yt-space-1) var(--yt-space-3);
+  font-size: 0.9rem;
+}
+.ytui-btn--md {
+  min-height: 44px;
+  padding: var(--yt-space-2) var(--yt-space-4);
+}
+.ytui-btn--lg {
+  min-height: 48px;
+  padding: var(--yt-space-3) var(--yt-space-5);
+  font-size: 1rem;
+}
+.ytui-btn:hover {
+  border-color: var(--yt-accent);
+  box-shadow: var(--yt-shadow-1);
+}
+.ytui-btn:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+.ytui-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.ytui-btn--primary {
+  background: var(--yt-accent-grad-strong);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 2px 10px -2px rgba(99, 102, 241, 0.55);
+}
+.ytui-btn--primary:hover {
+  background: var(--yt-accent-grad-strong);
+  border-color: transparent;
+  filter: brightness(1.07);
+  box-shadow: 0 4px 16px -2px rgba(99, 102, 241, 0.6);
+}
+.ytui-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.ytui-btn--ghost:hover {
+  background: var(--yt-bg-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+.ytui-btn--danger {
+  color: var(--yt-danger);
+  border-color: color-mix(in srgb, var(--yt-danger) 45%, var(--yt-border));
+}
+.ytui-btn--danger:hover {
+  border-color: var(--yt-danger);
+  background: color-mix(in srgb, var(--yt-danger) 7%, var(--yt-surface));
+}
+
+/* --- IconButton ---------------------------------------------------- */
+
+.ytui-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius-button);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  cursor: pointer;
+  transition:
+    border-color var(--yt-motion-fast) ease,
+    background-color var(--yt-motion-fast) ease,
+    color var(--yt-motion-fast) ease,
+    transform var(--yt-motion-fast) var(--yt-ease-out),
+    box-shadow var(--yt-motion-fast) ease;
+}
+.ytui-icon-btn--sm {
+  width: 36px;
+  height: 36px;
+}
+.ytui-icon-btn--md {
+  width: 44px;
+  height: 44px;
+}
+.ytui-icon-btn--lg {
+  width: 48px;
+  height: 48px;
+}
+.ytui-icon-btn:hover {
+  border-color: var(--yt-accent);
+  box-shadow: var(--yt-shadow-1);
+}
+.ytui-icon-btn:active {
+  transform: scale(0.94);
+}
+.ytui-icon-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.ytui-icon-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.ytui-icon-btn--ghost:hover {
+  background: var(--yt-bg-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+.ytui-icon-btn--danger {
+  color: var(--yt-danger);
+}
+.ytui-icon-btn--danger:hover {
+  border-color: var(--yt-danger);
+  background: color-mix(in srgb, var(--yt-danger) 7%, var(--yt-surface));
+}
+.ytui-icon-btn[aria-pressed="true"] {
+  background: var(--yt-accent-soft);
+  border-color: var(--yt-accent);
+  color: var(--yt-accent-strong);
+}
+
+/* --- CopyButton ----------------------------------------------------- */
+
+.ytui-copy-btn--copied {
+  border-color: color-mix(in srgb, var(--yt-success) 50%, var(--yt-border));
+}
+.ytui-copy-btn-icon {
+  flex: none;
+}
+.ytui-copy-btn--copied .ytui-copy-btn-icon {
+  color: var(--yt-success);
+}
+
+/* --- Fields (Input / Textarea / Select) ----------------------------- */
+
+.ytui-field {
+  display: block;
+  margin-block-end: var(--yt-space-4);
+}
+.ytui-field-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-block-end: var(--yt-space-2);
+}
+.ytui-field-control {
+  position: relative;
+  display: block;
+}
+.ytui-input,
+.ytui-textarea,
+.ytui-select {
+  width: 100%;
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius-input);
+  background: var(--yt-bg);
+  color: var(--yt-text);
+  padding: var(--yt-space-2) var(--yt-space-3);
+  font: inherit;
+  transition:
+    border-color var(--yt-motion-fast) ease,
+    box-shadow var(--yt-motion-fast) ease;
+}
+.ytui-input:hover,
+.ytui-textarea:hover,
+.ytui-select:hover {
+  border-color: color-mix(in srgb, var(--yt-accent) 45%, var(--yt-border));
+}
+.ytui-input:focus,
+.ytui-textarea:focus,
+.ytui-select:focus {
+  border-color: var(--yt-accent);
+  box-shadow: var(--yt-ring);
+  outline: none;
+}
+.ytui-input[disabled],
+.ytui-textarea[disabled],
+.ytui-select[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ytui-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.ytui-select {
+  appearance: none;
+  padding-inline-end: var(--yt-space-6);
+  cursor: pointer;
+}
+.ytui-select-chevron {
+  position: absolute;
+  inset-inline-end: var(--yt-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--yt-text-soft);
+  pointer-events: none;
+}
+.ytui-field-state-icon {
+  position: absolute;
+  inset-inline-end: var(--yt-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--yt-success);
+  pointer-events: none;
+}
+.ytui-textarea + .ytui-field-state-icon {
+  top: var(--yt-space-3);
+  transform: none;
+}
+.ytui-input--error,
+.ytui-textarea--error,
+.ytui-select--error {
+  border-color: var(--yt-danger);
+}
+.ytui-input--error:focus,
+.ytui-textarea--error:focus,
+.ytui-select--error:focus {
+  border-color: var(--yt-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--yt-danger) 20%, transparent);
+}
+.ytui-input--success,
+.ytui-textarea--success,
+.ytui-select--success {
+  border-color: color-mix(in srgb, var(--yt-success) 55%, var(--yt-border));
+}
+.ytui-field-hint {
+  margin: var(--yt-space-2) 0 0;
+  font-size: 0.85rem;
+  color: var(--yt-text-soft);
+}
+.ytui-field-error,
+.ytui-field-success {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--yt-space-1);
+  margin: var(--yt-space-2) 0 0;
+  font-size: 0.85rem;
+}
+.ytui-field-error {
+  color: var(--yt-danger);
+}
+.ytui-field-success {
+  color: var(--yt-success);
+}
+.ytui-field-msg-icon {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* --- Segmented ------------------------------------------------------- */
+
+.ytui-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: var(--yt-space-1);
+  border: 1px solid var(--yt-border);
+  border-radius: 999px;
+  background: var(--yt-bg-soft);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ytui-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yt-space-2);
+  border: none;
+  background: transparent;
+  color: var(--yt-text-soft);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 550;
+  padding: var(--yt-space-2) var(--yt-space-4);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--yt-motion-fast) ease,
+    color var(--yt-motion-fast) ease,
+    box-shadow var(--yt-motion-fast) ease;
+}
+.ytui-segmented--sm .ytui-segmented-btn {
+  padding: var(--yt-space-1) var(--yt-space-3);
+  font-size: 0.88rem;
+}
+.ytui-segmented-btn:hover {
+  color: var(--yt-text);
+}
+.ytui-segmented-btn[aria-selected="true"] {
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  font-weight: 650;
+  box-shadow: var(--yt-shadow-1);
+}
+.ytui-segmented-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ytui-segmented-btn:focus-visible {
+  outline: 2px solid var(--yt-accent);
+  outline-offset: -2px;
+}
+
+/* --- Dialog / Drawer -------------------------------------------------- */
+
+.ytui-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--yt-z-dialog);
+  background: rgba(10, 11, 18, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--yt-space-4);
+  animation: ytui-fade-in var(--yt-motion-base) ease both;
+}
+.ytui-dialog {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - var(--yt-space-7));
+  overflow-y: auto;
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  border: 1px solid var(--yt-border);
+  border-radius: var(--yt-radius-modal);
+  box-shadow: var(--yt-shadow-3);
+  padding: var(--yt-space-5);
+  animation: ytui-pop-in var(--yt-motion-slow) var(--yt-ease-out) both;
+}
+.ytui-dialog:focus {
+  outline: none;
+}
+.ytui-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--yt-space-3);
+  margin-block-end: var(--yt-space-3);
+}
+.ytui-dialog-title {
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 0;
+  flex: 1;
+}
+.ytui-dialog-close {
+  margin: calc(-1 * var(--yt-space-2)) calc(-1 * var(--yt-space-2)) 0 0;
+}
+[dir="rtl"] .ytui-dialog-close {
+  margin: calc(-1 * var(--yt-space-2)) 0 0 calc(-1 * var(--yt-space-2));
+}
+.ytui-overlay--drawer {
+  padding: 0;
+  justify-content: stretch;
+}
+.ytui-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(420px, 92vw);
+  overflow-y: auto;
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  border-inline: 1px solid var(--yt-border);
+  box-shadow: var(--yt-shadow-3);
+  padding: var(--yt-space-5);
+}
+.ytui-drawer:focus {
+  outline: none;
+}
+.ytui-drawer--end {
+  inset-inline-end: 0;
+  animation: ytui-slide-from-end var(--yt-motion-slow) var(--yt-ease-out) both;
+}
+.ytui-drawer--start {
+  inset-inline-start: 0;
+  animation: ytui-slide-from-start var(--yt-motion-slow) var(--yt-ease-out) both;
+}
+[dir="rtl"] .ytui-drawer--end {
+  animation-name: ytui-slide-from-start;
+}
+[dir="rtl"] .ytui-drawer--start {
+  animation-name: ytui-slide-from-end;
+}
+
+/* --- Toast ------------------------------------------------------------- */
+
+.ytui-toast-viewport {
+  position: fixed;
+  bottom: var(--yt-space-4);
+  inset-inline-end: var(--yt-space-4);
+  z-index: var(--yt-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--yt-space-2);
+  width: min(380px, calc(100vw - 2 * var(--yt-space-4)));
+}
+.ytui-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--yt-space-3);
+  background: var(--yt-surface);
+  color: var(--yt-text);
+  border: 1px solid var(--yt-border);
+  border-inline-start: 3px solid var(--yt-accent);
+  border-radius: var(--yt-radius-card);
+  box-shadow: var(--yt-shadow-2);
+  padding: var(--yt-space-3) var(--yt-space-4);
+  animation: ytui-toast-in var(--yt-motion-base) var(--yt-ease-out) both;
+}
+.ytui-toast--success {
+  border-inline-start-color: var(--yt-success);
+}
+.ytui-toast--error {
+  border-inline-start-color: var(--yt-danger);
+}
+.ytui-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--yt-accent-soft);
+  color: var(--yt-accent-strong);
+}
+.ytui-toast--success .ytui-toast-icon {
+  background: color-mix(in srgb, var(--yt-success) 14%, var(--yt-surface));
+  color: var(--yt-success);
+}
+.ytui-toast--error .ytui-toast-icon {
+  background: color-mix(in srgb, var(--yt-danger) 12%, var(--yt-surface));
+  color: var(--yt-danger);
+}
+.ytui-toast-main {
+  flex: 1;
+  min-width: 0;
+}
+.ytui-toast-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.ytui-toast-desc {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--yt-text-soft);
+}
+.ytui-toast-action {
+  flex: none;
+  font-weight: 650;
+  color: var(--yt-accent-strong);
+}
+.ytui-toast-close {
+  flex: none;
+  margin: calc(-1 * var(--yt-space-1)) calc(-1 * var(--yt-space-2)) 0 0;
+}
+[dir="rtl"] .ytui-toast-close {
+  margin: calc(-1 * var(--yt-space-1)) 0 0 calc(-1 * var(--yt-space-2));
+}
+
+/* --- Progress ------------------------------------------------------------
+   The unified .yt-progress base contract (track + fill, both the
+   div idiom and native <progress>) lives in global.css — it is
+   defined exactly once, there. Only the React Progress component's
+   indeterminate modifier lives here. */
+
+.yt-progress.ytui-progress--indeterminate > div {
+  width: 40%;
+  transition: none;
+  animation: ytui-progress-slide 1.2s var(--yt-ease-in-out) infinite;
+}
+[dir="rtl"] .yt-progress.ytui-progress--indeterminate > div {
+  animation-name: ytui-progress-slide-rtl;
+}
+
+/* --- Skeleton ------------------------------------------------------------ */
+
+.ytui-skeleton {
+  display: block;
+  background: var(--yt-bg-soft);
+  border: 1px solid var(--yt-border);
+  animation: ytui-pulse 1.4s var(--yt-ease-in-out) infinite;
+}
+.ytui-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yt-space-2);
+}
+
+/* --- Empty / error states -------------------------------------------------- */
+
+.ytui-empty,
+.ytui-error-state {
+  text-align: center;
+  padding: var(--yt-space-6) var(--yt-space-4);
+  border-radius: var(--yt-radius-card);
+}
+.ytui-empty {
+  border: 1.5px dashed var(--yt-border);
+}
+.ytui-error-state {
+  border: 1px solid color-mix(in srgb, var(--yt-danger) 40%, var(--yt-border));
+  background: color-mix(in srgb, var(--yt-danger) 4%, var(--yt-surface));
+}
+.ytui-empty-icon,
+.ytui-error-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin-block-end: var(--yt-space-3);
+}
+.ytui-empty-icon {
+  background: var(--yt-bg-soft);
+  color: var(--yt-text-soft);
+}
+.ytui-error-state-icon {
+  background: color-mix(in srgb, var(--yt-danger) 12%, var(--yt-surface));
+  color: var(--yt-danger);
+}
+.ytui-empty-title,
+.ytui-error-state-title {
+  margin: 0;
+  font-weight: 650;
+  font-size: 1.02rem;
+}
+.ytui-empty-desc,
+.ytui-error-state-desc {
+  margin: var(--yt-space-1) auto 0;
+  max-width: 46ch;
+  color: var(--yt-text-soft);
+  font-size: 0.92rem;
+}
+.ytui-empty-action,
+.ytui-error-state-action {
+  margin-top: var(--yt-space-4);
+  display: flex;
+  justify-content: center;
+}
+
+/* --- FileDropzone ---------------------------------------------------------
+   Base look (dashed accent border, soft background, centred copy)
+   comes from the shared .yt-dropzone class in global.css; this
+   layer adds the interactive behaviour the class never had:
+   whole-zone file input, drag-active state, disabled state. */
+
+.ytui-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--yt-space-2);
+  cursor: pointer;
+}
+.ytui-dropzone--active {
+  border-style: solid;
+  border-color: var(--yt-accent);
+  background: color-mix(in srgb, var(--yt-accent) 10%, var(--yt-surface));
+}
+.ytui-dropzone--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ytui-dropzone-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.ytui-dropzone-input:focus-visible {
+  outline: 2px solid var(--yt-accent);
+  outline-offset: -2px;
+  border-radius: var(--yt-radius-card);
+}
+.ytui-dropzone-icon {
+  color: var(--yt-accent);
+  display: inline-flex;
+}
+.ytui-dropzone-label {
+  font-weight: 600;
+}
+.ytui-dropzone-hint {
+  font-size: 0.88rem;
+  color: var(--yt-text-soft);
+}
+.ytui-dropzone-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--yt-space-1);
+  margin: var(--yt-space-2) 0 0;
+  font-size: 0.88rem;
+  color: var(--yt-danger);
+}
