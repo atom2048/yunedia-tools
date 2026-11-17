@@ -350,15 +350,36 @@ function boot(): Boot {
 export default function Pomodoro({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   // Settings and any in-progress session are restored together (boot()).
-  const [booted] = useState(boot);
-  const [persisted, setPersisted] = useState<Persisted>(booted.persisted);
-  const [phase, setPhase] = useState<Phase>(booted.phase);
-  const [status, setStatus] = useState<Status>(booted.status);
-  const [endAt, setEndAt] = useState<number | null>(booted.endAt);
-  const [remaining, setRemaining] = useState(booted.remaining);
-  const [inCycle, setInCycle] = useState(booted.inCycle);
+  // boot() reads localStorage, so it must not run during render: the
+  // server render is always the fresh state, and a first client render
+  // that adopted saved state here mismatched it (React #418 for every
+  // returning user — docs/hydration-audit.md). The first render is the
+  // storage-free fresh boot; a mount effect runs boot() and adopts the
+  // result, and every persistence path stays closed until `booted`
+  // flips, so the fresh state can never overwrite — or, via
+  // writeSession's pristine-idle branch, delete — the saved records.
+  const [persisted, setPersisted] = useState<Persisted>(DEFAULTS);
+  const [phase, setPhase] = useState<Phase>("focus");
+  const [status, setStatus] = useState<Status>("idle");
+  const [endAt, setEndAt] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(() => durationOf("focus", DEFAULTS));
+  const [inCycle, setInCycle] = useState(0);
+  const [booted, setBooted] = useState(false);
+  const bootedRef = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   const transitionRef = useRef(false);
+
+  useEffect(() => {
+    const b = boot();
+    bootedRef.current = true;
+    setPersisted(b.persisted);
+    setPhase(b.phase);
+    setStatus(b.status);
+    setEndAt(b.endAt);
+    setRemaining(b.remaining);
+    setInCycle(b.inCycle);
+    setBooted(true);
+  }, []);
 
   useEffect(() => {
     if (status !== "running") return;
@@ -367,12 +388,13 @@ export default function Pomodoro({ locale }: { locale: Locale }) {
   }, [status]);
 
   useEffect(() => {
+    if (!booted) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
     } catch {
       /* storage unavailable */
     }
-  }, [persisted]);
+  }, [persisted, booted]);
 
   // Persist the in-progress session on every change so a reload or a
   // language switch restores it (restore semantics: see boot()). The
@@ -397,14 +419,17 @@ export default function Pomodoro({ locale }: { locale: Locale }) {
     }
   };
   useEffect(() => {
+    if (!booted) return;
     writeSession({ phase, status, endAt, remaining, inCycle });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, status, endAt, remaining, inCycle]);
+  }, [phase, status, endAt, remaining, inCycle, booted]);
 
   const sessionRef = useRef({ phase, status, endAt, remaining, inCycle });
   sessionRef.current = { phase, status, endAt, remaining, inCycle };
   useEffect(() => {
-    const flush = () => writeSession(sessionRef.current);
+    const flush = () => {
+      if (bootedRef.current) writeSession(sessionRef.current);
+    };
     window.addEventListener("pagehide", flush);
     return () => window.removeEventListener("pagehide", flush);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -412,10 +437,11 @@ export default function Pomodoro({ locale }: { locale: Locale }) {
 
   // Handle midnight rollover for the daily session count.
   useEffect(() => {
+    if (!booted) return;
     if (persisted.date !== todayLocalISO()) {
       setPersisted((p) => ({ ...p, date: todayLocalISO(), sessions: 0 }));
     }
-  }, [now, persisted.date]);
+  }, [now, persisted.date, booted]);
 
   // Phase transition when the countdown reaches zero.
   useEffect(() => {

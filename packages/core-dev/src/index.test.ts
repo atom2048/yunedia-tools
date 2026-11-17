@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   checkJson,
   codePointInfo,
@@ -221,6 +221,70 @@ describe("password generator", () => {
     expect(passwordStrength(75)).toBe("strong");
     expect(passwordStrength(99.9)).toBe("strong");
     expect(passwordStrength(100)).toBe("excellent");
+  });
+
+  it("draws its default randomness from crypto.getRandomValues, never Math.random", () => {
+    // Phase U-final: the generator must stay on the CSPRNG. Spy on
+    // both candidate sources and generate without an injected one.
+    const cryptoSpy = vi.spyOn(globalThis.crypto, "getRandomValues");
+    const mathSpy = vi.spyOn(Math, "random");
+    try {
+      const pw = generatePassword(base);
+      expect(pw).toHaveLength(20);
+      expect(cryptoSpy).toHaveBeenCalled();
+      expect(mathSpy).not.toHaveBeenCalled();
+    } finally {
+      cryptoSpy.mockRestore();
+      mathSpy.mockRestore();
+    }
+  });
+
+  it("distribution sanity over a large sample (default crypto source)", () => {
+    // 2,000 passwords × 20 chars = 40,000 draws from the 83-char
+    // pool (26 lower + 26 upper + 10 digits + 21 symbols). Bounds
+    // are aggregate class coverage with margins dozens of standard
+    // deviations wide (per-class σ ≈ 100), so the test cannot flake
+    // on a healthy CSPRNG — it exists to catch a broken or biased
+    // source, a wrong pool, or an off-by-one in sampling.
+    const pool = passwordPool(base);
+    expect(pool).toHaveLength(83);
+    const counts = { lowercase: 0, uppercase: 0, digits: 0, symbols: 0 };
+    let aCount = 0;
+    let zCount = 0;
+    for (let i = 0; i < 2000; i++) {
+      const pw = generatePassword(base);
+      expect(pw).toHaveLength(20);
+      // requireEachSet: every password carries every enabled class.
+      expect(pw).toMatch(/[a-z]/);
+      expect(pw).toMatch(/[A-Z]/);
+      expect(pw).toMatch(/[0-9]/);
+      expect(pw).toMatch(/[!@#$%^&*()\-_=+[\]{}<>?]/);
+      for (const ch of pw) {
+        // No character outside the enabled pool, ever.
+        expect(pool).toContain(ch);
+        if (ch >= "a" && ch <= "z") counts.lowercase++;
+        else if (ch >= "A" && ch <= "Z") counts.uppercase++;
+        else if (ch >= "0" && ch <= "9") counts.digits++;
+        else counts.symbols++;
+        if (ch === "a") aCount++;
+        if (ch === "z") zCount++;
+      }
+    }
+    // Expected shares: letters 26/83 each, digits 10/83, symbols
+    // 21/83 of 40,000 → ≈12,500 / ≈12,500 / ≈4,800 / ≈10,100.
+    expect(counts.lowercase).toBeGreaterThan(9_000);
+    expect(counts.lowercase).toBeLessThan(17_000);
+    expect(counts.uppercase).toBeGreaterThan(9_000);
+    expect(counts.uppercase).toBeLessThan(17_000);
+    expect(counts.digits).toBeGreaterThan(3_000);
+    expect(counts.digits).toBeLessThan(8_000);
+    expect(counts.symbols).toBeGreaterThan(6_500);
+    expect(counts.symbols).toBeLessThan(14_000);
+    // Per-character spot check: 'a' and 'z' each expect ≈482 hits.
+    expect(aCount).toBeGreaterThan(250);
+    expect(aCount).toBeLessThan(750);
+    expect(zCount).toBeGreaterThan(250);
+    expect(zCount).toBeLessThan(750);
   });
 
   it("generates with the default crypto source", () => {

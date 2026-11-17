@@ -111,9 +111,13 @@ sensors=audio,sound,compass,measure,steps,score,vision,health;
 share=file,chat,camera,location. Portal, calc, study, finance, ai,
 schedule and map take no prefixes.
 
-Warning: staging and production are the **same Worker script** — a
-deploy updates the workers.dev URL and the production custom domains
-at once. There is no staging-only deploy. After any deploy, run the
+Warning: a plain deploy updates the app's production script, so the
+workers.dev URL and the production custom domains change at once.
+For a staging-only deploy use `--staging` (deploys to
+`yunedia-tools-<app>-staging`, workers.dev only, production
+untouched), smoke it with `scripts/smoke-staging.mjs`, and only
+then deploy to production — see the flow in
+`docs/quality-gates.md` §3. After any production deploy, run the
 production checks below before calling the work done.
 
 ## Production checks

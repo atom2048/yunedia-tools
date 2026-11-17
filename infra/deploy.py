@@ -21,6 +21,13 @@ Usage:
   deploy.py --name yunedia-tools-time --dist apps/time/dist \
       --prefixes clock,timer,stopwatch,calendar
   deploy.py --name yunedia-tools-portal --dist apps/portal/dist
+
+Staging (--staging): the same dist, routing module and headers are
+deployed to a separate script named <name>-staging and only its
+workers.dev subdomain is enabled. No custom domain is attached and
+the production script is never touched, so a staging deploy is not
+visible on any production hostname. Flow: staging deploy -> smoke
+(scripts/smoke-staging.mjs) -> production deploy -> production audit.
 """
 import argparse
 import base64
@@ -405,9 +412,19 @@ def main() -> int:
                     help="add the POST /__speed-upload sink used by the speed test")
     ap.add_argument("--dry-run", action="store_true",
                     help="scan dist, print the CSP that would be deployed, and exit")
+    ap.add_argument("--staging", action="store_true",
+                    help="deploy to <name>-staging (workers.dev only); "
+                         "production script and custom domains are untouched")
     args = ap.parse_args()
     prefixes = [p for p in args.prefixes.split(",") if p]
     app_slug = args.name.removeprefix("yunedia-tools-")
+    # The CSP profile and the generated module key off the production
+    # app identity; only the target script name changes for staging,
+    # so staging serves byte-identical headers and routing.
+    script_name = args.name + "-staging" if args.staging else args.name
+    if args.staging:
+        print(f"STAGING deploy: target script is {script_name} "
+              "(workers.dev only; production is not modified)")
 
     # Build this app's security headers from its CSP profile plus a
     # scan of the dist being deployed (inline-script hashes, fail-safe
@@ -441,7 +458,7 @@ def main() -> int:
         ("main.js", "main.js", "application/javascript+module", module.encode()),
     ])
     status, out = request(
-        "PUT", f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{args.name}",
+        "PUT", f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{script_name}",
         surrogate=True, data=body, content_type=ctype,
     )
     print(f"create script: HTTP {status} success={out.get('success')}")
@@ -451,7 +468,7 @@ def main() -> int:
 
     status, out = request(
         "POST",
-        f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{args.name}/assets-upload-session",
+        f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{script_name}/assets-upload-session",
         surrogate=True,
         data=json.dumps({"manifest": manifest}).encode(),
         content_type="application/json",
@@ -511,7 +528,7 @@ def main() -> int:
         ("main.js", "main.js", "application/javascript+module", module.encode()),
     ])
     status, out = request(
-        "PUT", f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{args.name}",
+        "PUT", f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{script_name}",
         surrogate=True, data=body, content_type=ctype,
     )
     print(f"deploy script: HTTP {status} success={out.get('success')}")
@@ -521,7 +538,7 @@ def main() -> int:
 
     status, out = request(
         "POST",
-        f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{args.name}/subdomain",
+        f"{BASE}/accounts/{ACCOUNT_ID}/workers/scripts/{script_name}/subdomain",
         surrogate=True,
         data=json.dumps({"enabled": True, "previews_enabled": False}).encode(),
         content_type="application/json",
@@ -533,7 +550,8 @@ def main() -> int:
     )
     sub = (out.get("result") or {}).get("subdomain") if out.get("success") else None
     if sub:
-        print(f"URL: https://{args.name}.{sub}.workers.dev/")
+        label = "STAGING URL" if args.staging else "URL"
+        print(f"{label}: https://{script_name}.{sub}.workers.dev/")
     else:
         print("workers.dev account subdomain not set; URL unknown")
     return 0

@@ -302,20 +302,43 @@ function bootInterval(): IntervalBoot {
 
 export default function IntervalTimer({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
-  // Settings and any in-progress session are restored on first render.
-  const [booted] = useState(bootInterval);
-  const [prepareSec, setPrepareSec] = useState(booted.prepareSec);
-  const [workSec, setWorkSec] = useState(booted.workSec);
-  const [restSec, setRestSec] = useState(booted.restSec);
-  const [rounds, setRounds] = useState(booted.rounds);
+  // Settings and any in-progress session are restored by bootInterval().
+  // It reads storage, so it must not run during render: the server
+  // render is always the fresh base below, and a first client render
+  // that adopted saved state here mismatched it (React #418 for every
+  // returning user — docs/hydration-audit.md). A mount effect runs the
+  // boot and adopts the result; the persistence paths stay closed
+  // until `booted` flips, so the fresh base can never be written over
+  // the saved record in the gap.
+  const [prepareSec, setPrepareSec] = useState(10);
+  const [workSec, setWorkSec] = useState(30);
+  const [restSec, setRestSec] = useState(10);
+  const [rounds, setRounds] = useState(8);
 
-  const [phase, setPhase] = useState<Phase>(booted.phase);
-  const [round, setRound] = useState(booted.round);
-  const [status, setStatus] = useState<Status>(booted.status);
-  const [endAt, setEndAt] = useState<number | null>(booted.endAt);
-  const [remaining, setRemaining] = useState(booted.remainingMs);
+  const [phase, setPhase] = useState<Phase>("prepare");
+  const [round, setRound] = useState(1);
+  const [status, setStatus] = useState<Status>("idle");
+  const [endAt, setEndAt] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(10_000);
+  const [booted, setBooted] = useState(false);
+  const bootedRef = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   const transitionRef = useRef(false);
+
+  useEffect(() => {
+    const b = bootInterval();
+    bootedRef.current = true;
+    setPrepareSec(b.prepareSec);
+    setWorkSec(b.workSec);
+    setRestSec(b.restSec);
+    setRounds(b.rounds);
+    setPhase(b.phase);
+    setRound(b.round);
+    setStatus(b.status);
+    setEndAt(b.endAt);
+    setRemaining(b.remainingMs);
+    setBooted(true);
+  }, []);
 
   const durationOf = (p: Phase): number =>
     p === "prepare"
@@ -336,6 +359,7 @@ export default function IntervalTimer({ locale }: { locale: Locale }) {
   // language switch restores them (restore semantics: see bootInterval()).
   const writeState = (v: IntervalSaved) => saveState("interval-timer", "main", v);
   useEffect(() => {
+    if (!booted) return;
     writeState({
       prepareSec,
       workSec,
@@ -348,7 +372,7 @@ export default function IntervalTimer({ locale }: { locale: Locale }) {
       remainingMs: remaining,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prepareSec, workSec, restSec, rounds, phase, round, status, endAt, remaining]);
+  }, [prepareSec, workSec, restSec, rounds, phase, round, status, endAt, remaining, booted]);
 
   const stateRef = useRef<IntervalSaved>({
     prepareSec,
@@ -373,7 +397,9 @@ export default function IntervalTimer({ locale }: { locale: Locale }) {
     remainingMs: remaining,
   };
   useEffect(() => {
-    const flush = () => writeState(stateRef.current);
+    const flush = () => {
+      if (bootedRef.current) writeState(stateRef.current);
+    };
     window.addEventListener("pagehide", flush);
     return () => window.removeEventListener("pagehide", flush);
     // eslint-disable-next-line react-hooks/exhaustive-deps

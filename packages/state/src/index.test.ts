@@ -88,6 +88,20 @@ describe("@yunedia/state", () => {
     expect(loadState("t", "n", "", { backend: "session" })).toBe("session-val");
   });
 
+  it("returns the exact fallback reference when no entry exists", () => {
+    // usePersistentState's restore relies on this identity: loadState
+    // hands the fallback back untouched for a missing entry, so the
+    // hook can tell "nothing saved" apart from "saved value adopted"
+    // without a second storage read.
+    const fallback = { items: [] as number[] };
+    expect(loadState("fresh", "main", fallback)).toBe(fallback);
+    const saved = { items: [1] };
+    saveState("fresh", "main", saved);
+    const loaded = loadState("fresh", "main", fallback);
+    expect(loaded).toEqual(saved);
+    expect(loaded).not.toBe(fallback);
+  });
+
   it("clears per tool and lists tools with state", () => {
     saveState("memo", "a", 1);
     saveState("timer", "b", 2);

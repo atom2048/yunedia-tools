@@ -42,6 +42,27 @@ python3 infra/deploy.py --name yunedia-tools-<app> --dist apps/<app>/dist [--pre
 python3 infra/deploy-live.py       # live worker (Phase 6 APIs + region gate)
 ```
 
+Staging first (mandatory for app code; skippable only for docs-only
+changes). `--staging` deploys the same dist to a separate script
+`yunedia-tools-<app>-staging` and enables only its workers.dev
+subdomain — no custom domain is attached and the production script
+is not modified:
+
+```bash
+python3 infra/deploy.py --staging --name yunedia-tools-<app> --dist apps/<app>/dist [--prefixes a,b,c] [--speed-upload]
+# prints: STAGING URL: https://yunedia-tools-<app>-staging.<account>.workers.dev/
+node scripts/smoke-staging.mjs https://yunedia-tools-<app>-staging.<account>.workers.dev/ / <key paths...>
+```
+
+The smoke script asserts HTTP 200, the per-app CSP header, HSTS and
+an expected body marker (default `<html`, override with `--marker`)
+for each path, and exits non-zero on any failure. Only after it
+passes, run the production deploy (same command without
+`--staging`), then the production audit
+(`python3 scripts/audit-production.py`), then record the deploy in
+`docs/quality-gates.md` §3. The same smoke script also works
+against a production origin after promotion.
+
 Multi-subdomain prefix sets: time=clock,timer,stopwatch,calendar;
 notes=memo,list,count; qr-text=qr,text,translate; dev=speed,seo (+
 --speed-upload); media=pdf,image,closet; visual=color,paint;

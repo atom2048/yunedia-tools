@@ -57,7 +57,26 @@ A blocker is cleared by fixing the cause, not by relaxing the gate.
 Gate thresholds change only with the operator's explicit approval,
 recorded in this file.
 
-## 3. Deploy records
+## 3. Deploy procedure and records
+
+Deploys follow one ordered flow (implemented 2026-11-17;
+`infra/deploy.py --staging` deploys to a separate
+`yunedia-tools-<app>-staging` script reachable only on its
+workers.dev URL, so staging and production no longer share a
+script):
+
+1. **Build** the app(s) (`pnpm --filter @yunedia/app-<app> build`).
+2. **Staging deploy**: `python3 infra/deploy.py --staging --name yunedia-tools-<app> --dist apps/<app>/dist [--prefixes ...]`.
+3. **Smoke the staging URL**: `node scripts/smoke-staging.mjs https://yunedia-tools-<app>-staging.<account>.workers.dev/ / <key paths...>` — must pass (HTTP 200, per-app CSP and HSTS present, expected body marker) before proceeding.
+4. **Production deploy**: the same `deploy.py` command without `--staging`.
+5. **Production audit**: `python3 scripts/audit-production.py` (plus `scripts/check-all-urls.py` when URLs changed) against the live origins.
+6. **Record** the deploy in the log below, in the same session.
+
+Skipping staging (steps 2–3) is allowed only for docs-only changes
+that ship no app code. The flow was proven end-to-end on calc on
+2026-11-17: staging script `yunedia-tools-calc-staging` deployed,
+smoke 3/3 on `/`, `/unit-converter/`, `/ja/`, and the production
+script's `modified_on`/etag were byte-identical before and after.
 
 Every production deploy is recorded here in the same session it
 happens. One row per deploy batch:
@@ -65,6 +84,19 @@ happens. One row per deploy batch:
 | Date | App(s) | Local commit | GitHub commit | Tests run and results | Deploy result | Rollback target | Post-deploy verification |
 |---|---|---|---|---|---|---|---|
 | 2026-11-17 | time, notes, sensors, share, calc, qr-text, study, visual (Phase U2 fixes) | `92ef27f` | `0fe79383` | Unit tests 608/608; typecheck clean; lint 0 errors (1 registered warning, §5a) | Success — Workers Static Assets direct upload, all 8 apps | Previous production build (3.0 final, local `c994442`) — redeploy that dist per app | Production audit not yet re-run against these U2 deploys; E2E verification **pending** — awaiting the run on `0fe79383` |
+| 2026-11-17 | calc, time, visual, qr-text, sensors, media, dev, video (Phase U final: `@yunedia/state` WebKit IDB Blob fix + `usePersistentState` two-pass restore; time timer restore gating) | `8f137d0` (includes `2473781`) | recorded at push | Staging smoke: 2/2 paths PASS for every app (per-app detail below); no app deployed to production without a full staging pass | Success — staging-first flow (`--staging` → smoke → production) for all 8 apps, Workers Static Assets direct upload | The pre-deploy production build of each app | Production audit run after the rollout: `checked 519 pages; problems: 1` — the one flag is portal `https://tools.yunedia.com/tools/base-converter/` (missing security headers), an app outside this rollout; immediate direct re-check (curl ×2) shows CSP, HSTS, Referrer-Policy and Permissions-Policy all present, so the flag did not reproduce and is treated as transient |
+
+Per-app staging detail for the 2026-11-17 Phase U final rollout
+(staging URL → smoke paths, all HTTP 200 with CSP + HSTS present):
+
+- calc — https://yunedia-tools-calc-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
+- time — https://yunedia-tools-time-staging.quest-live.workers.dev/ → `/clock/`, `/clock/ja/` — 2/2 PASS
+- visual — https://yunedia-tools-visual-staging.quest-live.workers.dev/ → `/paint/`, `/paint/ja/` — 2/2 PASS
+- qr-text — https://yunedia-tools-qr-text-staging.quest-live.workers.dev/ → `/qr/`, `/qr/ja/` — 2/2 PASS
+- sensors — https://yunedia-tools-sensors-staging.quest-live.workers.dev/ → `/audio/`, `/audio/ja/` — 2/2 PASS
+- media — https://yunedia-tools-media-staging.quest-live.workers.dev/ → `/pdf/`, `/pdf/ja/` — 2/2 PASS
+- dev — https://yunedia-tools-dev-staging.quest-live.workers.dev/ → `/speed/`, `/speed/ja/` — 2/2 PASS (speed payload regenerated first, exactly 5,242,880 bytes; `--speed-upload` on both deploys)
+- video — https://yunedia-tools-video-staging.quest-live.workers.dev/ → `/`, `/ja/` — 2/2 PASS
 
 Template for future rows: copy the header row and fill every cell;
 "not run" is an acceptable entry only with the reason next to it.

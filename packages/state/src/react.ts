@@ -15,9 +15,20 @@ export interface PersistentStateOptions {
 }
 
 /**
- * useState backed by @yunedia/state. The initial value is read from the
- * saved state on first render, so a reload or a language switch (which
- * remounts the same tool at its translated URL) restores the work.
+ * useState backed by @yunedia/state. A reload or a language switch
+ * (which remounts the same tool at its translated URL) restores the
+ * saved work.
+ *
+ * Hydration contract: the first render — server and client alike —
+ * always shows `initial`. Storage is only readable on the client, so
+ * reading it in the state initializer made the first client render
+ * differ from the server render for every returning user with saved
+ * state (React error #418, the platform-wide defect fixed in Phase
+ * U-final; see docs/hydration-audit.md). Instead, a mount effect —
+ * registered before any of the caller's own effects, so it runs
+ * first — loads the saved value and adopts it. The write path stays
+ * closed until that restore has run, so the default value can never
+ * be written over the saved entry it is about to be replaced by.
  */
 export function usePersistentState<T>(
   tool: string,
@@ -25,22 +36,40 @@ export function usePersistentState<T>(
   initial: T | (() => T),
   opts: PersistentStateOptions = {},
 ): [T, (v: T | ((prev: T) => T)) => void, () => void] {
-  const [value, setValue] = useState<T>(() => {
-    const fallback = typeof initial === "function" ? (initial as () => T)() : initial;
-    return loadState<T>(tool, name, fallback, {
+  const [value, setValue] = useState<T>(() =>
+    typeof initial === "function" ? (initial as () => T)() : initial,
+  );
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const first = useRef(true);
+  const restored = useRef(false);
+  // The exact fallback reference handed to loadState: when no entry
+  // exists, loadState returns it unchanged and the identity check
+  // below can tell "nothing saved" apart from "saved value adopted".
+  const fallbackRef = useRef(value);
+
+  // Restore: adopt the saved value (if any) just after mount. Runs
+  // before the write effect below and before the caller's effects.
+  useEffect(() => {
+    const loaded = loadState<T>(tool, name, fallbackRef.current, {
       backend: opts.backend,
       version: opts.version,
       migrate: opts.migrate as never,
     });
-  });
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const first = useRef(true);
+    restored.current = true;
+    if (loaded !== fallbackRef.current) setValue(loaded);
+    // Deps intentionally empty: tool/name/options are fixed for the
+    // lifetime of a hook instance; the restore happens exactly once.
+  }, []);
 
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
+    // Never write before the restore has run: the value visible in
+    // that window is the default, and persisting it would destroy
+    // the saved entry the restore is about to adopt.
+    if (!restored.current) return;
     const write = () =>
       saveState(tool, name, value, { backend: opts.backend, version: opts.version });
     const ms = opts.debounceMs ?? 250;

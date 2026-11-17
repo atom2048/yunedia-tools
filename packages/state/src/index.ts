@@ -280,12 +280,33 @@ function openIdb(): Promise<IDBDatabase | null> {
 }
 
 export async function idbPut(tool: string, name: string, value: Blob | ArrayBuffer | string): Promise<boolean> {
+  // WebKit cannot structured-clone a Blob nested inside an object into
+  // IndexedDB — the transaction errors and nothing is stored (verified
+  // in Playwright WebKit; Chromium/Firefox accept it). Blobs are
+  // therefore stored as an ArrayBuffer with the MIME type kept in a
+  // sibling `blobType` field, and idbGet reconstructs the Blob.
+  // Records written by older builds (Blob stored directly) still read
+  // back unchanged via the legacy path in idbGet.
+  let stored: ArrayBuffer | string = value as ArrayBuffer | string;
+  let blobType: string | undefined;
+  if (value instanceof Blob) {
+    try {
+      stored = await value.arrayBuffer();
+      blobType = value.type;
+    } catch {
+      return false;
+    }
+  }
   const db = await openIdb();
   if (!db) return false;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put({ t: Date.now(), value }, stateKey(tool, name));
+      const record =
+        blobType !== undefined
+          ? { t: Date.now(), value: stored, blobType }
+          : { t: Date.now(), value: stored };
+      tx.objectStore(IDB_STORE).put(record, stateKey(tool, name));
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
     } catch {
@@ -300,7 +321,15 @@ export async function idbGet<T = Blob | ArrayBuffer | string>(tool: string, name
   return new Promise((resolve) => {
     try {
       const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(stateKey(tool, name));
-      req.onsuccess = () => resolve((req.result?.value as T) ?? null);
+      req.onsuccess = () => {
+        const rec = req.result as { value?: unknown; blobType?: unknown } | undefined;
+        if (!rec) return resolve(null);
+        // ArrayBuffer-backed Blob record (see idbPut): rebuild the Blob.
+        if (typeof rec.blobType === "string" && rec.value instanceof ArrayBuffer) {
+          return resolve(new Blob([rec.value], { type: rec.blobType }) as T);
+        }
+        resolve((rec.value as T) ?? null);
+      };
       req.onerror = () => resolve(null);
     } catch {
       resolve(null);

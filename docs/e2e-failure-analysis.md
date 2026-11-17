@@ -593,3 +593,72 @@ Docs:
 No `.github/workflows` files were touched; no generated files were
 hand-edited. A confirming green E2E run on the U2b commit is still
 pending (CI is also the only WebKit arbiter).
+
+## Run #6 (commit c28db65, 2026-11-17) — one WebKit failure, a real defect
+
+Run: https://github.com/atom2048/yunedia-tools/actions/runs/43984498248
+CI on the same commit: success
+(https://github.com/atom2048/yunedia-tools/actions/runs/43984498153).
+
+- chromium: **177 passed / 0 failed** — first fully green browser.
+- firefox: **177 passed / 0 failed** — first fully green browser.
+- webkit: 170 passed / 1 failed / 6 skipped (offline suite skips).
+
+The single failure was `state.spec.ts` "paint restores the canvas
+after a reload", failing at the *save* poll (line 92): the
+`yt-state:paint:canvas` record never appeared in IndexedDB within
+15 s, on both the initial run and the retry.
+
+### Root cause (locally reproduced, not inferred)
+
+Playwright WebKit was made runnable in the dev VM (system libraries
+installed via apt) and the failure reproduced against a locally
+served visual dist. In-page experiment:
+
+- `canvas.toBlob` produces a valid PNG Blob in WebKit.
+- Storing `{ t, value: <Blob> }` in IndexedDB **errors the
+  transaction in WebKit** — nothing is stored. WebKit cannot
+  structured-clone a Blob nested inside an object (Chromium and
+  Firefox accept it). The app-side poll confirmed it: the record
+  never lands, however long the wait.
+- Storing `{ t, value: <ArrayBuffer> }` works and reads back intact.
+
+This is a real production defect on Safari/WebKit, not a test
+artifact: the paint canvas snapshot and the media image-tools work
+file (`work-blob`, a File) were never persisted there. Paint users
+still got their drawing back via the undo-history data URLs
+(strings clone fine); image-tools users silently lost the
+save/restore feature entirely (`okBlob` false → meta never saved).
+
+### Fix
+
+`@yunedia/state` (`packages/state/src/index.ts`): `idbPut` converts
+a Blob to an ArrayBuffer and stores it with a sibling `blobType`
+field; `idbGet` reconstructs the Blob. Records written by older
+builds (Blob stored directly) still read back via the legacy path,
+so existing Chromium/Firefox users keep their saved work. Both
+consumers (Paint, ImageTools) are fixed by this one change;
+ImageTools already rebuilds a `File` from the returned Blob using
+the name from its meta record.
+
+Test updates in `tests/e2e/state.spec.ts` (assertions unchanged in
+strength):
+
+- The save-landing polls accept either stored form (Blob or
+  ArrayBuffer-backed record).
+- `savedBlobHasInk` normalizes the stored form to a Blob before
+  decoding.
+- All ink counters now require alpha > 0: a not-yet-initialized
+  canvas reads back transparent (0,0,0,0), which the old
+  RGB-only rule counted as ink — the post-reload poll could have
+  passed before the restore even started.
+
+### Verification (local, after the fix)
+
+- Full paint flow probe in **WebKit and Chromium** against the
+  rebuilt visual dist: save record lands (ArrayBuffer + `blobType`
+  on both engines now), reload restores the drawing.
+- Pixel-distribution probe (Chromium): 1,345 non-white pixels after
+  drawing, exactly 1,345 after reload — pixel-identical restore.
+- `packages/state`: 13 unit tests pass, typecheck clean.
+- WebKit in CI remains the final arbiter for the suite as a whole.

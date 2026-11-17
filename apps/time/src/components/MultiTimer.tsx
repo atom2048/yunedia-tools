@@ -266,7 +266,15 @@ function loadTimers(): TimerItem[] {
 
 export default function MultiTimer({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
-  const [timers, setTimers] = useState<TimerItem[]>(loadTimers);
+  // loadTimers() reads localStorage, so it must not run during
+  // render: the server render is always the empty list, and a first
+  // client render that adopted saved timers here mismatched it
+  // (React #418 for every returning user — docs/hydration-audit.md).
+  // The list starts empty on both sides; a mount effect loads the
+  // saved timers, and the save effect stays closed until `loaded`
+  // flips, so the empty list can never be written over them.
+  const [timers, setTimers] = useState<TimerItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [label, setLabel] = useState("");
   const [h, setH] = useState(0);
@@ -282,17 +290,23 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
   useScreenWakeLock(timers.some((t) => t.endAt !== null));
 
   useEffect(() => {
+    setTimers(loadTimers());
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
+    if (!loaded) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(timers));
     } catch {
       /* storage unavailable */
     }
-  }, [timers]);
+  }, [timers, loaded]);
 
   // Detect finishes on each tick.
   useEffect(() => {
