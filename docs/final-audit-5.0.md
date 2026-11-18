@@ -231,8 +231,32 @@ procedure (state check → only the incomplete files → re-fetch and
 verify), restricted to `docs/**` and `scripts/**` text files:
 
 <!-- SYNC-RECORD -->
-Pending — filled in by the sync addendum commit that follows the
-push, so this section never claims a result before it is verified.
+**Sync addendum (2026-11-19, after the push).** The sync landed as
+GitHub commit `b7cd2e5388b8e71327e4efb125219eaf8d7336c7` ("UI-8
+report, UI-9 gates + catalog, final audit 5.0") on top of
+`c636a62`. **10 files** were pushed: `docs/design/UI8_BEFORE_AFTER.md`,
+`docs/design/COMPONENT_CATALOG.md`,
+`docs/design/DESIGN_QUALITY_GATES.md`, `docs/final-audit-5.0.md`,
+`docs/phase-v5-gates.md`, `docs/quality-gates.md`,
+`scripts/check-a11y.mjs`, `scripts/check-hydration.mjs`,
+`scripts/check-layout.mjs`, `scripts/visual-regression.mjs`.
+After the push, every file was re-fetched from GitHub and its blob
+SHA compared with the local `git hash-object` — **10/10 identical**.
+This addendum itself (a change to this file only) is synced in a
+follow-up push immediately after; the resulting GitHub main SHA is
+the one carrying this paragraph, verifiable from the repository
+history. Local commits covered by the sync: `a043bb1` (UI-8),
+`37d71c9` and `9b93e12` (UI-9), `c3b6cac` (this audit).
+
+No Production E2E run was triggered by the sync: `e2e.yml`'s push
+path filters (`tests/**`, `playwright.config.ts`, `package.json`,
+`pnpm-lock.yaml`, `packages/ui/**`, `packages/state/**`,
+`.github/workflows/e2e.yml`) match none of the 10 paths, verified
+against the workflow file (byte-identical local ↔ GitHub per
+`docs/quality-gates.md` §4). The GitHub connector exposes no
+check-run listing for push commits, so this statement rests on the
+workflow definition, not on a run listing. (`ci.yml` triggers on
+every main push by design; it carries no deployment steps.)
 <!-- /SYNC-RECORD -->
 
 `docs/IMPLEMENTATION_STATUS.md` was checked with its generator
