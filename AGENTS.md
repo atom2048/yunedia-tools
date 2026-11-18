@@ -9,7 +9,7 @@ wins — fix this file in the same change.
 
 ```bash
 pnpm install --frozen-lockfile   # pnpm 10.34.9 (packageManager field), Node 24
-pnpm -r build                    # build all 16 apps (turbo)
+pnpm -r build                    # build all 17 apps (turbo)
 pnpm -r typecheck                # tsc --noEmit in the packages that define it
 pnpm -r test                     # Vitest unit tests (packages only)
 pnpm --filter @yunedia/app-<app> build   # build one app
