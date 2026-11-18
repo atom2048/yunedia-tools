@@ -77,6 +77,11 @@ cron. Verified 2026-11-18: it reproduces 2026-11-17 as CRITICAL
 1. Add the `delivery-config` job to `audit.yml` via the Web UI —
    or accept the local weekly run as the gate until then. The
    script is committed and runnable either way.
+   **Update (UI-9, 2026-11-19):** do not paste this document's
+   standalone snippet any more — the `delivery-config` job is
+   job 1 of the single integrated snippet in
+   `docs/design/DESIGN_QUALITY_GATES.md` §6, which also adds the
+   UI-9 `design-gates` job. Paste that one block instead.
 2. The weekly improvement-check cron prompt gains one line: run
    `scripts/check-delivery-config.mjs` and
    `scripts/check-worker-usage.py` and report only failures.

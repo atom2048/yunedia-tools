@@ -17,6 +17,28 @@
 //   node scripts/visual-regression.mjs --update   # (re)create baselines
 //   node scripts/visual-regression.mjs            # compare, exit 1 on failure
 //
+// Determinism pins (UI-9): everything that could make the same build
+// render differently between two runs is pinned —
+//   - animations/transitions: reduced-motion emulation (the site's
+//     own CSS collapses them under prefers-reduced-motion);
+//   - theme: localStorage "yt-theme" = light + colorScheme light;
+//   - datetime: the context timezone is Asia/Tokyo and window.Date
+//     is pinned to 2026-01-01T00:00:00+09:00 by an init script, so
+//     clocks, calendars and relative-time labels render identically;
+//   - randomness: Math.random is replaced by a seeded PRNG
+//     (mulberry32) in the same init script, so pages whose initial
+//     state samples randomness (random tools, shuffled picks)
+//     render the same sample every run;
+//   - dynamic data: the dists are static builds (data fixed at
+//     build time), storage starts empty except the theme pin, and
+//     service workers are blocked so a previous run's SW cache can
+//     never serve different bytes.
+// Playwright's page.clock was considered and rejected for the
+// datetime pin: it also freezes timers, which stalls deferred app
+// work (lazy hydration, debounced fetches) and would change what is
+// captured. Pinning Date + Math.random removes the nondeterminism
+// that actually reaches pixels without touching scheduling.
+//
 // Options: --threshold <pct> (default 1.0), --app <name>, --update.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -84,6 +106,10 @@ try {
     const context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
       reducedMotion: "reduce",
+      colorScheme: "light",
+      timezoneId: "Asia/Tokyo",
+      locale: "en-US",
+      serviceWorkers: "block",
     });
     await context.addInitScript(() => {
       try {
@@ -91,11 +117,36 @@ try {
       } catch {
         /* ignore */
       }
+      // Datetime pin: no-arg Date construction and Date.now() return
+      // one fixed instant; dated constructions keep working.
+      const RealDate = window.Date;
+      const FIXED = RealDate.parse("2026-01-01T00:00:00+09:00");
+      class PinnedDate extends RealDate {
+        constructor(...args) {
+          super(...(args.length ? args : [FIXED]));
+        }
+        static now() {
+          return FIXED;
+        }
+      }
+      window.Date = PinnedDate;
+      // Randomness pin: mulberry32 seeded PRNG. The seed resets per
+      // document, and the harness visits pages in a fixed order, so
+      // the sampled sequence is identical on every run.
+      let seed = 0x2f6e2b1;
+      Math.random = () => {
+        seed |= 0;
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
     });
     const page = await context.newPage();
     for (const entry of PAGES.filter((p) => !onlyApp || p.app === onlyApp)) {
       const origin = await originFor(entry.app);
       await page.goto(origin + entry.path, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(800);
       const shot = await page.screenshot({ type: "png" });
       const file = join(baselineDir, `${entry.name}-${vp.name}.png`);

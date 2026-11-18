@@ -11,12 +11,16 @@ reality wins and this file is corrected in the same session.
 
 | Gate | How it runs | Pass means |
 |---|---|---|
-| Unit tests | `pnpm -r test` | Every test passes. Current total: **632**. A failure is fixed, never skipped or deleted to get green. (One registered flake exception — see §5(b).) |
+| Unit tests | `pnpm -r test` | Every test passes. Current total: **642**. A failure is fixed, never skipped or deleted to get green. (One registered flake exception — see §5(b).) |
 | Typecheck | `pnpm -r typecheck` | Exit 0 across all packages that define it. |
 | Lint | `pnpm lint` | **0 errors.** Warnings are tolerated only if registered in §5; currently exactly one is. |
 | Registry / contract drift | `node scripts/check-contract.mjs` | Registry, tool contract, search index, sitemap paths and the derived E2E smoke set all agree. Run after any registry change, together with the generators listed in `AGENTS.md`. |
 | i18n parity | `node scripts/i18n-audit.mjs` | 0 missing and 0 extra keys across all locale dictionaries (12 locales). |
 | Performance budgets | `python3 scripts/check-perf-budget.py` | All dist budgets in `docs/PERFORMANCE.md` hold. |
+| Layout overflow (UI-9) | `node scripts/check-layout.mjs` | **0 px** document-level horizontal overflow on the 20 flagship pages × widths 320/390/640/1280 against local dists. Definitions and proof record: `docs/design/DESIGN_QUALITY_GATES.md`. |
+| Accessibility regression (UI-9) | `node scripts/check-a11y.mjs` | **0 axe violation nodes** (flagship set, light + dark). Incomplete results are never a pass: only the measured `color-contrast` class within its recorded baseline is tolerated; growth past it fails. See `docs/design/DESIGN_QUALITY_GATES.md` §2. |
+| Hydration mismatch (UI-9) | `node scripts/check-hydration.mjs` | **0 hydration signals** (React #418/#423/#425 class) on the flagship set against local dists, fresh-profile first load. Scope limits are stated in the script header. |
+| Visual regression (UI-9, local only) | `node scripts/visual-regression.mjs` | 40 pinned shots within the 1% pixel threshold against machine-local baselines (gitignored by design — baselines cannot travel; see `docs/design/DESIGN_QUALITY_GATES.md` §4). |
 | Search quality | `node scripts/improvement-check.mjs` (search-quality check, 390 curated cases in `apps/portal/src/lib/search-quality-cases.ts`) | **Top-1 = 100% and Top-3 = 100%.** Any regression blocks the deploy; the suite is not edited to fit a regression. |
 | CI on GitHub | `.github/workflows/ci.yml`, jobs `verify` and `lint` | Both jobs green on the exact commit being deployed — the GitHub commit, or its documented local equivalent per §4. |
 | Production E2E | `.github/workflows/e2e.yml` (Playwright, production URLs, Chromium/Firefox/WebKit) | Green on the deployed commit — **or** every failure is classified in `docs/e2e-failure-analysis.md` with an owner and a fix in flight. See the current-state note below. |
