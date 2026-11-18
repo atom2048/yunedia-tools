@@ -36,11 +36,12 @@ rather than blockers.
    (the GitHub App cannot write workflow files). Snippet ready in
    `docs/phase-v5-gates.md`. Until wired, the weekly cron runs the
    same checks.
-3. **Issue #5 closure comment** — prepared (five consecutive clean
-   full E2E runs #11/#12/#15/#16/#17; deploy-window correlation
-   record). Posting was interrupted by a runtime restart and its
-   outcome is unverified; re-post on the next approved GitHub
-   write. The issue itself stays open until that lands.
+3. **Issue #5 closure comment** — resolved 2026-11-18: the
+   assessment was posted (comment 6973397813) after re-reading the
+   thread confirmed the interrupted earlier attempt had never
+   landed, and Issue #5 was closed on the clean-runs branch.
+   Issues #6/#7 were closed the same day with the selector-mismatch
+   explanation and the #15/#17 evidence. Open issues: none.
 
 ## What Phase V changed, in one paragraph
 
