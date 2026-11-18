@@ -53,6 +53,35 @@ PROVIDER = "custom.cloudflare"
 HOSTS = ["api.cloudflare.com"]
 COMPAT_DATE = "2025-01-01"
 
+# Opt-in (--assets-first) replacement for run_worker_first=true, from
+# the Phase V-2 design (docs/phase-v2-design.md; Option B of
+# docs/delivery-audit-v.md, confirmed by docs/phase-v1-findings.md).
+# Semantics (developers.cloudflare.com/workers/static-assets/binding):
+# the Worker runs first only where a non-negative pattern matches and
+# no negative (!-prefixed) pattern does; negatives take precedence and
+# order is insignificant. Requests on negative-pattern paths are
+# served directly by Static Assets (free, uncounted) and, per the
+# billing doc, keep serving even after the daily free limit is hit.
+# Every bypassed class below is a root-level static file whose bytes
+# do not depend on the Worker's prefix rewrite (verified against all
+# 17 dists in the V-2 design): HTML/document paths stay Worker-first
+# under "/*", so the per-app CSP, the prefix rewrite, /sw.js,
+# /manifest.webmanifest and the dev app's POST /__speed-upload are
+# untouched. The five app-invariant headers for bypassed responses
+# come from a zone Response Header Transform Rule (design only in
+# docs/phase-v2-design.md; the rule is NOT created by this script).
+ASSETS_FIRST_RUN_WORKER_FIRST = [
+    "/*",
+    "!/_astro/*",
+    "!/ffmpeg/*",
+    "!/favicon.svg",
+    "!/og.png",
+    "!/robots.txt",
+    "!/sitemap.xml",
+    "!/search-index.json",
+    "!/speed-payload.bin",
+]
+
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
@@ -415,6 +444,11 @@ def main() -> int:
     ap.add_argument("--staging", action="store_true",
                     help="deploy to <name>-staging (workers.dev only); "
                          "production script and custom domains are untouched")
+    ap.add_argument("--assets-first", action="store_true",
+                    help="opt-in (Phase V-2): deploy with the "
+                         "run_worker_first pattern array so pure asset "
+                         "paths are served directly by Static Assets; "
+                         "the default remains run_worker_first=true")
     args = ap.parse_args()
     prefixes = [p for p in args.prefixes.split(",") if p]
     app_slug = args.name.removeprefix("yunedia-tools-")
@@ -442,6 +476,8 @@ def main() -> int:
         print("WARNING: inline event handlers or javascript: URLs found in dist; "
               "script-src falls back to 'unsafe-inline' for this deploy")
     print(f"csp: {headers['Content-Security-Policy']}")
+    run_worker_first = ASSETS_FIRST_RUN_WORKER_FIRST if args.assets_first else True
+    print(f"assets: run_worker_first={json.dumps(run_worker_first)}")
     if args.dry_run:
         return 0
 
@@ -515,11 +551,14 @@ def main() -> int:
             "config": {
                 "html_handling": "auto-trailing-slash",
                 "not_found_handling": "404-page",
-                # Always run the worker first: it attaches the security
-                # headers (SECURITY_HEADERS above) to every response.
-                # Uploaded _headers files are not applied by the Direct
-                # Upload flow, so the worker is the enforcement point.
-                "run_worker_first": True,
+                # Default: always run the worker first — it attaches
+                # the security headers (SECURITY_HEADERS above) to
+                # every response, and uploaded _headers files are not
+                # applied by the Direct Upload flow, so the worker is
+                # the enforcement point. With --assets-first, the
+                # pattern array runs the worker first for document
+                # paths only (Phase V-2 design, docs/phase-v2-design.md).
+                "run_worker_first": run_worker_first,
             },
         },
     }
