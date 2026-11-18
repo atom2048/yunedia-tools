@@ -68,7 +68,7 @@ export const COLOR_PICKER_EXTRA = {
   },
   "de": {
     "blue": "B",
-    "clearRecents": "Löschen",
+    "clearRecents": "Leeren",
     "copied": "Kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "copyHex": "HEX kopieren",
@@ -250,7 +250,7 @@ export const COLOR_PICKER_EXTRA = {
   },
   "id": {
     "blue": "B",
-    "clearRecents": "Hapus",
+    "clearRecents": "Bersihkan",
     "copied": "Disalin",
     "copyFailed": "Gagal menyalin",
     "copyHex": "Salin HEX",

@@ -273,15 +273,15 @@ export default function TaxCalculator({ locale }: { locale: Locale }) {
             <tbody>
               <tr>
                 <th scope="row">{s.net}</th>
-                <td style={{ textAlign: "right" }}>{money.format(result.net.toNumber())}</td>
+                <td style={{ textAlign: "end" }}>{money.format(result.net.toNumber())}</td>
               </tr>
               <tr>
                 <th scope="row">{s.tax}</th>
-                <td style={{ textAlign: "right" }}>{money.format(result.tax.toNumber())}</td>
+                <td style={{ textAlign: "end" }}>{money.format(result.tax.toNumber())}</td>
               </tr>
               <tr>
                 <th scope="row">{s.gross}</th>
-                <td style={{ textAlign: "right" }}>
+                <td style={{ textAlign: "end" }}>
                   <strong>{money.format(result.gross.toNumber())}</strong>
                 </td>
               </tr>

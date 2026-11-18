@@ -263,7 +263,7 @@ const STR = {
     copy: "Salin",
     copied: "Disalin",
     download: "Unduh .txt",
-    clear: "Hapus",
+    clear: "Bersihkan",
     unsupportedTitle: "Pengenalan ucapan tidak tersedia di browser ini",
     unsupported:
       "Alat ini menggunakan Web Speech API (SpeechRecognition), yang tidak disediakan browser ini. Fitur ini tersedia di Chrome dan Edge; tidak tersedia di Firefox dan sebagian besar browser lainnya. Tidak ada cara di halaman ini untuk mengatasinya — kontrol tetap dinonaktifkan daripada berpura-pura mendengarkan.",

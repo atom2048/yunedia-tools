@@ -813,7 +813,7 @@ const STR = {
     loadError:
       "Lemari pakaian Anda tidak dapat dimuat. IndexedDB mungkin tidak tersedia di browser ini atau diblokir dalam konteks ini.",
     addTitle: "Tambahkan item",
-    editTitle: "Edit item",
+    editTitle: "Ubah item",
     name: "Nama",
     namePlaceholder: "mis. sweter kerah bulat biru navy",
     category: "Kategori",

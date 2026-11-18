@@ -164,7 +164,7 @@ const dict = {
     reached: "已达到目标",
     copy: "复制文本",
     copied: "已复制",
-    clear: "清空",
+    clear: "清除",
   },
   "zh-Hant": {
     input: "文字",
@@ -244,7 +244,7 @@ const dict = {
     reached: "Target tercapai",
     copy: "Salin teks",
     copied: "Disalin",
-    clear: "Hapus",
+    clear: "Bersihkan",
   },
 } as const;
 

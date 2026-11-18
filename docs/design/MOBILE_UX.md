@@ -364,3 +364,210 @@ Overflow px / touch-target violations of total targets, per surface:
 
 Raw data: `~/workspace/.tmp/ui5-mobile-audit/results.json`.
 Probe: `~/workspace/.tmp/ui5-mobile-audit/probe.mjs`.
+
+---
+
+## 10. UI-5 fix pass (2026-11-18, IMPLEMENTED — local only)
+
+The §7 fix list was implemented against the local tree (base
+commit 975454f) and re-measured with the **same probe** against
+fresh local dist builds. Nothing here is deployed or pushed;
+per the status vocabulary this is IMPLEMENTED, not VERIFIED —
+no production or real-device check has run.
+
+### 10.1 Measured outcome (same harness, before → after)
+
+- Horizontal overflow: **7 surface×width findings → 0.** All 25
+  surfaces now measure 0 at 320 / 360 / 390 / 768.
+- Touch-target violations, summed over all 94 records (the
+  audit's 665 counts mobile widths only; this total includes
+  768): **852 → 17**, and every one of the 17 is a deliberate
+  leave listed in §10.3.
+- Header: **151px / 3 rows at 320 and 360 → 103px / 2 rows**
+  (390 unchanged at 103px, 768 unchanged at 57px).
+- Language menu at 320: opened at **x = −41 → x = 160**,
+  `fitsViewport: true`. Command palette unchanged (already fit).
+- Per-surface highlights: schedule-home overflow 66/36/6 → 0;
+  audio-editor 48/8 → 0; color 22 → 0; video-trim 16 → 0;
+  paint violations 23 → 0; portal-home 27 → 0;
+  portal-workspace 22 → 0; video-home 15 → 0; clock 8 → 1
+  (the documented checkbox leave).
+
+### 10.2 What was fixed, by audit item
+
+Shared chrome (`packages/ui`, ships to all 17 apps — impact
+enumerated in §10.4):
+
+- #11 — `.ytui-input` / `.ytui-select` get `min-height: 44px`
+  (were 43.6). One rule; fixes every React form control.
+- #10 — `.ytui-segmented-btn` gets `min-height: 44px` (was
+  39.5). The `--sm` variant keeps its smaller padding but
+  inherits the floor; it is only used by the design-system
+  gallery.
+- #12 — `.yt-nav-search` gets `min-width: 44px` (was 38 wide
+  with the label hidden at ≤640px).
+- #17 — `.yt-skip-link` becomes an inline-flex box with
+  `min-height: 44px` (was 41.6 tall when focused).
+- #13 (footer part) — `.yt-footer nav a` gets `min-width: 44px`
+  ("About" 40.8 / "Status" 42.2 wide).
+- #6 — at ≤640px `.yt-nav` no longer wraps: one horizontally
+  scrollable line (scrollbar hidden, children `flex-shrink: 0`).
+  The header still wraps brand-over-nav, so mobile headers are
+  two lines everywhere instead of three at ≤360px.
+- #2 — at ≤640px `.yt-lang` is `position: static`, so the
+  language and theme menus anchor to the sticky header (the
+  nearest positioned ancestor): `inset-inline-end: 0` becomes
+  the viewport edge and `top: 100%` sits just below the header.
+- #8 — global `input[type="range"] { min-height: 44px }`
+  (native rendering is 16px tall). The track/thumb stay
+  centred; only the hit box grows. Covers colour H/S/L and the
+  paint brush slider, and every other range input (§10.4).
+- #13 (portal part) — `.yt-cat-more` and `.yt-section-head h3 a`
+  get `min-height: 44px`; a new `.yt-list-link` utility
+  (inline-flex, `min-height: 44px`) is applied to the portal
+  workspace workflow-step links and the video home tool list.
+  The two standalone paragraph links (portal home "About",
+  workspace "Stored data") get the equivalent inline style
+  including `min-width: 44px` — the Arabic "حول" measured
+  30px wide without it.
+
+App-specific:
+
+- #1 — schedule slot rows (`CreateEvent.tsx`): the forced
+  `flexWrap: "nowrap"` is gone; `.yt-row` wraps by default, so
+  the Remove button drops below the datetime input on narrow
+  screens. Desktop layout is unchanged (the row fits, so
+  nothing wraps).
+- #3 — audio-editor file input gets `className="yt-input"`
+  (the QR scanner's existing pattern): fluid width, 44px+.
+- #4 — colour HSL rows needed **two** changes, found by
+  in-page measurement: the slider takes `minWidth: 0`, and the
+  HSL `<fieldset>` takes `minWidth: 0` — a fieldset's UA
+  `min-width: min-content` held the fieldset at 303px on a
+  320px viewport regardless of how far the row shrank. The
+  colour page's native colour input also goes 42 → 44px tall.
+- #5 — video-trim: start/end inputs get `.yt-input`, the mode
+  select gets `.yt-select` (were bare native controls: 297px
+  wide / 24–25.6px tall).
+- #7 — paint: preset swatches 26×26 → 44×44 (the row wraps),
+  colour input 38 → 44px tall. The tool buttons are the shared
+  segmented control (#10) and the brush slider is #8.
+- #9 — clock "Keep screen on": the label is now a 44px-tall
+  inline-flex row and the checkbox itself is 20×20 (was a
+  13×13 box in a plain block label).
+- #14 (zoom half) — map: `.yt-map-wrap
+  .leaflet-bar.leaflet-control-zoom a` is 44×44. The selector
+  is specificity (0,3,1) on purpose: Leaflet's
+  `.leaflet-touch .leaflet-bar a` (0,2,1) is loaded after the
+  app stylesheet by the island, so an equally specific
+  override silently loses — the first attempt at (0,2,1)
+  measured no change, which is how this was caught.
+
+Safe area (audit §6: previously unverified, no support
+anywhere in the tree):
+
+- `BaseLayout.astro` viewport meta is now
+  `width=device-width, initial-scale=1, viewport-fit=cover,
+  interactive-widget=resizes-content`. Every page of every
+  app renders through this layout.
+- Insets repaid in shared CSS: `.yt-header`
+  `padding-top: env(safe-area-inset-top)`, `.yt-footer`
+  bottom padding + inset-bottom, `.yt-container` inline
+  padding `max(16px, env(safe-area-inset-*))`, palette overlay
+  padding (all four insets at ≤640px), `.ytui-overlay`
+  top/bottom padding + insets, `.ytui-drawer` top/bottom
+  padding + insets, `.ytui-toast-viewport` bottom + inset.
+  All insets default to 0, so devices without cutouts render
+  exactly as before (the probe confirms: no geometry changed
+  on any audited surface beyond the fixes above).
+
+Software keyboard (audit §6: unverifiable in this harness —
+still true; the items below are hardening, not measurements):
+
+- The command palette sizes in `dvh` (`max-height: 70dvh`,
+  overlay top padding `max(10dvh, safe-area-inset-top)`), the
+  same unit the shared Dialog already used, so it shrinks
+  with the visible viewport instead of sliding under the
+  keyboard.
+- `interactive-widget=resizes-content` (above) asks
+  supporting browsers to resize the layout viewport when the
+  keyboard opens. Unsupported browsers ignore it.
+- A real-device pass is still required before claiming
+  keyboard behaviour; nothing here is VERIFIED.
+
+### 10.3 Deliberately not fixed
+
+- **Leaflet attribution links** (51×14, 85×14; 2 violations
+  per map record): third-party microtext in a 14px attribution
+  bar. Enlarging the links to 44px would make the attribution
+  strip dominate the map; the zoom controls — the functional
+  half of #14 — are fixed. Revisit only with a custom
+  attribution layout.
+- **Clock checkbox element itself** (20×20 in the probe): the
+  audit's own caveat applies — the input sits inside its
+  label, and the label is now the 44px target (#9). The probe
+  counts the naked box; the effective target is the label row.
+- **Markdown-editor "Yunedia Tools" link** (103×22): a link
+  inside the rendered sample-markdown prose, i.e. an inline
+  link in text — the class WCAG 2.5.8 exempts; padding it
+  would distort paragraph flow for every document preview.
+- **#15 (no command palette on tool subdomains)**: a feature
+  addition, not a layout defect; out of this pass's scope.
+- **#16 (/workspace page length)**: a scannability question,
+  not a layout defect; no layout change made.
+- **VideoProcessor's non-trim forms** (resize/rotate/…):
+  same bare-control pattern as #5 but never audited — the
+  audit only drove the trim surface. Left untouched rather
+  than expanding scope on a guess; a follow-up audit can
+  confirm and apply the same two classes.
+- **`.yt-map-place .yt-btn` at 40px** (map styles): exists in
+  the map app but renders only with saved places, which the
+  audit's empty state never produced — not an audited
+  finding.
+
+### 10.4 Shared-component impact (packages/ui changes)
+
+`packages/ui` is loaded by all 17 apps, so the blast radius
+was enumerated before editing:
+
+- `global.css` — skip link, header (sticky inset + nav
+  search width), footer, container gutters, range inputs,
+  portal section heads / `.yt-list-link`, palette, and the
+  ≤640px header/nav/menu rules. Range inputs affected
+  platform-wide: dev (password generator), media (image
+  tools, PDF tools), sensors (measure, metronome, sound
+  effects, step counter, text-to-speech ×2, tone generator
+  ×2, vision check), visual (gradient, colour, paint) —
+  15 call sites, all sliders where a taller hit area is the
+  audit's intent.
+- `react/components.css` — `.ytui-input` / `.ytui-select`
+  (every React form), `.ytui-segmented-btn` (20 components
+  use Segmented across ai/calc/media/portal/sensors/study/
+  time/video/visual), overlay/dialog/drawer/toast insets.
+- `BaseLayout.astro` — the viewport meta; every page.
+
+No deploy configuration, routing, security header, or Worker
+file was touched. No generated file was hand-edited (the
+portal build's `prebuild` regenerated
+`apps/portal/src/data/health.json`; its diff is only the
+`generatedAt` timestamp and `gitHead`).
+
+### 10.5 Verification (local only)
+
+- `pnpm -r typecheck`: all packages pass.
+- `pnpm -r test`: **642 passed / 0 failed.** One transient
+  failure appeared in the first full run
+  (`engine pdf.pageNumbers` stamp test); it passed in
+  isolation and in the full-suite re-run, and no engine code
+  is touched by this pass — recorded as a load flake, not a
+  regression.
+- `pnpm -r build`: all 17 apps build clean.
+- Probe re-run (94/94 records, 7 dialog tests): §10.1.
+  Before/after data: `results-before-ui5fix.json`,
+  `results-after-round1.json` (full run; restored as
+  `results.json`), plus `results-color.json`,
+  `results-map.json`, `results-portal-ar.json` for the
+  second-round fixes in the same folder.
+- Not done, by design: production deploy, GitHub push,
+  real-device checks (safe area, software keyboard, Leaflet
+  tiles). Status stays IMPLEMENTED.

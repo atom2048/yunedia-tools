@@ -83,7 +83,7 @@ const jsonLd = {
     <p>{description}</p>
     <p class="yt-muted">{content.storageNote}</p>
     <p>
-      <a href={localePath(locale, "/privacy-data")}>{t("footer.privacyData")}</a>
+      <a href={localePath(locale, "/privacy-data")} style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px">{t("footer.privacyData")}</a>
     </p>
   </section>
 
@@ -128,7 +128,7 @@ const jsonLd = {
               return (
                 <li>
                   {stepTool ? (
-                    <a href={toolUrl(stepTool, locale)}>
+                    <a class="yt-list-link" href={toolUrl(stepTool, locale)}>
                       {lt(stepTool.name, locale)}
                     </a>
                   ) : (

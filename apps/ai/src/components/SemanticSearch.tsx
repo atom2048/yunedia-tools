@@ -86,7 +86,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "Consulta",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "¿Cómo producen alimento las plantas?",
     run: "Buscar",
     running: "Procesando…",
     cancel: "Cancelar",
@@ -109,7 +109,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "Requête",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "Comment les plantes produisent-elles leur nourriture ?",
     run: "Rechercher",
     running: "Traitement…",
     cancel: "Annuler",
@@ -132,7 +132,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "Anfrage",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "Wie stellen Pflanzen ihre Nahrung her?",
     run: "Suchen",
     running: "Wird verarbeitet…",
     cancel: "Abbrechen",
@@ -155,7 +155,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "Consulta",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "Como as plantas produzem seu próprio alimento?",
     run: "Pesquisar",
     running: "Processando…",
     cancel: "Cancelar",
@@ -178,7 +178,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "쿼리",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "식물은 어떻게 양분을 만들까요?",
     run: "검색",
     running: "처리 중…",
     cancel: "취소",
@@ -200,7 +200,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "查询",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "植物如何制造养分？",
     run: "搜索",
     running: "处理中…",
     cancel: "取消",
@@ -222,7 +222,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "查詢",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "植物如何製造養分？",
     run: "搜尋",
     running: "處理中…",
     cancel: "取消",
@@ -244,7 +244,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "क्वेरी",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "पौधे अपना भोजन कैसे बनाते हैं?",
     run: "खोजें",
     running: "कार्य चल रहा है…",
     cancel: "रद्द करें",
@@ -266,7 +266,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "الاستعلام",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "كيف تصنع النباتات غذاءها؟",
     run: "بحث",
     running: "جارٍ العمل…",
     cancel: "إلغاء",
@@ -288,7 +288,7 @@ const STR: Record<Locale, Str> = {
     docsPlaceholder:
       "Photosynthesis\nPlants convert sunlight into energy…\n\nCooking rice\nRinse the rice, add water at a 1:1.2 ratio…",
     queryLabel: "Kueri",
-    queryPlaceholder: "How do plants make food?",
+    queryPlaceholder: "Bagaimana tumbuhan membuat makanannya?",
     run: "Cari",
     running: "Memproses…",
     cancel: "Batal",

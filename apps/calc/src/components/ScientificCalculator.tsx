@@ -59,7 +59,7 @@ const dict = {
     radians: "RAD (Radiant)",
     angleUnit: "Winkeleinheit",
     examples: "Beispiele",
-    clear: "Löschen",
+    clear: "Leeren",
   },
   "pt-BR": {
     expression: "Expressão",
@@ -136,7 +136,7 @@ const dict = {
     radians: "RAD (radian)",
     angleUnit: "Satuan sudut",
     examples: "Contoh",
-    clear: "Hapus",
+    clear: "Bersihkan",
   },
 } as const;
 

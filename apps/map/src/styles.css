@@ -74,6 +74,21 @@
   min-height: 40px;
 }
 
+/* Leaflet zoom controls ship at 30x30 (UI-5 audit §3.2). Enlarge
+   them to the platform's 44px target. Specificity has to beat
+   Leaflet's `.leaflet-touch .leaflet-bar a` (0,2,1): an equally
+   specific rule loses because the island loads Leaflet's
+   stylesheet after this file, so this selector is (0,3,1). The
+   attribution microtext links are deliberately left at the
+   library size — see the UI-5 addendum in
+   docs/design/MOBILE_UX.md. */
+.yt-map-wrap .leaflet-bar.leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 20px;
+}
+
 /* Markers are Leaflet divIcons: the wrapper must not paint its own box. */
 .yt-map-div-icon {
   background: transparent;

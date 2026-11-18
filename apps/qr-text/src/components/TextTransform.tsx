@@ -475,7 +475,7 @@ const dict = {
     copyOutput: "Salin keluaran",
     copied: "Disalin",
     useAsInput: "Gunakan keluaran sebagai masukan",
-    clear: "Hapus keduanya",
+    clear: "Bersihkan keduanya",
     done: (chars: number) => `Selesai. Keluaran: ${chars} karakter.`,
     replaced: (n: number) => `${n} penggantian dilakukan.`,
     removedLines: (n: number) => `${n} baris dihapus.`,

@@ -247,7 +247,11 @@ dd a {
 .yt-container {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 16px;
+  /* UI-5 safe area: under viewport-fit=cover a landscape notch
+     would cover the outer gutter; the physical inset wins when
+     it exceeds 16px and is 0 on devices without cutouts. */
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0
+    max(16px, env(safe-area-inset-left, 0px));
 }
 /* Wide workbench variant (UI-4 template foundation): pages whose
    tool is a workbench — two-pane editors, canvases, wide tables —
@@ -262,6 +266,12 @@ dd a {
 
 .yt-skip-link {
   position: absolute;
+  /* UI-5: the focused link measured 41.6px tall (padding 8px +
+     line box) — under the 44px floor for a keyboard-critical
+     element. Flex centring + min-height holds it at 44. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   /* Logical property, never physical left: with left:-9999px the
      link sits in negative-x space, which is exactly the side RTL
      pages scroll toward — every Arabic page exposed a ~10,000px
@@ -289,6 +299,10 @@ dd a {
   position: sticky;
   top: 0;
   z-index: var(--yt-z-header);
+  /* UI-5 safe area: BaseLayout opts into viewport-fit=cover, so
+     on notched devices in landscape the sticky header would sit
+     under the cutout; its own background paints the inset zone. */
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .yt-header-inner {
   display: flex;
@@ -357,6 +371,10 @@ dd a {
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  /* UI-5: with the label hidden (<=640px) the control measured
+     38px wide — 6px under the floor, on every tool page. */
+  min-width: 44px;
   gap: 6px;
   min-height: 44px;
   white-space: nowrap;
@@ -401,7 +419,9 @@ dd a {
 .yt-footer {
   border-top: 1px solid var(--yt-border);
   margin-top: 48px;
-  padding: 24px 0 40px;
+  /* UI-5 safe area: keep the footer clear of the home indicator
+     under viewport-fit=cover. */
+  padding: 24px 0 calc(40px + env(safe-area-inset-bottom, 0px));
   color: var(--yt-text-soft);
   font-size: 0.9rem;
 }
@@ -413,10 +433,14 @@ dd a {
 }
 /* Footer links measured 23px tall — below the WCAG 2.2 AA target-size
    minimum (24px, SC 2.5.8) and inconsistent with the 44px header nav.
-   Give them the same 44px target height as .yt-nav a. */
+   Give them the same 44px target height as .yt-nav a. UI-5: the
+   short-text links ("About" 40.8px, "Status" 42.2px) also measured
+   under 44px wide, so the width gets the same floor. */
 .yt-footer nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
 }
 
@@ -738,6 +762,25 @@ progress.yt-progress::-moz-progress-bar {
   gap: 2px;
   font-size: 0.92rem;
   white-space: nowrap;
+  /* UI-5: measured 23.5px tall as a bare text link. */
+  min-height: 44px;
+}
+/* UI-5: the category heading link inside a section head measured
+   23px tall (the h3 line box). Same 44px floor as .yt-cat-more. */
+.yt-section-head h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* List-leading links (portal workflow steps, tool index lists):
+   the link opens its list item and description text follows on
+   the same line. Measured 22px tall in the UI-5 audit (§3);
+   an inline-flex box gives the link the 44px target height
+   while the following text keeps flowing on the same line. */
+.yt-list-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .yt-cat-section {
   margin: 28px 0;
@@ -1045,6 +1088,14 @@ progress.yt-progress::-moz-progress-bar {
   min-height: 160px;
   resize: vertical;
 }
+/* Range inputs render 16px tall natively — far under the 44px
+   target floor on precision controls (colour HSL sliders, paint
+   brush size; UI-5 audit §3.2). Growing the input box grows the
+   hit area while the track and thumb stay centred, so nothing
+   visual moves. Applies to every range input in every app. */
+input[type="range"] {
+  min-height: 44px;
+}
 /* Placeholder text is the only guidance in several tools, so it must meet
    AA on the input backgrounds: --yt-text-soft is 5.98:1 on the light
    --yt-bg (#ffffff) and 7.53:1 on the dark --yt-bg (#0e0f14). opacity: 1
@@ -1083,7 +1134,7 @@ progress.yt-progress::-moz-progress-bar {
 .yt-table td {
   border-bottom: 1px solid var(--yt-border);
   padding: 8px 10px;
-  text-align: left;
+  text-align: start;
 }
 .yt-table tbody tr {
   transition: background 0.12s ease;
@@ -1306,11 +1357,18 @@ body,
   align-items: flex-start;
   justify-content: center;
   padding: 10vh 16px 16px;
+  /* UI-5: dvh tracks the *visible* viewport, so the palette
+     shrinks instead of sliding under an open software keyboard;
+     the safe-area inset keeps it clear of a notch when 10dvh is
+     smaller. Falls back to the vh padding above where dvh or
+     env() is unsupported. */
+  padding-top: max(10dvh, env(safe-area-inset-top, 0px));
 }
 .yt-palette {
   width: 100%;
   max-width: 620px;
   max-height: 70vh;
+  max-height: 70dvh;
   display: flex;
   flex-direction: column;
   background: var(--yt-surface);
@@ -1447,19 +1505,43 @@ body,
   .yt-brand {
     font-size: 1rem;
   }
+  /* UI-5 (§4): the wrapping nav cost a third header line —
+     151px at <=360px, 21.6% of a 320x700 screen. One scrollable
+     line holds the header at two lines (103px) at every mobile
+     width, the same height 390px already had. */
   .yt-nav {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
     gap: 4px;
     font-size: 0.88rem;
   }
+  .yt-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .yt-nav > * {
+    flex-shrink: 0;
+  }
   .yt-nav-search-label {
     display: none;
+  }
+  /* UI-5 (§5): the language/theme menus anchor to .yt-lang, which
+     sits in the wrapped nav — at 320px the language menu opened
+     at x = -41, ~26% off-screen. With .yt-lang static, the menus
+     anchor to the sticky header (the nearest positioned
+     ancestor), so inset-inline-end: 0 is the viewport edge and
+     top: 100% is just below the header, at every width. */
+  .yt-lang {
+    position: static;
   }
   .yt-lang-menu {
     max-width: calc(100vw - 32px);
   }
   .yt-palette-overlay {
-    padding: 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px))
+      calc(8px + env(safe-area-inset-right, 0px))
+      calc(8px + env(safe-area-inset-bottom, 0px))
+      calc(8px + env(safe-area-inset-left, 0px));
     align-items: stretch;
   }
   .yt-palette {

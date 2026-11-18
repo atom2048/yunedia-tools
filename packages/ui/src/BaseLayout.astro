@@ -59,7 +59,15 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <html lang={localeTag(locale)} dir={locale === "ar" ? "rtl" : "ltr"}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- UI-5: viewport-fit=cover opts every page into the full
+         screen on notched devices; the shared CSS (header, footer,
+         container, overlays, toasts) repays that with
+         env(safe-area-inset-*) padding, so nothing interactive
+         sits under a cutout. interactive-widget=resizes-content
+         asks supporting browsers to resize the layout viewport
+         when the software keyboard opens, keeping fixed UI above
+         it; unsupported browsers ignore both additions. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {robots ? <meta name="robots" content={robots} /> : null}

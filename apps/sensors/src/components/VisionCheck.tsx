@@ -162,7 +162,7 @@ const STR = {
     colorTitle: "Test 1: Farbsehtafeln (Referenz)",
     colorIntro:
       "Sie sehen 6 Tafeln aus farbigen Punkten. Jede Tafel verbirgt eine Zahl. Geben Sie die Zahl ein, die Sie sehen, oder wählen Sie „Ich kann keine Zahl erkennen“. Es gibt kein Zeitlimit.",
-    start: "Starten",
+    start: "Start",
     plate: "Tafel",
     of: "von",
     yourAnswer: "Zahl, die Sie sehen",

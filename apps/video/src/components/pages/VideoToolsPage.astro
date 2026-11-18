@@ -184,7 +184,7 @@ const jsonLd = {
     <ul>
       {others.map((t) => (
         <li>
-          <a href={localePath(locale, t.path)}>{lt(t.name, locale)}</a>
+          <a class="yt-list-link" href={localePath(locale, t.path)}>{lt(t.name, locale)}</a>
           {" — "}
           {lt(t.description, locale)}
         </li>

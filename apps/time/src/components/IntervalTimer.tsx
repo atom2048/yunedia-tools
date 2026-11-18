@@ -176,7 +176,7 @@ const STR = {
     restSec: "الراحة (ثوانٍ)",
     rounds: "الجولات",
     round: "الجولة",
-    start: "بدء",
+    start: "ابدأ",
     pause: "إيقاف مؤقت",
     resume: "استئناف",
     reset: "إعادة تعيين",

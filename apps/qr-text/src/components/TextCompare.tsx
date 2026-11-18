@@ -210,7 +210,7 @@ const dict = {
     revisedPlaceholder: "Teks revisi",
     compare: "Bandingkan",
     swap: "Tukar",
-    clear: "Hapus keduanya",
+    clear: "Bersihkan keduanya",
     added: "ditambahkan",
     removed: "dihapus",
     unchanged: "tidak berubah",

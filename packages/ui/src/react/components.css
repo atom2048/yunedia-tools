@@ -328,6 +328,13 @@
     border-color var(--yt-motion-fast) ease,
     box-shadow var(--yt-motion-fast) ease;
 }
+/* UI-5: inputs/selects measured 43.6px tall (padding + line box
+   + border) — 0.4px under the 44px floor on every form in the
+   platform. One floor here fixes all of them. */
+.ytui-input,
+.ytui-select {
+  min-height: 44px;
+}
 .ytui-input:hover,
 .ytui-textarea:hover,
 .ytui-select:hover {
@@ -441,6 +448,11 @@
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
+  /* UI-5: measured 39.5px tall (clock mode switch, PDF operations
+     bar, paint tools). The --sm variant keeps its smaller padding
+     but inherits this floor; it is only used by the design-system
+     gallery. */
+  min-height: 44px;
   /* The selected indicator (surface fill + shadow + weight)
      crossfades at the tab duration, --yt-motion-base
      (MOTION_SYSTEM.md). No sliding pill: the indicator is the
@@ -484,6 +496,11 @@
   align-items: center;
   justify-content: center;
   padding: var(--yt-space-4);
+  /* UI-5 safe area: under viewport-fit=cover, keep dialogs clear
+     of the notch and home indicator. The drawer variant zeroes
+     this padding below and insets its own panel instead. */
+  padding-top: calc(var(--yt-space-4) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--yt-space-4) + env(safe-area-inset-bottom, 0px));
   animation: ytui-fade-in var(--yt-motion-base) ease both;
 }
 .ytui-dialog {
@@ -534,6 +551,10 @@
   border-inline: 1px solid var(--yt-border);
   box-shadow: var(--yt-shadow-3);
   padding: var(--yt-space-5);
+  /* UI-5 safe area: the panel spans the full height at the screen
+     edge, so its content takes the top/bottom insets. */
+  padding-top: calc(var(--yt-space-5) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--yt-space-5) + env(safe-area-inset-bottom, 0px));
 }
 .ytui-drawer:focus {
   outline: none;
@@ -587,7 +608,9 @@
 
 .ytui-toast-viewport {
   position: fixed;
-  bottom: var(--yt-space-4);
+  /* UI-5 safe area: keep toasts above the home indicator under
+     viewport-fit=cover. */
+  bottom: calc(var(--yt-space-4) + env(safe-area-inset-bottom, 0px));
   inset-inline-end: var(--yt-space-4);
   z-index: var(--yt-z-toast);
   display: flex;

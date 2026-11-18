@@ -79,7 +79,7 @@ const dict = {
     results: "Résultats",
     latency: "Latence",
     jitter: "Gigue (jitter)",
-    download: "Téléchargement descendant",
+    download: "Téléchargement",
     upload: "Téléversement",
     testedAt: "Mesuré le",
     notMeasured: "Non mesuré",

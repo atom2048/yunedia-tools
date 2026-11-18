@@ -444,7 +444,12 @@ export default function CreateEvent({ locale }: { locale: Locale }) {
       </p>
       <div role="group" aria-labelledby="yt-sc-slots-label">
         {slots.map((value, i) => (
-          <div key={i} className="yt-row" style={{ flexWrap: "nowrap", marginTop: i === 0 ? 0 : "8px" }}>
+          /* UI-5: the row used to force nowrap, which pushed the
+             Remove button off-screen at every mobile width (66px
+             overflow at 320). .yt-row wraps by default; letting it
+             wrap drops the button below the input on narrow
+             screens and changes nothing where the row fits. */
+          <div key={i} className="yt-row" style={{ marginTop: i === 0 ? 0 : "8px" }}>
             <input
               className="yt-input"
               type="datetime-local"

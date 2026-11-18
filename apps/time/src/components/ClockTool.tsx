@@ -253,12 +253,26 @@ export default function ClockTool({ locale }: { locale: Locale }) {
         />
         <Button onClick={goFullscreen}>{s.fullscreen}</Button>
         {wakeLockSupported && (
-          <label className="yt-label">
+          /* UI-5: the native checkbox measured 13x13. The label
+             becomes a 44px-tall tappable row and the box itself
+             grows to 20px. */
+          <label
+            className="yt-label"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              minHeight: "44px",
+              margin: 0,
+              cursor: "pointer",
+            }}
+          >
             <input
               type="checkbox"
               checked={keepScreenOn}
               onChange={(e) => setKeepScreenOn(e.target.checked)}
-            />{" "}
+              style={{ width: "20px", height: "20px", margin: 0, flexShrink: 0 }}
+            />
             {s.keepScreenOn}
           </label>
         )}

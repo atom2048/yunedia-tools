@@ -51,7 +51,7 @@ const dict = {
     clearHistory: "Verlauf löschen",
     noHistory: "Noch keine Berechnungen.",
     loadEntry: "Diesen Ausdruck laden",
-    keysHint: "Tipp: Sie können mit der Tastatur tippen. Eingabe = Gleich, Esc = Löschen.",
+    keysHint: "Tipp: Sie können mit der Tastatur tippen. Eingabe = Gleich, Esc = Leeren.",
   },
   "pt-BR": {
     display: "Visor da calculadora",

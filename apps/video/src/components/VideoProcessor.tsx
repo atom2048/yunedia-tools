@@ -342,18 +342,23 @@ function VideoProcessorInner({ kind, locale }: { kind: FfmpegToolKind; locale: L
 
       {kind === "trim" ? (
         <div>
+          {/* UI-5: these were bare native controls — the mode
+              select measured 297px wide (16px page overflow at
+              320) and 24px tall, the time inputs 25.6px tall. The
+              shared .yt-input/.yt-select classes make them fluid
+              and 44px+ tall. */}
           <div className="yt-field">
             <label htmlFor="vp-trim-start">{t.startLabel}</label>
-            <input id="vp-trim-start" type="text" value={trimStart} onChange={(e) => setTrimStart(e.target.value)} />
+            <input id="vp-trim-start" className="yt-input" type="text" value={trimStart} onChange={(e) => setTrimStart(e.target.value)} />
             <span className="yt-note">{t.timeHint}</span>
           </div>
           <div className="yt-field">
             <label htmlFor="vp-trim-end">{t.endLabel}</label>
-            <input id="vp-trim-end" type="text" value={trimEnd} onChange={(e) => setTrimEnd(e.target.value)} />
+            <input id="vp-trim-end" className="yt-input" type="text" value={trimEnd} onChange={(e) => setTrimEnd(e.target.value)} />
           </div>
           <div className="yt-field">
             <label htmlFor="vp-trim-mode">{t.trimModeLabel}</label>
-            <select id="vp-trim-mode" value={trimMode} onChange={(e) => setTrimMode(e.target.value as TrimOptions["mode"])}>
+            <select id="vp-trim-mode" className="yt-select" value={trimMode} onChange={(e) => setTrimMode(e.target.value as TrimOptions["mode"])}>
               <option value="accurate">{t.trimAccurate}</option>
               <option value="fast">{t.trimFast}</option>
             </select>

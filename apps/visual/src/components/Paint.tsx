@@ -584,7 +584,8 @@ export default function Paint({ locale }: { locale: Locale }) {
               onChange={(e) => setColor(e.target.value)}
               style={{
                 width: "52px",
-                height: "38px",
+                /* UI-5: measured 52x38 — under the target floor. */
+                height: "44px",
                 padding: "2px",
                 border: "1px solid var(--yt-border)",
                 borderRadius: "10px",
@@ -610,8 +611,11 @@ export default function Paint({ locale }: { locale: Locale }) {
                 aria-pressed={color === preset}
                 onClick={() => setColor(preset)}
                 style={{
-                  width: "26px",
-                  height: "26px",
+                  /* UI-5: the swatches measured 26x26 on the most
+                     touch-centric surface in the platform; they
+                     are now full 44px targets (the row wraps). */
+                  width: "44px",
+                  height: "44px",
                   borderRadius: "8px",
                   border: "1px solid var(--yt-border)",
                   background: preset,
@@ -633,11 +637,13 @@ export default function Paint({ locale }: { locale: Locale }) {
             gap: "8px",
             flex: "1 1 220px",
             maxWidth: "380px",
+            flexWrap: "wrap",
+            minWidth: 0,
           }}
         >
           <label
             htmlFor="yt-paint-size"
-            style={{ fontSize: "0.9rem", fontWeight: 600, whiteSpace: "nowrap" }}
+            style={{ fontSize: "0.9rem", fontWeight: 600 }}
           >
             {s.size}: {size}px
           </label>
@@ -648,7 +654,7 @@ export default function Paint({ locale }: { locale: Locale }) {
             max={40}
             value={size}
             onChange={(e) => setSize(e.target.valueAsNumber)}
-            style={{ flex: "1 1 160px", accentColor: "var(--yt-accent)" }}
+            style={{ flex: "1 1 160px", minWidth: 0, accentColor: "var(--yt-accent)" }}
           />
         </span>
       </div>

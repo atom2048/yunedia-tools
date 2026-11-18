@@ -176,7 +176,7 @@ const STR = {
     shortcutsHelp: "कीबोर्ड: Space = शुरू/रोकें, L = लैप, R = रीसेट",
   },
   ar: {
-    start: "بدء",
+    start: "ابدأ",
     stop: "إيقاف",
     resume: "استئناف",
     lap: "لفة",

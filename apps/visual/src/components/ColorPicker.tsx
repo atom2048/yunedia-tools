@@ -258,7 +258,8 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
               }}
               style={{
                 width: "52px",
-                height: "42px",
+                /* UI-5: measured 52x42 — 2px under the target floor. */
+                height: "44px",
                 padding: "2px",
                 border: "1px solid var(--yt-border)",
                 borderRadius: "8px",
@@ -336,7 +337,12 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
         </fieldset>
       </div>
 
-      <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
+      {/* UI-5: minWidth 0 on the fieldset is load-bearing — a
+          fieldset's UA min-width is min-content, which held this
+          fieldset at 303px on a 320px viewport (22px overflow)
+          no matter how far the row inside shrank. Together with
+          the slider's minWidth 0 the row now fits (measured). */}
+      <fieldset style={{ border: "none", padding: 0, margin: 0, minWidth: 0 }}>
         <legend className="yt-label">{s.hsl}</legend>
         {(
           [
@@ -354,7 +360,11 @@ export default function ColorPicker({ locale }: { locale: Locale }) {
               value={Math.round(row.value)}
               aria-label={row.label}
               onChange={(e) => setHsl({ [row.key]: e.target.valueAsNumber })}
-              style={{ flex: 1 }}
+              /* UI-5: minWidth 0 lets the slider shrink below its
+                 intrinsic ~129px floor; with the 70px label and
+                 84px number field fixed, that floor alone pushed
+                 the row 22px past a 320px viewport. */
+              style={{ flex: 1, minWidth: 0 }}
             />
             <input
               className="yt-input"

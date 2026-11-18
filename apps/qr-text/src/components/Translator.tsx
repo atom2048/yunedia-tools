@@ -250,7 +250,7 @@ const dict = {
       "Abgebrochen. Bereits laufende Arbeit wird im Hintergrund beendet und ihr Ergebnis verworfen; es wird nichts Weiteres gestartet. Ein fertig heruntergeladenes Modell bleibt für das nächste Mal im Cache.",
     copy: "Übersetzung kopieren",
     copied: "Kopiert",
-    clear: "Löschen",
+    clear: "Leeren",
     downloadNotice: (modelId: string, size: string, date: string) =>
       `Bei der ersten Verwendung dieses Paares wird das Modell ${modelId} von Hugging Face heruntergeladen (etwa ${size}, gemessen am ${date}). Es wird danach von Ihrem Browser im Cache gespeichert, und Ihr Text selbst wird niemals irgendwohin gesendet.`,
     modelReady: (modelId: string) => `Modell ${modelId} ist geladen und bereit.`,
@@ -456,7 +456,7 @@ const dict = {
       "Dibatalkan. Pekerjaan yang sudah berjalan akan selesai di latar belakang dan hasilnya dibuang; tidak ada lagi yang dimulai. Model yang selesai diunduh tetap tersimpan di cache untuk penggunaan berikutnya.",
     copy: "Salin terjemahan",
     copied: "Disalin",
-    clear: "Hapus",
+    clear: "Bersihkan",
     downloadNotice: (modelId: string, size: string, date: string) =>
       `Penggunaan pertama pasangan ini mengunduh model ${modelId} dari Hugging Face (sekitar ${size}, diukur pada ${date}). Model tersebut kemudian disimpan dalam cache oleh browser Anda, dan teks Anda sendiri tidak pernah dikirim ke mana pun.`,
     modelReady: (modelId: string) => `Model ${modelId} sudah dimuat dan siap.`,

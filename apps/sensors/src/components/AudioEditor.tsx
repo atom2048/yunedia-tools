@@ -1011,8 +1011,13 @@ export default function AudioEditor({ locale }: Props) {
     <div>
       <div className="yt-card" style={{ padding: "16px" }}>
         <label className="yt-label" htmlFor="yt-editor-files">{s.loadLabel}</label>
+        {/* UI-5: the bare file input measured a fixed 312px wide
+            (48px page overflow at 320) and 25.6px tall. .yt-input
+            makes it fluid and 44px+ tall, the same treatment the
+            QR scanner's file input already uses. */}
         <input
           id="yt-editor-files"
+          className="yt-input"
           type="file"
           accept="audio/*"
           multiple

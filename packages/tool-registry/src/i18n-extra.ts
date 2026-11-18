@@ -2,8 +2,9 @@
  * Generated locale overlays for tool and category names/descriptions
  * (es, fr, de, pt-BR, ko, zh-Hans, zh-Hant, hi, ar, id).
  * Source JSONs live in .i18n-work/; regenerate with scripts/gen-i18n-extra.mjs.
- * Tool guides (how-to / notes / FAQ) remain English for these locales;
- * chrome, catalog names and descriptions are localized.
+ * This overlay covers catalog names and descriptions only. Tool guides
+ * (how-to / notes / FAQ) are localized separately in the portal content
+ * module (apps/portal/src/i18n/content.ts).
  */
 import type { LocalizedText } from "./index.js";
 

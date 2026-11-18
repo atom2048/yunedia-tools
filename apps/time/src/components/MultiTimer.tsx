@@ -203,7 +203,7 @@ const STR = {
     minutes: "دقائق",
     seconds: "ثوانٍ",
     add: "إضافة مؤقّت",
-    start: "بدء",
+    start: "ابدأ",
     pause: "إيقاف مؤقت",
     resume: "استئناف",
     reset: "إعادة تعيين",
