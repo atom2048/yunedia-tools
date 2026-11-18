@@ -1,0 +1,40 @@
+{
+  "app": "video",
+  "started_at": "2026-11-18T15:05:43+0900",
+  "steps": [
+    {
+      "step": "1 snapshot",
+      "detail": "ruleset v17, 40 hosts, live=worker-first"
+    },
+    {
+      "step": "2 diff",
+      "detail": "hosts to add: none; live mode: worker-first"
+    },
+    {
+      "step": "3 pre-change saved",
+      "detail": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/video-20261118-150544-pre.json"
+    },
+    {
+      "step": "4-7 ruleset",
+      "detail": "no host additions needed"
+    },
+    {
+      "step": "8 staging deploy",
+      "detail": "https://yunedia-tools-video-staging.quest-live.workers.dev/"
+    },
+    {
+      "step": "9 staging smoke",
+      "detail": "smoke: 1/1 paths passed against https://yunedia-tools-video-staging.quest-live.workers.dev"
+    },
+    {
+      "step": "10 production deploy",
+      "detail": "https://video.yunedia.com"
+    },
+    {
+      "step": "11 production verified",
+      "detail": "HTML full set x1; asset invariant-5 x1, CSP 0; 404 full set; smoke: 1/1 paths passed against https://video.yunedia.com"
+    }
+  ],
+  "snapshot": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/video-20261118-150544-pre.json",
+  "result": "MIGRATED"
+}

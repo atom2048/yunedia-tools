@@ -829,3 +829,54 @@ singles") is met. Actions taken:
    Cloudflare-side data can be checked against, or the
    phenomenon stops recurring across several consecutive
    full runs.
+
+## Addendum (2026-11-18, Phase V-3 rollout) — five more episodes, all inside deploy windows
+
+During the Assets-first staged rollout (2026-11-18), the same
+bare-500 signature appeared five times, and for the first time
+every episode has a precise timestamp relative to a deploy:
+
+1. study staging smoke, ~12:5x JST — /flashcards/ failed once,
+   then 200 ×3 and PASS on immediate re-run.
+2. study production, ~13:0x JST — first HEAD probe of /flashcards/
+   returned 500 (with the 5 invariant headers, which the new zone
+   transform rule adds to ALL responses for the host, and no CSP —
+   i.e. not a Worker response); 5/5 probes 200 with CSP within a
+   minute, across five different edge locations.
+3. notes production, 15:00 JST — first HTML probe 500 seconds
+   after the deploy; the migration tool rolled back automatically;
+   the app was 200 ×3 Worker-first and the re-run passed fully.
+4. video staging smoke, 15:04 JST — bare 500 on / (no CSP, no
+   HSTS; workers.dev has no transform rule); 200 ×3 a minute
+   later; re-run passed.
+5. ai, 15:04–15:07 JST — staging smoke 500 (stopped, no
+   production change), then on the next attempt the production
+   HTML probe 500 → automatic rollback; on the third attempt
+   every probe passed at tries=1. Between attempts, the identical
+   staging deployment was probed 21/21 200, and the one asset
+   that failed in attempt 2 is an ordinary 25 KB JS file.
+
+Common factors: 5/5 episodes occurred within ~60 seconds of a
+deploy completing for that exact app; 5/5 self-healed within a
+minute; 0/5 reproduced afterwards. No episode occurred outside a
+deploy window during the whole rollout day, despite hundreds of
+verification probes against freshly migrated apps.
+
+Updated classification: the deploy-propagation hypothesis is now
+the strongest available explanation — the phenomenon tracks
+Worker/asset version propagation across edges, not app code,
+browser engine, or time of day. It remains a hypothesis: no Ray
+ID from a failing response was captured today (the failing probes
+did not record response headers; the migration tool's retry
+window now treats 5xx as transient for ~60 s before declaring
+failure, which trades Ray capture for rollout robustness — the
+E2E suite's cf-ray logging remains the capture path for E2E
+windows). Mechanism proof would need a captured Ray ID checked
+against Cloudflare-side data, which this account's token-readable
+datasets do not expose retroactively (Phase V-1 finding).
+
+Issue #5 closure condition (unchanged): a captured Ray ID with
+Cloudflare-side confirmation, or several consecutive clean full
+E2E runs. Clean full runs so far: #11, #12, #15, #16. Runs #13/#14
+failed only on the two explained test-vs-old-production selector
+mismatches, with no 500-class failures.

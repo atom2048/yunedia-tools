@@ -1,0 +1,40 @@
+{
+  "app": "ai",
+  "started_at": "2026-11-18T15:07:19+0900",
+  "steps": [
+    {
+      "step": "1 snapshot",
+      "detail": "ruleset v17, 40 hosts, live=worker-first"
+    },
+    {
+      "step": "2 diff",
+      "detail": "hosts to add: none; live mode: worker-first"
+    },
+    {
+      "step": "3 pre-change saved",
+      "detail": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/ai-20261118-150720-pre.json"
+    },
+    {
+      "step": "4-7 ruleset",
+      "detail": "no host additions needed"
+    },
+    {
+      "step": "8 staging deploy",
+      "detail": "https://yunedia-tools-ai-staging.quest-live.workers.dev/"
+    },
+    {
+      "step": "9 staging smoke",
+      "detail": "smoke: 1/1 paths passed against https://yunedia-tools-ai-staging.quest-live.workers.dev"
+    },
+    {
+      "step": "10 production deploy",
+      "detail": "https://ai.yunedia.com"
+    },
+    {
+      "step": "rollback",
+      "detail": "https://ai.yunedia.com/_astro/AiTranscription.Fa3gaxsf.js status 500"
+    }
+  ],
+  "snapshot": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/ai-20261118-150720-pre.json",
+  "result": "FAILED: verification failed, rolled back to Worker-first: https://ai.yunedia.com/_astro/AiTranscription.Fa3gaxsf.js status 500"
+}

@@ -1,0 +1,14 @@
+{
+  "app": "calc",
+  "started_at": "2026-11-18T14:59:55+0900",
+  "steps": [
+    {
+      "step": "1 snapshot",
+      "detail": "ruleset v5, 5 hosts, live=assets-first"
+    },
+    {
+      "step": "2 diff",
+      "detail": "already migrated (rule + live config) - no-op"
+    }
+  ]
+}

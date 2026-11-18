@@ -160,3 +160,106 @@ deploy → header matrix + smoke → counter watch. Complex apps
 Rollback (unchanged): redeploy the same dist without --assets-first;
 the transform rule can be disabled/deleted independently — with the
 Worker-first config it is a no-op because the values are identical.
+
+## Staged rollout log
+
+Procedure per app: staging deploy --assets-first → staging smoke →
+extend the transform rule → production deploy --assets-first →
+production header matrix + smoke. Complex apps last.
+
+- **calc** — canary, above. DONE 2026-11-18.
+- **finance** — DONE 2026-11-18, with one incident, handled per the
+  rollback condition: the first attempt updated the rule via the
+  per-rule PUT endpoint, which this token rejects (error 10405,
+  "Method not allowed for this authentication scheme"), and the
+  production deploy ran anyway because the failure was masked by a
+  shell pipe. For roughly one minute, finance static assets were
+  served assets-first WITHOUT the invariant headers (HTML was never
+  affected — the Worker serves it with the full header set). Finance
+  was immediately rolled back to Worker-first (verified: asset
+  carried HSTS + CSP again), the rule was then extended with the
+  whole-ruleset PUT (which works; the rule id became
+  477cc0e02b7c40d2804ca8836520d4f9), and the production deploy was
+  re-done. Final state verified: HTML full set ×1 each; assets the
+  5 invariant headers ×1 each, CSP 0; smoke 2/2 PASS.
+  **Procedure correction recorded**: rule updates use the
+  whole-ruleset PUT only, and the production deploy is gated on the
+  verified success of the rule update (checked via GET), never on a
+  piped exit code.
+- **study** — DONE 2026-11-18. Staging smoke initially 1/2
+  (/flashcards/ transient failure, then 200 ×3 and PASS on re-run).
+  Production: one HEAD probe of /flashcards/ returned a transient
+  500 in the deploy window (with the 5 invariant headers — note the
+  transform rule now adds them to ALL responses for the host, so the
+  old "bare 500" signature presents differently), then 5/5 probes
+  200 with CSP across multiple edges; smoke 2/2 PASS; sw.js kept the
+  full Worker header set.
+- **schedule** — DONE 2026-11-18. Clean: staging 2/2, production
+  header matrix exact (HTML full set, asset 5-only, styled 404 full
+  set), smoke 2/2.
+- **map** — DONE 2026-11-18. Clean: staging 2/2, production matrix
+  exact, smoke 2/2. (OSM tile reachability is an external-CDN matter,
+  unchanged by this migration.)
+
+Rule expression after map: calc, finance, study, schedule, map
+(5 hostnames). Remaining: time, notes, qr-text, dev, visual, fun,
+sensors, portal, media, video, ai, share.
+
+## Rollout via the transactional migration tool (2026-11-18)
+
+The remaining 12 apps were migrated with
+`infra/migrate_assets_first.py`, built for step A2 of the
+2026-11-18 GOAL UPDATE: snapshot → diff preview → pre-change save →
+whole-ruleset PUT judged by the API envelope → GET re-verification
+(expression, header values, rule count, ruleset-version concurrency
+guard) → staging deploy + smoke → production deploy → production
+header matrix + smoke → automatic rollback to Worker-first on
+persistent verification failure → JSON run record in
+`infra/migration-runs/`. Re-runs are idempotent no-ops. Two defects
+were caught by testing before any production use: CRLF parsing in
+the header counter (Python text mode translates CRLF, which made
+Worker-first apps look assets-first) and, in operation, the
+deploy-propagation transient below.
+
+- **time** — DONE. All 4 hosts verified; sw.js + manifest stayed
+  Worker-first.
+- **notes** — DONE on the second attempt. First attempt: the first
+  production HTML probe returned 500 seconds after the deploy; the
+  tool rolled back automatically; the app was healthy Worker-first
+  (200 ×3) and the re-run passed fully.
+- **qr-text** — DONE. sw.js + manifest intact.
+- **dev** — DONE (with --speed-upload preserved).
+- **visual** — DONE. sw.js + manifest intact (paint IndexedDB
+  restore was verified in UI-4 WS-4 and is unaffected: only the
+  delivery of static files changed, HTML still runs the Worker).
+- **fun** — DONE.
+- **sensors** — DONE. All 8 hosts verified.
+- **portal** — DONE. Staging smoke 3/3 (home, category page,
+  /workspace), production 2/2.
+- **media** — DONE. All 3 hosts verified.
+- **video** — DONE on the second attempt. First attempt stopped at
+  the STAGING smoke (bare 500 on /, no production change); staging
+  was 200 ×3 a minute later and the re-run passed fully.
+- **ai** — DONE on the third attempt. Attempt 1: staging smoke 500
+  (stopped, no production change). Attempt 2: staging passed,
+  production HTML probe 500 → automatic rollback. Attempt 3 (after
+  the verification retry window below): passed with tries=1 on every
+  probe. Staging with the identical dist was probed 21/21 200 in
+  between, and the one asset that failed in attempt 2 is an
+  ordinary 25 KB JS file — the failures were the propagation
+  transient, not an ai or assets-first defect.
+- **share** — DONE. All 4 hosts verified (the tools' pages are
+  static; rooms/WebRTC run against the separate live Worker, which
+  this migration does not touch).
+
+**Verification retry window (tool change, 2026-11-18)**: after
+three rollbacks that all proved to be the deploy-propagation
+transient, step 11's 5xx probes retry up to 4 times over ~60 s and
+the production smoke up to 3 times; only persistent failure rolls
+back. Header mismatches are never retried. This distinguishes the
+documented transient (Issue #5) from a real regression without
+weakening the rollback condition.
+
+Final state: **all 17 apps assets-first**; the transform rule
+(ruleset d4c5fae6, rule 477cc0e0 after the first whole-ruleset PUT)
+covers all 40 tool hostnames.

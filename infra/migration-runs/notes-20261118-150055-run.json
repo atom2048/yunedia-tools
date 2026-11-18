@@ -1,0 +1,44 @@
+{
+  "app": "notes",
+  "started_at": "2026-11-18T15:00:30+0900",
+  "steps": [
+    {
+      "step": "1 snapshot",
+      "detail": "ruleset v6, 9 hosts, live=worker-first"
+    },
+    {
+      "step": "2 diff",
+      "detail": "hosts to add: ['memo.yunedia.com', 'list.yunedia.com', 'count.yunedia.com']; live mode: worker-first"
+    },
+    {
+      "step": "3 pre-change saved",
+      "detail": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/notes-20261118-150032-pre.json"
+    },
+    {
+      "step": "4-5 ruleset updated",
+      "detail": "http.host in {\"calc.yunedia.com\" \"finance.yunedia.com\" \"study.yunedia.com\" \"schedule.yunedia.com\" \"map.yunedia.com\" \"clock.yunedia.com\" \"timer.yunedia.com\" \"stopwatch.yunedia.com\" \"calendar.yunedia.com\" \"memo.yunedia.com\" \"list.yunedia.com\" \"count.yunedia.com\"}"
+    },
+    {
+      "step": "6-7 ruleset verified",
+      "detail": "expression + headers + rule count unchanged otherwise"
+    },
+    {
+      "step": "8 staging deploy",
+      "detail": "https://yunedia-tools-notes-staging.quest-live.workers.dev/"
+    },
+    {
+      "step": "9 staging smoke",
+      "detail": "smoke: 2/2 paths passed against https://yunedia-tools-notes-staging.quest-live.workers.dev"
+    },
+    {
+      "step": "10 production deploy",
+      "detail": "https://memo.yunedia.com"
+    },
+    {
+      "step": "rollback",
+      "detail": "https://memo.yunedia.com HTML status 500"
+    }
+  ],
+  "snapshot": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/notes-20261118-150032-pre.json",
+  "result": "FAILED: verification failed, rolled back to Worker-first: https://memo.yunedia.com HTML status 500"
+}

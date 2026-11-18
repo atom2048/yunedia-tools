@@ -1,0 +1,44 @@
+{
+  "app": "fun",
+  "started_at": "2026-11-18T15:03:08+0900",
+  "steps": [
+    {
+      "step": "1 snapshot",
+      "detail": "ruleset v10, 19 hosts, live=worker-first"
+    },
+    {
+      "step": "2 diff",
+      "detail": "hosts to add: ['random.yunedia.com', 'games.yunedia.com', 'fortune.yunedia.com']; live mode: worker-first"
+    },
+    {
+      "step": "3 pre-change saved",
+      "detail": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/fun-20261118-150309-pre.json"
+    },
+    {
+      "step": "4-5 ruleset updated",
+      "detail": "http.host in {\"calc.yunedia.com\" \"finance.yunedia.com\" \"study.yunedia.com\" \"schedule.yunedia.com\" \"map.yunedia.com\" \"clock.yunedia.com\" \"timer.yunedia.com\" \"stopwatch.yunedia.com\" \"calendar.yunedia.com\" \"memo.yunedia.com\" \"list.yunedia.com\" \"count.yunedia.com\" \"qr.yunedia.com\" \"text.yunedia.com\" \"translate.yunedia.com\" \"speed.yunedia.com\" \"seo.yunedia.com\" \"color.yunedia.com\" \"paint.yunedia.com\" \"random.yunedia.com\" \"games.yunedia.com\" \"fortune.yunedia.com\"}"
+    },
+    {
+      "step": "6-7 ruleset verified",
+      "detail": "expression + headers + rule count unchanged otherwise"
+    },
+    {
+      "step": "8 staging deploy",
+      "detail": "https://yunedia-tools-fun-staging.quest-live.workers.dev/"
+    },
+    {
+      "step": "9 staging smoke",
+      "detail": "smoke: 2/2 paths passed against https://yunedia-tools-fun-staging.quest-live.workers.dev"
+    },
+    {
+      "step": "10 production deploy",
+      "detail": "https://random.yunedia.com"
+    },
+    {
+      "step": "11 production verified",
+      "detail": "HTML full set x1; asset invariant-5 x1, CSP 0; 404 full set; smoke: 1/1 paths passed against https://random.yunedia.com; games.yunedia.com OK; fortune.yunedia.com OK"
+    }
+  ],
+  "snapshot": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/fun-20261118-150309-pre.json",
+  "result": "MIGRATED"
+}

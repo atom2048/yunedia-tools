@@ -1,0 +1,49 @@
+{
+  "ruleset": {
+    "description": "Phase V assets-first: supplies the 5 invariant security headers for migrated apps. Scope is extended one app at a time.",
+    "id": "d4c5fae6b01745efbd650f6778f4baf2",
+    "kind": "zone",
+    "last_updated": "2026-11-18T06:01:00.447139Z",
+    "name": "Yunedia Tools invariant security headers",
+    "phase": "http_response_headers_transform",
+    "rules": [
+      {
+        "action": "rewrite",
+        "action_parameters": {
+          "headers": {
+            "Permissions-Policy": {
+              "operation": "set",
+              "value": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()"
+            },
+            "Referrer-Policy": {
+              "operation": "set",
+              "value": "strict-origin-when-cross-origin"
+            },
+            "Strict-Transport-Security": {
+              "operation": "set",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            "X-Content-Type-Options": {
+              "operation": "set",
+              "value": "nosniff"
+            },
+            "X-Frame-Options": {
+              "operation": "set",
+              "value": "DENY"
+            }
+          }
+        },
+        "description": "Invariant security headers for migrated apps (Phase V assets-first)",
+        "enabled": true,
+        "expression": "http.host in {\"calc.yunedia.com\" \"finance.yunedia.com\" \"study.yunedia.com\" \"schedule.yunedia.com\" \"map.yunedia.com\" \"clock.yunedia.com\" \"timer.yunedia.com\" \"stopwatch.yunedia.com\" \"calendar.yunedia.com\" \"memo.yunedia.com\" \"list.yunedia.com\" \"count.yunedia.com\" \"qr.yunedia.com\" \"text.yunedia.com\" \"translate.yunedia.com\"}",
+        "id": "477cc0e02b7c40d2804ca8836520d4f9",
+        "last_updated": "2026-11-18T06:01:00.447139Z",
+        "ref": "invariant_headers",
+        "version": "7"
+      }
+    ],
+    "version": "8"
+  },
+  "live_mode": "worker-first",
+  "app": "dev"
+}

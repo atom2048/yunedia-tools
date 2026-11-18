@@ -1,0 +1,32 @@
+{
+  "app": "ai",
+  "started_at": "2026-11-18T15:04:48+0900",
+  "steps": [
+    {
+      "step": "1 snapshot",
+      "detail": "ruleset v15, 35 hosts, live=worker-first"
+    },
+    {
+      "step": "2 diff",
+      "detail": "hosts to add: ['ai.yunedia.com']; live mode: worker-first"
+    },
+    {
+      "step": "3 pre-change saved",
+      "detail": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/ai-20261118-150449-pre.json"
+    },
+    {
+      "step": "4-5 ruleset updated",
+      "detail": "http.host in {\"calc.yunedia.com\" \"finance.yunedia.com\" \"study.yunedia.com\" \"schedule.yunedia.com\" \"map.yunedia.com\" \"clock.yunedia.com\" \"timer.yunedia.com\" \"stopwatch.yunedia.com\" \"calendar.yunedia.com\" \"memo.yunedia.com\" \"list.yunedia.com\" \"count.yunedia.com\" \"qr.yunedia.com\" \"text.yunedia.com\" \"translate.yunedia.com\" \"speed.yunedia.com\" \"seo.yunedia.com\" \"color.yunedia.com\" \"paint.yunedia.com\" \"random.yunedia.com\" \"games.yunedia.com\" \"fortune.yunedia.com\" \"audio.yunedia.com\" \"sound.yunedia.com\" \"compass.yunedia.com\" \"measure.yunedia.com\" \"steps.yunedia.com\" \"score.yunedia.com\" \"vision.yunedia.com\" \"health.yunedia.com\" \"tools.yunedia.com\" \"pdf.yunedia.com\" \"image.yunedia.com\" \"closet.yunedia.com\" \"video.yunedia.com\" \"ai.yunedia.com\"}"
+    },
+    {
+      "step": "6-7 ruleset verified",
+      "detail": "expression + headers + rule count unchanged otherwise"
+    },
+    {
+      "step": "8 staging deploy",
+      "detail": "https://yunedia-tools-ai-staging.quest-live.workers.dev/"
+    }
+  ],
+  "snapshot": "/home/hatch/workspace/yunedia-tools/infra/migration-runs/ai-20261118-150449-pre.json",
+  "result": "FAILED: smoke failed against https://yunedia-tools-ai-staging.quest-live.workers.dev/ ['/image-classification/']: FAIL https://yunedia-tools-ai-staging.quest-live.workers.dev/image-classification/\n  - HTTP 500, expected 200\n  - Content-Security-Policy header missing\n  - Strict-Transport-Security header missing\nsmoke: 0/1 paths passed against https://yunedia-tools-ai-staging.quest-live.workers.dev\n "
+}
