@@ -458,7 +458,7 @@ export default function CronParserTool({ locale }: { locale: Locale }) {
           </table>
           {now !== null && (
             <>
-              <h3>{s.nextRuns}</h3>
+              <h2>{s.nextRuns}</h2>
               {parsed.runs.length === 0 ? (
                 <p className="yt-muted">{s.none}</p>
               ) : (

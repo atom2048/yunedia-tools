@@ -349,6 +349,7 @@ export default function TextCounter({ locale }: { locale: Locale }) {
             <div
               className="mt-3 h-3 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10"
               role="progressbar"
+              aria-label={s.target}
               aria-valuenow={Math.round(pct)}
               aria-valuemin={0}
               aria-valuemax={100}

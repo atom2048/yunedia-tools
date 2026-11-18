@@ -755,7 +755,7 @@ export default function FunctionGraph({ locale }: { locale: Locale }) {
           </div>
           {tableRows.length > 0 && (
             <div style={{ marginTop: "16px", overflowX: "auto" }}>
-              <h3>{s.valueTable}</h3>
+              <h2>{s.valueTable}</h2>
               <table className="yt-table" style={{ width: "auto" }}>
                 <thead>
                   <tr>

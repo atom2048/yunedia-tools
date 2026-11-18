@@ -326,7 +326,7 @@ export default function UuidTool({ locale }: { locale: Locale }) {
       <div className="yt-toolbar">
         <CopyButton locale={locale} text={output} />
       </div>
-      <h3>{s.validateTitle}</h3>
+      <h2>{s.validateTitle}</h2>
       <div className="yt-toolbar">
         <input
           className="yt-input"

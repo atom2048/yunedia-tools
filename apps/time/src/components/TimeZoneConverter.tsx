@@ -282,7 +282,7 @@ export default function TimeZoneConverter({ locale }: { locale: Locale }) {
 
       {majorRows.length > 0 && (
         <div style={{ marginTop: "1.5rem" }}>
-          <h3>{s.major}</h3>
+          <h2>{s.major}</h2>
           <table className="yt-table">
             <thead>
               <tr>

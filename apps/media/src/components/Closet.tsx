@@ -1166,7 +1166,7 @@ export default function Closet({ locale }: Props) {
     <div>
       {/* ---------- Add / edit form ---------- */}
       <section aria-label={editingId ? s.editTitle : s.addTitle}>
-        <h3 style={{ marginTop: 0 }}>{editingId ? s.editTitle : s.addTitle}</h3>
+        <h2 style={{ marginTop: 0 }}>{editingId ? s.editTitle : s.addTitle}</h2>
         <div>
           <label className="yt-label" htmlFor="closet-name">{s.name}</label>
           <input
@@ -1281,9 +1281,9 @@ export default function Closet({ locale }: Props) {
 
       {/* ---------- Filters + summary ---------- */}
       <section aria-label={s.itemsTitle} style={{ marginTop: "28px" }}>
-        <h3 style={{ marginBottom: "4px" }}>
+        <h2 style={{ marginBottom: "4px" }}>
           {s.itemsTitle} — {s.totalCount(items.length)}
-        </h3>
+        </h2>
         <p className="yt-muted" style={{ marginTop: 0 }}>
           {CATEGORIES.filter((c) => (categoryCounts.get(c) ?? 0) > 0)
             .map((c) => `${s.categories[c]}: ${categoryCounts.get(c)}`)
@@ -1471,7 +1471,7 @@ export default function Closet({ locale }: Props) {
 
       {/* ---------- Outfits ---------- */}
       <section aria-label={s.outfitsTitle} style={{ marginTop: "28px" }}>
-        <h3 style={{ marginBottom: "8px" }}>{s.outfitsTitle}</h3>
+        <h2 style={{ marginBottom: "8px" }}>{s.outfitsTitle}</h2>
         {!creatingOutfit ? (
           <button
             type="button"

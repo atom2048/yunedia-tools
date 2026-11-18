@@ -259,7 +259,7 @@ export default function MeasureTool({ locale }: Props) {
 
   return (
     <div className="yt-tool-panel">
-      <h3 style={{ marginTop: 0 }}>{s.calibrateTitle}</h3>
+      <h2 style={{ marginTop: 0 }}>{s.calibrateTitle}</h2>
       <p className="yt-muted">{s.calibrateText}</p>
       <div
         aria-hidden="true"
@@ -293,7 +293,7 @@ export default function MeasureTool({ locale }: Props) {
         style={{ width: "100%", maxWidth: "560px" }}
       />
 
-      <h3>{s.rulerTitle}</h3>
+      <h2>{s.rulerTitle}</h2>
       <div style={{ overflowX: "auto", border: "1px solid var(--yt-border)", borderRadius: "8px" }}>
         <svg width={rulerWidthPx} height={58} style={{ display: "block" }} aria-hidden="true">
           {ticks}
@@ -301,7 +301,7 @@ export default function MeasureTool({ locale }: Props) {
         </svg>
       </div>
 
-      <h3>{s.measureTitle}</h3>
+      <h2>{s.measureTitle}</h2>
       <p className="yt-muted">{s.measureText}</p>
       <div
         ref={stripRef}

@@ -747,7 +747,7 @@ export default function MapApp({ locale }: Props) {
 
           {selected && (
             <section style={{ marginBottom: "1.25rem" }}>
-              <h3 style={{ marginTop: 0 }}>{s.selectedPoint}</h3>
+              <h2 style={{ marginTop: 0 }}>{s.selectedPoint}</h2>
               <p style={{ margin: "0.25rem 0" }}>{selected.label}</p>
               <p className="yt-muted" style={{ margin: "0.25rem 0" }}>
                 {formatCoords(selected.lat, selected.lng)}
@@ -784,7 +784,7 @@ export default function MapApp({ locale }: Props) {
           )}
           {searchResults !== null && (
             <section style={{ marginBottom: "1.25rem" }}>
-              <h3 style={{ marginTop: 0 }}>{s.searchResults}</h3>
+              <h2 style={{ marginTop: 0 }}>{s.searchResults}</h2>
               {searchResults.length === 0 ? (
                 <p className="yt-muted">{s.noResults}</p>
               ) : (
@@ -810,10 +810,10 @@ export default function MapApp({ locale }: Props) {
           )}
 
           <section>
-            <h3 style={{ marginTop: 0 }}>
+            <h2 style={{ marginTop: 0 }}>
               {s.savedPlaces}
               {places.length > 0 ? ` (${places.length})` : ""}
-            </h3>
+            </h2>
             {places.length === 0 ? (
               <p className="yt-muted">{s.noSavedPlaces}</p>
             ) : (

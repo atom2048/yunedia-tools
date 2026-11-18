@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { formatHMS, remainingMs } from "@yunedia/core-time";
-import { Button, Input } from "@yunedia/ui/react";
+import { Button, Input, Progress } from "@yunedia/ui/react";
 import { beep, ensureAudio } from "../lib/beep";
 import { useScreenWakeLock } from "../lib/wake-lock";
 
@@ -502,15 +502,7 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
                   {t.label} {t.done && <span className="yt-badge">{s.finished}</span>}
                 </h3>
                 <p className="yt-big-display">{formatHMS(rem)}</p>
-                <div
-                  className="yt-progress"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(pct)}
-                >
-                  <div style={{ width: `${pct}%` }} />
-                </div>
+                <Progress value={Math.round(pct)} label={t.label} />
                 <div className="yt-row" style={{ marginTop: "0.75rem" }}>
                   {t.endAt !== null ? (
                     <Button

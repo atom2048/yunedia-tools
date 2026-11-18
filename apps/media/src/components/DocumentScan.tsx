@@ -721,7 +721,7 @@ export default function DocumentScan({ locale }: { locale: Locale }) {
         </>
       )}
       <div style={{ display: hasResult ? "block" : "none", marginTop: "16px" }}>
-        <h3>{s.result}</h3>
+        <h2>{s.result}</h2>
         <div className="yt-surface-frame">
           <canvas
             ref={resultRef}
@@ -742,7 +742,7 @@ export default function DocumentScan({ locale }: { locale: Locale }) {
       </div>
       {pages.length > 0 && (
         <div style={{ marginTop: "16px" }}>
-          <h3>{s.pagesTitle}</h3>
+          <h2>{s.pagesTitle}</h2>
           <ul>
             {pages.map((p, i) => (
               <li key={i}>

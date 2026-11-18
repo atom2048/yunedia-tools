@@ -346,7 +346,7 @@ export default function Discount({ locale }: { locale: Locale }) {
 
       {!priceError && !rangeError && finalPrice !== null && (
         <div aria-live="polite" className="yt-result-panel">
-          <h3>{s.breakdown}</h3>
+          <h2>{s.breakdown}</h2>
           <table className="yt-table">
             <tbody>
               {steps.map((step) => (
@@ -357,7 +357,7 @@ export default function Discount({ locale }: { locale: Locale }) {
               ))}
             </tbody>
           </table>
-          <h3>{s.results}</h3>
+          <h2>{s.results}</h2>
           <table className="yt-table">
             <tbody>
               <tr>

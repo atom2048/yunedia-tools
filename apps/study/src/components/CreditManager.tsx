@@ -502,7 +502,7 @@ export default function CreditManager({ locale }: { locale: Locale }) {
   return (
     <div>
       <section>
-        <h3 style={{ marginTop: 0 }}>{s.progress}</h3>
+        <h2 style={{ marginTop: 0 }}>{s.progress}</h2>
         <p style={{ margin: "4px 0" }}>
           <strong>{s.overall}:</strong> {progress.totalEarned} {s.of}{" "}
           {progress.totalRequired} {s.creditsUnit} ({s.earned}) ·{" "}
@@ -521,7 +521,7 @@ export default function CreditManager({ locale }: { locale: Locale }) {
       </section>
 
       <section style={{ marginTop: "28px" }}>
-        <h3>{s.categories}</h3>
+        <h2>{s.categories}</h2>
         {categories.length === 0 ? (
           <p className="yt-muted">{s.noCategories}</p>
         ) : (
@@ -564,7 +564,7 @@ export default function CreditManager({ locale }: { locale: Locale }) {
       </section>
 
       <section style={{ marginTop: "28px" }}>
-        <h3>{s.courses}</h3>
+        <h2>{s.courses}</h2>
         {courses.length === 0 ? (
           <p className="yt-muted">{s.noCourses}</p>
         ) : (

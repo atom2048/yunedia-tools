@@ -355,9 +355,9 @@ export default function RegexTester({ locale }: { locale: Locale }) {
         <div className="yt-editor-pane">
           {!result.error && !result.patternTooLong && (
             <>
-              <h3>
+              <h2>
                 {s.preview} ({result.matches.length})
-              </h3>
+              </h2>
               <p style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{preview}</p>
               {result.matches.length === 0 ? (
                 <p className="yt-muted">{s.noMatches}</p>

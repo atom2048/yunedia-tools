@@ -346,7 +346,7 @@ export default function BaseConverter({ locale }: { locale: Locale }) {
 
       {quick && (
         <div style={{ marginTop: "20px" }}>
-          <h3>{s.quickTable}</h3>
+          <h2>{s.quickTable}</h2>
           <table className="yt-table" style={{ width: "auto" }}>
             <thead>
               <tr>

@@ -461,7 +461,10 @@ export function ModelEnvironment({ locale }: { locale: Locale }) {
 
   return (
     <div className="yt-card" style={{ marginTop: "16px" }}>
-      <h3 style={{ marginTop: 0 }}>{s.envTitle}</h3>
+      {/* UI-7: promoted to h2 for heading order; the inline size/margin
+          preserve the .yt-card h3 rendering (1rem, 6px bottom) so the
+          level change stays purely semantic inside the card. */}
+      <h2 style={{ marginTop: 0, marginBottom: "6px", fontSize: "1rem" }}>{s.envTitle}</h2>
       {rows.map((r) => (
         <div
           className="yt-row"

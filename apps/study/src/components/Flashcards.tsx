@@ -852,7 +852,7 @@ export default function Flashcards({ locale }: { locale: Locale }) {
     return (
       <div>
         <Button onClick={() => setMode({ kind: "decks" })}>← {s.backToDecks}</Button>
-        <h3 style={{ marginBottom: "4px" }}>{deck?.name}</h3>
+        <h2 style={{ marginBottom: "4px" }}>{deck?.name}</h2>
         {finishedReview ? (
           <p className="yt-muted">{s.reviewDone}</p>
         ) : studyCards.length === 0 || !current ? (
@@ -971,7 +971,7 @@ export default function Flashcards({ locale }: { locale: Locale }) {
     return (
       <div>
         <Button onClick={() => setMode({ kind: "decks" })}>← {s.backToDecks}</Button>
-        <h3 style={{ marginBottom: "8px" }}>{deck?.name}</h3>
+        <h2 style={{ marginBottom: "8px" }}>{deck?.name}</h2>
         {deckCards.length === 0 ? (
           <p className="yt-muted">{s.noCards}</p>
         ) : (
@@ -1068,7 +1068,7 @@ export default function Flashcards({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <h3 style={{ marginTop: 0 }}>{s.decks}</h3>
+      <h2 style={{ marginTop: 0 }}>{s.decks}</h2>
       {decks.length === 0 ? (
         <p className="yt-muted">{s.noDecks}</p>
       ) : (

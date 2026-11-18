@@ -293,3 +293,300 @@ and no focus-contract failure was measured on any probed surface.
 - Cross-reference: touch targets and mobile layout are covered by
   `docs/design/MOBILE_UX.md` (UI-5) and deliberately not duplicated
   here.
+
+---
+
+## UI-7 fix pass — results (2026-11-18, local only)
+
+Implemented against the P2 list above. Status: **IMPLEMENTED**, not
+VERIFIED — every check below ran against local dists in headless
+Chromium, not production, and no real screen reader (NVDA / JAWS /
+VoiceOver) was used; nothing here is screen-reader-verified, exactly
+as in the diagnosis. Not deployed, not pushed.
+
+### Fixed — P2.1 unnamed progressbars (WCAG 4.1.2 Name Role Value)
+
+- `apps/qr-text/src/components/TextCounter.tsx`: `aria-label={s.target}`
+  added (the existing localized string already used as the section's
+  label). Styling untouched.
+- `apps/qr-text/src/components/Translator.tsx`: `aria-label={s.loadingModel}`
+  added (existing localized string). Source-level fix; runtime still
+  unverified — the loading state requires a model fetch from the HF
+  CDN, unreachable from this VM (the same limitation the diagnosis
+  recorded).
+- `apps/time/src/components/MultiTimer.tsx`: the hand-rolled bar was
+  replaced with the shared `Progress` component (`label={t.label}`;
+  timer labels are always non-empty via the `s.defaultLabel`
+  fallback). Runtime re-probe (`progressbar-probe.mjs`): after
+  "Add timer", both bars report `aria-label="Timer"` — before, both
+  were null.
+- Post-fix source inventory: the only remaining hand-rolled
+  `role="progressbar"` in `apps/` is notes `ListApp.tsx`, which
+  already passes an `aria-label`.
+
+### Fixed — P2.2 heading-level skips (WCAG 1.3.1 / 2.4.6)
+
+- All 19 elements on the 12 diagnosed pages were promoted h3 → h2:
+  BaseConverter, CreditManager (×3), Flashcards (`s.decks`),
+  FunctionGraph, Calculator, Discount (×2), Percentage (×3),
+  AssetTracker (×3), ModelEnvironment, RegexTester, MapApp
+  (`s.savedPlaces`), AudioRecorder.
+- Pattern-level extension, as §2/§6 instructed: the heading sweep
+  was re-run over **every English page of all 17 apps** (305 pages,
+  same method; script `headings-all-apps.mjs` in the diagnosis
+  scratch directory). It found 11 more pages with the identical
+  pattern that the diagnosis's sampling had missed — time
+  `/calendar/`, time `/clock/timezone-converter/`, dev `/cron/`,
+  dev `/uuid/`, media `/closet/`, media `/image/bulk-rename/`,
+  media `/image/scan/`, sensors `/health/`, sensors `/measure/`,
+  sensors `/vision/`, ai `/models/` — and all 17 island titles there
+  were promoted. Four source-confirmed conditional titles in
+  already-touched components were promoted with them: Flashcards
+  deck-name view titles (×2) and MapApp `selectedPoint` /
+  `searchResults`. Total: **40 heading elements on 23 pages**.
+- One sizing exception: ModelEnvironment's title sits inside
+  `.yt-card`, whose h3 rule carries its size (1rem, 6px bottom
+  margin). It was promoted to h2 with that size/margin preserved
+  inline, so inside the card the level change is purely semantic.
+  All other promoted titles are bare headings and take the shared
+  base h2 scale (1.3rem vs the h3 1.08rem) — the same scale as the
+  pages' existing content-section h2s. That size change is a
+  deliberate consequence of the level change and is recorded here
+  for UI-8's Before/After comparison.
+- FAQ-question h3s (correctly nested under the h2 "FAQ") were not
+  touched, per §2.
+
+### Re-measurement (local dists, same harness — before → after)
+
+| Check | Before (diagnosis) | After (fix pass) |
+|---|---|---|
+| axe violations, 74 runs | 2 nodes (`aria-progressbar-name`, qr-text /text/, both themes) | **0** |
+| axe incomplete `color-contrast` | 68 nodes | 68 nodes (unchanged — P3 manual item) |
+| Heading sweep, diagnosis set (217 pages) | 12 pages with an h1→h3 skip | **0** (every page still exactly one h1) |
+| Extended sweep (305 pages, all apps) | 23 pages with a skip (12 diagnosed + 11 found) | re-run blocked — see environment note |
+| Perf budgets (`check-perf-budget.py`) | within budget at J1/O1 baselines | **PASS, all 19 checks** (portal HTML 113,843 B ≤ 150,000; token-counter JS 253,223 B ≤ 400,000; tightest app ratio: media 364,876 / 380,000) |
+| Unit tests | 642 | 642 passed, 0 failed |
+| Typecheck / build | — | all packages typecheck clean; all 17 apps build (exit 0) |
+
+No performance budget was over its limit, so no perf remediation
+was made and no budget value was changed.
+
+### Environment note (verification gap, recorded honestly)
+
+At ~09:13 UTC on 2026-11-18, mid-verification, this VM's shell
+channel began refusing file writes (`os.write` → EPERM "Operation
+not permitted"; Chromium launches then die with SIGTRAP because
+the browser cannot write its profile). File-tool writes were
+unaffected. The axe re-run, the 217-page sweep, the progressbar
+probe, both builds, the test suite and the perf-budget check above
+were all completed **before** the failure and are unaffected. What
+it blocked:
+
+1. The extended 305-page sweep could not be re-run after the
+   11-page (round-2) fixes. Those fixes are build-verified and
+   source-verified only; re-running `headings-all-apps.mjs` is the
+   first follow-up in a healthy session.
+2. The P3 #4 keyboard re-check (the BODY Tab stop on /pdf/ and
+   /flashcards/) could not be re-run.
+3. The local commit of this change set was still pending at the
+   time of writing (`git commit` fails with "unable to write loose
+   object file"). When committing, exclude
+   `apps/portal/src/data/health.json`: its working-tree diff is
+   only the build-regenerated `generatedAt`/`gitHead` metadata,
+   unrelated to UI-7.
+
+### Intentionally left / unverified (P3)
+
+- #3: the 68 `color-contrast` incomplete nodes are unchanged.
+  Element-level pairs over gradients/imagery remain a manual check;
+  they are not proven violations and were not "fixed".
+- #4: BODY Tab stop re-check — not re-run (environment note);
+  remains an open manual check.
+- #5: nav-link run before tool controls on /flashcards/ and
+  /workspace/ — efficiency, not compliance; not changed.
+- #6: light-theme `--yt-danger` / `--yt-warning` / `--yt-success`
+  margins (4.83 / 5.02 / 5.02) — tokens pass AA today; no values
+  changed and no automated guard was added. The recommendation
+  stands as recorded.
+- #7: `heading-order` in the recurring audit configuration — not
+  changed (recommendation only). The extended sweep lives in the
+  diagnosis scratch directory, not in `scripts/`.
+- Non-English locales / RTL: the sweep remained en-only, as in the
+  diagnosis. The promotions change tag levels only (strings
+  untouched), but locale heading order was not re-measured.
+
+### Resolution addendum (2026-11-18 evening) — environment incident closed
+
+The two open items left by the fix pass are now closed:
+
+- **Extended sweep re-run (final confirmation):** `headings-all-apps.mjs`
+  re-executed against the rebuilt dists on 2026-11-18: **305 English
+  pages across all 17 apps, 0 errors, 0 pages with heading-level
+  skips.** The 11 additionally fixed pages are confirmed at runtime,
+  not only by source inspection.
+- **Local commit:** the fix pass is committed as `8ab5479`
+  ("UI-7 fix pass: progressbar names, heading order (40 elements, 23
+  pages)", 27 files; `apps/portal/src/data/health.json` excluded —
+  build-regenerated metadata only). `git fsck --strict` passes.
+
+Environment incident record (for recurrence): from ~2026-11-18 09:13
+UTC, shell-path writes began failing with EPERM in this VM — git
+loose-object writes (`fatal: unable to write loose object file:
+Operation not permitted`) and Chromium profile writes (SIGTRAP) —
+while file-tool writes and plain shell file creation in other
+directories still worked. Ruled out by direct inspection: `.git`
+ownership/permissions were normal, no `*.lock` files existed, disk
+was at 6% with inodes free, and no repository corruption resulted
+(fsck clean; the working tree was intact throughout). The failure
+cleared on its own by ~10:21 UTC with no permission changes made; no
+blanket chmod/chown, lock deletion, reset, or re-clone was performed.
+Judged a transient environment fault, not a code or repository
+problem. Workaround if it recurs: stop writing, preserve the working
+tree as-is, wait and retry the commit, and keep an off-tree
+checkpoint — a `git bundle` of `main` plus a `format-patch` of the
+uncommitted-range commits were stored at
+`~/workspace/backups/yunedia-tools-2026-11-18/` for this incident.
+
+---
+
+## UI-7 completion pass — contrast resolution and re-verification (2026-11-18)
+
+Closes the two P3 items the fix pass left open (#3 contrast, #4 BODY
+Tab stop) and re-verifies the surfaces the diagnosis covered, against
+the post-fix build (local `b912733` tree, rebuilt in full). All checks
+are local-dist, headless-Chromium measurements; **no real screen
+reader was used, and nothing in UI-7 is screen-reader-verified.**
+Axe reporting 0 violations is not a claim of full WCAG 2.2 AA
+conformance. Raw results: `contrast-results.json`,
+`keyboard-results.json`, `progressbar-state-results.json`,
+`zoom-results.json`, `ar-heading-results.json` in the diagnosis
+scratch directory (`contrast-resolve.mjs`, `zoom-check.mjs`,
+`ar-headings.mjs`, `progressbar-state.mjs` alongside).
+
+### P3 #3 closed — the 68 `color-contrast` incomplete nodes, resolved by measurement
+
+Method: every node from the diagnosis axe results was re-located on
+the current dist and measured directly. Foreground = the computed
+`color` of the rendered text (for an empty textarea/input, the
+`::placeholder` colour; for a filled one, the value colour).
+Background = the element's own and ancestors' background stack,
+enumerated to the root: solid layers alpha-composited to opaque;
+a CSS `linear-gradient` backdrop sampled at 0.5% steps along the
+whole gradient line, stops composited over the backdrop beneath.
+Ratios use the WCAG relative-luminance formula; thresholds 4.5:1
+(normal text) / 3:1 (large text).
+
+Classification (per the completion-pass brief):
+
+- **(a) Machine-judgeable: 68 of 68 nodes** (34 elements × 2 themes).
+  Every node's backdrop resolved to solid token colours or to the
+  one deterministic gradient token. Breakdown and worst cases:
+  - 50 nodes — 25 primary buttons (`.ytui-btn--primary` /
+    `.yt-btn-primary`) on `--yt-accent-grad-strong`: worst-case
+    **5.70:1**, occurring at the 55% stop (#7c3aed), identical in
+    both themes (the gradient is theme-independent); sampling
+    confirms interpolation between stops never dips below the
+    lowest stop. Threshold 4.5 → **pass**.
+  - 10 nodes — placeholders in 5 textareas on solid `--yt-bg`:
+    5.98:1 light / 7.53:1 dark (`--yt-text-soft`, placeholder
+    opacity 1); the workspace memo textarea renders its placeholder
+    in the full text colour (18.08 / 16.48). → **pass**.
+  - 6 nodes — solid-background text: calculator ⌫ / − keys 18.08
+    light / 14.65 dark; the Leaflet zoom-out glyph 21:1 in both
+    themes (an `aria-hidden` span inside the labelled zoom control;
+    measured anyway as the control's visible glyph). → **pass**.
+  - 2 nodes — filled textarea text (regex sample): 18.08 light /
+    16.48 dark. → **pass**.
+  - Minimum ratio across all 68 nodes: **5.70:1**. No violation was
+    found, so no code change was made for contrast.
+- **(b) Manual-confirmation list: 0 nodes.** No node's backdrop
+  involved a raster image, a `<canvas>`, or a non-linear /
+  translucent-over-image layer, so nothing fell into the
+  human-check category. That is a measured property of this node
+  set, not a general rule: any future incomplete node over imagery
+  belongs to (b) and is **not** a pass until a human checks it.
+  The diagnosis §5 caveat stands for any such future case.
+
+### P3 #4 closed — the BODY Tab stop is focus wrap-around
+
+Keyboard probe re-run (same harness, 8 surfaces, 184 sampled stops):
+**0 stops without a visible focus indicator on every surface**,
+matching the diagnosis. On media `/pdf/` and study `/flashcards/`
+the single BODY stop is stop **17 of 30 in both walks**, and the
+stop immediately after it is the skip link (the first stop of the
+tab order): both pages have 16 tabbable stops before the sequence
+wraps, and Chromium reports BODY for the wrap step. No stop is lost
+and no focus reset occurs. Dialog (design-system demo): initial
+focus lands inside, the 6-Tab cycle stays inside, Escape closes
+and focus returns to the "Open dialog" button. Command palette:
+8 Tabs stay inside; Escape restores focus to the exact card link
+focused before opening. Both focus contracts hold post-fix.
+
+### Progressbar state exposure
+
+- TextCounter (qr-text `/text/`): `aria-valuenow` tracked the input
+  exactly — 0 at load, 25 after 200 of 800 target characters, 100
+  after 800. Name (`aria-label` from the fix pass), min and max are
+  present.
+- MultiTimer (time `/timer/`): after starting the 60-second preset,
+  the bar's `aria-valuenow` fell 100 → 95 over 3.3 s, matching the
+  elapsed fraction. Name present via the shared `Progress`
+  component.
+- Neither bar sets `aria-valuetext` and neither sits in a live
+  region: the value is programmatically determinable and current,
+  but proactive announcement depends on the screen reader and on
+  the user navigating to the bar. Whether NVDA / JAWS / VoiceOver
+  announce these updates acceptably is **unverified** (no screen
+  reader available in this environment).
+- The notes ListApp bar renders only when a list exists; it was not
+  present in the page's initial state. Its `aria-label` stands as
+  source-confirmed from the fix pass.
+
+### Zoom / reflow (WCAG 1.4.10 reference widths)
+
+12 representative pages × 640 CSS px (200% equivalent at a 1280 px
+reference) and 320 CSS px (400% equivalent): **document-level
+horizontal overflow on 0 of 24** combinations (`scrollWidth` equals
+the viewport width everywhere), so no page requires two-dimensional
+scrolling. Elements extending past the right edge are confined to
+internal scroll/clip regions: the header nav strip
+(`overflow-x: auto` — at 320 px the language summary's last ~36 px
+starts outside the strip's visible part and is reached by strip
+scroll; the opened menu itself fits the viewport, per UI-5), the
+Leaflet tile pane (clipped by design), and the media segmented row.
+These are recorded as observations, not page-level reflow failures;
+how strictly to read 1.4.10 for a scrollable nav strip is an
+operator design decision, noted here rather than adjudicated.
+Checked via equivalent CSS widths in headless Chromium — not via
+browser zoom on a real device.
+
+### Arabic (RTL) heading sample
+
+14 ar pages across 9 apps (portal home / category / workspace,
+study flashcards / base-converter, calc home / percentage, finance
+home, time timer, qr-text text, ai image-classification, dev regex,
+map home, sensors audio): all HTTP 200, `lang="ar"`, `dir="rtl"`,
+exactly one h1, **0 heading-level skips**. The promotions hold in
+ar. (In the multi-subdomain apps the locale tree lives under the
+tool prefix — `/timer/ar/`, `/text/ar/`, `/audio/ar/` — as in
+production routing.) Other non-English locales were not swept;
+the en full sweep (305 pages, 0 skips) stands from the fix pass.
+
+### Gate re-run on the completion build
+
+axe 74 runs: **0 violations**, `color-contrast` incomplete 68 (the
+same nodes resolved above). Unit tests **642/642**, typecheck
+clean, lint 0 errors (1 registered warning), performance budgets
+**19/19 PASS**. No source file changed in this pass — the only
+repository change is this section.
+
+### Still unverified (unchanged honesty list)
+
+Real screen readers (NVDA / JAWS / VoiceOver) for every UI-7 claim;
+the Translator loading bar at runtime (model fetch from the HF CDN
+is unreachable from this VM); zoom behaviour via real-device
+browser zoom (equivalent-width emulation only); heading order in
+the ten non-en, non-ar locales; P3 #5 (nav-link run length) and #6
+(token margin guard) remain open as recorded, and #7
+(`heading-order` in the recurring audit configuration) remains a
+recommendation only.

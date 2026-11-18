@@ -280,7 +280,7 @@ export default function CalendarTool({ locale }: { locale: Locale }) {
 
       {detail ? (
         <section style={{ marginTop: "1rem" }} aria-live="polite">
-          <h3>{detail.full}</h3>
+          <h2>{detail.full}</h2>
           <table className="yt-table">
             <tbody>
               <tr>

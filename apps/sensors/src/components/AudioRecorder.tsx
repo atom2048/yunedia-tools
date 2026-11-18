@@ -570,7 +570,7 @@ export default function AudioRecorder({ locale }: Props) {
       {error && (
         <p className="yt-error" role="alert" style={{ marginTop: "10px" }}>{error}</p>
       )}
-      <h3 style={{ marginTop: "20px" }}>{s.saved}</h3>
+      <h2 style={{ marginTop: "20px" }}>{s.saved}</h2>
       {records.length === 0 ? (
         <p className="yt-muted">{s.empty}</p>
       ) : (

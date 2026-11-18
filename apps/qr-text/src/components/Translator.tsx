@@ -759,6 +759,7 @@ export default function Translator({ locale }: { locale: Locale }) {
           <div
             className="mt-2 h-3 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10"
             role="progressbar"
+            aria-label={s.loadingModel}
             aria-valuenow={Math.round(progress.percent)}
             aria-valuemin={0}
             aria-valuemax={100}

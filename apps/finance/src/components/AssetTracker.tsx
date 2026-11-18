@@ -1043,7 +1043,7 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
       </section>
 
       <section className="yt-tool-panel">
-        <h3>{t.allocation}</h3>
+        <h2>{t.allocation}</h2>
         {positiveTotal > 0 ? (
           <div className="yt-row" style={{ alignItems: "flex-start" }}>
             <svg
@@ -1117,7 +1117,7 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
       </section>
 
       <section className="yt-tool-panel">
-        <h3>{t.addEntry}</h3>
+        <h2>{t.addEntry}</h2>
         <div className="yt-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
           {renderFormFields("asset-add", form, setForm)}
         </div>
@@ -1209,7 +1209,7 @@ export default function AssetTracker({ locale }: { locale: Locale }) {
       </section>
 
       <section className="yt-tool-panel">
-        <h3>{t.data}</h3>
+        <h2>{t.data}</h2>
         <div className="yt-row">
           <button type="button" className="yt-btn" onClick={exportJson}>
             {t.exportJson}

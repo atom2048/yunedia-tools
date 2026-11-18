@@ -645,7 +645,7 @@ export default function HealthCalculators({ locale }: Props) {
         <p style={{ margin: "6px 0 0" }}>{s.framing}</p>
       </div>
 
-      <h3>{s.profile}</h3>
+      <h2>{s.profile}</h2>
       <div style={{ display: "grid", gap: "12px", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
         <Select
           id="yt-health-sex"

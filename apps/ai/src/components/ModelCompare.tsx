@@ -437,7 +437,7 @@ export default function ModelCompare({ locale }: { locale: Locale }) {
         </p>
       )}
 
-      <h3>{s.compareTitle}</h3>
+      <h2>{s.compareTitle}</h2>
       {compared.length === 0 ? (
         <p className="yt-muted">{s.compareHint}</p>
       ) : (

@@ -279,7 +279,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
   return (
     <div style={{ display: "grid", gap: "1.5rem" }}>
       <section aria-label={s.aTitle}>
-        <h3 style={{ marginTop: 0 }}>{s.aTitle}</h3>
+        <h2 style={{ marginTop: 0 }}>{s.aTitle}</h2>
         <div className="yt-row" style={{ flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 10rem" }}>
             <Input
@@ -317,7 +317,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
       </section>
 
       <section aria-label={s.bTitle}>
-        <h3 style={{ marginTop: 0 }}>{s.bTitle}</h3>
+        <h2 style={{ marginTop: 0 }}>{s.bTitle}</h2>
         <div className="yt-row" style={{ flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 10rem" }}>
             <Input
@@ -361,7 +361,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
       </section>
 
       <section aria-label={s.cTitle}>
-        <h3 style={{ marginTop: 0 }}>{s.cTitle}</h3>
+        <h2 style={{ marginTop: 0 }}>{s.cTitle}</h2>
         <div className="yt-row" style={{ flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 10rem" }}>
             <Input

@@ -639,7 +639,7 @@ export default function VisionCheck({ locale }: Props) {
         <p style={{ margin: "6px 0 0" }}>{s.disclaimer}</p>
       </div>
 
-      <h3>{s.colorTitle}</h3>
+      <h2>{s.colorTitle}</h2>
       {colorPhase === "intro" && (
         <>
           <p className="yt-muted">{s.colorIntro}</p>
@@ -703,7 +703,7 @@ export default function VisionCheck({ locale }: Props) {
         </div>
       )}
 
-      <h3 style={{ marginTop: "26px" }}>{s.acuityTitle}</h3>
+      <h2 style={{ marginTop: "26px" }}>{s.acuityTitle}</h2>
       {acuityPhase === "intro" && (
         <>
           <p className="yt-muted">{s.acuityIntro}</p>

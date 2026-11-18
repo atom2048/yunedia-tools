@@ -531,7 +531,7 @@ export default function Calculator({ locale }: { locale: Locale }) {
       <p className="yt-muted">{s.keysHint}</p>
       <section aria-label={s.history} style={{ marginTop: "1rem" }}>
         <div className="yt-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <h3 style={{ margin: 0 }}>{s.history}</h3>
+          <h2 style={{ margin: 0 }}>{s.history}</h2>
           {history.length > 0 && (
             <button
               type="button"

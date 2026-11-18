@@ -436,7 +436,7 @@ export default function BulkRename({ locale }: { locale: Locale }) {
         </p>
       )}
 
-      <h3>{s.preview}</h3>
+      <h2>{s.preview}</h2>
       {files.length === 0 ? (
         <EmptyState title={s.noFiles} />
       ) : (
