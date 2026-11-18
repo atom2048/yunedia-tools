@@ -717,8 +717,11 @@ progress.yt-progress::-moz-progress-bar {
 
 /* Portal hero — the platform's one Showcase surface
    (DESIGN_SYSTEM.md §3). Layout basics are mode-neutral; the
-   presentation (gradient accent bar, enlarged search field)
-   is declared only inside the [data-mode="showcase"] scope. */
+   presentation (enlarged search field) is declared only
+   inside the [data-mode="showcase"] scope. The hero carries
+   no decorative accent bar: headings are emphasised by size,
+   weight and spacing, never by a coloured strip (see
+   docs/design/DECORATIVE_ACCENT_POLICY.md). */
 .yt-hero {
   margin: var(--yt-space-6) 0 var(--yt-space-5);
 }
@@ -730,13 +733,6 @@ progress.yt-progress::-moz-progress-bar {
   color: var(--yt-text-soft);
   margin: 0 0 var(--yt-space-5);
   max-width: 34em;
-}
-[data-mode="showcase"] .yt-hero-accent {
-  width: 56px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--yt-accent-grad);
-  margin-bottom: var(--yt-space-4);
 }
 [data-mode="showcase"] .yt-search-input {
   max-width: 720px;
