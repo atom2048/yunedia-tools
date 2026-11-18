@@ -255,6 +255,33 @@ at all there). Ads are currently disabled platform-wide (no
 publisher ID exists); never invent an ID or a placeholder unit
 (`AGENTS.md` hard rules).
 
+## Heading, Hero and Section Header — usage rules
+
+Headings are patterns, not components (the portal hero
+`.yt-hero`, ToolShell's `<h1>` + description, `.yt-section-head`),
+and they share one rule set, from the Decorative Accent Policy
+(`docs/design/DECORATIVE_ACCENT_POLICY.md`):
+
+- **No decorative line ships with a heading.** No accent bar
+  above or below a hero or section heading, no coloured strip
+  beside a title, no gradient underline, no pseudo-element
+  band. Heading, Hero and Section Header patterns do not offer
+  an accent slot, and adding one is a policy violation, not a
+  styling choice (the gate is
+  `scripts/check-decorative-accents.mjs`).
+- **Emphasis is typographic and spatial**: heading size and
+  weight, the description line under the heading, the margins
+  around the section, and — in a hero — the search field or CTA
+  the heading introduces. If a heading feels weak, adjust
+  those; never compensate with a strip of colour.
+- The one Showcase surface (portal hero, `data-mode="showcase"`)
+  follows the same rule: its emphasis is the enlarged search
+  field and the heading scale. Its former gradient accent bar
+  was removed in 2026-11 (audit finding F-1).
+- Lines that *mean* something near a heading are unaffected:
+  the hairline under the site header, a tab/segmented
+  indicator, a progress bar — see the policy's permitted list.
+
 ## Shared CSS patterns (not components)
 
 Several catalogued behaviours are classes in `global.css`, not

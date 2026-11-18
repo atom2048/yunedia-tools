@@ -214,8 +214,12 @@ spend from the tokens above.
   `[data-mode="showcase"]` scope in `global.css` (or in rules
   explicitly scoped by that attribute). The scope exists in
   the stylesheet from UI-1; the portal hero opted in at UI-3
-  (gradient accent bar + enlarged search field, both declared
-  inside the scope) and remains the only Showcase surface.
+  (enlarged search field, declared inside the scope) and
+  remains the only Showcase surface. Showcase scope never
+  licenses a decorative accent line: the hero's former
+  gradient accent bar was removed under the Decorative
+  Accent Policy (`docs/design/DECORATIVE_ACCENT_POLICY.md`),
+  which binds both modes.
 - A rule that only makes sense with decoration does not belong
   in the unscoped shared CSS. If a showcase effect is found in
   the global rules, that is a defect against this section.
