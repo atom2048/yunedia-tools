@@ -8,7 +8,7 @@ const SITE = "https://tools.yunedia.com";
 /** A tool counts as available once it is implemented, verified or deployed. */
 const AVAILABLE = new Set(["IMPLEMENTED", "VERIFIED", "DEPLOYED"]);
 
-const STATIC_PATHS = ["/", "/about", "/privacy", "/privacy-data", "/terms", "/contact", "/workspace", "/status", "/my"];
+const STATIC_PATHS = ["/", "/about", "/privacy", "/privacy-data", "/terms", "/contact", "/workspace", "/status", "/my", "/guides", "/guides/verify-no-upload", "/guides/pdf-workflow", "/guides/json-errors"];
 
 function localizedUrls(path: string): string[] {
   return releasedLocales.map(

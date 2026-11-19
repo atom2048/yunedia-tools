@@ -1,0 +1,90 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
+import { createTranslator, localeTag, localePath, type Locale } from "@yunedia/i18n";
+import {
+  guidesContent,
+  pick,
+  GUIDE_TOOLS,
+  type GuideSlug,
+} from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+  guide: GuideSlug;
+}
+
+const { locale, guide } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(guidesContent, locale);
+const entry = content.guides[guide];
+const path = `/guides/${guide}`;
+// SEO: guide articles carry Article structured data (Phase G7),
+// matching the informational pages' WebPage coverage from Phase G2.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: entry.title,
+  description: entry.description,
+  url: `${site}${localePath(locale, path)}`,
+  inLanguage: localeTag(locale),
+};
+const tools = GUIDE_TOOLS[guide]
+  .map((id) => getTool(id))
+  .filter((tool) => tool !== undefined);
+---
+
+<BaseLayout
+  title={`${entry.title} — ${t("site.name")}`}
+  description={entry.description}
+  locale={locale}
+  path={path}
+  site={site}
+  jsonLd={jsonLd}
+>
+  <section class="yt-section">
+    <h1>{entry.title}</h1>
+    <p>{entry.intro}</p>
+    {
+      entry.sections.map((section) => (
+        <section>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          {section.steps && (
+            <ol>
+              {section.steps.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+          )}
+          {section.list && (
+            <ul>
+              {section.list.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))
+    }
+    <h2>{entry.toolsHeading}</h2>
+    <ul>
+      {
+        tools.map((tool) => (
+          <li>
+            <a href={toolUrl(tool, locale)}>{lt(tool.name, locale)}</a>
+            {" — "}
+            {lt(tool.description, locale)}
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      <a href={localePath(locale, "/guides")}>{content.title}</a>
+    </p>
+  </section>
+</BaseLayout>

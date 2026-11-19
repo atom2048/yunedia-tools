@@ -6531,3 +6531,1580 @@ export const myYunediaContent: Record<Locale, MyYunediaContent> = {
       "Periksa atau hapus semua yang tersimpan di portal ini (tools.yunedia.com)",
   },
 };
+
+// ---------------------------------------------------------------------------
+// Guides (Phase G7): practical, reproducible guides. Every claim in these
+// pages traces to a measured fact recorded in docs/growth/ (the task
+// completion audit, the privacy audit, the G3 JSON fix) — no invented
+// numbers, no marketing copy that cannot be checked by the reader.
+// ---------------------------------------------------------------------------
+
+export type GuideSlug = "verify-no-upload" | "pdf-workflow" | "json-errors";
+
+export const GUIDE_SLUGS: GuideSlug[] = [
+  "verify-no-upload",
+  "pdf-workflow",
+  "json-errors",
+];
+
+/** Tools each guide walks the reader through (locale-independent). */
+export const GUIDE_TOOLS: Record<GuideSlug, string[]> = {
+  "verify-no-upload": ["pdf-tools", "image-tools", "background-remove"],
+  "pdf-workflow": [
+    "pdf-tools",
+    "image-ocr",
+    "table-to-csv",
+    "csv-workbench",
+    "data-convert",
+  ],
+  "json-errors": ["json-formatter", "data-convert", "json-schema"],
+};
+
+export interface GuideSection {
+  heading: string;
+  paragraphs: string[];
+  steps?: string[];
+  list?: string[];
+}
+
+export interface GuideEntry {
+  title: string;
+  description: string;
+  intro: string;
+  sections: GuideSection[];
+  toolsHeading: string;
+}
+
+export interface GuidesContent {
+  title: string;
+  description: string;
+  intro: string;
+  guides: Record<GuideSlug, GuideEntry>;
+}
+
+export const guidesContent: Record<Locale, GuidesContent> = {
+  en: {
+    title: "Guides",
+    description:
+      "Practical guides for Yunedia Tools: verify for yourself that the file tools upload nothing, turn a paper form into spreadsheet data, and pinpoint the exact character that breaks your JSON.",
+    intro:
+      "These guides explain how the tools actually work, with steps you can reproduce yourself. Where a guide says a file is not uploaded, it also shows you how to check that claim in your own browser — nothing here asks to be taken on trust.",
+    guides: {
+      "verify-no-upload": {
+        title: "Check for yourself: file tools that upload nothing",
+        description:
+          "Yunedia Tools processes PDFs and images inside your browser. Do not take that on trust — here is how to watch the network traffic yourself and see that your file never leaves the device.",
+        intro:
+          "Most online file tools work by uploading your file to a server. The tools here are built the other way: processing runs in your browser tab, and the file never leaves your device. That is a strong claim, so this guide shows how to verify it yourself with the developer tools built into your browser. It takes about two minutes.",
+        sections: [
+          {
+            heading: "What happens when you merge a PDF",
+            paragraphs: [
+              "When you pick a file, your browser reads it locally and hands it to the processing code running in the page — for PDFs, a library compiled to WebAssembly; for images, the browser's own canvas and codec features. The merged or edited result is generated in memory and offered back to you as a download from a blob URL, an address that exists only inside your tab.",
+              "No step in that chain needs a network request, and none is made with your file. The page itself, its scripts and its styles are the only things downloaded — and they arrive before you pick any file.",
+            ],
+          },
+          {
+            heading: "The one exception: engines and models download once",
+            paragraphs: [
+              "A few tools need a large engine or model that would make the page itself too heavy: the OCR engine and its language data, the background-removal assets, and the on-device AI models. On first use, those files are downloaded from public content-delivery networks (jsDelivr, staticimgly.com and Hugging Face) directly to your device.",
+              "Direction is what matters: these are downloads of public files to you, never uploads of your files to anyone. The Stored data page publishes the full list of what is fetched and from where, and the check below lets you watch each request happen.",
+            ],
+          },
+          {
+            heading: "Verify it in your own browser",
+            paragraphs: [],
+            steps: [
+              "Open the PDF tools, press F12 (or Ctrl+Shift+I) to open developer tools, choose the Network tab, and reload the page.",
+              "Pick two PDFs, merge them, and download the result as usual.",
+              "Look through the requests recorded since you picked the files: you will see the page's own assets and, on first use of some tools, the engine files described above. Every request is a download, and clicking any of them shows its content — your document's bytes are in none of them.",
+              "For a stronger check, use a test file with a distinctive name and a unique sentence inside it, then search the network log for both: nothing matches, because neither was ever sent.",
+            ],
+          },
+          {
+            heading: "If you find something unexplained",
+            paragraphs: [
+              "The same check works for the image tools, the OCR tool and the background remover. The claim is meant to be checkable, so if you ever spot a request you cannot explain, report it through the contact page — an unexplained upload would be a bug, and it would be treated as one.",
+            ],
+          },
+        ],
+        toolsHeading: "Try the check with these tools",
+      },
+      "pdf-workflow": {
+        title: "Paper form to spreadsheet: a document workflow that stays on your device",
+        description:
+          "A practical chain of Yunedia tools: merge a scanned PDF, extract its text with OCR, turn a photographed table into CSV, then clean and convert the data — without uploading a page.",
+        intro:
+          "A filled-in paper form, a scanned document, a photo of a printed table — turning paper into usable data usually means uploading it to a service. This guide walks a complete chain that runs on your device instead: combine the pages, extract the text, rebuild the table as data, then clean and convert it. Each step hands its result to the next tool directly.",
+        sections: [
+          {
+            heading: "1. Combine and tidy the PDF",
+            paragraphs: [
+              "Start with the PDF tools. Merge the scanned pages into one document, rotate any sideways pages, and split away pages you do not need. Merging takes two actions — pick the files, then download the combined PDF — and the order you pick the files in is the order of the pages.",
+            ],
+            steps: [
+              "Open the PDF tools and choose Merge.",
+              "Add the page files in order and download the combined PDF.",
+            ],
+          },
+          {
+            heading: "2. Extract the text",
+            paragraphs: [
+              "If the document is a scan, its pages are pictures, not text. Convert the page you need to an image with the PDF tools (or straighten a photographed page with the document scanner), then run the image OCR tool on it. Recognition runs on your device; the OCR engine and its language data download once, on first use. Check the result against the original before you use it — handwriting, faint print and skewed photos are where OCR loses accuracy, and a wrong digit is much easier to catch here than inside a spreadsheet.",
+            ],
+          },
+          {
+            heading: "3. Turn a table into data",
+            paragraphs: [
+              "For a printed table, the table-to-CSV tool reads a photo or screenshot, rebuilds the grid as an editable estimate, and exports CSV. Open that CSV in the CSV workbench to remove duplicate rows, drop or rename columns and fix individual cells; exports there are protected against spreadsheet formula injection.",
+            ],
+          },
+          {
+            heading: "4. Convert and hand off",
+            paragraphs: [
+              "From the CSV workbench, the Next steps handoff sends the table straight to the data converter — for example to JSON for a program, or to another tabular format. The handoff travels inside the fragment of the page address, the part of a URL that browsers never send to a server, so the table stays on your device even while it moves between tools.",
+            ],
+          },
+        ],
+        toolsHeading: "Tools in this workflow",
+      },
+      "json-errors": {
+        title: "Invalid JSON? Find the exact character that breaks it",
+        description:
+          "A line and column number turn a broken JSON paste from a guessing game into a ten-second fix. Why modern browsers stopped providing the position, and how this site's formatter computes it instead.",
+        intro:
+          "Everyone who works with APIs has pasted a long JSON payload, been told it is invalid, and been given no idea where. A position — a line and a column — is the difference between a ten-second fix and reading a thousand lines by eye. This guide explains why that position disappeared from modern browsers, and how the JSON formatter here computes it on its own.",
+        sections: [
+          {
+            heading: "Why the position went missing",
+            paragraphs: [
+              "JSON.parse has always thrown an error for invalid input, and for years Chrome's error messages included the position. Tools everywhere — this formatter included — read the position out of that message. Current Chrome messages no longer carry one, so every tool that parsed the message silently lost its line and column. The failure was easy to miss: the error still appeared, just without the one part that made it useful.",
+            ],
+          },
+          {
+            heading: "How the formatter finds it now",
+            paragraphs: [
+              "The formatter no longer trusts the browser's message. It scans the pasted text with a strict JSON grammar checker — walking strings and their escapes, numbers, literals and punctuation in order — and reports the first character where the input stops being valid JSON. The position is computed deterministically from your input, so the highlighted line is the line that is actually wrong, in every browser.",
+            ],
+          },
+          {
+            heading: "The usual suspects",
+            paragraphs: [
+              "Most invalid JSON fails for one of a handful of reasons. With a line and column to start from, check for these first:",
+            ],
+            list: [
+              "A trailing comma after the last item of an object or array — valid in JavaScript, not in JSON.",
+              "Single quotes around strings or keys — JSON requires double quotes.",
+              "Unquoted keys, comments, or values such as NaN and Infinity — all fine in JavaScript, none valid in JSON.",
+              "A bracket closed in the wrong order — the reported position is where the structure stops making sense, which is where to look first.",
+            ],
+          },
+          {
+            heading: "Fix, format, move on",
+            paragraphs: [
+              "Paste your JSON into the formatter and run Format. If the input is invalid, the error names the line and column and highlights the line. Fix that spot, format again, then minify for production, or hand the result to the data converter or the JSON Schema checker from the tool's related links.",
+            ],
+          },
+        ],
+        toolsHeading: "Tools in this guide",
+      },
+    },
+  },
+  ja: {
+    title: "使い方ガイド",
+    description:
+      "Yunedia Toolsの実用ガイド。ファイルツールが本当に何もアップロードしないことを自分で確かめる方法、紙の書類を表データに変える手順、JSONのエラー箇所を正確に特定する方法。",
+    intro:
+      "このガイドは、ツールの仕組みと再現できる手順を説明する。「ファイルは送信されない」と書くガイドでは、その主張を自分のブラウザで確認する手順も併せて示す。信頼してもらうのではなく、確かめられることを前提に書いている。",
+    guides: {
+      "verify-no-upload": {
+        title: "自分で確かめる:何もアップロードしないファイルツール",
+        description:
+          "Yunedia ToolsはPDFや画像をブラウザの中で処理する。その主張を鵜呑みにせず、ネットワーク通信を自分で観察して、ファイルが端末の外に出ないことを確認する手順。",
+        intro:
+          "多くのオンラインファイルツールは、ファイルをサーバーへアップロードして処理する。ここのツールは逆で、処理はブラウザのタブの中で動き、ファイルが端末の外に出ることはない。強い主張なので、このガイドではブラウザ標準の開発者ツールを使って自分で検証する手順を示す。所要時間は2分ほどだ。",
+        sections: [
+          {
+            heading: "PDFを結合するときに起きていること",
+            paragraphs: [
+              "ファイルを選ぶと、ブラウザはそれをローカルで読み取り、ページ内で動く処理コードへ渡す。PDFならWebAssemblyにコンパイルされたライブラリ、画像ならブラウザ自体のCanvasやコーデック機能が処理する。結合や編集の結果はメモリ上で生成され、タブの中だけに存在するblob URLからのダウンロードとして返される。",
+              "この流れのどこにもネットワークリクエストは必要なく、あなたのファイルを含んだリクエストは一切発生しない。ダウンロードされるのはページ自体とそのスクリプトやスタイルだけで、それもファイルを選ぶ前に届いている。",
+            ],
+          },
+          {
+            heading: "唯一の例外:エンジンとモデルの初回ダウンロード",
+            paragraphs: [
+              "一部のツールは、ページ自体を重くしすぎないために、大きなエンジンやモデルを初回利用時にダウンロードする。OCRエンジンと言語データ、背景除去のアセット、端末内AIモデルがそれで、公開CDN（jsDelivr、staticimgly.com、Hugging Face）からあなたの端末へ直接届く。",
+              "大事なのは向きだ。これは公開ファイルの「あなたへのダウンロード」であって、あなたのファイルの「誰かへのアップロード」ではない。何がどこから取得されるかは「保存データ」ページに全件公開しており、次の手順で各リクエストを実際に観察できる。",
+            ],
+          },
+          {
+            heading: "自分のブラウザで確かめる",
+            paragraphs: [],
+            steps: [
+              "PDFツールを開き、F12（またはCtrl+Shift+I）で開発者ツールを開いて「ネットワーク」タブを選び、ページを再読み込みする。",
+              "PDFを2つ選んで結合し、いつも通り結果をダウンロードする。",
+              "ファイルを選んだ以降に記録されたリクエストを見ていく。ページ自体のアセットと、一部ツールでは初回にエンジンファイルが並ぶはずだ。どれもダウンロード（GET）で、クリックすれば中身を確認できる。あなたの文書のバイト列を含むものはない。",
+              "より強い確認には、特徴的なファイル名と固有の一文を持つテストファイルを使い、ネットワークログで両方を検索する。一致はゼロのはずだ。送信されていないものは記録に現れない。",
+            ],
+          },
+          {
+            heading: "説明できないものを見つけたら",
+            paragraphs: [
+              "同じ確認は画像ツール、OCRツール、背景除去でも行える。この主張は確認可能であることを前提にしているので、説明できないリクエストを見つけたら問い合わせページから知らせてほしい。説明のつかないアップロードがあれば、それはバグとして扱う。",
+            ],
+          },
+        ],
+        toolsHeading: "この確認に使えるツール",
+      },
+      "pdf-workflow": {
+        title: "紙の書類を表データに:端末の中で完結するドキュメント作業",
+        description:
+          "Yunediaのツールを連ねる実用手順。スキャンしたPDFを結合し、OCRでテキストを取り出し、撮影した表をCSVに変え、整えて変換するまでを、1ページもアップロードせずに行う。",
+        intro:
+          "記入済みの紙の申請書、スキャンした書類、印刷された表の写真。紙をデータ化するには、普通はサービスへアップロードすることになる。このガイドは、その一連の作業を端末の中で完結させる手順を示す。ページを結合し、テキストを取り出し、表をデータとして再構成し、整えて変換する。各ステップは結果を次のツールへ直接渡す。",
+        sections: [
+          {
+            heading: "1. PDFを結合して整える",
+            paragraphs: [
+              "まずPDFツールから始める。スキャンしたページを1つの文書に結合し、横向きのページを回転させ、不要なページを分割して除く。結合は「ファイルを選ぶ→結合したPDFをダウンロード」の2アクションで、選んだ順序がそのままページ順になる。",
+            ],
+            steps: [
+              "PDFツールを開き「結合」を選ぶ。",
+              "ページのファイルを順番に追加し、結合したPDFをダウンロードする。",
+            ],
+          },
+          {
+            heading: "2. テキストを取り出す",
+            paragraphs: [
+              "スキャン文書のページはテキストではなく画像だ。必要なページをPDFツールで画像に変換するか（撮影したページはドキュメントスキャンでまっすぐに補正できる）、画像OCRツールにかける。認識は端末の中で行われ、OCRエンジンと言語データは初回利用時に一度だけダウンロードされる。結果は使う前に原稿と照合してほしい。手書き、薄い印刷、傾いた写真はOCRの精度が落ちる箇所で、誤った数字は表計算の中よりもここで見つける方がはるかに楽だ。",
+            ],
+          },
+          {
+            heading: "3. 表をデータに変える",
+            paragraphs: [
+              "印刷された表には表→CSVツールを使う。写真やスクリーンショットを読み取り、罫線の構造を編集可能な推定として再構成してCSVを書き出す。そのCSVをCSVワークベンチで開けば、重複行の削除、列の削除や改名、セルの修正ができる。書き出しには表計算への数式インジェクション対策も入っている。",
+            ],
+          },
+          {
+            heading: "4. 変換して引き渡す",
+            paragraphs: [
+              "CSVワークベンチの「次のステップ」から、表をデータ変換ツールへ直接渡せる。プログラム向けにJSONへ、あるいは別の表形式へ変換する、といった使い方だ。この引き渡しはページアドレスのフラグメント（サーバーへ送信されることのないURLの部分）を通るので、ツール間を移動する間も表は端末の外に出ない。",
+            ],
+          },
+        ],
+        toolsHeading: "この手順で使うツール",
+      },
+      "json-errors": {
+        title: "JSONが壊れている?壊している文字を正確に見つける",
+        description:
+          "行と列が分かれば、壊れたJSONの修正は当て推量から10秒の作業になる。最近のブラウザが位置情報を返さなくなった理由と、このサイトのフォーマッタが自前で位置を計算する方法。",
+        intro:
+          "APIを扱う人なら誰でも、長いJSONを貼り付けて「無効です」とだけ言われ、場所の見当もつかなかった経験がある。行と列という位置情報は、10秒で直せるか数千行を目で追うかの分かれ目だ。このガイドでは、その位置情報が最近のブラウザから消えた理由と、ここのJSONフォーマッタが自前で計算する方法を説明する。",
+        sections: [
+          {
+            heading: "位置情報が消えた理由",
+            paragraphs: [
+              "JSON.parseは無効な入力に対して常にエラーを投げ、Chromeのエラーメッセージには長年「… at position 123」のように位置が含まれていた。あちこちのツールが（このフォーマッタも含め）そのメッセージから位置を読み取っていた。現在のChromeのメッセージには位置が含まれないため、メッセージを解析していたツールはすべて、行と列を静かに失った。気づきにくい壊れ方だった。エラー自体は表示されるのに、役に立つ部分だけが消えていたからだ。",
+            ],
+          },
+          {
+            heading: "フォーマッタが位置を見つける方法",
+            paragraphs: [
+              "このフォーマッタはブラウザのメッセージをもう信用しない。貼り付けられたテキストを厳密なJSON文法チェッカーで走査し、文字列とそのエスケープ、数値、リテラル、句読点を順にたどって、入力が有効なJSONでなくなる最初の文字を報告する。位置は入力から決定的に計算されるので、ハイライトされる行は、どのブラウザでも実際に間違っている行になる。",
+            ],
+          },
+          {
+            heading: "よくある原因",
+            paragraphs: [
+              "無効なJSONの原因は、たいてい少数のパターンに絞られる。行と列を起点に、まず次を確認してほしい。",
+            ],
+            list: [
+              "オブジェクトや配列の最後の要素の後の末尾カンマ — JavaScriptでは有効だがJSONでは無効。",
+              "文字列やキーの一重引用符 — JSONは二重引用符が必須。",
+              "引用符のないキー、コメント、NaNやInfinityといった値 — どれもJavaScriptでは問題ないがJSONでは無効。",
+              "括弧の閉じ順の間違い — 報告される位置は構造が意味をなさなくなる箇所で、最初に見るべき場所だ。",
+            ],
+          },
+          {
+            heading: "直して、整えて、次へ",
+            paragraphs: [
+              "JSONをフォーマッタに貼り付けて「整形」を実行する。入力が無効なら、エラーが行と列を示し、その行がハイライトされる。そこを直してもう一度整形し、本番用に最小化するか、ツールの関連リンクからデータ変換やJSONスキーマチェックへ渡せばよい。",
+            ],
+          },
+        ],
+        toolsHeading: "このガイドで使うツール",
+      },
+    },
+  },
+  es: {
+    title: "Guías",
+    description:
+      "Guías prácticas de Yunedia Tools: comprueba por ti mismo que las herramientas de archivos no suben nada, convierte un formulario en papel en datos de hoja de cálculo y localiza el carácter exacto que rompe tu JSON.",
+    intro:
+      "Estas guías explican cómo funcionan realmente las herramientas, con pasos que puedes reproducir. Cuando una guía afirma que un archivo no se sube, también muestra cómo comprobarlo en tu propio navegador: nada de lo aquí escrito pide que lo creas sin verificarlo.",
+    guides: {
+      "verify-no-upload": {
+        title: "Compruébalo tú mismo: herramientas de archivos que no suben nada",
+        description:
+          "Yunedia Tools procesa PDF e imágenes dentro de tu navegador. No lo creas sin más: aquí tienes cómo observar el tráfico de red y ver que tu archivo nunca sale del dispositivo.",
+        intro:
+          "La mayoría de las herramientas de archivos en línea funcionan subiendo tu archivo a un servidor. Las de aquí están construidas al revés: el procesamiento se ejecuta en la pestaña de tu navegador y el archivo nunca sale de tu dispositivo. Es una afirmación fuerte, así que esta guía muestra cómo verificarla tú mismo con las herramientas de desarrollo de tu navegador. Lleva unos dos minutos.",
+        sections: [
+          {
+            heading: "Qué ocurre cuando combinas un PDF",
+            paragraphs: [
+              "Cuando eliges un archivo, tu navegador lo lee localmente y lo entrega al código de procesamiento que se ejecuta en la página: para PDF, una biblioteca compilada a WebAssembly; para imágenes, las funciones de lienzo y códecs del propio navegador. El resultado combinado o editado se genera en memoria y se te ofrece como descarga desde una URL blob, una dirección que solo existe dentro de tu pestaña.",
+              "Ningún paso de esa cadena necesita una petición de red, y ninguna se hace con tu archivo. Lo único que se descarga es la propia página, sus scripts y sus estilos, y llegan antes de que elijas ningún archivo.",
+            ],
+          },
+          {
+            heading: "La única excepción: los motores y modelos se descargan una vez",
+            paragraphs: [
+              "Algunas herramientas necesitan un motor o modelo grande que haría la página demasiado pesada: el motor de OCR y sus datos de idioma, los recursos de eliminación de fondo y los modelos de IA en el dispositivo. En el primer uso, esos archivos se descargan desde redes públicas de distribución de contenido (jsDelivr, staticimgly.com y Hugging Face) directamente a tu dispositivo.",
+              "Lo importante es la dirección: son descargas de archivos públicos hacia ti, nunca subidas de tus archivos a nadie. La página de datos almacenados publica la lista completa de qué se obtiene y desde dónde, y la comprobación siguiente te permite ver cada petición en el momento en que ocurre.",
+            ],
+          },
+          {
+            heading: "Verifícalo en tu propio navegador",
+            paragraphs: [],
+            steps: [
+              "Abre las herramientas de PDF, pulsa F12 (o Ctrl+Mayús+I) para abrir las herramientas de desarrollo, elige la pestaña Red y recarga la página.",
+              "Elige dos PDF, combínalos y descarga el resultado como de costumbre.",
+              "Revisa las peticiones registradas desde que elegiste los archivos: verás los recursos propios de la página y, en el primer uso de algunas herramientas, los archivos del motor descritos arriba. Toda petición es una descarga, y al hacer clic en cualquiera verás su contenido: los bytes de tu documento no están en ninguna.",
+              "Para una comprobación más fuerte, usa un archivo de prueba con un nombre distintivo y una frase única dentro, y busca ambos en el registro de red: no habrá coincidencias, porque ninguno de los dos se envió jamás.",
+            ],
+          },
+          {
+            heading: "Si encuentras algo que no se explica",
+            paragraphs: [
+              "La misma comprobación funciona para las herramientas de imagen, el OCR y el eliminador de fondo. La afirmación está pensada para poder comprobarse, así que si alguna vez ves una petición que no se explica, avísanos desde la página de contacto: una subida inexplicable sería un error, y se trataría como tal.",
+            ],
+          },
+        ],
+        toolsHeading: "Prueba la comprobación con estas herramientas",
+      },
+      "pdf-workflow": {
+        title: "Del formulario en papel a la hoja de cálculo: un flujo documental que se queda en tu dispositivo",
+        description:
+          "Una cadena práctica de herramientas Yunedia: combina un PDF escaneado, extrae su texto con OCR, convierte una tabla fotografiada en CSV y después limpia y convierte los datos, sin subir ni una página.",
+        intro:
+          "Un formulario en papel rellenado, un documento escaneado, una foto de una tabla impresa: convertir papel en datos útiles suele significar subirlo a un servicio. Esta guía recorre una cadena completa que se ejecuta en tu dispositivo: combinar las páginas, extraer el texto, reconstruir la tabla como datos y, por último, limpiarlos y convertirlos. Cada paso entrega su resultado directamente a la herramienta siguiente.",
+        sections: [
+          {
+            heading: "1. Combina y ordena el PDF",
+            paragraphs: [
+              "Empieza con las herramientas de PDF. Combina las páginas escaneadas en un solo documento, gira las páginas que estén de lado y separa las que no necesites. Combinar lleva dos acciones —elegir los archivos y descargar el PDF combinado— y el orden en que eliges los archivos es el orden de las páginas.",
+            ],
+            steps: [
+              "Abre las herramientas de PDF y elige Combinar.",
+              "Añade los archivos de página en orden y descarga el PDF combinado.",
+            ],
+          },
+          {
+            heading: "2. Extrae el texto",
+            paragraphs: [
+              "Si el documento es un escaneo, sus páginas son imágenes, no texto. Convierte la página que necesitas en imagen con las herramientas de PDF (o endereza una página fotografiada con el escáner de documentos) y pásala por la herramienta de OCR de imágenes. El reconocimiento se ejecuta en tu dispositivo; el motor de OCR y sus datos de idioma se descargan una sola vez, en el primer uso. Compara el resultado con el original antes de usarlo: la escritura a mano, la impresión tenue y las fotos torcidas son donde el OCR pierde precisión, y un dígito equivocado es mucho más fácil de detectar aquí que dentro de una hoja de cálculo.",
+            ],
+          },
+          {
+            heading: "3. Convierte una tabla en datos",
+            paragraphs: [
+              "Para una tabla impresa, la herramienta de tabla a CSV lee una foto o captura, reconstruye la cuadrícula como una estimación editable y exporta CSV. Abre ese CSV en el banco de trabajo CSV para eliminar filas duplicadas, quitar o renombrar columnas y corregir celdas concretas; las exportaciones de ahí están protegidas contra la inyección de fórmulas en hojas de cálculo.",
+            ],
+          },
+          {
+            heading: "4. Convierte y entrega",
+            paragraphs: [
+              "Desde el banco de trabajo CSV, la entrega de «pasos siguientes» envía la tabla directamente al conversor de datos, por ejemplo a JSON para un programa o a otro formato tabular. La entrega viaja dentro del fragmento de la dirección de la página, la parte de una URL que los navegadores nunca envían a un servidor, así que la tabla permanece en tu dispositivo incluso mientras se mueve entre herramientas.",
+            ],
+          },
+        ],
+        toolsHeading: "Herramientas de este flujo",
+      },
+      "json-errors": {
+        title: "¿JSON no válido? Encuentra el carácter exacto que lo rompe",
+        description:
+          "Un número de línea y columna convierte un JSON roto de un juego de adivinanzas en una corrección de diez segundos. Por qué los navegadores modernos dejaron de dar la posición y cómo el formateador de este sitio la calcula por su cuenta.",
+        intro:
+          "Quien trabaja con API ha pegado alguna vez un JSON largo, ha recibido un «no válido» y ninguna pista de dónde está el problema. Una posición —línea y columna— es la diferencia entre una corrección de diez segundos y leer mil líneas a ojo. Esta guía explica por qué esa posición desapareció de los navegadores modernos y cómo el formateador JSON de aquí la calcula por sí mismo.",
+        sections: [
+          {
+            heading: "Por qué desapareció la posición",
+            paragraphs: [
+              "JSON.parse siempre ha lanzado un error ante una entrada no válida, y durante años los mensajes de error de Chrome incluían la posición. Herramientas de todas partes —este formateador incluido— leían la posición de ese mensaje. Los mensajes actuales de Chrome ya no la traen, así que toda herramienta que analizaba el mensaje perdió en silencio su línea y su columna. Era un fallo fácil de pasar por alto: el error seguía apareciendo, solo que sin la parte que lo hacía útil.",
+            ],
+          },
+          {
+            heading: "Cómo la encuentra ahora el formateador",
+            paragraphs: [
+              "El formateador ya no confía en el mensaje del navegador. Recorre el texto pegado con un comprobador estricto de gramática JSON —cadenas y sus escapes, números, literales y puntuación, en orden— e informa del primer carácter en el que la entrada deja de ser JSON válido. La posición se calcula de forma determinista a partir de tu entrada, así que la línea resaltada es la línea que está realmente mal, en cualquier navegador.",
+            ],
+          },
+          {
+            heading: "Los sospechosos habituales",
+            paragraphs: [
+              "La mayoría de los JSON no válidos fallan por un puñado de motivos. Con una línea y una columna como punto de partida, comprueba primero estos:",
+            ],
+            list: [
+              "Una coma final tras el último elemento de un objeto o una matriz: válida en JavaScript, no en JSON.",
+              "Comillas simples en cadenas o claves: JSON exige comillas dobles.",
+              "Claves sin comillas, comentarios o valores como NaN e Infinity: todo vale en JavaScript, nada de eso es JSON válido.",
+              "Un corchete cerrado en el orden equivocado: la posición indicada es donde la estructura deja de tener sentido, y es el primer sitio donde mirar.",
+            ],
+          },
+          {
+            heading: "Corrige, formatea y sigue",
+            paragraphs: [
+              "Pega tu JSON en el formateador y ejecuta Formatear. Si la entrada no es válida, el error indica la línea y la columna y resalta la línea. Corrige ese punto, formatea de nuevo y después minimiza para producción, o entrega el resultado al conversor de datos o al comprobador de esquemas JSON desde los enlaces relacionados de la herramienta.",
+            ],
+          },
+        ],
+        toolsHeading: "Herramientas de esta guía",
+      },
+    },
+  },
+  fr: {
+    title: "Guides",
+    description:
+      "Guides pratiques pour Yunedia Tools : vérifiez vous-même que les outils de fichiers n'envoient rien, transformez un formulaire papier en données de tableur, et repérez le caractère exact qui casse votre JSON.",
+    intro:
+      "Ces guides expliquent le fonctionnement réel des outils, avec des étapes que vous pouvez reproduire. Quand un guide affirme qu'un fichier n'est pas téléversé, il montre aussi comment le vérifier dans votre propre navigateur — rien ici ne demande d'être cru sur parole.",
+    guides: {
+      "verify-no-upload": {
+        title: "Vérifiez vous-même : des outils de fichiers qui n'envoient rien",
+        description:
+          "Yunedia Tools traite les PDF et les images dans votre navigateur. Ne le croyez pas sur parole : voici comment observer vous-même le trafic réseau et constater que votre fichier ne quitte jamais l'appareil.",
+        intro:
+          "La plupart des outils de fichiers en ligne fonctionnent en téléversant votre fichier vers un serveur. Ceux-ci sont construits à l'inverse : le traitement s'exécute dans l'onglet de votre navigateur et le fichier ne quitte jamais votre appareil. C'est une affirmation forte, alors ce guide montre comment la vérifier vous-même avec les outils de développement intégrés à votre navigateur. Cela prend environ deux minutes.",
+        sections: [
+          {
+            heading: "Ce qui se passe quand vous fusionnez un PDF",
+            paragraphs: [
+              "Quand vous choisissez un fichier, votre navigateur le lit localement et le transmet au code de traitement qui s'exécute dans la page — pour les PDF, une bibliothèque compilée en WebAssembly ; pour les images, les fonctions canvas et codecs du navigateur lui-même. Le résultat fusionné ou modifié est généré en mémoire et vous est proposé en téléchargement depuis une URL blob, une adresse qui n'existe que dans votre onglet.",
+              "Aucune étape de cette chaîne n'a besoin d'une requête réseau, et aucune n'est faite avec votre fichier. La page elle-même, ses scripts et ses styles sont les seules choses téléchargées — et ils arrivent avant que vous choisissiez le moindre fichier.",
+            ],
+          },
+          {
+            heading: "La seule exception : moteurs et modèles se téléchargent une fois",
+            paragraphs: [
+              "Quelques outils ont besoin d'un moteur ou d'un modèle volumineux qui rendrait la page elle-même trop lourde : le moteur OCR et ses données de langue, les ressources de suppression d'arrière-plan et les modèles d'IA embarqués. À la première utilisation, ces fichiers sont téléchargés depuis des réseaux publics de diffusion de contenu (jsDelivr, staticimgly.com et Hugging Face) directement vers votre appareil.",
+              "C'est le sens qui compte : ce sont des téléchargements de fichiers publics vers vous, jamais des envois de vos fichiers vers qui que ce soit. La page « Données stockées » publie la liste complète de ce qui est récupéré et d'où, et la vérification ci-dessous vous permet de regarder chaque requête se produire.",
+            ],
+          },
+          {
+            heading: "Vérifiez-le dans votre propre navigateur",
+            paragraphs: [],
+            steps: [
+              "Ouvrez les outils PDF, appuyez sur F12 (ou Ctrl+Maj+I) pour ouvrir les outils de développement, choisissez l'onglet Réseau et rechargez la page.",
+              "Choisissez deux PDF, fusionnez-les et téléchargez le résultat comme d'habitude.",
+              "Parcourez les requêtes enregistrées depuis le choix des fichiers : vous verrez les ressources propres à la page et, à la première utilisation de certains outils, les fichiers de moteur décrits ci-dessus. Chaque requête est un téléchargement, et un clic sur chacune affiche son contenu — les octets de votre document ne figurent dans aucune.",
+              "Pour une vérification plus forte, utilisez un fichier de test au nom distinctif contenant une phrase unique, puis cherchez les deux dans le journal réseau : aucune correspondance, car ni l'un ni l'autre n'ont jamais été envoyés.",
+            ],
+          },
+          {
+            heading: "Si vous trouvez quelque chose d'inexpliqué",
+            paragraphs: [
+              "La même vérification fonctionne pour les outils d'image, l'outil OCR et la suppression d'arrière-plan. L'affirmation est faite pour être vérifiable : si vous repérez un jour une requête inexpliquée, signalez-la via la page de contact — un envoi inexpliqué serait un bogue, et il serait traité comme tel.",
+            ],
+          },
+        ],
+        toolsHeading: "Essayez la vérification avec ces outils",
+      },
+      "pdf-workflow": {
+        title: "Du formulaire papier au tableur : un flux documentaire qui reste sur votre appareil",
+        description:
+          "Une chaîne pratique d'outils Yunedia : fusionnez un PDF scanné, extrayez son texte par OCR, transformez un tableau photographié en CSV, puis nettoyez et convertissez les données — sans téléverser une seule page.",
+        intro:
+          "Un formulaire papier rempli, un document scanné, la photo d'un tableau imprimé — transformer du papier en données exploitables signifie d'ordinaire le téléverser vers un service. Ce guide suit une chaîne complète qui s'exécute sur votre appareil : combiner les pages, extraire le texte, reconstruire le tableau en données, puis nettoyer et convertir. Chaque étape transmet son résultat directement à l'outil suivant.",
+        sections: [
+          {
+            heading: "1. Combiner et ranger le PDF",
+            paragraphs: [
+              "Commencez par les outils PDF. Fusionnez les pages scannées en un seul document, faites pivoter les pages de travers et séparez celles dont vous n'avez pas besoin. La fusion prend deux actions — choisir les fichiers, puis télécharger le PDF combiné — et l'ordre de choix des fichiers est l'ordre des pages.",
+            ],
+            steps: [
+              "Ouvrez les outils PDF et choisissez Fusionner.",
+              "Ajoutez les fichiers de pages dans l'ordre et téléchargez le PDF combiné.",
+            ],
+          },
+          {
+            heading: "2. Extraire le texte",
+            paragraphs: [
+              "Si le document est un scan, ses pages sont des images, pas du texte. Convertissez la page voulue en image avec les outils PDF (ou redressez une page photographiée avec le scanner de documents), puis passez-la dans l'outil OCR d'images. La reconnaissance s'exécute sur votre appareil ; le moteur OCR et ses données de langue se téléchargent une seule fois, à la première utilisation. Vérifiez le résultat par rapport à l'original avant de l'utiliser — l'écriture manuscrite, les impressions pâles et les photos de travers sont les points où l'OCR perd en précision, et un chiffre faux est bien plus facile à repérer ici que dans un tableur.",
+            ],
+          },
+          {
+            heading: "3. Transformer un tableau en données",
+            paragraphs: [
+              "Pour un tableau imprimé, l'outil tableau vers CSV lit une photo ou une capture d'écran, reconstruit la grille sous forme d'estimation modifiable et exporte un CSV. Ouvrez ce CSV dans l'atelier CSV pour supprimer les lignes en double, retirer ou renommer des colonnes et corriger des cellules ; les exports y sont protégés contre l'injection de formules dans les tableurs.",
+            ],
+          },
+          {
+            heading: "4. Convertir et transmettre",
+            paragraphs: [
+              "Depuis l'atelier CSV, la transmission « Étapes suivantes » envoie le tableau directement au convertisseur de données — par exemple en JSON pour un programme, ou vers un autre format tabulaire. La transmission voyage dans le fragment de l'adresse de la page, la partie d'une URL que les navigateurs n'envoient jamais à un serveur : le tableau reste donc sur votre appareil même pendant qu'il passe d'un outil à l'autre.",
+            ],
+          },
+        ],
+        toolsHeading: "Outils de ce flux",
+      },
+      "json-errors": {
+        title: "JSON invalide ? Trouvez le caractère exact qui le casse",
+        description:
+          "Un numéro de ligne et de colonne transforme un JSON cassé, autrefois un jeu de devinettes, en une correction de dix secondes. Pourquoi les navigateurs modernes ont cessé de fournir la position, et comment le formateur de ce site la calcule lui-même.",
+        intro:
+          "Quiconque travaille avec des API a déjà collé un long JSON, reçu un « invalide », et aucune idée de l'endroit du problème. Une position — une ligne et une colonne — fait la différence entre une correction de dix secondes et la lecture d'un millier de lignes à l'œil. Ce guide explique pourquoi cette position a disparu des navigateurs modernes, et comment le formateur JSON d'ici la calcule par lui-même.",
+        sections: [
+          {
+            heading: "Pourquoi la position a disparu",
+            paragraphs: [
+              "JSON.parse a toujours levé une erreur pour une entrée invalide, et pendant des années les messages d'erreur de Chrome incluaient la position. Des outils partout — ce formateur compris — lisaient la position dans ce message. Les messages actuels de Chrome n'en contiennent plus, donc chaque outil qui analysait le message a perdu silencieusement sa ligne et sa colonne. La panne était facile à manquer : l'erreur s'affichait toujours, juste sans la partie qui la rendait utile.",
+            ],
+          },
+          {
+            heading: "Comment le formateur la retrouve",
+            paragraphs: [
+              "Le formateur ne fait plus confiance au message du navigateur. Il parcourt le texte collé avec un vérificateur strict de grammaire JSON — chaînes et leurs échappements, nombres, littéraux et ponctuation, dans l'ordre — et signale le premier caractère où l'entrée cesse d'être du JSON valide. La position est calculée de façon déterministe à partir de votre entrée : la ligne surlignée est donc celle qui est réellement fausse, dans tous les navigateurs.",
+            ],
+          },
+          {
+            heading: "Les suspects habituels",
+            paragraphs: [
+              "La plupart des JSON invalides échouent pour une poignée de raisons. Avec une ligne et une colonne comme point de départ, vérifiez d'abord celles-ci :",
+            ],
+            list: [
+              "Une virgule finale après le dernier élément d'un objet ou d'un tableau — valide en JavaScript, pas en JSON.",
+              "Des apostrophes autour des chaînes ou des clés — JSON exige des guillemets doubles.",
+              "Des clés sans guillemets, des commentaires, ou des valeurs comme NaN et Infinity — tout cela passe en JavaScript, rien n'est du JSON valide.",
+              "Un crochet fermé dans le mauvais ordre — la position signalée est l'endroit où la structure cesse d'avoir du sens, et c'est le premier endroit à regarder.",
+            ],
+          },
+          {
+            heading: "Corriger, formater, continuer",
+            paragraphs: [
+              "Collez votre JSON dans le formateur et lancez Formater. Si l'entrée est invalide, l'erreur indique la ligne et la colonne et surligne la ligne. Corrigez cet endroit, formatez à nouveau, puis minimisez pour la production, ou transmettez le résultat au convertisseur de données ou au vérificateur de schémas JSON depuis les liens associés de l'outil.",
+            ],
+          },
+        ],
+        toolsHeading: "Outils de ce guide",
+      },
+    },
+  },
+  de: {
+    title: "Anleitungen",
+    description:
+      "Praktische Anleitungen für Yunedia Tools: Prüfen Sie selbst, dass die Datei-Tools nichts hochladen, verwandeln Sie ein Papierformular in Tabellendaten und finden Sie das genaue Zeichen, das Ihr JSON bricht.",
+    intro:
+      "Diese Anleitungen erklären, wie die Tools tatsächlich arbeiten — mit Schritten, die Sie selbst nachvollziehen können. Wo eine Anleitung sagt, eine Datei werde nicht hochgeladen, zeigt sie auch, wie Sie das im eigenen Browser prüfen. Nichts hier verlangt, etwas ungeprüft zu glauben.",
+    guides: {
+      "verify-no-upload": {
+        title: "Prüfen Sie es selbst: Datei-Tools, die nichts hochladen",
+        description:
+          "Yunedia Tools verarbeitet PDFs und Bilder in Ihrem Browser. Glauben Sie das nicht einfach — hier sehen Sie, wie Sie den Netzwerkverkehr selbst beobachten und feststellen, dass Ihre Datei das Gerät nie verlässt.",
+        intro:
+          "Die meisten Online-Datei-Tools arbeiten, indem sie Ihre Datei auf einen Server hochladen. Die Tools hier sind umgekehrt gebaut: Die Verarbeitung läuft im Browser-Tab, und die Datei verlässt Ihr Gerät nie. Das ist eine starke Behauptung — diese Anleitung zeigt, wie Sie sie mit den Entwicklertools Ihres Browsers selbst überprüfen. Es dauert etwa zwei Minuten.",
+        sections: [
+          {
+            heading: "Was beim Zusammenführen einer PDF passiert",
+            paragraphs: [
+              "Wenn Sie eine Datei auswählen, liest Ihr Browser sie lokal und übergibt sie an den Verarbeitungscode, der in der Seite läuft — für PDFs eine nach WebAssembly kompilierte Bibliothek, für Bilder die Canvas- und Codec-Funktionen des Browsers selbst. Das zusammengeführte oder bearbeitete Ergebnis entsteht im Speicher und wird Ihnen als Download von einer Blob-URL angeboten, einer Adresse, die nur in Ihrem Tab existiert.",
+              "Kein Schritt dieser Kette braucht eine Netzwerkanfrage, und keine wird mit Ihrer Datei gestellt. Heruntergeladen werden nur die Seite selbst, ihre Skripte und ihre Styles — und sie kommen an, bevor Sie irgendeine Datei auswählen.",
+            ],
+          },
+          {
+            heading: "Die einzige Ausnahme: Engines und Modelle laden einmal herunter",
+            paragraphs: [
+              "Einige Tools brauchen eine große Engine oder ein Modell, das die Seite selbst zu schwer machen würde: die OCR-Engine und ihre Sprachdaten, die Assets der Hintergrundentfernung und die KI-Modelle für das Gerät. Beim ersten Gebrauch werden diese Dateien von öffentlichen Content-Delivery-Netzwerken (jsDelivr, staticimgly.com und Hugging Face) direkt auf Ihr Gerät heruntergeladen.",
+              "Entscheidend ist die Richtung: Das sind Downloads öffentlicher Dateien zu Ihnen, niemals Uploads Ihrer Dateien an irgendwen. Die Seite „Gespeicherte Daten“ veröffentlicht die vollständige Liste, was von wo geholt wird, und die Prüfung unten lässt Sie jede Anfrage live beobachten.",
+            ],
+          },
+          {
+            heading: "Prüfen Sie es im eigenen Browser",
+            paragraphs: [],
+            steps: [
+              "Öffnen Sie die PDF-Tools, drücken Sie F12 (oder Strg+Umschalt+I), um die Entwicklertools zu öffnen, wählen Sie den Tab „Netzwerk“ und laden Sie die Seite neu.",
+              "Wählen Sie zwei PDFs, führen Sie sie zusammen und laden Sie das Ergebnis wie gewohnt herunter.",
+              "Sehen Sie sich die Anfragen an, die seit der Dateiauswahl aufgezeichnet wurden: Sie sehen die eigenen Assets der Seite und, beim ersten Gebrauch einiger Tools, die oben beschriebenen Engine-Dateien. Jede Anfrage ist ein Download, und ein Klick auf eine beliebige zeigt ihren Inhalt — die Bytes Ihres Dokuments sind in keiner enthalten.",
+              "Für eine stärkere Prüfung nutzen Sie eine Testdatei mit auffälligem Namen und einem einzigartigen Satz darin und suchen im Netzwerkprotokoll nach beidem: Nichts wird gefunden, weil nichts davon je gesendet wurde.",
+            ],
+          },
+          {
+            heading: "Wenn Sie etwas Unerklärliches finden",
+            paragraphs: [
+              "Dieselbe Prüfung funktioniert für die Bild-Tools, das OCR-Tool und die Hintergrundentfernung. Die Behauptung ist darauf ausgelegt, überprüfbar zu sein: Wenn Sie je eine Anfrage entdecken, die sich nicht erklären lässt, melden Sie sie über die Kontaktseite — ein unerklärlicher Upload wäre ein Fehler und würde als solcher behandelt.",
+            ],
+          },
+        ],
+        toolsHeading: "Prüfen Sie es mit diesen Tools",
+      },
+      "pdf-workflow": {
+        title: "Vom Papierformular zur Tabelle: ein Dokumenten-Workflow, der auf Ihrem Gerät bleibt",
+        description:
+          "Eine praktische Kette von Yunedia-Tools: eine gescannte PDF zusammenführen, ihren Text per OCR extrahieren, eine fotografierte Tabelle in CSV verwandeln und die Daten dann bereinigen und konvertieren — ohne eine Seite hochzuladen.",
+        intro:
+          "Ein ausgefülltes Papierformular, ein gescanntes Dokument, ein Foto einer gedruckten Tabelle — Papier in nutzbare Daten zu verwandeln heißt normalerweise, es zu einem Dienst hochzuladen. Diese Anleitung geht eine vollständige Kette durch, die stattdessen auf Ihrem Gerät läuft: Seiten kombinieren, Text extrahieren, die Tabelle als Daten wiederaufbauen und sie dann bereinigen und konvertieren. Jeder Schritt übergibt sein Ergebnis direkt an das nächste Tool.",
+        sections: [
+          {
+            heading: "1. Die PDF kombinieren und ordnen",
+            paragraphs: [
+              "Beginnen Sie mit den PDF-Tools. Führen Sie die gescannten Seiten zu einem Dokument zusammen, drehen Sie seitliche Seiten und trennen Sie Seiten ab, die Sie nicht brauchen. Das Zusammenführen braucht zwei Aktionen — Dateien auswählen, dann die kombinierte PDF herunterladen — und die Auswahlreihenfolge ist die Seitenreihenfolge.",
+            ],
+            steps: [
+              "Öffnen Sie die PDF-Tools und wählen Sie „Zusammenführen“.",
+              "Fügen Sie die Seitendateien in Reihenfolge hinzu und laden Sie die kombinierte PDF herunter.",
+            ],
+          },
+          {
+            heading: "2. Den Text extrahieren",
+            paragraphs: [
+              "Ist das Dokument ein Scan, sind seine Seiten Bilder, kein Text. Wandeln Sie die benötigte Seite mit den PDF-Tools in ein Bild (oder begradigen Sie eine fotografierte Seite mit dem Dokumentenscanner) und lassen Sie das Bild-OCR-Tool darüber laufen. Die Erkennung läuft auf Ihrem Gerät; die OCR-Engine und ihre Sprachdaten laden einmal, beim ersten Gebrauch, herunter. Prüfen Sie das Ergebnis gegen das Original, bevor Sie es verwenden — Handschrift, blasser Druck und schiefe Fotos sind die Stellen, an denen OCR an Genauigkeit verliert, und eine falsche Ziffer fällt hier viel leichter auf als in einer Tabelle.",
+            ],
+          },
+          {
+            heading: "3. Eine Tabelle in Daten verwandeln",
+            paragraphs: [
+              "Für eine gedruckte Tabelle liest das Tool „Tabelle zu CSV“ ein Foto oder einen Screenshot, baut das Raster als bearbeitbare Schätzung wieder auf und exportiert CSV. Öffnen Sie diese CSV in der CSV-Workbench, um doppelte Zeilen zu entfernen, Spalten zu löschen oder umzubenennen und einzelne Zellen zu korrigieren; Exporte dort sind gegen Formel-Injektion in Tabellenkalkulationen geschützt.",
+            ],
+          },
+          {
+            heading: "4. Konvertieren und übergeben",
+            paragraphs: [
+              "Von der CSV-Workbench sendet die Übergabe „Nächste Schritte“ die Tabelle direkt an den Datenkonverter — zum Beispiel nach JSON für ein Programm oder in ein anderes Tabellenformat. Die Übergabe reist im Fragment der Seitenadresse, dem Teil einer URL, den Browser nie an einen Server senden; so bleibt die Tabelle auf Ihrem Gerät, selbst während sie zwischen Tools wechselt.",
+            ],
+          },
+        ],
+        toolsHeading: "Tools in diesem Workflow",
+      },
+      "json-errors": {
+        title: "Ungültiges JSON? Finden Sie das genaue Zeichen, das es bricht",
+        description:
+          "Eine Zeilen- und Spaltenangabe verwandelt ein kaputtes JSON vom Ratespiel in eine Zehn-Sekunden-Korrektur. Warum moderne Browser die Position nicht mehr liefern und wie der Formatierer dieser Seite sie stattdessen selbst berechnet.",
+        intro:
+          "Wer mit APIs arbeitet, hat schon ein langes JSON eingefügt, ein „ungültig“ erhalten und keinen Hinweis, wo das Problem liegt. Eine Position — Zeile und Spalte — ist der Unterschied zwischen einer Zehn-Sekunden-Korrektur und dem Lesen von tausend Zeilen mit bloßem Auge. Diese Anleitung erklärt, warum diese Position aus modernen Browsern verschwunden ist und wie der JSON-Formatierer hier sie selbst berechnet.",
+        sections: [
+          {
+            heading: "Warum die Position verschwunden ist",
+            paragraphs: [
+              "JSON.parse hat bei ungültiger Eingabe immer einen Fehler geworfen, und jahrelang enthielten Chromes Fehlermeldungen die Position. Tools überall — dieser Formatierer eingeschlossen — lasen die Position aus dieser Meldung. Aktuelle Chrome-Meldungen enthalten keine mehr, also verlor jedes Tool, das die Meldung auswertete, still seine Zeile und Spalte. Der Ausfall war leicht zu übersehen: Der Fehler erschien weiterhin, nur ohne den Teil, der ihn nützlich machte.",
+            ],
+          },
+          {
+            heading: "Wie der Formatierer sie jetzt findet",
+            paragraphs: [
+              "Der Formatierer vertraut der Browsermeldung nicht mehr. Er durchsucht den eingefügten Text mit einem strengen JSON-Grammatikprüfer — Zeichenketten und ihre Escapes, Zahlen, Literale und Satzzeichen der Reihe nach — und meldet das erste Zeichen, an dem die Eingabe aufhört, gültiges JSON zu sein. Die Position wird deterministisch aus Ihrer Eingabe berechnet, also ist die markierte Zeile die tatsächlich falsche Zeile, in jedem Browser.",
+            ],
+          },
+          {
+            heading: "Die üblichen Verdächtigen",
+            paragraphs: [
+              "Die meisten ungültigen JSONs scheitern an einer Handvoll Gründe. Prüfen Sie mit Zeile und Spalte als Ausgangspunkt zuerst diese:",
+            ],
+            list: [
+              "Ein abschließendes Komma nach dem letzten Element eines Objekts oder Arrays — in JavaScript gültig, in JSON nicht.",
+              "Einfache Anführungszeichen um Zeichenketten oder Schlüssel — JSON verlangt doppelte Anführungszeichen.",
+              "Schlüssel ohne Anführungszeichen, Kommentare oder Werte wie NaN und Infinity — in JavaScript alles in Ordnung, nichts davon gültiges JSON.",
+              "Eine Klammer in falscher Reihenfolge geschlossen — die gemeldete Position ist die Stelle, an der die Struktur keinen Sinn mehr ergibt, und der erste Ort, an dem man nachsehen sollte.",
+            ],
+          },
+          {
+            heading: "Korrigieren, formatieren, weiter",
+            paragraphs: [
+              "Fügen Sie Ihr JSON in den Formatierer ein und führen Sie „Formatieren“ aus. Ist die Eingabe ungültig, nennt der Fehler Zeile und Spalte und markiert die Zeile. Korrigieren Sie diese Stelle, formatieren Sie erneut und minimieren Sie dann für die Produktion — oder übergeben Sie das Ergebnis über die verwandten Links des Tools an den Datenkonverter oder den JSON-Schema-Prüfer.",
+            ],
+          },
+        ],
+        toolsHeading: "Tools in dieser Anleitung",
+      },
+    },
+  },
+  "pt-BR": {
+    title: "Guias",
+    description:
+      "Guias práticos do Yunedia Tools: verifique você mesmo que as ferramentas de arquivos não enviam nada, transforme um formulário em papel em dados de planilha e encontre o caractere exato que quebra o seu JSON.",
+    intro:
+      "Estes guias explicam como as ferramentas realmente funcionam, com passos que você pode reproduzir. Quando um guia afirma que um arquivo não é enviado, ele também mostra como verificar isso no seu próprio navegador — nada aqui pede que você acredite sem conferir.",
+    guides: {
+      "verify-no-upload": {
+        title: "Verifique você mesmo: ferramentas de arquivos que não enviam nada",
+        description:
+          "O Yunedia Tools processa PDFs e imagens dentro do seu navegador. Não acredite apenas na palavra: veja como observar o tráfego de rede e constatar que o seu arquivo nunca sai do dispositivo.",
+        intro:
+          "A maioria das ferramentas de arquivos on-line funciona enviando o seu arquivo para um servidor. As daqui foram construídas ao contrário: o processamento roda na aba do seu navegador, e o arquivo nunca sai do seu dispositivo. É uma afirmação forte, então este guia mostra como verificá-la você mesmo com as ferramentas de desenvolvedor do navegador. Leva cerca de dois minutos.",
+        sections: [
+          {
+            heading: "O que acontece quando você mescla um PDF",
+            paragraphs: [
+              "Quando você escolhe um arquivo, o navegador o lê localmente e o entrega ao código de processamento que roda na página — para PDFs, uma biblioteca compilada para WebAssembly; para imagens, os recursos de canvas e codecs do próprio navegador. O resultado mesclado ou editado é gerado na memória e oferecido a você como download a partir de uma URL blob, um endereço que só existe dentro da sua aba.",
+              "Nenhuma etapa dessa cadeia precisa de uma requisição de rede, e nenhuma é feita com o seu arquivo. A única coisa baixada é a própria página, seus scripts e estilos — e eles chegam antes de você escolher qualquer arquivo.",
+            ],
+          },
+          {
+            heading: "A única exceção: mecanismos e modelos baixam uma vez",
+            paragraphs: [
+              "Algumas ferramentas precisam de um mecanismo ou modelo grande que deixaria a própria página pesada demais: o mecanismo de OCR e seus dados de idioma, os recursos de remoção de fundo e os modelos de IA no dispositivo. No primeiro uso, esses arquivos são baixados de redes públicas de distribuição de conteúdo (jsDelivr, staticimgly.com e Hugging Face) diretamente para o seu dispositivo.",
+              "A direção é o que importa: são downloads de arquivos públicos para você, nunca uploads dos seus arquivos para ninguém. A página de dados armazenados publica a lista completa do que é buscado e de onde, e a verificação abaixo permite acompanhar cada requisição acontecer.",
+            ],
+          },
+          {
+            heading: "Verifique no seu próprio navegador",
+            paragraphs: [],
+            steps: [
+              "Abra as ferramentas de PDF, pressione F12 (ou Ctrl+Shift+I) para abrir as ferramentas de desenvolvedor, escolha a aba Rede e recarregue a página.",
+              "Escolha dois PDFs, mescle-os e baixe o resultado como de costume.",
+              "Examine as requisições registradas desde que você escolheu os arquivos: você verá os recursos da própria página e, no primeiro uso de algumas ferramentas, os arquivos de mecanismo descritos acima. Toda requisição é um download, e clicar em qualquer uma mostra seu conteúdo — os bytes do seu documento não estão em nenhuma delas.",
+              "Para uma verificação mais forte, use um arquivo de teste com um nome distinto e uma frase única dentro dele, e pesquise os dois no registro de rede: nada aparece, porque nenhum dos dois foi enviado.",
+            ],
+          },
+          {
+            heading: "Se encontrar algo sem explicação",
+            paragraphs: [
+              "A mesma verificação funciona para as ferramentas de imagem, a ferramenta de OCR e o removedor de fundo. A afirmação foi feita para ser verificável: se você algum dia notar uma requisição que não se explica, avise pela página de contato — um upload inexplicável seria um bug, e seria tratado como um.",
+            ],
+          },
+        ],
+        toolsHeading: "Teste a verificação com estas ferramentas",
+      },
+      "pdf-workflow": {
+        title: "Do formulário em papel à planilha: um fluxo de documentos que fica no seu dispositivo",
+        description:
+          "Uma cadeia prática de ferramentas Yunedia: mescle um PDF escaneado, extraia o texto com OCR, transforme uma tabela fotografada em CSV e depois limpe e converta os dados — sem enviar uma única página.",
+        intro:
+          "Um formulário em papel preenchido, um documento escaneado, uma foto de uma tabela impressa — transformar papel em dados úteis normalmente significa enviá-lo a um serviço. Este guia percorre uma cadeia completa que roda no seu dispositivo: combinar as páginas, extrair o texto, reconstruir a tabela como dados e, então, limpar e converter. Cada etapa entrega seu resultado diretamente à ferramenta seguinte.",
+        sections: [
+          {
+            heading: "1. Combine e organize o PDF",
+            paragraphs: [
+              "Comece pelas ferramentas de PDF. Mescle as páginas escaneadas em um único documento, gire as páginas que estiverem de lado e separe as que não precisa. Mesclar leva duas ações — escolher os arquivos e baixar o PDF combinado — e a ordem em que você escolhe os arquivos é a ordem das páginas.",
+            ],
+            steps: [
+              "Abra as ferramentas de PDF e escolha Mesclar.",
+              "Adicione os arquivos de página em ordem e baixe o PDF combinado.",
+            ],
+          },
+          {
+            heading: "2. Extraia o texto",
+            paragraphs: [
+              "Se o documento é um escaneamento, suas páginas são imagens, não texto. Converta a página necessária em imagem com as ferramentas de PDF (ou endireite uma página fotografada com o scanner de documentos) e passe-a pela ferramenta de OCR de imagens. O reconhecimento roda no seu dispositivo; o mecanismo de OCR e seus dados de idioma baixam uma única vez, no primeiro uso. Confira o resultado contra o original antes de usá-lo — escrita à mão, impressão fraca e fotos tortas são onde o OCR perde precisão, e um dígito errado é muito mais fácil de detectar aqui do que dentro de uma planilha.",
+            ],
+          },
+          {
+            heading: "3. Transforme uma tabela em dados",
+            paragraphs: [
+              "Para uma tabela impressa, a ferramenta de tabela para CSV lê uma foto ou captura de tela, reconstrói a grade como uma estimativa editável e exporta CSV. Abra esse CSV na bancada de CSV para remover linhas duplicadas, excluir ou renomear colunas e corrigir células individuais; as exportações de lá são protegidas contra injeção de fórmulas em planilhas.",
+            ],
+          },
+          {
+            heading: "4. Converta e entregue",
+            paragraphs: [
+              "Na bancada de CSV, a entrega de «próximos passos» envia a tabela direto ao conversor de dados — por exemplo, para JSON para um programa, ou para outro formato tabular. A entrega viaja dentro do fragmento do endereço da página, a parte de uma URL que os navegadores nunca enviam a um servidor, então a tabela permanece no seu dispositivo mesmo enquanto se move entre ferramentas.",
+            ],
+          },
+        ],
+        toolsHeading: "Ferramentas deste fluxo",
+      },
+      "json-errors": {
+        title: "JSON inválido? Encontre o caractere exato que o quebra",
+        description:
+          "Um número de linha e coluna transforma um JSON quebrado de um jogo de adivinhação em uma correção de dez segundos. Por que os navegadores modernos pararam de fornecer a posição, e como o formatador deste site a calcula sozinho.",
+        intro:
+          "Quem trabalha com APIs já colou um JSON longo, recebeu um «inválido» e nenhuma ideia de onde está o problema. Uma posição — linha e coluna — é a diferença entre uma correção de dez segundos e ler mil linhas a olho. Este guia explica por que essa posição desapareceu dos navegadores modernos e como o formatador JSON daqui a calcula por conta própria.",
+        sections: [
+          {
+            heading: "Por que a posição sumiu",
+            paragraphs: [
+              "O JSON.parse sempre lançou um erro para entradas inválidas, e por anos as mensagens de erro do Chrome incluíam a posição. Ferramentas em toda parte — este formatador incluído — liam a posição dessa mensagem. As mensagens atuais do Chrome não a trazem mais, então toda ferramenta que analisava a mensagem perdeu silenciosamente sua linha e coluna. Era uma falha fácil de não perceber: o erro continuava aparecendo, só que sem a parte que o tornava útil.",
+            ],
+          },
+          {
+            heading: "Como o formatador a encontra agora",
+            paragraphs: [
+              "O formatador não confia mais na mensagem do navegador. Ele varre o texto colado com um verificador rigoroso de gramática JSON — percorrendo strings e seus escapes, números, literais e pontuação, em ordem — e aponta o primeiro caractere em que a entrada deixa de ser JSON válido. A posição é calculada de forma determinística a partir da sua entrada, então a linha destacada é a linha que está realmente errada, em qualquer navegador.",
+            ],
+          },
+          {
+            heading: "Os suspeitos de sempre",
+            paragraphs: [
+              "A maioria dos JSONs inválidos falha por um punhado de motivos. Com uma linha e uma coluna como ponto de partida, verifique estes primeiro:",
+            ],
+            list: [
+              "Uma vírgula final após o último item de um objeto ou matriz — válido em JavaScript, não em JSON.",
+              "Aspas simples em strings ou chaves — JSON exige aspas duplas.",
+              "Chaves sem aspas, comentários ou valores como NaN e Infinity — tudo bem em JavaScript, nada disso é JSON válido.",
+              "Um colchete fechado na ordem errada — a posição indicada é onde a estrutura para de fazer sentido, e é o primeiro lugar a olhar.",
+            ],
+          },
+          {
+            heading: "Corrija, formate e siga em frente",
+            paragraphs: [
+              "Cole seu JSON no formatador e execute Formatar. Se a entrada for inválida, o erro indica a linha e a coluna e destaca a linha. Corrija aquele ponto, formate de novo e depois minimize para produção, ou entregue o resultado ao conversor de dados ou ao verificador de esquemas JSON a partir dos links relacionados da ferramenta.",
+            ],
+          },
+        ],
+        toolsHeading: "Ferramentas deste guia",
+      },
+    },
+  },
+  ko: {
+    title: "가이드",
+    description:
+      "Yunedia Tools 실용 가이드: 파일 도구가 정말 아무것도 업로드하지 않는지 직접 확인하는 방법, 종이 서류를 스프레드시트 데이터로 바꾸는 절차, JSON을 깨뜨리는 정확한 문자를 찾는 방법.",
+    intro:
+      "이 가이드는 도구가 실제로 어떻게 동작하는지, 직접 재현할 수 있는 절차와 함께 설명합니다. 파일이 업로드되지 않는다고 말하는 가이드에서는 그 주장을 자신의 브라우저에서 확인하는 방법도 함께 제시합니다. 어느 것도 검증 없이 믿어 달라고 요구하지 않습니다.",
+    guides: {
+      "verify-no-upload": {
+        title: "직접 확인하세요: 아무것도 업로드하지 않는 파일 도구",
+        description:
+          "Yunedia Tools는 PDF와 이미지를 브라우저 안에서 처리합니다. 말만 믿지 마세요. 네트워크 트래픽을 직접 관찰해 파일이 기기를 떠나지 않는 것을 확인하는 방법을 소개합니다.",
+        intro:
+          "대부분의 온라인 파일 도구는 파일을 서버에 업로드하는 방식으로 동작합니다. 이곳의 도구는 반대로 만들어졌습니다. 처리는 브라우저 탭 안에서 실행되고, 파일은 기기를 떠나지 않습니다. 강한 주장인 만큼, 이 가이드에서는 브라우저에 내장된 개발자 도구로 직접 검증하는 방법을 보여 드립니다. 2분이면 됩니다.",
+        sections: [
+          {
+            heading: "PDF를 병합할 때 일어나는 일",
+            paragraphs: [
+              "파일을 선택하면 브라우저가 그것을 로컬에서 읽어 페이지 안에서 실행 중인 처리 코드에 넘깁니다. PDF는 WebAssembly로 컴파일된 라이브러리가, 이미지는 브라우저 자체의 캔버스와 코덱 기능이 처리합니다. 병합되거나 편집된 결과는 메모리에서 생성되어, 탭 안에만 존재하는 주소인 blob URL로부터의 다운로드로 제공됩니다.",
+              "이 과정의 어느 단계도 네트워크 요청이 필요하지 않으며, 당신의 파일을 담은 요청은 만들어지지 않습니다. 다운로드되는 것은 페이지 자체와 그 스크립트, 스타일뿐이며, 그것도 파일을 선택하기 전에 도착합니다.",
+            ],
+          },
+          {
+            heading: "유일한 예외: 엔진과 모델의 최초 다운로드",
+            paragraphs: [
+              "일부 도구는 페이지 자체를 너무 무겁게 만들 만큼 큰 엔진이나 모델이 필요합니다. OCR 엔진과 그 언어 데이터, 배경 제거 자산, 온디바이스 AI 모델이 그것입니다. 처음 사용할 때 이 파일들은 공개 콘텐츠 전송 네트워크(jsDelivr, staticimgly.com, Hugging Face)에서 당신의 기기로 직접 다운로드됩니다.",
+              "중요한 것은 방향입니다. 이것은 공개 파일을 당신에게 내려받는 다운로드이지, 당신의 파일을 누군가에게 올리는 업로드가 아닙니다. 무엇이 어디서 가져와지는지의 전체 목록은 '저장 데이터' 페이지에 공개되어 있으며, 아래 확인 절차로 각 요청이 일어나는 모습을 직접 볼 수 있습니다.",
+            ],
+          },
+          {
+            heading: "자신의 브라우저에서 확인하기",
+            paragraphs: [],
+            steps: [
+              "PDF 도구를 열고 F12(또는 Ctrl+Shift+I)를 눌러 개발자 도구를 연 뒤 네트워크 탭을 선택하고 페이지를 새로 고칩니다.",
+              "PDF 두 개를 선택해 병합하고 평소처럼 결과를 다운로드합니다.",
+              "파일을 선택한 이후 기록된 요청들을 살펴봅니다. 페이지 자체의 자산과, 일부 도구에서는 처음 사용할 때 위에서 설명한 엔진 파일이 보일 것입니다. 모든 요청은 다운로드이며, 어느 것을 클릭해도 그 내용이 표시되는데, 당신의 문서 바이트는 어느 것에도 들어 있지 않습니다.",
+              "더 강한 확인을 위해서는 눈에 띄는 파일 이름과 고유한 문장을 담은 테스트 파일을 사용한 뒤, 네트워크 로그에서 둘 다 검색해 보세요. 전송된 적이 없으므로 아무것도 일치하지 않습니다.",
+            ],
+          },
+          {
+            heading: "설명할 수 없는 것을 발견하면",
+            paragraphs: [
+              "같은 확인은 이미지 도구, OCR 도구, 배경 제거에서도 할 수 있습니다. 이 주장은 확인 가능함을 전제로 하므로, 설명할 수 없는 요청을 발견하면 문의 페이지를 통해 알려 주세요. 설명되지 않는 업로드가 있다면 그것은 버그이며, 버그로 취급될 것입니다.",
+            ],
+          },
+        ],
+        toolsHeading: "이 확인에 사용할 도구",
+      },
+      "pdf-workflow": {
+        title: "종이 서류에서 스프레드시트로: 기기 안에서 끝나는 문서 작업",
+        description:
+          "Yunedia 도구를 잇는 실용적인 절차: 스캔한 PDF를 병합하고, OCR로 텍스트를 추출하고, 촬영한 표를 CSV로 바꾸고, 데이터를 정리하고 변환하는 전 과정을 한 페이지도 업로드하지 않고 수행합니다.",
+        intro:
+          "작성된 종이 신청서, 스캔한 문서, 인쇄된 표의 사진 — 종이를 쓸모 있는 데이터로 바꾸는 일은 대개 서비스에 업로드하는 것을 의미합니다. 이 가이드는 대신 기기 안에서 실행되는 완전한 절차를 안내합니다. 페이지를 합치고, 텍스트를 추출하고, 표를 데이터로 다시 구성한 뒤, 정리하고 변환합니다. 각 단계는 결과를 다음 도구에 직접 넘깁니다.",
+        sections: [
+          {
+            heading: "1. PDF를 합치고 정리하기",
+            paragraphs: [
+              "PDF 도구에서 시작합니다. 스캔한 페이지들을 하나의 문서로 병합하고, 옆으로 누운 페이지를 회전시키고, 필요 없는 페이지를 분리해 냅니다. 병합은 파일을 선택하고 결합된 PDF를 다운로드하는 두 번의 동작으로 끝나며, 파일을 선택한 순서가 곧 페이지 순서입니다.",
+            ],
+            steps: [
+              "PDF 도구를 열고 병합을 선택합니다.",
+              "페이지 파일들을 순서대로 추가하고 결합된 PDF를 다운로드합니다.",
+            ],
+          },
+          {
+            heading: "2. 텍스트 추출하기",
+            paragraphs: [
+              "문서가 스캔본이면 그 페이지는 텍스트가 아니라 이미지입니다. 필요한 페이지를 PDF 도구로 이미지로 변환하거나(촬영한 페이지는 문서 스캐너로 반듯하게 보정할 수 있습니다), 이미지 OCR 도구에 넣습니다. 인식은 기기 안에서 실행되며, OCR 엔진과 언어 데이터는 처음 사용할 때 한 번만 다운로드됩니다. 사용하기 전에 결과를 원본과 대조하세요. 손글씨, 옅은 인쇄, 기울어진 사진은 OCR 정확도가 떨어지는 지점이며, 잘못된 숫자는 스프레드시트 안에서보다 여기서 잡아내는 편이 훨씬 쉽습니다.",
+            ],
+          },
+          {
+            heading: "3. 표를 데이터로 바꾸기",
+            paragraphs: [
+              "인쇄된 표에는 표→CSV 도구를 사용합니다. 사진이나 스크린샷을 읽어 격자를 편집 가능한 추정으로 재구성하고 CSV로 내보냅니다. 그 CSV를 CSV 워크벤치에서 열면 중복 행을 제거하고, 열을 삭제하거나 이름을 바꾸고, 개별 셀을 수정할 수 있습니다. 그곳의 내보내기는 스프레드시트 수식 삽입으로부터 보호됩니다.",
+            ],
+          },
+          {
+            heading: "4. 변환하고 넘기기",
+            paragraphs: [
+              "CSV 워크벤치의 '다음 단계' 전달은 표를 데이터 변환 도구로 바로 보냅니다. 예를 들어 프로그램을 위한 JSON으로, 또는 다른 표 형식으로 변환할 수 있습니다. 이 전달은 페이지 주소의 프래그먼트, 즉 브라우저가 서버로 절대 보내지 않는 URL의 부분을 통해 이동하므로, 표는 도구 사이를 오가는 동안에도 기기 안에 머뭅니다.",
+            ],
+          },
+        ],
+        toolsHeading: "이 절차에서 사용하는 도구",
+      },
+      "json-errors": {
+        title: "JSON이 깨졌나요? 깨뜨리는 정확한 문자 찾기",
+        description:
+          "행과 열 번호가 있으면 깨진 JSON 수정은 추측 게임에서 10초짜리 작업으로 바뀝니다. 최신 브라우저가 위치 제공을 멈춘 이유와, 이 사이트의 포매터가 위치를 직접 계산하는 방법을 설명합니다.",
+        intro:
+          "API를 다루는 사람이라면 누구나 긴 JSON을 붙여 넣고 '유효하지 않음'이라는 말만 듣고 어디가 문제인지 전혀 알 수 없었던 경험이 있을 것입니다. 행과 열이라는 위치는 10초 만의 수정과 천 줄을 눈으로 읽는 일의 차이입니다. 이 가이드는 그 위치가 최신 브라우저에서 사라진 이유와, 여기의 JSON 포매터가 그것을 직접 계산하는 방법을 설명합니다.",
+        sections: [
+          {
+            heading: "위치가 사라진 이유",
+            paragraphs: [
+              "JSON.parse는 유효하지 않은 입력에 대해 항상 오류를 던져 왔고, 수년간 Chrome의 오류 메시지에는 위치가 포함되어 있었습니다. 곳곳의 도구가 — 이 포매터도 포함해서 — 그 메시지에서 위치를 읽어 냈습니다. 현재 Chrome의 메시지에는 위치가 더 이상 들어 있지 않아, 메시지를 파싱하던 모든 도구가 조용히 행과 열을 잃었습니다. 놓치기 쉬운 고장이었습니다. 오류 자체는 여전히 표시되되, 그것을 유용하게 만들던 부분만 사라졌기 때문입니다.",
+            ],
+          },
+          {
+            heading: "포매터가 위치를 찾는 방법",
+            paragraphs: [
+              "이 포매터는 더 이상 브라우저의 메시지를 신뢰하지 않습니다. 붙여 넣은 텍스트를 엄격한 JSON 문법 검사기로 스캔해 문자열과 그 이스케이프, 숫자, 리터럴, 구두점을 순서대로 따라가며, 입력이 유효한 JSON이 아니게 되는 첫 문자를 보고합니다. 위치는 입력으로부터 결정적으로 계산되므로, 강조되는 행은 어떤 브라우저에서든 실제로 잘못된 행입니다.",
+            ],
+          },
+          {
+            heading: "흔한 원인들",
+            paragraphs: [
+              "대부분의 유효하지 않은 JSON은 몇 가지 이유로 실패합니다. 행과 열을 출발점으로 삼아, 먼저 이것들을 확인하세요.",
+            ],
+            list: [
+              "객체나 배열의 마지막 항목 뒤에 오는 후행 쉼표 — JavaScript에서는 유효하지만 JSON에서는 아닙니다.",
+              "문자열이나 키를 감싸는 작은따옴표 — JSON은 큰따옴표가 필요합니다.",
+              "따옴표 없는 키, 주석, NaN이나 Infinity 같은 값 — JavaScript에서는 모두 괜찮지만 JSON에서는 어느 것도 유효하지 않습니다.",
+              "잘못된 순서로 닫힌 괄호 — 보고되는 위치는 구조가 의미를 잃는 지점이며, 가장 먼저 살펴볼 곳입니다.",
+            ],
+          },
+          {
+            heading: "고치고, 서식 지정하고, 다음으로",
+            paragraphs: [
+              "JSON을 포매터에 붙여 넣고 서식 지정을 실행하세요. 입력이 유효하지 않으면 오류가 행과 열을 알려 주고 그 행을 강조합니다. 그 지점을 고치고 다시 서식 지정한 뒤, 프로덕션용으로 축소하거나, 도구의 관련 링크에서 데이터 변환 도구나 JSON 스키마 검사기로 결과를 넘기면 됩니다.",
+            ],
+          },
+        ],
+        toolsHeading: "이 가이드에서 사용하는 도구",
+      },
+    },
+  },
+  "zh-Hans": {
+    title: "指南",
+    description:
+      "Yunedia Tools 实用指南：亲自验证文件工具确实不上传任何内容，把纸质表格变成电子表格数据，并找出破坏 JSON 的确切字符。",
+    intro:
+      "这些指南讲解工具的实际工作原理，并给出可以自行复现的步骤。当指南说某个文件不会被上传时，它同时会告诉你如何在自己的浏览器里验证这一点——这里的任何内容都不要求你盲目相信。",
+    guides: {
+      "verify-no-upload": {
+        title: "亲自验证：不上传任何内容的文件工具",
+        description:
+          "Yunedia Tools 在你的浏览器内处理 PDF 和图片。不要只听我们说——这里介绍如何自己观察网络流量，亲眼确认文件从未离开设备。",
+        intro:
+          "大多数在线文件工具的工作方式是把文件上传到服务器。这里的工具反其道而行：处理过程在你的浏览器标签页中运行，文件从不离开你的设备。这是一个很强的说法，所以本指南会展示如何用浏览器自带的开发者工具亲自验证它。大约需要两分钟。",
+        sections: [
+          {
+            heading: "合并 PDF 时发生了什么",
+            paragraphs: [
+              "当你选择一个文件时，浏览器会在本地读取它，并将其交给页面中运行的处理代码——PDF 使用编译为 WebAssembly 的库，图片则使用浏览器自身的画布与编解码功能。合并或编辑后的结果在内存中生成，并通过 blob URL 以下载形式提供给你；这个地址只存在于你的标签页内。",
+              "这条链路中的任何一步都不需要网络请求，也没有任何一步会携带你的文件。唯一被下载的是页面本身及其脚本和样式，而且它们在你选择任何文件之前就已到达。",
+            ],
+          },
+          {
+            heading: "唯一的例外：引擎和模型只下载一次",
+            paragraphs: [
+              "少数工具需要体积很大的引擎或模型，直接放入页面会让页面本身过重：OCR 引擎及其语言数据、背景移除资源，以及设备端 AI 模型。首次使用时，这些文件会从公共内容分发网络（jsDelivr、staticimgly.com 和 Hugging Face）直接下载到你的设备。",
+              "关键在于方向：这是把公共文件下载给你，而不是把你的文件上传给任何人。“已存储数据”页面公布了获取内容的完整清单及其来源，下面的验证方法可以让你亲眼看到每个请求的发生。",
+            ],
+          },
+          {
+            heading: "在你自己的浏览器中验证",
+            paragraphs: [],
+            steps: [
+              "打开 PDF 工具，按 F12（或 Ctrl+Shift+I）打开开发者工具，选择“网络”选项卡，然后重新加载页面。",
+              "选择两个 PDF，合并它们，并像平常一样下载结果。",
+              "查看自你选择文件以来记录的请求：你会看到页面自身的资源，以及某些工具首次使用时的上述引擎文件。每个请求都是下载，点击任意一个都能看到其内容——你的文档字节不在其中任何一个里。",
+              "想要更强的验证，可以使用一个文件名醒目、内容里含有一句独特话语的测试文件，然后在网络日志中搜索这两者：不会有任何匹配，因为它们从未被发送出去。",
+            ],
+          },
+          {
+            heading: "如果你发现无法解释的请求",
+            paragraphs: [
+              "同样的验证也适用于图片工具、OCR 工具和背景移除工具。这个说法本就是为了可验证而提出的：如果你发现任何无法解释的请求，请通过联系页面告诉我们——无法解释的上传将是一个缺陷，并会被当作缺陷处理。",
+            ],
+          },
+        ],
+        toolsHeading: "用这些工具试试验证",
+      },
+      "pdf-workflow": {
+        title: "从纸质表格到电子表格：全程留在设备上的文档流程",
+        description:
+          "一条实用的 Yunedia 工具链：合并扫描的 PDF、用 OCR 提取文字、把拍摄的表格变成 CSV，然后清理并转换数据——全程不上传一页。",
+        intro:
+          "填好的纸质表格、扫描的文档、打印表格的照片——把纸张变成可用数据，通常意味着把它上传到某个服务。本指南走完一条完全在你的设备上运行的链路：合并页面、提取文字、把表格重建为数据，然后清理并转换。每一步都把结果直接交给下一个工具。",
+        sections: [
+          {
+            heading: "1. 合并并整理 PDF",
+            paragraphs: [
+              "从 PDF 工具开始。把扫描的页面合并成一份文档，旋转横倒的页面，并拆分掉不需要的页面。合并只需要两个动作——选择文件，然后下载合并后的 PDF——你选择文件的顺序就是页面的顺序。",
+            ],
+            steps: [
+              "打开 PDF 工具并选择“合并”。",
+              "按顺序添加页面文件，并下载合并后的 PDF。",
+            ],
+          },
+          {
+            heading: "2. 提取文字",
+            paragraphs: [
+              "如果文档是扫描件，它的页面是图片而不是文字。用 PDF 工具把需要的页面转换成图片（拍摄的页面可以用文档扫描工具拉直），然后用图片 OCR 工具处理它。识别在你的设备上运行；OCR 引擎及其语言数据只在首次使用时下载一次。使用结果之前请与原件核对——手写、浅色印刷和倾斜的照片正是 OCR 容易丢精度的地��，错误的数字在这里发现要比在电子表格里容易得多。",
+            ],
+          },
+          {
+            heading: "3. 把表格变成数据",
+            paragraphs: [
+              "对于打印的表格，表格转 CSV 工具会读取照片或截图，把网格重建为可编辑的估计并导出 CSV。在 CSV 工作台中打开该 CSV，可以删除重复行、删除或重命名列、修正单个单元格；那里的导出带有防止电子表格公式注入的保护。",
+            ],
+          },
+          {
+            heading: "4. 转换并传递",
+            paragraphs: [
+              "在 CSV 工作台中，“下一步”传递会把表格直接送到数据转换工具——例如转换成供程序使用的 JSON，或另一种表格格式。这次传递通过页面地址的片段进行，那是 URL 中浏览器永远不会发送给服务器的部分，因此表格即使在工具之间移动，也始终留在你的设备上。",
+            ],
+          },
+        ],
+        toolsHeading: "此流程中使用的工具",
+      },
+      "json-errors": {
+        title: "JSON 无效？找出破坏它的确切字符",
+        description:
+          "有了行号和列号，修复损坏的 JSON 就从猜谜变成了十秒钟的事。为什么现代浏览器不再提供位置，以及本站的格式化工具如何自行计算位置。",
+        intro:
+          "每个与 API 打交道的人都经历过：粘贴了一大段 JSON，被告知无效，却完全不知道问题在哪。位置——行和列——是十秒修复与逐行阅读上千行之间的差别。本指南解释这个位置为何从现代浏览器中消失，以及这里的 JSON 格式化工具如何自行计算它。",
+        sections: [
+          {
+            heading: "位置为何消失",
+            paragraphs: [
+              "JSON.parse 对无效输入一直都会抛出错误，而且多年来 Chrome 的错误消息中都带有位置信息。各地工具——包括这个格式化工具——都从那条消息中读取位置。现在的 Chrome 消息不再包含位置，于是所有解析消息的工具都悄无声息地失去了行和列。这个故障很容易被忽略：错误仍然显示，只是少了让它有用的那一部分。",
+            ],
+          },
+          {
+            heading: "格式化工具现在如何找到位置",
+            paragraphs: [
+              "这个格式化工具不再信任浏览器的消息。它用一个严格的 JSON 语法检查器扫描你粘贴的文本——按顺序遍历字符串及其转义、数字、字面量和标点——并报告输入停止成为有效 JSON 的第一个字符。位置由你的输入确定性地计算得出，因此高亮的那一行在任何浏览器中都是真正出错的那一行。",
+            ],
+          },
+          {
+            heading: "常见嫌疑",
+            paragraphs: [
+              "大多数无效 JSON 都败于少数几个原因。有了行和列作为起点，先检查这些：",
+            ],
+            list: [
+              "对象或数组最后一个元素后面的尾随逗号——在 JavaScript 中有效，在 JSON 中无效。",
+              "字符串或键使用单引号——JSON 要求双引号。",
+              "没有引号的键、注释，或 NaN、Infinity 之类的值——在 JavaScript 中都没问题，但都不是有效的 JSON。",
+              "括号以错误顺序闭合——报告的位置正是结构开始失去意义之处，也是应该先看的地方。",
+            ],
+          },
+          {
+            heading: "修复、格式化、继续",
+            paragraphs: [
+              "把你的 JSON 粘贴到格式化工具中并运行格式化。如果输入无效，错误会指出行和列并高亮该行。修好那个位置，再次格式化，然后压缩以供生产使用，或从工具的相关链接把结果交给数据转换工具或 JSON 架构检查器。",
+            ],
+          },
+        ],
+        toolsHeading: "本指南中使用的工具",
+      },
+    },
+  },
+  "zh-Hant": {
+    title: "指南",
+    description:
+      "Yunedia Tools 實用指南：親自驗證檔案工具確實不上傳任何內容，把紙本表格變成試算表資料，並找出破壞 JSON 的確切字元。",
+    intro:
+      "這些指南講解工具的實際運作方式，並給出可以自行重現的步驟。當指南說某個檔案不會被上傳時，它同時會告訴你如何在自己的瀏覽器裡驗證這一點——這裡的任何內容都不要求你盲目相信。",
+    guides: {
+      "verify-no-upload": {
+        title: "親自驗證：不上傳任何內容的檔案工具",
+        description:
+          "Yunedia Tools 在你的瀏覽器內處理 PDF 和圖片。不要只聽我們說——這裡介紹如何自己觀察網路流量，親眼確認檔案從未離開裝置。",
+        intro:
+          "大多數線上檔案工具的工作方式是把檔案上傳到伺服器。這裡的工具反其道而行：處理過程在你的瀏覽器分頁中執行，檔案從不離開你的裝置。這是一個很強的說法，所以本指南會展示如何用瀏覽器內建的開發者工具親自驗證它。大約需要兩分鐘。",
+        sections: [
+          {
+            heading: "合併 PDF 時發生了什麼",
+            paragraphs: [
+              "當你選擇一個檔案時，瀏覽器會在本機讀取它，並將其交給頁面中執行的處理程式碼——PDF 使用編譯為 WebAssembly 的函式庫，圖片則使用瀏覽器自身的畫布與編解碼功能。合併或編輯後的結果在記憶體中產生，並透過 blob URL 以下載形式提供給你；這個位址只存在於你的分頁內。",
+              "這條鏈路中的任何一步都不需要網路請求，也沒有任何一步會攜帶你的檔案。唯一被下載的是頁面本身及其腳本和樣式，而且它們在你選擇任何檔案之前就已到達。",
+            ],
+          },
+          {
+            heading: "唯一的例外：引擎和模型只下載一次",
+            paragraphs: [
+              "少數工具需要體積很大的引擎或模型，直接放入頁面會讓頁面本身過重：OCR 引擎及其語言資料、背景移除資源，以及裝置端 AI 模型。首次使用時，這些檔案會從公共內容傳遞網路（jsDelivr、staticimgly.com 和 Hugging Face）直接下載到你的裝置。",
+              "關鍵在於方向：這是把公共檔案下載給你，而不是把你的檔案上傳給任何人。「已儲存資料」頁面公布了取得內容的完整清單及其來源，下面的驗證方法可以讓你親眼看到每個請求的發生。",
+            ],
+          },
+          {
+            heading: "在你自己的瀏覽器中驗證",
+            paragraphs: [],
+            steps: [
+              "開啟 PDF 工具，按 F12（或 Ctrl+Shift+I）開啟開發者工具，選擇「網路」分頁，然後重新載入頁面。",
+              "選擇兩個 PDF，合併它們，並像平常一樣下載結果。",
+              "查看自你選擇檔案以來記錄的請求：你會看到頁面自身的資源，以及某些工具首次使用時的上述引擎檔案。每個請求都是下載，點擊任意一個都能看到其內容——你的文件位元組不在其中任何一個裡。",
+              "想要更強的驗證，可以使用一個檔名醒目、內容裡含有一句獨特話語的測試檔案，然後在網路記錄中搜尋這兩者：不會有任何相符，因為它們從未被送出。",
+            ],
+          },
+          {
+            heading: "如果你發現無法解釋的請求",
+            paragraphs: [
+              "同樣的驗證也適用於圖片工具、OCR 工具和背景移除工具。這個說法本就是為了可驗證而提出的：如果你發現任何無法解釋的請求，請透過聯絡頁面告訴我們——無法解釋的上傳將是一個缺陷，並會被當作缺陷處理。",
+            ],
+          },
+        ],
+        toolsHeading: "用這些工具試試驗證",
+      },
+      "pdf-workflow": {
+        title: "從紙本表格到試算表：全程留在裝置上的文件流程",
+        description:
+          "一條實用的 Yunedia 工具鏈：合併掃描的 PDF、用 OCR 擷取文字、把拍攝的表格變成 CSV，然後清理並轉換資料——全程不上傳一頁。",
+        intro:
+          "填好的紙本表格、掃描的文件、印刷表格的照片——把紙張變成可用資料，通常意味著把它上傳到某個服務。本指南走完一條完全在你的裝置上執行的鏈路：合併頁面、擷取文字、把表格重建為資料，然後清理並轉換。每一步都把結果直接交給下一個工具。",
+        sections: [
+          {
+            heading: "1. 合併並整理 PDF",
+            paragraphs: [
+              "從 PDF 工具開始。把掃描的頁面合併成一份文件，旋轉橫倒的頁面，並拆分掉不需要的頁面。合併只需要兩個動作——選擇檔案，然後下載合併後的 PDF——你選擇檔案的順序就是頁面的順序。",
+            ],
+            steps: [
+              "開啟 PDF 工具並選擇「合併」。",
+              "按順序加入頁面檔案，並下載合併後的 PDF。",
+            ],
+          },
+          {
+            heading: "2. 擷取文字",
+            paragraphs: [
+              "如果文件是掃描件，它的頁面是圖片而不是文字。用 PDF 工具把需要的頁面轉換成圖片（拍攝的頁面可以用文件掃描工具拉直），然後用圖片 OCR 工具處理它。辨識在你的裝置上執行；OCR 引擎及其語言資料只在首次使用時下載一次。使用結果之前請與原件核對——手寫、淺色印刷和傾斜的照片正是 OCR 容易丟失精確度的地方，錯誤的數字在這裡發現要比在試算表裡容易得多。",
+            ],
+          },
+          {
+            heading: "3. 把表格變成資料",
+            paragraphs: [
+              "對於印刷的表格，表格轉 CSV 工具會讀取照片或截圖，把格線重建為可編輯的估計並匯出 CSV。在 CSV 工作台中開啟該 CSV，可以刪除重複列、刪除或重新命名欄、修正單一儲存格；那裡的匯出帶有防止試算表公式注入的保護。",
+            ],
+          },
+          {
+            heading: "4. 轉換並傳遞",
+            paragraphs: [
+              "在 CSV 工作台中，「下一步」傳遞會把表格直接送到資料轉換工具——例如轉換成供程式使用的 JSON，或另一種表格格式。這次傳遞透過頁面位址的片段進行，那是 URL 中瀏覽器永遠不會傳送給伺服器的部分，因此表格即使在工具之間移動，也始終留在你的裝置上。",
+            ],
+          },
+        ],
+        toolsHeading: "此流程中使用的工具",
+      },
+      "json-errors": {
+        title: "JSON 無效？找出破壞它的確切字元",
+        description:
+          "有了行號和欄號，修復損壞的 JSON 就從猜謎變成了十秒鐘的事。為什麼現代瀏覽器不再提供位置，以及本站的格式化工具如何自行計算位置。",
+        intro:
+          "每個與 API 打交道的人都經歷過：貼上了一大段 JSON，被告知無效，卻完全不知道問題在哪。位置——行和欄——是十秒修復與逐行閱讀上千行之間的差別。本指南解釋這個位置為何從現代瀏覽器中消失，以及這裡的 JSON 格式化工具如何自行計算它。",
+        sections: [
+          {
+            heading: "位置為何消失",
+            paragraphs: [
+              "JSON.parse 對無效輸入一直都會拋出錯誤，而且多年來 Chrome 的錯誤訊息中都帶有位置資訊。各地工具——包括這個格式化工具——都從那條訊息中讀取位置。現在的 Chrome 訊息不再包含位置，於是所有解析訊息的工具都悄無聲息地失去了行和欄。這個故障很容易被忽略：錯誤仍然顯示，只是少了讓它有用的那一部分。",
+            ],
+          },
+          {
+            heading: "格式化工具現在如何找到位置",
+            paragraphs: [
+              "這個格式化工具不再信任瀏覽器的訊息。它用一個嚴格的 JSON 文法檢查器掃描你貼上的文字——按順序遍歷字串及其跳脫、數字、字面值和標點——並報告輸入停止成為有效 JSON 的第一個字元。位置由你的輸入確定性地計算得出，因此醒目顯示的那一行在任何瀏覽器中都是真正出錯的那一行。",
+            ],
+          },
+          {
+            heading: "常見嫌疑",
+            paragraphs: [
+              "大多數無效 JSON 都敗於少數幾個原因。有了行和欄作為起點，先檢查這些：",
+            ],
+            list: [
+              "物件或陣列最後一個元素後面的尾隨逗號——在 JavaScript 中有效，在 JSON 中無效。",
+              "字串或鍵使用單引號——JSON 要求雙引號。",
+              "沒有引號的鍵、註解，或 NaN、Infinity 之類的值——在 JavaScript 中都沒問題，但都不是有效的 JSON。",
+              "括號以錯誤順序閉合——報告的位置正是結構開始失去意義之處，也是應該先看的地方。",
+            ],
+          },
+          {
+            heading: "修復、格式化、繼續",
+            paragraphs: [
+              "把你的 JSON 貼到格式化工具中並執行格式化。如果輸入無效，錯誤會指出行和欄並醒目顯示該行。修好那個位置，再次格式化，然後壓縮以供生產使用，或從工具的相關連結把結果交給資料轉換工具或 JSON 架構檢查器。",
+            ],
+          },
+        ],
+        toolsHeading: "本指南中使用的工具",
+      },
+    },
+  },
+  hi: {
+    title: "गाइड",
+    description:
+      "Yunedia Tools की व्यावहारिक गाइड: स्वयं जांचें कि फ़ाइल टूल सच में कुछ भी अपलोड नहीं करते, काग़ज़ के फ़ॉर्म को स्प्रेडशीट डेटा में बदलें, और अपने JSON को तोड़ने वाला ठीक-ठीक अक्षर खोजें।",
+    intro:
+      "ये गाइड बताती हैं कि टूल वास्तव में कैसे काम करते हैं, ऐसे चरणों के साथ जिन्हें आप स्वयं दोहरा सकते हैं। जहाँ कोई गाइड कहती है कि फ़ाइल अपलोड नहीं होती, वह यह भी दिखाती है कि अपने ब्राउज़र में उस दावे की जांच कैसे करें — यहाँ कुछ भी बिना परखे विश्वास करने को नहीं कहता।",
+    guides: {
+      "verify-no-upload": {
+        title: "स्वयं जांचें: फ़ाइल टूल जो कुछ भी अपलोड नहीं करते",
+        description:
+          "Yunedia Tools PDF और छवियों को आपके ब्राउज़र के अंदर ही संसाधित करता है। सिर्फ़ हमारी बात पर भरोसा न करें — यहाँ देखें कि नेटवर्क ट्रैफ़िक को स्वयं कैसे देखें और कैसे पुष्टि करें कि आपकी फ़ाइल डिवाइस से कभी बाहर नहीं जाती।",
+        intro:
+          "अधिकांश ऑनलाइन फ़ाइल टूल आपकी फ़ाइल को सर्वर पर अपलोड करके काम करते हैं। यहाँ के टूल इसके उलट बने हैं: प्रोसेसिंग आपके ब्राउज़र टैब में चलती है, और फ़ाइल आपके डिवाइस से कभी बाहर नहीं जाती। यह एक मज़बूत दावा है, इसलिए यह गाइड दिखाती है कि ब्राउज़र में बने डेवलपर टूल से इसे स्वयं कैसे सत्यापित करें। इसमें लगभग दो मिनट लगते हैं।",
+        sections: [
+          {
+            heading: "PDF मर्ज करने पर क्या होता है",
+            paragraphs: [
+              "जब आप कोई फ़ाइल चुनते हैं, तो आपका ब्राउज़र उसे स्थानीय रूप से पढ़ता है और पेज में चल रहे प्रोसेसिंग कोड को सौंप देता है — PDF के लिए WebAssembly में संकलित लाइब्रेरी, और छवियों के लिए ब्राउज़र की अपनी कैनवास और कोडेक सुविधाएँ। मर्ज या संपादित परिणाम मेमोरी में बनता है और blob URL से डाउनलोड के रूप में आपको दिया जाता है — यह पता केवल आपके टैब के अंदर मौजूद होता है।",
+              "इस शृंखला के किसी भी चरण को नेटवर्क अनुरोध की ज़रूरत नहीं है, और आपकी फ़ाइल के साथ कोई अनुरोध नहीं किया जाता। डाउनलोड होने वाली एकमात्र चीज़ पेज स्वयं, उसकी स्क्रिप्ट और स्टाइल हैं — और वे आपके कोई फ़ाइल चुनने से पहले ही आ जाती हैं।",
+            ],
+          },
+          {
+            heading: "एकमात्र अपवाद: इंजन और मॉडल एक बार डाउनलोड होते हैं",
+            paragraphs: [
+              "कुछ टूल को एक बड़े इंजन या मॉडल की ज़रूरत होती है जो पेज को ही बहुत भारी बना देगा: OCR इंजन और उसका भाषा डेटा, बैकग्राउंड हटाने की सामग्री, और डिवाइस पर चलने वाले AI मॉडल। पहले उपयोग पर, ये फ़ाइलें सार्वजनिक कंटेंट-डिलीवरी नेटवर्क (jsDelivr, staticimgly.com और Hugging Face) से सीधे आपके डिवाइस पर डाउनलोड होती हैं।",
+              "दिशा ही मायने रखती है: ये सार्वजनिक फ़ाइलों के आपकी ओर डाउनलोड हैं, आपकी फ़ाइलों का किसी की ओर अपलोड कभी नहीं। क्या लाया जाता है और कहाँ से, इसकी पूरी सूची 'संग्रहीत डेटा' पेज पर प्रकाशित है, और नीचे दी गई जांच आपको हर अनुरोध को होते हुए देखने देती है।",
+            ],
+          },
+          {
+            heading: "अपने ब्राउज़र में सत्यापित करें",
+            paragraphs: [],
+            steps: [
+              "PDF टूल खोलें, डेवलपर टूल खोलने के लिए F12 (या Ctrl+Shift+I) दबाएँ, नेटवर्क टैब चुनें, और पेज को फिर से लोड करें।",
+              "दो PDF चुनें, उन्हें मर्ज करें, और परिणाम को हमेशा की तरह डाउनलोड करें।",
+              "फ़ाइलें चुनने के बाद से दर्ज अनुरोधों को देखें: आपको पेज की अपनी सामग्री दिखेगी और, कुछ टूल के पहले उपयोग पर, ऊपर बताए गए इंजन फ़ाइलें। हर अनुरोध एक डाउनलोड है, और किसी पर भी क्लिक करने से उसकी सामग्री दिखती है — आपके दस्तावेज़ के बाइट उनमें से किसी में नहीं हैं।",
+              "और मज़बूत जांच के लिए, एक अलग नाम वाली और अंदर एक अनोखा वाक्य रखने वाली परीक्षण फ़ाइल इस्तेमाल करें, फिर नेटवर्क लॉग में दोनों को खोजें: कुछ नहीं मिलेगा, क्योंकि दोनों कभी भेजे ही नहीं गए।",
+            ],
+          },
+          {
+            heading: "अगर कुछ ऐसा दिखे जिसकी व्याख्या न हो",
+            paragraphs: [
+              "यही जांच छवि टूल, OCR टूल और बैकग्राउंड रिमूवर के लिए भी काम करती है। यह दावा जांचे जा सकने के लिए ही किया गया है, इसलिए अगर आपको कभी कोई ऐसा अनुरोध दिखे जिसकी व्याख्या न हो, तो संपर्क पेज से हमें बताएँ — बिना व्याख्या का अपलोड एक बग होगा, और उसे बग की तरह ही लिया जाएगा।",
+            ],
+          },
+        ],
+        toolsHeading: "इन टूल के साथ जांच आज़माएँ",
+      },
+      "pdf-workflow": {
+        title: "काग़ज़ के फ़ॉर्म से स्प्रेडशीट तक: एक दस्तावेज़ वर्कफ़्लो जो आपके डिवाइस पर ही रहता है",
+        description:
+          "Yunedia टूल की एक व्यावहारिक शृंखला: स्कैन किया PDF मर्ज करें, OCR से उसका टेक्स्ट निकालें, फ़ोटो खींची गई तालिका को CSV में बदलें, फिर डेटा को साफ़ करके बदलें — एक भी पेज अपलोड किए बिना।",
+        intro:
+          "भरा हुआ काग़ज़ का फ़ॉर्म, स्कैन किया दस्तावेज़, छपी तालिका की फ़ोटो — काग़ज़ को उपयोगी डेटा में बदलने का आम तौर पर मतलब होता है उसे किसी सेवा पर अपलोड करना। यह गाइड एक पूरी शृंखला से गुज़रती है जो इसके बजाय आपके डिवाइस पर चलती है: पेजों को जोड़ना, टेक्स्ट निकालना, तालिका को डेटा के रूप में फिर से बनाना, फिर उसे साफ़ करना और बदलना। हर चरण अपना परिणाम सीधे अगले टूल को सौंपता है।",
+        sections: [
+          {
+            heading: "1. PDF को जोड़ें और व्यवस्थित करें",
+            paragraphs: [
+              "PDF टूल से शुरुआत करें। स्कैन किए पेजों को एक दस्तावेज़ में मर्ज करें, आड़े-तिरछे पेजों को घुमाएँ, और जिन पेजों की ज़रूरत नहीं उन्हें अलग कर दें। मर्ज करने में दो क्रियाएँ लगती हैं — फ़ाइलें चुनना, फिर संयुक्त PDF डाउनलोड करना — और जिस क्रम में आप फ़ाइलें चुनते हैं वही पेजों का क्रम होता है।",
+            ],
+            steps: [
+              "PDF टूल खोलें और मर्ज चुनें।",
+              "पेज फ़ाइलों को क्रम से जोड़ें और संयुक्त PDF डाउनलोड करें।",
+            ],
+          },
+          {
+            heading: "2. टेक्स्ट निकालें",
+            paragraphs: [
+              "अगर दस्तावेज़ एक स्कैन है, तो उसके पेज टेक्स्ट नहीं, छवियाँ हैं। ज़रूरी पेज को PDF टूल से छवि में बदलें (या फ़ोटो खींचे पेज को दस्तावेज़ स्कैनर से सीधा करें), फिर उसे छवि OCR टूल से गुज़ारें। पहचान आपके डिवाइस पर चलती है; OCR इंजन और उसका भाषा डेटा पहले उपयोग पर केवल एक बार डाउनलोड होता है। परिणाम इस्तेमाल करने से पहले उसे मूल से मिलाकर देखें — हस्तलेख, हल्की छपाई और टेढ़ी फ़ोटो वे जगहें हैं जहाँ OCR की सटीकता घटती है, और ग़लत अंक स्प्रेडशीट के अंदर की तुलना में यहाँ पकड़ना कहीं आसान होता है।",
+            ],
+          },
+          {
+            heading: "3. तालिका को डेटा में बदलें",
+            paragraphs: [
+              "छपी तालिका के लिए, तालिका-से-CSV टूल फ़ोटो या स्क्रीनशॉट को पढ़ता है, ग्रिड को संपादन योग्य अनुमान के रूप में फिर से बनाता है और CSV निर्यात करता है। उस CSV को CSV वर्कबेंच में खोलकर डुप्लिकेट पंक्तियाँ हटाएँ, कॉलम हटाएँ या उनके नाम बदलें और अलग-अलग सेल ठीक करें; वहाँ के निर्यात स्प्रेडशीट फ़ॉर्मूला इंजेक्शन से सुरक्षित होते हैं।",
+            ],
+          },
+          {
+            heading: "4. बदलें और सौंपें",
+            paragraphs: [
+              "CSV वर्कबेंच से, 'अगले चरण' हैंडऑफ़ तालिका को सीधे डेटा कनवर्टर को भेजता है — उदाहरण के लिए किसी प्रोग्राम के लिए JSON में, या किसी अन्य तालिका प्रारूप में। यह हैंडऑफ़ पेज पते के फ़्रैगमेंट के अंदर यात्रा करता है, URL का वह हिस्सा जिसे ब्राउज़र कभी सर्वर को नहीं भेजते, इसलिए तालिका टूल के बीच चलते हुए भी आपके डिवाइस पर ही रहती है।",
+            ],
+          },
+        ],
+        toolsHeading: "इस वर्कफ़्लो के टूल",
+      },
+      "json-errors": {
+        title: "JSON अमान्य है? उसे तोड़ने वाला ठीक-ठीक अक्षर खोजें",
+        description:
+          "लाइन और कॉलम नंबर टूटे हुए JSON को अनुमान के खेल से दस सेकंड के सुधार में बदल देते हैं। आधुनिक ब्राउज़रों ने स्थिति देना क्यों बंद किया, और इस साइट का फ़ॉर्मेटर उसे स्वयं कैसे गणना करता है।",
+        intro:
+          "API के साथ काम करने वाले हर व्यक्ति ने कभी न कभी लंबा JSON चिपकाया है, 'अमान्य' सुनने को मिला है, और समस्या कहाँ है इसका कोई अंदाज़ा नहीं मिला। एक स्थिति — एक लाइन और एक कॉलम — दस सेकंड के सुधार और हज़ार लाइनें आँख से पढ़ने के बीच का अंतर है। यह गाइड बताती है कि वह स्थिति आधुनिक ब्राउज़रों से क्यों गायब हुई, और यहाँ का JSON फ़ॉर्मेटर उसे स्वयं कैसे गणना करता है।",
+        sections: [
+          {
+            heading: "स्थिति क्यों गायब हुई",
+            paragraphs: [
+              "JSON.parse अमान्य इनपुट पर हमेशा त्रुटि फेंकता आया है, और वर्षों तक Chrome के त्रुटि संदेशों में स्थिति शामिल रहती थी। हर जगह के टूल — इस फ़ॉर्मेटर समेत — उस संदेश से स्थिति पढ़ते थे। Chrome के मौजूदा संदेशों में स्थिति नहीं होती, इसलिए संदेश को पार्स करने वाले हर टूल ने चुपचाप अपनी लाइन और कॉलम खो दी। यह चूकना आसान विफलता थी: त्रुटि अब भी दिखती थी, बस उसके उस हिस्से के बिना जो उसे उपयोगी बनाता था।",
+            ],
+          },
+          {
+            heading: "फ़ॉर्मेटर अब उसे कैसे खोजता है",
+            paragraphs: [
+              "फ़ॉर्मेटर अब ब्राउज़र के संदेश पर भरोसा नहीं करता। वह चिपकाए गए टेक्स्ट को एक सख़्त JSON व्याकरण जांचकर्ता से स्कैन करता है — स्ट्रिंग और उनके एस्केप, संख्याएँ, लिटरल और विराम चिह्नों को क्रम से चलते हुए — और उस पहले अक्षर की रिपोर्ट करता है जहाँ इनपुट मान्य JSON होना बंद कर देता है। स्थिति आपके इनपुट से निर्धारणात्मक रूप से गणना की जाती है, इसलिए हाइलाइट की गई लाइन हर ब्राउज़र में वास्तव में ग़लत लाइन होती है।",
+            ],
+          },
+          {
+            heading: "आम संदिग्ध",
+            paragraphs: [
+              "अधिकांश अमान्य JSON कुछ गिने-चुने कारणों से विफल होते हैं। लाइन और कॉलम को शुरुआती बिंदु बनाकर, पहले इन्हें जांचें:",
+            ],
+            list: [
+              "किसी ऑब्जेक्ट या ऐरे के अंतिम आइटम के बाद लगा अंतिम कॉमा — JavaScript में मान्य, JSON में नहीं।",
+              "स्ट्रिंग या कुंजियों के चारों ओर एकल उद्धरण — JSON को दोहरे उद्धरण चाहिए।",
+              "बिना उद्धरण की कुंजियाँ, टिप्पणियाँ, या NaN और Infinity जैसे मान — JavaScript में सब ठीक, JSON में कुछ भी मान्य नहीं।",
+              "ग़लत क्रम में बंद हुआ ब्रैकेट — बताई गई स्थिति वही है जहाँ संरचना अर्थ खो देती है, और वही सबसे पहले देखने की जगह है।",
+            ],
+          },
+          {
+            heading: "ठीक करें, फ़ॉर्मेट करें, आगे बढ़ें",
+            paragraphs: [
+              "अपना JSON फ़ॉर्मेटर में चिपकाएँ और फ़ॉर्मेट चलाएँ। अगर इनपुट अमान्य है, तो त्रुटि लाइन और कॉलम बताएगी और उस लाइन को हाइलाइट करेगी। उस जगह को ठीक करें, फिर से फ़ॉर्मेट करें, फिर उत्पादन के लिए छोटा करें, या परिणाम को टूल के संबंधित लिंक से डेटा कनवर्टर या JSON स्कीमा जांचकर्ता को सौंप दें।",
+            ],
+          },
+        ],
+        toolsHeading: "इस गाइड के टूल",
+      },
+    },
+  },
+  ar: {
+    title: "الأدلة",
+    description:
+      "أدلة عملية لأدوات Yunedia: تحقق بنفسك من أن أدوات الملفات لا ترفع أي شيء، وحوّل نموذجًا ورقيًا إلى بيانات جدول، وحدد الحرف الدقيق الذي يكسر JSON الخاص بك.",
+    intro:
+      "تشرح هذه الأدلة كيفية عمل الأدوات فعليًا، بخطوات يمكنك إعادة تنفيذها بنفسك. وحيث يقول الدليل إن ملفًا لا يُرفع، فإنه يوضح أيضًا كيف تتحقق من ذلك في متصفحك — لا شيء هنا يطلب منك أن تصدق دون تحقق.",
+    guides: {
+      "verify-no-upload": {
+        title: "تحقق بنفسك: أدوات ملفات لا ترفع أي شيء",
+        description:
+          "تعالج Yunedia Tools ملفات PDF والصور داخل متصفحك. لا تأخذ ذلك على محمل الثقة — إليك كيفية مراقبة حركة الشبكة بنفسك ورؤية أن ملفك لا يغادر الجهاز أبدًا.",
+        intro:
+          "تعمل معظم أدوات الملفات عبر الإنترنت عن طريق رفع ملفك إلى خادم. أما الأدوات هنا فمبنية بالعكس: تعمل المعالجة في علامة تبويب المتصفح، ولا يغادر الملف جهازك أبدًا. هذا ادعاء قوي، لذا يوضح هذا الدليل كيفية التحقق منه بنفسك باستخدام أدوات المطور المدمجة في متصفحك. يستغرق الأمر نحو دقيقتين.",
+        sections: [
+          {
+            heading: "ماذا يحدث عند دمج ملف PDF",
+            paragraphs: [
+              "عندما تختار ملفًا، يقرأه متصفحك محليًا ويسلمه إلى كود المعالجة الذي يعمل في الصفحة — بالنسبة إلى PDF، مكتبة مُجمّعة إلى WebAssembly؛ وبالنسبة إلى الصور، ميزات اللوحة والترميز الخاصة بالمتصفح نفسه. تُنشأ النتيجة المدمجة أو المحررة في الذاكرة وتُقدَّم إليك كتنزيل من عنوان blob، وهو عنوان لا يوجد إلا داخل علامة التبويب الخاصة بك.",
+              "لا خطوة في هذه السلسلة تحتاج إلى طلب شبكة، ولا يُجرى أي طلب بملفك. الأشياء الوحيدة التي تُنزَّل هي الصفحة نفسها ونصوصها البرمجية وأنماطها — وتصل قبل أن تختار أي ملف.",
+            ],
+          },
+          {
+            heading: "الاستثناء الوحيد: المحركات والنماذج تُنزَّل مرة واحدة",
+            paragraphs: [
+              "تحتاج بعض الأدوات إلى محرك أو نموذج كبير من شأنه أن يجعل الصفحة نفسها ثقيلة جدًا: محرك OCR وبيانات لغته، وموارد إزالة الخلفية، ونماذج الذكاء الاصطناعي على الجهاز. عند أول استخدام، تُنزَّل هذه الملفات من شبكات توصيل محتوى عامة (jsDelivr وstaticimgly.com وHugging Face) مباشرة إلى جهازك.",
+              "الاتجاه هو ما يهم: هذه تنزيلات لملفات عامة إليك، وليست أبدًا رفعًا لملفاتك إلى أي شخص. تنشر صفحة «البيانات المخزنة» القائمة الكاملة لما يُجلب ومن أين، ويتيح لك التحقق أدناه مشاهدة كل طلب وهو يحدث.",
+            ],
+          },
+          {
+            heading: "تحقق في متصفحك",
+            paragraphs: [],
+            steps: [
+              "افتح أدوات PDF، واضغط F12 (أو Ctrl+Shift+I) لفتح أدوات المطور، واختر علامة تبويب الشبكة، وأعد تحميل الصفحة.",
+              "اختر ملفي PDF وادمجهما ونزّل النتيجة كالمعتاد.",
+              "راجع الطلبات المسجلة منذ اخترت الملفات: سترى موارد الصفحة نفسها، وعند أول استخدام لبعض الأدوات، ملفات المحرك الموضحة أعلاه. كل طلب هو تنزيل، والنقر على أي منها يعرض محتواه — بايتات مستندك ليست في أي منها.",
+              "لتحقق أقوى، استخدم ملف اختبار باسم مميز وجملة فريدة بداخله، ثم ابحث عن كليهما في سجل الشبكة: لن تجد أي تطابق، لأنهما لم يُرسلا أبدًا.",
+            ],
+          },
+          {
+            heading: "إذا وجدت شيئًا لا يمكن تفسيره",
+            paragraphs: [
+              "يعمل التحقق نفسه مع أدوات الصور وأداة OCR وأداة إزالة الخلفية. الادعاء مقصود أن يكون قابلًا للتحقق، فإذا رأيت يومًا طلبًا لا يمكنك تفسيره، أبلغنا عبر صفحة الاتصال — الرفع غير المفسَّر سيكون خللًا، وسيُعامل على هذا الأساس.",
+            ],
+          },
+        ],
+        toolsHeading: "جرّب التحقق بهذه الأدوات",
+      },
+      "pdf-workflow": {
+        title: "من النموذج الورقي إلى جدول البيانات: سير عمل للمستندات يبقى على جهازك",
+        description:
+          "سلسلة عملية من أدوات Yunedia: ادمج ملف PDF ممسوحًا ضوئيًا، واستخرج نصه بـ OCR، وحوّل جدولًا مصورًا إلى CSV، ثم نظّف البيانات وحوّلها — دون رفع صفحة واحدة.",
+        intro:
+          "نموذج ورقي معبأ، أو مستند ممسوح ضوئيًا، أو صورة لجدول مطبوع — تحويل الورق إلى بيانات قابلة للاستخدام يعني عادة رفعه إلى خدمة. يأخذك هذا الدليل عبر سلسلة كاملة تعمل على جهازك بدلًا من ذلك: دمج الصفحات، واستخراج النص، وإعادة بناء الجدول كبيانات، ثم تنظيفها وتحويلها. كل خطوة تسلم نتيجتها مباشرة إلى الأداة التالية.",
+        sections: [
+          {
+            heading: "1. دمج ملف PDF وترتيبه",
+            paragraphs: [
+              "ابدأ بأدوات PDF. ادمج الصفحات الممسوحة ضوئيًا في مستند واحد، وأدر أي صفحات جانبية، وافصل الصفحات التي لا تحتاجها. يستغرق الدمج إجراءين — اختيار الملفات، ثم تنزيل ملف PDF المدمج — وترتيب اختيارك للملفات هو ترتيب الصفحات.",
+            ],
+            steps: [
+              "افتح أدوات PDF واختر الدمج.",
+              "أضف ملفات الصفحات بالترتيب ونزّل ملف PDF المدمج.",
+            ],
+          },
+          {
+            heading: "2. استخراج النص",
+            paragraphs: [
+              "إذا كان المستند مسحًا ضوئيًا، فإن صفحاته صور وليست نصًا. حوّل الصفحة التي تحتاجها إلى صورة باستخدام أدوات PDF (أو سوِّ صفحة مصورة باستخدام ماسح المستندات)، ثم مرّرها عبر أداة OCR للصور. يعمل التعرف على جهازك؛ ويُنزَّل محرك OCR وبيانات لغته مرة واحدة عند أول استخدام. قارن النتيجة بالأصل قبل استخدامها — فالكتابة اليدوية والطباعة الباهتة والصور المائلة هي حيث يفقد OCR دقته، ورقم خاطئ يسهل اكتشافه هنا أكثر بكثير مما هو داخل جدول بيانات.",
+            ],
+          },
+          {
+            heading: "3. تحويل الجدول إلى بيانات",
+            paragraphs: [
+              "بالنسبة إلى جدول مطبوع، تقرأ أداة الجدول إلى CSV صورة أو لقطة شاشة، وتعيد بناء الشبكة كتقدير قابل للتحرير، وتصدّر CSV. افتح ذلك الملف في منصة عمل CSV لإزالة الصفوف المكررة، وحذف الأعمدة أو إعادة تسميتها، وإصلاح خلايا فردية؛ والتصديرات هناك محمية من حقن الصيغ في جداول البيانات.",
+            ],
+          },
+          {
+            heading: "4. التحويل والتسليم",
+            paragraphs: [
+              "من منصة عمل CSV، يرسل تسليم «الخطوات التالية» الجدول مباشرة إلى محول البيانات — على سبيل المثال إلى JSON لبرنامج، أو إلى تنسيق جدولي آخر. ينتقل التسليم داخل جزء عنوان الصفحة، وهو جزء URL الذي لا ترسله المتصفحات أبدًا إلى خادم، لذا يبقى الجدول على جهازك حتى أثناء انتقاله بين الأدوات.",
+            ],
+          },
+        ],
+        toolsHeading: "أدوات هذا السير",
+      },
+      "json-errors": {
+        title: "JSON غير صالح؟ اعثر على الحرف الدقيق الذي يكسره",
+        description:
+          "رقم السطر والعمود يحوّل JSON مكسورًا من لعبة تخمين إلى إصلاح يستغرق عشر ثوانٍ. لماذا توقفت المتصفحات الحديثة عن تقديم الموضع، وكيف يحسبه منسق هذا الموقع بنفسه.",
+        intro:
+          "كل من يعمل مع واجهات برمجة التطبيقات لصق يومًا حمولة JSON طويلة، وقيل له إنها غير صالحة، ولم تكن لديه أي فكرة عن مكان المشكلة. الموضع — سطر وعمود — هو الفرق بين إصلاح في عشر ثوانٍ وقراءة ألف سطر بالعين. يشرح هذا الدليل سبب اختفاء ذلك الموضع من المتصفحات الحديثة، وكيف يحسبه منسق JSON هنا بنفسه.",
+        sections: [
+          {
+            heading: "لماذا اختفى الموضع",
+            paragraphs: [
+              "لطالما رمى JSON.parse خطأً عند الإدخال غير الصالح، ولأعوام تضمنت رسائل خطأ Chrome الموضع. وكانت الأدوات في كل مكان — بما في ذلك هذا المنسق — تقرأ الموضع من تلك الرسالة. لم تعد رسائل Chrome الحالية تحمل موضعًا، ففقدت كل أداة حللت الرسالة سطرها وعمودها بصمت. كان عطلًا يسهل تفويته: ظل الخطأ يظهر، فقط دون الجزء الذي جعله مفيدًا.",
+            ],
+          },
+          {
+            heading: "كيف يجده المنسق الآن",
+            paragraphs: [
+              "لم يعد المنسق يثق برسالة المتصفح. إنه يمسح النص الملصق بمدقق صارم لقواعد JSON — يمر على السلاسل النصية وتسلسلات الهروب فيها، والأرقام، والقيم الحرفية، وعلامات الترقيم بالترتيب — ويبلغ عن أول حرف يتوقف عنده الإدخال عن كونه JSON صالحًا. يُحسب الموضع حتميًا من إدخالك، لذا فالسطر المظلل هو السطر الخاطئ فعلًا، في كل متصفح.",
+            ],
+          },
+          {
+            heading: "المشتبه بهم المعتادون",
+            paragraphs: [
+              "تفشل معظم ملفات JSON غير الصالحة لعدد قليل من الأسباب. مع سطر وعمود كنقطة انطلاق، تحقق من هذه أولًا:",
+            ],
+            list: [
+              "فاصلة زائدة بعد العنصر الأخير في كائن أو مصفوفة — صالحة في JavaScript، وليست في JSON.",
+              "علامات اقتباس مفردة حول السلاسل أو المفاتيح — يتطلب JSON علامات اقتباس مزدوجة.",
+              "مفاتيح دون اقتباس، أو تعليقات، أو قيم مثل NaN وInfinity — كلها جيدة في JavaScript، ولا شيء منها JSON صالح.",
+              "قوس أُغلق بترتيب خاطئ — الموضع المُبلغ عنه هو حيث تتوقف البنية عن أن تكون منطقية، وهو أول مكان يجب النظر فيه.",
+            ],
+          },
+          {
+            heading: "أصلح ونسّق وتابع",
+            paragraphs: [
+              "الصق JSON في المنسق وشغّل التنسيق. إذا كان الإدخال غير صالح، يذكر الخطأ السطر والعمود ويظلل السطر. أصلح تلك البقعة، ونسّق مجددًا، ثم صغّر للإنتاج، أو سلّم النتيجة إلى محول البيانات أو مدقق مخطط JSON من الروابط ذات الصلة بالأداة.",
+            ],
+          },
+        ],
+        toolsHeading: "أدوات هذا الدليل",
+      },
+    },
+  },
+  id: {
+    title: "Panduan",
+    description:
+      "Panduan praktis Yunedia Tools: verifikasi sendiri bahwa alat berkas benar-benar tidak mengunggah apa pun, ubah formulir kertas menjadi data spreadsheet, dan temukan karakter persis yang merusak JSON Anda.",
+    intro:
+      "Panduan ini menjelaskan cara alat benar-benar bekerja, dengan langkah-langkah yang dapat Anda reproduksi sendiri. Ketika sebuah panduan menyatakan berkas tidak diunggah, panduan itu juga menunjukkan cara memeriksanya di browser Anda — tidak ada di sini yang meminta Anda percaya begitu saja.",
+    guides: {
+      "verify-no-upload": {
+        title: "Periksa sendiri: alat berkas yang tidak mengunggah apa pun",
+        description:
+          "Yunedia Tools memproses PDF dan gambar di dalam browser Anda. Jangan hanya percaya — berikut cara mengamati lalu lintas jaringan sendiri dan melihat bahwa berkas Anda tidak pernah meninggalkan perangkat.",
+        intro:
+          "Sebagian besar alat berkas daring bekerja dengan mengunggah berkas Anda ke server. Alat di sini dibangun sebaliknya: pemrosesan berjalan di tab browser Anda, dan berkas tidak pernah meninggalkan perangkat Anda. Itu klaim yang kuat, jadi panduan ini menunjukkan cara memverifikasinya sendiri dengan alat pengembang bawaan browser Anda. Butuh waktu sekitar dua menit.",
+        sections: [
+          {
+            heading: "Apa yang terjadi saat Anda menggabungkan PDF",
+            paragraphs: [
+              "Saat Anda memilih berkas, browser membacanya secara lokal dan menyerahkannya ke kode pemrosesan yang berjalan di halaman — untuk PDF, pustaka yang dikompilasi ke WebAssembly; untuk gambar, fitur kanvas dan codec browser itu sendiri. Hasil yang digabungkan atau diedit dibuat di memori dan ditawarkan kembali kepada Anda sebagai unduhan dari URL blob, alamat yang hanya ada di dalam tab Anda.",
+              "Tidak ada langkah dalam rantai itu yang memerlukan permintaan jaringan, dan tidak ada yang dibuat dengan berkas Anda. Satu-satunya yang diunduh adalah halaman itu sendiri, skripnya, dan gayanya — dan semuanya tiba sebelum Anda memilih berkas apa pun.",
+            ],
+          },
+          {
+            heading: "Satu-satunya pengecualian: mesin dan model diunduh sekali",
+            paragraphs: [
+              "Beberapa alat memerlukan mesin atau model besar yang akan membuat halaman itu sendiri terlalu berat: mesin OCR dan data bahasanya, aset penghapus latar, dan model AI di perangkat. Pada penggunaan pertama, berkas-berkas itu diunduh dari jaringan pengiriman konten publik (jsDelivr, staticimgly.com, dan Hugging Face) langsung ke perangkat Anda.",
+              "Arahnya yang penting: ini unduhan berkas publik kepada Anda, bukan unggahan berkas Anda kepada siapa pun. Halaman Data tersimpan menerbitkan daftar lengkap tentang apa yang diambil dan dari mana, dan pemeriksaan di bawah ini memungkinkan Anda menyaksikan setiap permintaan terjadi.",
+            ],
+          },
+          {
+            heading: "Verifikasi di browser Anda sendiri",
+            paragraphs: [],
+            steps: [
+              "Buka alat PDF, tekan F12 (atau Ctrl+Shift+I) untuk membuka alat pengembang, pilih tab Jaringan, dan muat ulang halaman.",
+              "Pilih dua PDF, gabungkan, dan unduh hasilnya seperti biasa.",
+              "Lihat permintaan yang tercatat sejak Anda memilih berkas: Anda akan melihat aset halaman itu sendiri dan, pada penggunaan pertama beberapa alat, berkas mesin yang dijelaskan di atas. Setiap permintaan adalah unduhan, dan mengklik salah satunya menunjukkan isinya — byte dokumen Anda tidak ada di satu pun di antaranya.",
+              "Untuk pemeriksaan yang lebih kuat, gunakan berkas uji dengan nama yang khas dan kalimat unik di dalamnya, lalu cari keduanya di log jaringan: tidak ada yang cocok, karena keduanya tidak pernah dikirim.",
+            ],
+          },
+          {
+            heading: "Jika Anda menemukan sesuatu yang tidak dapat dijelaskan",
+            paragraphs: [
+              "Pemeriksaan yang sama berlaku untuk alat gambar, alat OCR, dan penghapus latar. Klaim ini dimaksudkan agar dapat diperiksa, jadi jika Anda menemukan permintaan yang tidak dapat dijelaskan, laporkan melalui halaman kontak — unggahan yang tidak dapat dijelaskan akan menjadi bug, dan akan diperlakukan sebagai bug.",
+            ],
+          },
+        ],
+        toolsHeading: "Coba pemeriksaan dengan alat ini",
+      },
+      "pdf-workflow": {
+        title: "Formulir kertas menjadi spreadsheet: alur dokumen yang tetap di perangkat Anda",
+        description:
+          "Rangkaian praktis alat Yunedia: gabungkan PDF hasil pindaian, ekstrak teksnya dengan OCR, ubah tabel yang difoto menjadi CSV, lalu bersihkan dan konversi datanya — tanpa mengunggah satu halaman pun.",
+        intro:
+          "Formulir kertas yang sudah diisi, dokumen hasil pindaian, foto tabel cetak — mengubah kertas menjadi data yang dapat digunakan biasanya berarti mengunggahnya ke suatu layanan. Panduan ini menelusuri rangkaian lengkap yang berjalan di perangkat Anda sebagai gantinya: menggabungkan halaman, mengekstrak teks, membangun kembali tabel sebagai data, lalu membersihkan dan mengonversinya. Setiap langkah menyerahkan hasilnya langsung ke alat berikutnya.",
+        sections: [
+          {
+            heading: "1. Gabungkan dan rapikan PDF",
+            paragraphs: [
+              "Mulailah dengan alat PDF. Gabungkan halaman hasil pindaian menjadi satu dokumen, putar halaman yang miring, dan pisahkan halaman yang tidak Anda perlukan. Penggabungan membutuhkan dua tindakan — memilih berkas, lalu mengunduh PDF gabungan — dan urutan Anda memilih berkas adalah urutan halamannya.",
+            ],
+            steps: [
+              "Buka alat PDF dan pilih Gabungkan.",
+              "Tambahkan berkas halaman secara berurutan dan unduh PDF gabungannya.",
+            ],
+          },
+          {
+            heading: "2. Ekstrak teksnya",
+            paragraphs: [
+              "Jika dokumennya hasil pindaian, halamannya adalah gambar, bukan teks. Ubah halaman yang Anda perlukan menjadi gambar dengan alat PDF (atau luruskan halaman yang difoto dengan pemindai dokumen), lalu jalankan alat OCR gambar padanya. Pengenalan berjalan di perangkat Anda; mesin OCR dan data bahasanya diunduh sekali, pada penggunaan pertama. Periksa hasilnya terhadap aslinya sebelum menggunakannya — tulisan tangan, cetakan pudar, dan foto miring adalah titik-titik di mana OCR kehilangan akurasi, dan digit yang salah jauh lebih mudah ditangkap di sini daripada di dalam spreadsheet.",
+            ],
+          },
+          {
+            heading: "3. Ubah tabel menjadi data",
+            paragraphs: [
+              "Untuk tabel cetak, alat tabel ke CSV membaca foto atau tangkapan layar, membangun kembali kisi sebagai perkiraan yang dapat diedit, dan mengekspor CSV. Buka CSV itu di meja kerja CSV untuk menghapus baris duplikat, membuang atau mengganti nama kolom, dan memperbaiki sel satu per satu; ekspor di sana terlindungi dari injeksi formula spreadsheet.",
+            ],
+          },
+          {
+            heading: "4. Konversi dan serahkan",
+            paragraphs: [
+              "Dari meja kerja CSV, penyerahan Langkah berikutnya mengirim tabel langsung ke pengonversi data — misalnya ke JSON untuk sebuah program, atau ke format tabular lain. Penyerahan itu berjalan di dalam fragmen alamat halaman, bagian URL yang tidak pernah dikirim browser ke server, sehingga tabel tetap berada di perangkat Anda bahkan saat berpindah antar alat.",
+            ],
+          },
+        ],
+        toolsHeading: "Alat dalam alur ini",
+      },
+      "json-errors": {
+        title: "JSON tidak valid? Temukan karakter persis yang merusaknya",
+        description:
+          "Nomor baris dan kolom mengubah JSON yang rusak dari permainan tebak-tebakan menjadi perbaikan sepuluh detik. Mengapa browser modern berhenti memberikan posisi, dan bagaimana pemformat di situs ini menghitungnya sendiri.",
+        intro:
+          "Setiap orang yang bekerja dengan API pernah menempelkan muatan JSON yang panjang, diberi tahu bahwa itu tidak valid, dan tidak diberi petunjuk di mana masalahnya. Sebuah posisi — baris dan kolom — adalah perbedaan antara perbaikan sepuluh detik dan membaca seribu baris dengan mata. Panduan ini menjelaskan mengapa posisi itu menghilang dari browser modern, dan bagaimana pemformat JSON di sini menghitungnya sendiri.",
+        sections: [
+          {
+            heading: "Mengapa posisi itu menghilang",
+            paragraphs: [
+              "JSON.parse selalu melempar kesalahan untuk masukan yang tidak valid, dan selama bertahun-tahun pesan kesalahan Chrome menyertakan posisinya. Alat di mana-mana — termasuk pemformat ini — membaca posisi dari pesan itu. Pesan Chrome saat ini tidak lagi memuatnya, jadi setiap alat yang mem-parsing pesan itu diam-diam kehilangan baris dan kolomnya. Kegagalan ini mudah terlewat: kesalahan tetap muncul, hanya tanpa bagian yang membuatnya berguna.",
+            ],
+          },
+          {
+            heading: "Bagaimana pemformat menemukannya sekarang",
+            paragraphs: [
+              "Pemformat tidak lagi memercayai pesan browser. Ia memindai teks yang ditempelkan dengan pemeriksa tata bahasa JSON yang ketat — menelusuri string dan escape-nya, angka, literal, dan tanda baca secara berurutan — dan melaporkan karakter pertama di mana masukan berhenti menjadi JSON yang valid. Posisi dihitung secara deterministik dari masukan Anda, jadi baris yang disorot adalah baris yang benar-benar salah, di browser mana pun.",
+            ],
+          },
+          {
+            heading: "Tersangka yang biasa",
+            paragraphs: [
+              "Sebagian besar JSON yang tidak valid gagal karena segelintir alasan. Dengan baris dan kolom sebagai titik awal, periksa ini terlebih dahulu:",
+            ],
+            list: [
+              "Koma di akhir setelah item terakhir sebuah objek atau larik — valid di JavaScript, tidak di JSON.",
+              "Kutip tunggal di sekitar string atau kunci — JSON memerlukan kutip ganda.",
+              "Kunci tanpa kutip, komentar, atau nilai seperti NaN dan Infinity — semuanya baik di JavaScript, tidak satu pun JSON yang valid.",
+              "Kurung yang ditutup dengan urutan yang salah — posisi yang dilaporkan adalah tempat struktur berhenti masuk akal, dan itu tempat pertama yang harus dilihat.",
+            ],
+          },
+          {
+            heading: "Perbaiki, format, lanjutkan",
+            paragraphs: [
+              "Tempelkan JSON Anda ke pemformat dan jalankan Format. Jika masukannya tidak valid, kesalahan akan menyebutkan baris dan kolom serta menyorot barisnya. Perbaiki titik itu, format lagi, lalu perkecil untuk produksi, atau serahkan hasilnya ke pengonversi data atau pemeriksa skema JSON dari tautan terkait alat tersebut.",
+            ],
+          },
+        ],
+        toolsHeading: "Alat dalam panduan ini",
+      },
+    },
+  },
+};

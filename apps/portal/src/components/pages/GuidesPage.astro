@@ -1,0 +1,51 @@
+---
+import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { createTranslator, localeTag, localePath, type Locale } from "@yunedia/i18n";
+import { guidesContent, pick, GUIDE_SLUGS } from "../../i18n/content";
+import "../../styles.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const site = "https://tools.yunedia.com";
+const content = pick(guidesContent, locale);
+// SEO: informational pages carry WebPage structured data (Phase G2);
+// the guides index follows the same pattern (Phase G7).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: content.title,
+  description: content.description,
+  url: `${site}${localePath(locale, "/guides")}`,
+  inLanguage: localeTag(locale),
+};
+---
+
+<BaseLayout
+  title={`${content.title} — ${t("site.name")}`}
+  description={content.description}
+  locale={locale}
+  path="/guides"
+  site={site}
+  jsonLd={jsonLd}
+>
+  <section class="yt-section">
+    <h1>{content.title}</h1>
+    <p>{content.intro}</p>
+    <ul>
+      {
+        GUIDE_SLUGS.map((slug) => (
+          <li>
+            <a href={localePath(locale, `/guides/${slug}`)}>
+              {content.guides[slug].title}
+            </a>
+            <p>{content.guides[slug].description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
