@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { loadState, removeState, saveState } from "@yunedia/state";
 import { Button } from "@yunedia/ui/react";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import { useScreenWakeLock } from "../lib/wake-lock";
 
 const STR = {
@@ -291,6 +292,15 @@ export default function Stopwatch({ locale }: { locale: Locale }) {
   const lapsRef = useRef(laps);
   lapsRef.current = laps;
 
+  // G3 instrumentation (G1 pattern; METRICS_DEFINITIONS §1.1 —
+  // stopwatch): Start opens an operation, Stop with a recorded
+  // result completes it, Reset while running cancels it. A
+  // stopwatch restored as running has its operation opened for
+  // this episode too: the measurement is genuinely in progress
+  // in this page view, and otherwise exactly the long
+  // measurements §3.2 cares about could never complete.
+  const tracker = useToolTracker("stopwatch");
+
   // Restore the saved session once, right after mount.
   useEffect(() => {
     const saved = loadStopwatch();
@@ -303,6 +313,8 @@ export default function Stopwatch({ locale }: { locale: Locale }) {
         (saved.startedAt ? Date.now() - saved.startedAt : 0),
     );
     setRunning(saved.phase === "running");
+    if (saved.phase === "running") tracker.started();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const currentElapsed = (): number =>
@@ -351,6 +363,7 @@ export default function Stopwatch({ locale }: { locale: Locale }) {
   const start = () => {
     startStampRef.current = Date.now();
     setRunning(true);
+    tracker.started();
     persist();
   };
   const stop = () => {
@@ -358,9 +371,11 @@ export default function Stopwatch({ locale }: { locale: Locale }) {
     startStampRef.current = 0;
     setElapsed(accumulatedRef.current);
     setRunning(false);
+    if (accumulatedRef.current > 0) tracker.completed();
     persist();
   };
   const reset = () => {
+    if (startStampRef.current) tracker.cancelled();
     setRunning(false);
     startStampRef.current = 0;
     accumulatedRef.current = 0;

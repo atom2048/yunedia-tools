@@ -23,6 +23,172 @@ export function formatJson(text: string, indent = 2): string {
   return JSON.stringify(JSON.parse(text), null, indent);
 }
 
+/**
+ * Locate the first JSON syntax failure in `text`, as a 0-based
+ * character index: the offending character, or `text.length` when
+ * the input ends prematurely. Returns null when the text is valid
+ * JSON.
+ *
+ * This exists because current Chrome/V8 `JSON.parse` messages
+ * ("Unexpected token '}', ... is not valid JSON") carry no position
+ * at all, so the error-location UI that relied on parsing the
+ * message silently stopped working there. The scanner implements
+ * the JSON grammar directly (objects, arrays, strings with
+ * escapes, numbers, literals) and reports where it first fails;
+ * it never throws.
+ */
+export function findJsonErrorIndex(text: string): number | null {
+  let i = 0;
+  const n = text.length;
+  const isWs = (c: string) => c === " " || c === "\t" || c === "\n" || c === "\r";
+  const skipWs = () => {
+    while (i < n && isWs(text[i]!)) i++;
+  };
+  /** Sentinel thrown with the failure index. */
+  class Fail {
+    constructor(readonly at: number) {}
+  }
+  const fail = (at: number): never => {
+    throw new Fail(at);
+  };
+
+  function parseString(): void {
+    // text[i] === '"'
+    i++;
+    while (i < n) {
+      const c = text[i]!;
+      if (c === '"') {
+        i++;
+        return;
+      }
+      if (c === "\\") {
+        i++;
+        if (i >= n) fail(n);
+        const e = text[i]!;
+        if ('"\\/bfnrt'.includes(e)) {
+          i++;
+        } else if (e === "u") {
+          for (let k = 1; k <= 4; k++) {
+            if (i + k >= n) fail(n);
+            if (!/[0-9a-fA-F]/.test(text[i + k]!)) fail(i + k);
+          }
+          i += 5;
+        } else {
+          fail(i);
+        }
+        continue;
+      }
+      if (c < " ") fail(i); // unescaped control character
+      i++;
+    }
+    fail(n); // unterminated string
+  }
+
+  function parseNumber(): void {
+    if (text[i] === "-") i++;
+    if (i >= n) fail(n);
+    if (text[i] === "0") {
+      i++;
+    } else if (/[1-9]/.test(text[i]!)) {
+      while (i < n && /[0-9]/.test(text[i]!)) i++;
+    } else {
+      fail(i);
+    }
+    if (i < n && text[i] === ".") {
+      i++;
+      if (i >= n || !/[0-9]/.test(text[i]!)) fail(i);
+      while (i < n && /[0-9]/.test(text[i]!)) i++;
+    }
+    if (i < n && (text[i] === "e" || text[i] === "E")) {
+      i++;
+      if (i < n && (text[i] === "+" || text[i] === "-")) i++;
+      if (i >= n || !/[0-9]/.test(text[i]!)) fail(i);
+      while (i < n && /[0-9]/.test(text[i]!)) i++;
+    }
+  }
+
+  function parseLiteral(word: string): void {
+    for (let k = 0; k < word.length; k++) {
+      if (i + k >= n) fail(n);
+      if (text[i + k] !== word[k]) fail(i + k);
+    }
+    i += word.length;
+  }
+
+  function parseValue(): void {
+    skipWs();
+    if (i >= n) fail(n);
+    const c = text[i]!;
+    if (c === "{") {
+      i++;
+      skipWs();
+      if (i < n && text[i] === "}") {
+        i++;
+        return;
+      }
+      for (;;) {
+        skipWs();
+        if (i >= n) fail(n);
+        if (text[i] !== '"') fail(i);
+        parseString();
+        skipWs();
+        if (i >= n) fail(n);
+        if (text[i] !== ":") fail(i);
+        i++;
+        parseValue();
+        skipWs();
+        if (i >= n) fail(n);
+        if (text[i] === ",") {
+          i++;
+          continue;
+        }
+        if (text[i] === "}") {
+          i++;
+          return;
+        }
+        fail(i);
+      }
+    }
+    if (c === "[") {
+      i++;
+      skipWs();
+      if (i < n && text[i] === "]") {
+        i++;
+        return;
+      }
+      for (;;) {
+        parseValue();
+        skipWs();
+        if (i >= n) fail(n);
+        if (text[i] === ",") {
+          i++;
+          continue;
+        }
+        if (text[i] === "]") {
+          i++;
+          return;
+        }
+        fail(i);
+      }
+    }
+    if (c === '"') return parseString();
+    if (c === "t") return parseLiteral("true");
+    if (c === "f") return parseLiteral("false");
+    if (c === "n") return parseLiteral("null");
+    if (c === "-" || /[0-9]/.test(c)) return parseNumber();
+    fail(i);
+  }
+
+  try {
+    parseValue();
+    skipWs();
+    return i < n ? i : null;
+  } catch (e) {
+    if (e instanceof Fail) return e.at;
+    throw e;
+  }
+}
+
 export function minifyJson(text: string): string {
   return JSON.stringify(JSON.parse(text));
 }

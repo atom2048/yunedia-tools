@@ -7,6 +7,7 @@ import {
   encodeBase64Text,
 } from "@yunedia/core-dev";
 import type { Locale } from "@yunedia/i18n";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -243,24 +244,37 @@ export default function Base64Tool({ locale }: { locale: Locale }) {
   const [mime, setMime] = useState("application/octet-stream");
   const [decodedSize, setDecodedSize] = useState<number | null>(null);
 
-  const fail = (e: unknown) =>
+  // G3 instrumentation (G1 pattern): an encode/decode/file/download
+  // run on non-empty input is started; a produced output is
+  // completed; a shown error is failed. The fail() helper is the
+  // single error path, so failures are counted there.
+  const tracker = useToolTracker("base64");
+  const counted = () => input.trim() !== "";
+
+  const fail = (e: unknown) => {
     setError(`${s.errorPrefix} ${e instanceof Error ? localizePkgError(e.message, locale) : String(e)}`);
+    tracker.failed();
+  };
 
   const onEncodeText = () => {
+    if (counted()) tracker.started();
     try {
       setOutput(encodeBase64Text(input, urlSafe));
       setError(null);
       setDecodedSize(null);
+      if (counted()) tracker.completed();
     } catch (e) {
       fail(e);
     }
   };
 
   const onDecodeText = () => {
+    if (counted()) tracker.started();
     try {
       setOutput(decodeBase64Text(input));
       setError(null);
       setDecodedSize(null);
+      if (counted()) tracker.completed();
     } catch (e) {
       fail(e);
     }
@@ -269,8 +283,10 @@ export default function Base64Tool({ locale }: { locale: Locale }) {
   const onFile = async (file: File) => {
     setError(null);
     setDecodedSize(null);
+    tracker.started();
     if (file.size > MAX_FILE_BYTES) {
       setError(s.fileTooBig);
+      tracker.failed();
       return;
     }
     try {
@@ -280,12 +296,14 @@ export default function Base64Tool({ locale }: { locale: Locale }) {
       setOutput(b64);
       setDataUrl(`data:${type};base64,${bytesToBase64(bytes)}`);
       setMime(type);
+      tracker.completed();
     } catch (e) {
       fail(e);
     }
   };
 
   const onDownloadDecoded = () => {
+    if (counted()) tracker.started();
     try {
       const bytes = base64ToBytes(input);
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mime });
@@ -297,6 +315,7 @@ export default function Base64Tool({ locale }: { locale: Locale }) {
       URL.revokeObjectURL(url);
       setDecodedSize(bytes.length);
       setError(null);
+      if (counted()) tracker.completed();
     } catch (e) {
       fail(e);
     }

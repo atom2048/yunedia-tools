@@ -3,10 +3,37 @@ import { usePersistentState } from "@yunedia/state/react";
 import { csvToJson, jsonToCsv } from "@yunedia/core-dev";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { readHandoff } from "@yunedia/ui/handoff";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import type { Locale } from "@yunedia/i18n";
 import CopyButton from "./CopyButton";
 import CodeArea from "./CodeArea";
-import { locateError, type ErrorLocation } from "../lib/code-position";
+import { locateError, locateJsonError, type ErrorLocation } from "../lib/code-position";
+
+/**
+ * Best-effort format guess for a text that arrived via handoff, so
+ * the receiving page opens ready to convert instead of assuming
+ * JSON: JSON when it parses as JSON, CSV when the first line has a
+ * comma and the whole text parses as CSV rows, otherwise null
+ * (keep the current selection).
+ */
+function detectHandoffFormat(text: string): Format | null {
+  try {
+    JSON.parse(text);
+    return "json";
+  } catch {
+    /* not JSON */
+  }
+  const firstLine = text.split(/\r?\n/, 1)[0] ?? "";
+  if (firstLine.includes(",")) {
+    try {
+      csvToJson(text);
+      return "csv";
+    } catch {
+      /* not CSV either */
+    }
+  }
+  return null;
+}
 
 const dict = {
   en: {
@@ -179,31 +206,48 @@ function serializeOutput(value: unknown, format: Format): string {
 export default function DataConvert({ locale }: { locale: Locale }) {
   const s = dict[locale] ?? dict.en;
   const [input, setInput] = usePersistentState("data-convert", "input", "", { backend: "session" });
-  // A text handed off from another tool (URL fragment) wins over the
-  // session-saved draft; after taking it in, normal session saving applies.
-  useEffect(() => {
-    const handed = readHandoff();
-    if (handed !== null) setInput(handed);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const [output, setOutput] = useState("");
   const [inFormat, setInFormat] = useState<Format>("json");
   const [outFormat, setOutFormat] = useState<Format>("csv");
   const [error, setError] = useState<string | null>(null);
   const [errorLoc, setErrorLoc] = useState<ErrorLocation | null>(null);
+  // G3 instrumentation (G1 pattern): a conversion run on non-empty
+  // input is started; a produced output is completed; a shown
+  // conversion error is failed.
+  const tracker = useToolTracker("data-convert");
+  // A text handed off from another tool (URL fragment) wins over the
+  // session-saved draft; after taking it in, normal session saving applies.
+  useEffect(() => {
+    const handed = readHandoff();
+    if (handed !== null) {
+      setInput(handed);
+      // The sender knows what it sent but the fragment carries no
+      // format metadata; detect it so a handed-off CSV does not land
+      // in a JSON-configured form (G3/G4 chain fix).
+      const detected = detectHandoffFormat(handed);
+      if (detected !== null) setInFormat(detected);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onConvert = () => {
+    const counted = input.trim() !== "";
+    if (counted) tracker.started();
     try {
       const value = parseInput(input, inFormat);
       setOutput(serializeOutput(value, outFormat));
       setError(null);
       setErrorLoc(null);
+      if (counted) tracker.completed();
     } catch (e) {
       setError(`${s.errorPrefix} ${e instanceof Error ? e.message : String(e)}`);
       // JSON.parse messages carry a position on some engines and the
       // yaml parser attaches linePos; either way the input editor can
-      // highlight the offending line when a location is known.
-      setErrorLoc(locateError(input, e));
+      // highlight the offending line when a location is known. When
+      // the message carries nothing (current Chrome), fall back to
+      // the grammar scan for JSON input.
+      setErrorLoc(locateError(input, e) ?? (inFormat === "json" ? locateJsonError(input) : null));
+      if (counted) tracker.failed();
     }
   };
 

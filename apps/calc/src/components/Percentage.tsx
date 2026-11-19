@@ -1,7 +1,9 @@
+import { useEffect, useRef } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { percentChange, percentOf, whatPercent } from "@yunedia/core-math";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import { Input } from "@yunedia/ui/react";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -269,6 +271,28 @@ export default function Percentage({ locale }: { locale: Locale }) {
       cError = s.zeroError;
     }
   }
+  // G3 instrumentation (definitions amendment, METRICS_DEFINITIONS
+  // §1.1/§7): the first valid result in the session that follows the
+  // user's own edit counts once as started+completed. Results shown
+  // for the default/restored values on load are passive (§3.4).
+  const tracker = useToolTracker("percentage");
+  const interactedRef = useRef(false);
+  const countedRef = useRef(false);
+  const mark = () => {
+    interactedRef.current = true;
+  };
+  const anyResult = aResult !== null || bResult !== null || cResult !== null;
+  // Depend on the result values, not the boolean: a section may
+  // already show a result for its default inputs on load, so the
+  // boolean never transitions when the user edits another section.
+  useEffect(() => {
+    if (!countedRef.current && interactedRef.current && anyResult) {
+      countedRef.current = true;
+      tracker.started();
+      tracker.completed();
+    }
+  }, [aResult, bResult, cResult, tracker]);
+
   const cWord =
     cResult === null || cResult === 0
       ? s.noChange
@@ -288,7 +312,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
               type="number"
               inputMode="decimal"
               value={aP}
-              onChange={(e) => setAP(e.target.value)}
+              onChange={(e) => { mark(); setAP(e.target.value); }}
             />
           </div>
           <div style={{ flex: "1 1 10rem" }}>
@@ -298,7 +322,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
               type="number"
               inputMode="decimal"
               value={aB}
-              onChange={(e) => setAB(e.target.value)}
+              onChange={(e) => { mark(); setAB(e.target.value); }}
             />
           </div>
         </div>
@@ -326,7 +350,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
               type="number"
               inputMode="decimal"
               value={bA}
-              onChange={(e) => setBA(e.target.value)}
+              onChange={(e) => { mark(); setBA(e.target.value); }}
             />
           </div>
           <div style={{ flex: "1 1 10rem" }}>
@@ -336,7 +360,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
               type="number"
               inputMode="decimal"
               value={bB}
-              onChange={(e) => setBB(e.target.value)}
+              onChange={(e) => { mark(); setBB(e.target.value); }}
             />
           </div>
         </div>
@@ -370,7 +394,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
               type="number"
               inputMode="decimal"
               value={cFrom}
-              onChange={(e) => setCFrom(e.target.value)}
+              onChange={(e) => { mark(); setCFrom(e.target.value); }}
             />
           </div>
           <div style={{ flex: "1 1 10rem" }}>
@@ -380,7 +404,7 @@ export default function Percentage({ locale }: { locale: Locale }) {
               type="number"
               inputMode="decimal"
               value={cTo}
-              onChange={(e) => setCTo(e.target.value)}
+              onChange={(e) => { mark(); setCTo(e.target.value); }}
             />
           </div>
         </div>

@@ -1,7 +1,9 @@
+import { useEffect, useRef } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { convertUnit, formatNumber, unitCategories } from "@yunedia/core-math";
 import type { Locale } from "@yunedia/i18n";
 import { Button, Input, Select } from "@yunedia/ui/react";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -1009,6 +1011,17 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
   const [fromId, setFromId] = usePersistentState("unit-converter", "fromId", firstCategory.units[2]?.id ?? firstCategory.units[0]!.id, { backend: "session" });
   const [toId, setToId] = usePersistentState("unit-converter", "toId", firstCategory.units[3]?.id ?? firstCategory.units[1]!.id, { backend: "session" });
   const [value, setValue] = usePersistentState("unit-converter", "value", "1", { backend: "session" });
+  // G3 instrumentation (definitions amendment, METRICS_DEFINITIONS
+  // §1.1/§7): a reactive converter completes the first time in the
+  // session that a valid result follows the user's own change to a
+  // control. The result shown for the default/restored value on
+  // load is passive and counts nothing (§3.4).
+  const tracker = useToolTracker("unit-converter");
+  const interactedRef = useRef(false);
+  const countedRef = useRef(false);
+  const mark = () => {
+    interactedRef.current = true;
+  };
 
   const category = unitCategories.find((c) => c.id === categoryId) ?? firstCategory;
 
@@ -1031,6 +1044,14 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
     }
   }
 
+  useEffect(() => {
+    if (!countedRef.current && interactedRef.current && result !== null) {
+      countedRef.current = true;
+      tracker.started();
+      tracker.completed();
+    }
+  }, [result, tracker]);
+
   const isTemperature = categoryId === "temperature";
   let factorNote: string | null = null;
   if (!isTemperature) {
@@ -1050,7 +1071,7 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
             id="unit-category"
             label={s.category}
             value={categoryId}
-            onChange={(e) => changeCategory(e.target.value)}
+            onChange={(e) => { mark(); changeCategory(e.target.value); }}
           >
             {unitCategories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -1066,7 +1087,7 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
             type="number"
             inputMode="decimal"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => { mark(); setValue(e.target.value); }}
           />
         </div>
       </div>
@@ -1080,7 +1101,7 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
             id="unit-from"
             label={s.from}
             value={fromId}
-            onChange={(e) => setFromId(e.target.value)}
+            onChange={(e) => { mark(); setFromId(e.target.value); }}
           >
             {category.units.map((u) => (
               <option key={u.id} value={u.id}>
@@ -1092,6 +1113,7 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
         <Button
           aria-label={s.swap}
           onClick={() => {
+            mark();
             setFromId(toId);
             setToId(fromId);
           }}
@@ -1103,7 +1125,7 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
             id="unit-to"
             label={s.to}
             value={toId}
-            onChange={(e) => setToId(e.target.value)}
+            onChange={(e) => { mark(); setToId(e.target.value); }}
           >
             {category.units.map((u) => (
               <option key={u.id} value={u.id}>

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { countText } from "@yunedia/core-text";
 import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
 import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
 import { HANDOFF_LIMIT, encodeHandoff, readHandoff } from "@yunedia/ui/handoff";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 
 const dict = {
   en: {
@@ -254,13 +255,31 @@ export default function TextCounter({ locale }: { locale: Locale }) {
   const s = dict[locale] ?? dict.en;
   const fmt = useMemo(() => new Intl.NumberFormat(localeTag(locale)), [locale]);
   const [text, setText] = usePersistentState("text-counter", "text", "", { backend: "session" });
+  // G3 instrumentation (definitions amendment in METRICS_DEFINITIONS
+  // §1.1/§7): a reactive counter completes the first time in the
+  // session that counts are computed from text the user entered in
+  // this session — typed, pasted, or explicitly handed off. Restored
+  // text alone counts nothing (§3.4), and later edits do not recount.
+  const tracker = useToolTracker("text-counter");
+  const enteredRef = useRef(false);
+  const countedRef = useRef(false);
   // A text handed off from another tool (URL fragment) wins over the
   // session-saved draft; after taking it in, normal session saving applies.
   useEffect(() => {
     const handed = readHandoff();
-    if (handed !== null) setText(handed);
+    if (handed !== null) {
+      enteredRef.current = true;
+      setText(handed);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (!countedRef.current && enteredRef.current && text !== "") {
+      countedRef.current = true;
+      tracker.started();
+      tracker.completed();
+    }
+  }, [text, tracker]);
   const [target, setTarget] = useState(800);
   const [copied, setCopied] = useState(false);
   const counts = useMemo(() => countText(text), [text]);
@@ -311,7 +330,10 @@ export default function TextCounter({ locale }: { locale: Locale }) {
             rows={10}
             value={text}
             placeholder={s.inputPlaceholder}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              enteredRef.current = true;
+              setText(e.target.value);
+            }}
           />
         </div>
         <div className="yt-editor-pane">

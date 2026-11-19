@@ -1007,7 +1007,14 @@ const relatedMap: Record<string, string[]> = {
   "split-bill": ["discount", "tax-calculator", "percentage"],
   "unit-converter": ["calculator", "percentage"],
   "document-scan": ["image-tools", "pdf-tools", "image-ocr"],
+  // G3/G4: the media tools previously had no related entries at all,
+  // so their pages rendered no next-step links — including the
+  // PDF -> OCR path. Entries follow the work, not the category dump.
+  "pdf-tools": ["image-ocr", "image-tools", "document-scan"],
+  "image-tools": ["image-ocr", "background-remove", "pdf-tools"],
+  "background-remove": ["image-tools", "image-ocr", "pdf-tools"],
   "image-ocr": ["document-scan", "image-tools", "table-to-csv"],
+  "json-formatter": ["data-convert", "json-schema", "minify"],
   "table-to-csv": ["image-ocr", "document-scan", "excel-to-html"],
   "bulk-rename": ["image-tools", "pdf-tools"],
   "csv-workbench": ["data-convert", "excel-to-html"],

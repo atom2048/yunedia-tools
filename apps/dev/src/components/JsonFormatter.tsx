@@ -4,9 +4,10 @@ import { checkJson, formatJson, minifyJson, sortJsonKeys } from "@yunedia/core-d
 import { createTranslator, type Locale } from "@yunedia/i18n";
 import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
 import { HANDOFF_LIMIT, encodeHandoff } from "@yunedia/ui/handoff";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 import CodeArea from "./CodeArea";
-import { locateError, type ErrorLocation } from "../lib/code-position";
+import { locateError, locateJsonError, type ErrorLocation } from "../lib/code-position";
 
 const dict = {
   en: {
@@ -242,16 +243,24 @@ export default function JsonFormatter({ locale }: { locale: Locale }) {
   const [error, setError] = useState<string | null>(null);
   const [errorLoc, setErrorLoc] = useState<ErrorLocation | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // G3 instrumentation (G1 pattern): an operation on non-empty input
+  // is started; a produced output is completed; a shown parse error
+  // is failed. Empty input counts nothing (METRICS_DEFINITIONS §1.2).
+  const tracker = useToolTracker("json-formatter");
 
   const run = (fn: () => string) => {
     setMessage(null);
+    const counted = input.trim() !== "";
+    if (counted) tracker.started();
     try {
       setOutput(fn());
       setError(null);
       setErrorLoc(null);
+      if (counted) tracker.completed();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-      setErrorLoc(locateError(input, e));
+      setErrorLoc(locateError(input, e) ?? locateJsonError(input));
+      if (counted) tracker.failed();
     }
   };
 
@@ -284,11 +293,15 @@ export default function JsonFormatter({ locale }: { locale: Locale }) {
     setError(null);
     setErrorLoc(null);
     setMessage(null);
+    const counted = input.trim() !== "";
+    if (counted) tracker.started();
     if (result.valid) {
       setMessage(s.valid);
+      if (counted) tracker.completed();
     } else {
       setError(`${s.invalid} ${result.error ?? ""}`);
-      setErrorLoc(locateError(input, result.error ?? ""));
+      setErrorLoc(locateError(input, result.error ?? "") ?? locateJsonError(input));
+      if (counted) tracker.failed();
     }
   };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   entropyBits,
   generatePassword,
@@ -8,6 +8,7 @@ import {
   type PasswordOptions,
 } from "@yunedia/core-dev";
 import type { Locale } from "@yunedia/i18n";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
 const dict = {
@@ -356,9 +357,27 @@ export default function PasswordGeneratorTool({ locale }: { locale: Locale }) {
     );
   };
 
+  // G3 instrumentation (G1 pattern): for a generator, the
+  // completion is a value generated and presented (METRICS §1.1) —
+  // but only when the user caused it. The initial mount generation
+  // is passive and counts nothing; the Generate button and any
+  // option change are explicit actions and count.
+  const tracker = useToolTracker("password-generator");
+  const countGeneration = () => {
+    if (noSet) return;
+    tracker.started();
+    tracker.completed();
+  };
+  const firstEffectRef = useRef(true);
+
   // Regenerate automatically whenever an option changes.
   useEffect(() => {
     generate();
+    if (firstEffectRef.current) {
+      firstEffectRef.current = false;
+      return;
+    }
+    countGeneration();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     safeLength,
@@ -414,7 +433,14 @@ export default function PasswordGeneratorTool({ locale }: { locale: Locale }) {
             style={{ width: "5.5rem" }}
           />
         </div>
-        <button type="button" className="yt-btn yt-btn-primary" onClick={generate}>
+        <button
+          type="button"
+          className="yt-btn yt-btn-primary"
+          onClick={() => {
+            generate();
+            countGeneration();
+          }}
+        >
           {s.generate}
         </button>
       </div>

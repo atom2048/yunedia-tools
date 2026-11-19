@@ -44,6 +44,20 @@ The per-tool completion signal must be named in the tool's
 instrumentation change; "the user clicked something" is never a
 completion signal.
 
+**Reactive tools (amendment, 2026-11-19, Phase G3).** Some tools
+have no Run button: counters and converters recompute on every
+keystroke (text counter, unit converter, percentage calculator).
+For these, a completion is the **first time in the session that
+a valid result is computed from input the user entered in this
+session** — typed, pasted, explicitly handed off from another
+tool, or set by changing a control. One completion per episode
+is counted for such a tool (later edits are the same operation
+continuing, not new operations). A result displayed on load
+from default or restored values is passive and counts nothing
+(§3.4). This resolves the ambiguity G1 §7 reserved for a
+definitions decision; the instrumentation that relies on it is
+recorded in `docs/growth/ANALYTICS_PRIVACY.md` §11.
+
 ### 1.2 What never counts
 
 - A page view, a tool page load (`tool_open` alone).
@@ -208,3 +222,9 @@ Change log:
   mechanism that makes the existing North Star unit (the
   episode) countable. Instrumentation:
   `docs/growth/ANALYTICS_PRIVACY.md`.
+- 2026-11-19 (Phase G3): §1.1 amended with the reactive-tools
+  rule above (first valid result from the user's own in-session
+  input; one completion per episode), so the run-button-less
+  counters and converters can be instrumented without
+  improvising a signal per tool. Instrumentation:
+  `docs/growth/ANALYTICS_PRIVACY.md` §11.

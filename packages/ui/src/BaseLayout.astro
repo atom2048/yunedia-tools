@@ -53,6 +53,20 @@ const portal = "https://tools.yunedia.com";
 const isPortal = site === portal;
 const canonical = `${site}${localePath(locale, path)}`;
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+// G1 analytics opt-in (docs/growth/ANALYTICS_PRIVACY.md): the
+// config global below is emitted only for builds that set both
+// PUBLIC_ANALYTICS_ENABLED=true and an https
+// PUBLIC_ANALYTICS_ENDPOINT. Until the operator approves and
+// deploys the collector, no build sets them, so shipped pages
+// carry no analytics configuration and the client tracker is a
+// permanent no-op.
+const analyticsEndpoint =
+  import.meta.env.PUBLIC_ANALYTICS_ENABLED === "true" &&
+  typeof import.meta.env.PUBLIC_ANALYTICS_ENDPOINT === "string" &&
+  import.meta.env.PUBLIC_ANALYTICS_ENDPOINT.startsWith("https://")
+    ? import.meta.env.PUBLIC_ANALYTICS_ENDPOINT
+    : null;
 ---
 
 <!doctype html>
@@ -124,6 +138,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         window.__ytPrefs = prefs;
       } catch (e) {}
     </script>
+    {analyticsEndpoint ? (
+      <script is:inline define:vars={{ analyticsEndpoint }}>
+        window.__YT_ANALYTICS__ = { endpoint: analyticsEndpoint };
+      </script>
+    ) : null}
   </head>
   <body>
     <a class="yt-skip-link" href="#main">{t("nav.skipToContent")}</a>
@@ -339,6 +358,24 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           var id = recentsMap[sub + ":" + ("/" + seg.join("/"))];
           if (id) recordRecent(id);
         });
+
+        // Also record the tool page being viewed itself (G3/G4 fix).
+        // Click-only recording missed the dominant arrival path: a
+        // visitor who lands on a tool from a search result, uses it
+        // and leaves never clicks an internal link, so exactly the
+        // tools that were used never appeared under "Recently used".
+        // Only canonical tool pages resolve through the map —
+        // portal directory pages (/tools/<id>/) are not keys and
+        // stay unrecorded. Same cookie, same ids-only content.
+        (function () {
+          var sub = location.hostname.split(".")[0];
+          var seg = location.pathname.split("/").filter(function (s) {
+            return s.length > 0;
+          });
+          if (seg.length > 0 && LOCALES.indexOf(seg[0]) >= 0) seg.shift();
+          var id = recentsMap[sub + ":" + ("/" + seg.join("/"))];
+          if (id) recordRecent(id);
+        })();
 
         window.YunediaPrefs = {
           get: function () {

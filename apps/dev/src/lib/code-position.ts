@@ -10,7 +10,13 @@
  * 3. A "position N" phrase in the message — classic V8/Chrome/Node
  *    JSON.parse errors ("... in JSON at position 34"). The offset is a
  *    UTF-16 code-unit index into the source text, converted here.
+ * 4. For JSON inputs, a grammar scan (`locateJsonError`) — current
+ *    Chrome's JSON.parse messages carry no position at all, so
+ *    sources 1–3 all miss and the location UI would silently
+ *    degrade without this fallback.
  */
+
+import { findJsonErrorIndex } from "@yunedia/core-dev";
 
 export interface ErrorLocation {
   /** 1-based line number. */
@@ -56,4 +62,14 @@ export function locateError(text: string, error: unknown): ErrorLocation | null 
   const pos = /position (\d+)/i.exec(message);
   if (pos) return positionToLineCol(text, Number(pos[1]));
   return null;
+}
+
+/**
+ * Fallback location for a JSON parse failure, from the grammar
+ * scanner in `@yunedia/core-dev`. Use when `locateError` returns
+ * null for an input that was meant to be JSON.
+ */
+export function locateJsonError(text: string): ErrorLocation | null {
+  const index = findJsonErrorIndex(text);
+  return index === null ? null : positionToLineCol(text, index);
 }

@@ -559,3 +559,36 @@ existing style, when collection is enabled:
   primary figures to read.
 - Batch workflow runs and PDF intake errors are known
   instrumentation gaps (§6.2), recorded rather than hidden.
+
+## 11. G3 addendum — priority-tool instrumentation (2026-11-19)
+
+Phase G3 extended the §6 pattern to the priority tools that
+were still uninstrumented. Same module, same payload allowlist,
+same default-off behaviour; nothing in §§2–5 changes. Each
+tool's completion signal, per `METRICS_DEFINITIONS.md` §1.1
+(including the G3 reactive-tools amendment):
+
+| Tool | started | completed | failed / cancelled |
+|---|---|---|---|
+| json-formatter | a run (format/minify/validate) on non-empty input | the run succeeds | the run reports invalid JSON |
+| data-convert | a conversion run (button or the automatic conversion of handed-off input) | output produced | conversion throws (incl. handed-off JSON errors, now with position) |
+| csv-workbench | a CSV load (file, paste, sample) | a CSV or JSON download of the edited table | the load fails to parse |
+| base64 | an encode/decode run | output produced | the run errors (incl. oversized file) |
+| password-generator | a **user-caused** generation (Generate button or an option change) | the same generation | — (the initial on-mount generation is the page displaying a default and counts nothing, §3.4) |
+| text-counter | — (reactive rule) | first counts computed in the session from text the user entered in this session (typed/pasted or applied from a handoff); restored text alone counts nothing | — |
+| unit-converter | — (reactive rule) | first valid conversion result that follows the user's own interaction with a control | — |
+| percentage | — (reactive rule) | first valid section result that follows the user's own edit | — |
+| stopwatch | Start pressed (including an episode that restores a running stopwatch — the measurement is in progress in that episode, and without this a long measurement could never complete) | Stop pressed with elapsed > 0 (§1.1: a recorded result exists) | Reset while running = cancelled |
+| image-tools | a file loaded by the user (picker or drop; explicitly-saved-work restore is passive, §3.4) | the first successful encode that produces the downloadable result for that file (once per file; later re-encodes are the reactive preview) | the file cannot be opened as an image |
+
+For the reactive tools the tracker emits `tool_started`
+immediately before `tool_completed` at the moment the rule
+fires, so the episode accounting of §1.3 works unchanged.
+
+Verification: the local harness (real built dists, analytics
+opt-in injected, beacons intercepted before any network) —
+63/63 checks including one event-sequence check per tool
+above; full record in `TASK_COMPLETION_AUDIT.md`. As with G1,
+no live collector exists yet, so no real-network firing is
+claimed; enablement remains the §8 owner-approval package,
+unchanged.

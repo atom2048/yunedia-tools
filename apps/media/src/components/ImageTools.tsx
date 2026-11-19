@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { EmptyState, FileDropzone } from "@yunedia/ui/react";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import { idbDelete, idbGet, idbPut } from "@yunedia/state";
 import { formatBytes, stripExt } from "../lib/files";
 import { useUnsavedGuard } from "../lib/unsaved-guard";
@@ -591,6 +592,14 @@ export default function ImageTools({ locale }: { locale: Locale }) {
   const [outInfo, setOutInfo] = useState<{ bytes: number; url: string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const outUrlRef = useRef<string>("");
+  // G3 instrumentation (G1 pattern; METRICS §1.1 — image tools):
+  // loading a file is started; the first successful encode that
+  // produces the downloadable result completes it (once per loaded
+  // file — later re-encodes are reactive previews); an unreadable
+  // file is failed. Restoring explicitly saved work is passive and
+  // counts nothing (§3.4).
+  const tracker = useToolTracker("image-tools");
+  const pendingCompleteRef = useRef(false);
   // Work is never saved automatically — only via the explicit save
   // button below — so unsaved edits still live in memory only and the
   // leave warning stays necessary while an image is loaded.
@@ -617,9 +626,11 @@ export default function ImageTools({ locale }: { locale: Locale }) {
   const loadFile = (file: File | undefined, restore?: EditSettings) => {
     setError("");
     if (!file) return;
+    if (!restore) tracker.started();
     const url = URL.createObjectURL(file);
     const el = new Image();
     el.onload = () => {
+      if (!restore) pendingCompleteRef.current = true;
       setImg(el);
       setSourceFile(file);
       setFileName(file.name);
@@ -646,6 +657,7 @@ export default function ImageTools({ locale }: { locale: Locale }) {
     el.onerror = () => {
       URL.revokeObjectURL(url);
       setError(s.invalidImage);
+      if (!restore) tracker.failed();
     };
     el.src = url;
   };
@@ -756,6 +768,10 @@ export default function ImageTools({ locale }: { locale: Locale }) {
         const url = URL.createObjectURL(blob);
         outUrlRef.current = url;
         setOutInfo({ bytes: blob.size, url });
+        if (pendingCompleteRef.current) {
+          pendingCompleteRef.current = false;
+          tracker.completed();
+        }
       },
       format,
       quality,

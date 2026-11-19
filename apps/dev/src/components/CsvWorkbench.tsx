@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
-import type { Locale } from "@yunedia/i18n";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
+import { HANDOFF_LIMIT, encodeHandoff } from "@yunedia/ui/handoff";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import {
   dedupeRows,
   dropColumn,
@@ -198,6 +201,38 @@ const dict = {
   },
 } as const;
 
+/**
+ * "Next steps" handoff (the JsonFormatter/TextCounter pattern): the
+ * cleaned table, serialized back to CSV, rides in the URL fragment
+ * (#h=) to the JSON/CSV/YAML converter, which detects the format on
+ * arrival. Over the fragment limit the link is disabled with an
+ * explanation instead of truncating. Nothing reaches a server.
+ */
+function NextSteps({ locale, table }: { locale: Locale; table: CsvTable }) {
+  const tr = createTranslator(locale);
+  const csvText = tableToCsv(table);
+  const frag = encodeHandoff(csvText);
+  const target = getTool("data-convert")!;
+  const tooLargeNote = tr("handoff.tooLarge").replace(
+    "{limit}",
+    HANDOFF_LIMIT.toLocaleString("en-US"),
+  );
+  return (
+    <div className="yt-row">
+      <span className="yt-muted">{tr("handoff.next")}</span>
+      {frag ? (
+        <a className="yt-btn" href={`${toolUrl(target, locale)}${frag}`}>
+          {lt(target.name, locale)}
+        </a>
+      ) : (
+        <button type="button" className="yt-btn" disabled title={tooLargeNote}>
+          {lt(target.name, locale)}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ""));
 }
@@ -222,8 +257,13 @@ export default function CsvWorkbench({ locale }: { locale: Locale }) {
   const headerFocusValue = useRef<string | null>(null);
   // The loaded table lives in memory only: warn before losing edits.
   useUnsavedGuard(table !== null);
+  // G3 instrumentation (G1 pattern): loading a table is started;
+  // producing a download is completed (file tools, METRICS §1.1);
+  // a parse failure at intake is failed.
+  const tracker = useToolTracker("csv-workbench");
 
   const loadText = (text: string, name: string) => {
+    tracker.started();
     try {
       setTable(tableFromCsv(text));
       setFileName(name);
@@ -231,6 +271,7 @@ export default function CsvWorkbench({ locale }: { locale: Locale }) {
       setDedupeMsg("");
     } catch {
       setError(t.error);
+      tracker.failed();
     }
   };
 
@@ -356,18 +397,25 @@ export default function CsvWorkbench({ locale }: { locale: Locale }) {
                 <button
                   type="button"
                   className="yt-btn"
-                  onClick={() => downloadText(tableToCsv(table), `${baseName}.csv`, "text/csv;charset=utf-8")}
+                  onClick={() => {
+                    downloadText(tableToCsv(table), `${baseName}.csv`, "text/csv;charset=utf-8");
+                    tracker.completed();
+                  }}
                 >
                   {t.downloadCsv}
                 </button>
                 <button
                   type="button"
                   className="yt-btn"
-                  onClick={() => downloadText(tableToJson(table), `${baseName}.json`, "application/json;charset=utf-8")}
+                  onClick={() => {
+                    downloadText(tableToJson(table), `${baseName}.json`, "application/json;charset=utf-8");
+                    tracker.completed();
+                  }}
                 >
                   {t.downloadJson}
                 </button>
               </div>
+              <NextSteps locale={locale} table={table} />
               {dedupeMsg && <p aria-live="polite">{dedupeMsg}</p>}
               {table.rows.length > DISPLAY_CAP && (
                 <p className="yt-muted">

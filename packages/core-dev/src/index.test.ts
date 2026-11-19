@@ -10,6 +10,7 @@ import {
   encodeHtmlEntities,
   entropyBits,
   escapeUnicode,
+  findJsonErrorIndex,
   formatJson,
   generatePassword,
   generateUuidV4,
@@ -38,6 +39,24 @@ describe("json", () => {
     expect(sortJsonKeys('{"b":{"d":1,"c":2},"a":1}')).toContain('"a": 1');
     expect(checkJson('{"a":1}').valid).toBe(true);
     expect(checkJson("{oops}").valid).toBe(false);
+  });
+
+  it("finds the first syntax failure index", () => {
+    expect(findJsonErrorIndex('{"a":1}')).toBeNull();
+    expect(findJsonErrorIndex(' [1, "x", true, null, -2.5e3] ')).toBeNull();
+    expect(findJsonErrorIndex("")).toBe(0);
+    expect(findJsonErrorIndex('{"a": }')).toBe(6); // the '}'
+    expect(findJsonErrorIndex('{"a":1,}')).toBe(7); // trailing comma -> '}'
+    expect(findJsonErrorIndex("[1,2")).toBe(4); // premature end -> length
+    expect(findJsonErrorIndex('{"a" 1}')).toBe(5); // missing ':' -> the '1'
+    expect(findJsonErrorIndex('{"a": tru}')).toBe(9); // literal cut -> the '}'
+    expect(findJsonErrorIndex("nul")).toBe(3); // premature end -> length
+    expect(findJsonErrorIndex("truex")).toBe(4); // trailing content
+    expect(findJsonErrorIndex("01")).toBe(1); // leading zero -> trailing '1'
+    expect(findJsonErrorIndex('"abc')).toBe(4); // unterminated string
+    expect(findJsonErrorIndex('"a\\q"')).toBe(3); // bad escape -> the 'q'
+    expect(findJsonErrorIndex("[1 2]")).toBe(3); // missing comma -> the '2'
+    expect(findJsonErrorIndex('{"a":1} extra')).toBe(8); // trailing content
   });
 });
 
