@@ -33,6 +33,16 @@ const canonical = toolUrl(tool, locale);
 
 const labels = pick(toolDetailLabels, locale);
 
+// SEO (Phase G2): this directory page must not reuse the tool
+// page's own title pattern or meta description — the two surfaces
+// carried identical descriptions for every tool, in every locale.
+// The title names the category as well, and the description is a
+// directory-specific template (the runtime decides whether the
+// on-device claim is factual for this tool).
+const metaDescription = (
+  tool.runtime === "client" ? labels.metaDescLocal : labels.metaDescOnline
+).replaceAll("{name}", name);
+
 const statusLabel =
   tool.status === "IN_PROGRESS"
     ? t("status.inProgress")
@@ -60,8 +70,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${name} — ${t("site.name")}`}
-  description={description}
+  title={`${name} (${categoryName}) — ${t("site.name")}`}
+  description={metaDescription}
   locale={locale}
   path={path}
   site={site}

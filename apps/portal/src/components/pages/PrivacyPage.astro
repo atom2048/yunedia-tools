@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
-import { createTranslator, localePath, type Locale } from "@yunedia/i18n";
+import { createTranslator, localeTag, localePath, type Locale } from "@yunedia/i18n";
 import { pick, privacyContent } from "../../i18n/content";
 import "../../styles.css";
 
@@ -14,6 +14,17 @@ const site = "https://tools.yunedia.com";
 const content = pick(privacyContent, locale);
 const render = (paragraph: string) =>
   paragraph.replaceAll("__CONTACT__", localePath(locale, "/contact"));
+// SEO (Phase G2): these informational pages were the only
+// published pages without any structured data.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: t("legal.privacy.title"),
+  description: content.description,
+  url: `${site}${localePath(locale, "/privacy")}`,
+  inLanguage: localeTag(locale),
+};
+
 ---
 
 <BaseLayout
@@ -22,6 +33,7 @@ const render = (paragraph: string) =>
   locale={locale}
   path="/privacy"
   site={site}
+  jsonLd={jsonLd}
 >
   <section class="yt-section">
     <h1>{t("legal.privacy.title")}</h1>

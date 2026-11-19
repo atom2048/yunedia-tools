@@ -99,6 +99,25 @@ const jsonLd = {
   </section>
 
   <section class="yt-section">
+    <h2>{labels.detailsHeading}</h2>
+    <ul>
+      {
+        toolsInCategory
+          .filter((tool) => AVAILABLE.has(tool.status))
+          .map((tool) => (
+            <li>
+              <a href={localePath(locale, `/tools/${tool.id}`)}>
+                {lt(tool.name, locale)}
+              </a>
+              {" — "}
+              {lt(tool.description, locale)}
+            </li>
+          ))
+      }
+    </ul>
+  </section>
+
+  <section class="yt-section">
     <h2>{t("nav.categories")}</h2>
     <ul>
       {

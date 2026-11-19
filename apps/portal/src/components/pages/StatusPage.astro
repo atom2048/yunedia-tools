@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { createTranslator, type Locale } from "@yunedia/i18n";
+import { createTranslator, localeTag, localePath, type Locale } from "@yunedia/i18n";
 import { pick, statusContent } from "../../i18n/content";
 import health from "../../data/health.json";
 import "../../styles.css";
@@ -59,6 +59,17 @@ const a11yRunText = quality.accessibility
       timeZone: "UTC",
     }).format(new Date(quality.accessibility.runAt))
   : null;
+// SEO (Phase G2): these informational pages were the only
+// published pages without any structured data.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: t("legal.status.title"),
+  description: content.description,
+  url: `${site}${localePath(locale, "/status")}`,
+  inLanguage: localeTag(locale),
+};
+
 ---
 
 <BaseLayout
@@ -67,6 +78,7 @@ const a11yRunText = quality.accessibility
   locale={locale}
   path="/status"
   site={site}
+  jsonLd={jsonLd}
 >
   <section class="yt-section">
     <h1>{t("legal.status.title")}</h1>

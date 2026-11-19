@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
-import { createTranslator, type Locale } from "@yunedia/i18n";
+import { createTranslator, localeTag, localePath, type Locale } from "@yunedia/i18n";
 import { pick, termsContent } from "../../i18n/content";
 import "../../styles.css";
 
@@ -12,6 +12,17 @@ const { locale } = Astro.props;
 const t = createTranslator(locale);
 const site = "https://tools.yunedia.com";
 const content = pick(termsContent, locale);
+// SEO (Phase G2): these informational pages were the only
+// published pages without any structured data.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: t("legal.terms.title"),
+  description: content.description,
+  url: `${site}${localePath(locale, "/terms")}`,
+  inLanguage: localeTag(locale),
+};
+
 ---
 
 <BaseLayout
@@ -20,6 +31,7 @@ const content = pick(termsContent, locale);
   locale={locale}
   path="/terms"
   site={site}
+  jsonLd={jsonLd}
 >
   <section class="yt-section">
     <h1>{t("legal.terms.title")}</h1>

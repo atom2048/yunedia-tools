@@ -170,7 +170,7 @@ const rows: Row[] = [
   ["prompt-diff", "ai", "ai", "/prompt-diff", "Prompt Diff", "プロンプト差分比較", C, N, true, "DEPLOYED"],
   ["image-classification", "ai", "ai", "/image-classification", "Image Classification", "画像分類", C, N, false, "DEPLOYED"],
   ["summarize", "ai", "ai", "/summarize", "Text Summarizer", "文章要約", C, N, false, "DEPLOYED"],
-  ["ai-transcription", "ai", "ai", "/speech-to-text", "Speech to Text (On-device)", "音声文字起こし", C, N, false, "DEPLOYED"],
+  ["ai-transcription", "ai", "ai", "/speech-to-text", "Speech to Text (On-device)", "音声文字起こし（Whisper）", C, N, false, "DEPLOYED"],
   ["text-similarity", "ai", "ai", "/similarity", "Text Similarity", "文章類似度", C, N, true, "DEPLOYED"],
   ["semantic-search", "ai", "ai", "/semantic-search", "Semantic Search (On-device)", "端末内セマンティック検索", C, N, false, "DEPLOYED"],
   // ---- Audio & Sensors (Phase 4) ----
