@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { percentChange, percentOf, whatPercent } from "@yunedia/core-math";
-import { localeTag, type Locale } from "@yunedia/i18n";
-import { Input } from "@yunedia/ui/react";
+import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
+import { Input, ShareLinkButton } from "@yunedia/ui/react";
+import { readShareState } from "@yunedia/ui/share-state";
 import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
@@ -293,6 +294,41 @@ export default function Percentage({ locale }: { locale: Locale }) {
     }
   }, [aResult, bResult, cResult, tracker]);
 
+  const t = createTranslator(locale);
+
+  // G5 share state (docs/growth/SHARING_DESIGN.md): a `#s=` fragment
+  // may carry the six numeric inputs {ap, ab, ba, bb, cf, ct}.
+  // Applied once on mount; like a session restore it is passive and
+  // counts nothing (§3.4), so `mark` is deliberately not called.
+  // Each field must be a short numeric string (or empty) or it is
+  // ignored.
+  const shareAppliedRef = useRef(false);
+  useEffect(() => {
+    if (shareAppliedRef.current) return;
+    shareAppliedRef.current = true;
+    const st = readShareState();
+    if (!st) return;
+    const num = (v: unknown): string | null =>
+      typeof v === "string" &&
+      v.length <= 24 &&
+      (v.trim() === "" || Number.isFinite(Number(v)))
+        ? v
+        : null;
+    const ap = num(st.ap);
+    if (ap !== null) setAP(ap);
+    const ab = num(st.ab);
+    if (ab !== null) setAB(ab);
+    const ba = num(st.ba);
+    if (ba !== null) setBA(ba);
+    const bb = num(st.bb);
+    if (bb !== null) setBB(bb);
+    const cf = num(st.cf);
+    if (cf !== null) setCFrom(cf);
+    const ct = num(st.ct);
+    if (ct !== null) setCTo(ct);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const cWord =
     cResult === null || cResult === 0
       ? s.noChange
@@ -431,6 +467,14 @@ export default function Percentage({ locale }: { locale: Locale }) {
           </div>
         )}
       </section>
+
+      <div className="yt-row" style={{ flexWrap: "wrap" }}>
+        <ShareLinkButton
+          label={t("share.link")}
+          copiedLabel={t("share.copied")}
+          getState={() => ({ ap: aP, ab: aB, ba: bA, bb: bB, cf: cFrom, ct: cTo })}
+        />
+      </div>
     </div>
   );
 }

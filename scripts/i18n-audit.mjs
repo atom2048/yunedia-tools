@@ -49,6 +49,12 @@ const EXEMPTIONS = [
     missing: ["en", "ja"],
     why: "notFoundLines is Partial<Record<Locale>> by design: the 404 page keeps its en/ja blocks and adds one line per other locale",
   },
+  {
+    file: "packages/tool-registry/src/keywords-i18n.ts",
+    kind: "missing-locales",
+    missing: ["en", "ja"],
+    why: "Phase G6 keyword overlay by design: en/ja keywords live in keywordsMap (tool-registry index.ts); this file adds only the other ten locales and is merged over the base at registry construction",
+  },
 ];
 function exempt(p) {
   return EXEMPTIONS.some(

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { Locale } from "@yunedia/i18n";
+import { createTranslator, type Locale } from "@yunedia/i18n";
 import { formatHMS, remainingMs } from "@yunedia/core-time";
-import { Button, Input, Progress } from "@yunedia/ui/react";
+import { Button, Input, Progress, ShareLinkButton } from "@yunedia/ui/react";
+import { readShareState } from "@yunedia/ui/share-state";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import { beep, ensureAudio } from "../lib/beep";
 import { useScreenWakeLock } from "../lib/wake-lock";
 
@@ -267,6 +269,10 @@ function loadTimers(): TimerItem[] {
 
 export default function MultiTimer({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
+  // G1 analytics (docs/growth/ANALYTICS_PRIVACY.md): completion =
+  // a timer reaching zero. Each timer is a keyed operation, so
+  // several running timers latch independently.
+  const tracker = useToolTracker("timer");
   // loadTimers() reads localStorage, so it must not run during
   // render: the server render is always the empty list, and a first
   // client render that adopted saved timers here mismatched it
@@ -295,6 +301,42 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
     setLoaded(true);
   }, []);
 
+  const tr = createTranslator(locale);
+
+  // G5 share state (docs/growth/SHARING_DESIGN.md): a `#s=` fragment
+  // may carry {d: [seconds, ...]} — timer durations only, never
+  // labels (labels are user text). Received timers are added idle
+  // with the default label; nothing is started and nothing counts
+  // until the recipient starts one (resume opens the operation,
+  // exactly as for timers restored from localStorage). At most 10
+  // durations are accepted, each between 5 seconds and 24 hours.
+  const shareAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!loaded || shareAppliedRef.current) return;
+    shareAppliedRef.current = true;
+    const st = readShareState();
+    if (!st || !Array.isArray(st.d)) return;
+    const durations = st.d
+      .filter(
+        (v): v is number =>
+          typeof v === "number" && Number.isInteger(v) && v >= 5 && v <= 86400,
+      )
+      .slice(0, 10);
+    if (durations.length === 0) return;
+    setTimers((prev) => [
+      ...prev,
+      ...durations.map((sec, i) => ({
+        id: `shared-${Date.now()}-${i}`,
+        label: s.defaultLabel,
+        totalMs: sec * 1000,
+        endAt: null,
+        remaining: sec * 1000,
+        done: false,
+      })),
+    ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(id);
@@ -316,6 +358,11 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
     );
     if (newlyDone.length === 0) return;
     for (const t of newlyDone) {
+      // G1 analytics: a finish counts only for timers started or
+      // resumed in this session — the tracker latch drops the
+      // rest (timers restored from localStorage that expire
+      // passively are excluded, METRICS_DEFINITIONS §3.4).
+      tracker.completed(t.id);
       if (!beepedRef.current.has(t.id)) {
         beepedRef.current.add(t.id);
         beep(880, 250);
@@ -349,6 +396,7 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
     setTimers((prev) => [...prev, item]);
     setActiveId(item.id);
     setLabel("");
+    tracker.started(item.id);
   };
 
   const addTimer = () => addTimerWith((h * 3600 + m * 60 + sec) * 1000);
@@ -369,6 +417,9 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
         x.id === t.id ? { ...x, endAt: Date.now() + x.remaining, done: false } : x,
       ),
     );
+    // Resuming (including a timer restored from localStorage)
+    // opens the operation in this session, so its finish counts.
+    tracker.started(t.id);
   };
 
   const reset = (t: TimerItem) => {
@@ -380,8 +431,16 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
     );
   };
 
-  const remove = (id: string) =>
+  const remove = (id: string) => {
+    // Deleting a still-running timer is a user-initiated abort
+    // (METRICS_DEFINITIONS §3.3); deleting a paused or finished
+    // one emits nothing because its operation is closed/absent.
+    const target = timers.find((x) => x.id === id);
+    if (target && target.endAt !== null && !target.done) {
+      tracker.cancelled(id);
+    }
     setTimers((prev) => prev.filter((x) => x.id !== id));
+  };
 
   // Keyboard control targets the most recently added or interacted-with
   // timer (falling back to the last timer in the list).
@@ -478,6 +537,17 @@ export default function MultiTimer({ locale }: { locale: Locale }) {
           </Button>
         ))}
       </div>
+      {timers.length > 0 && (
+        <div className="yt-row" style={{ marginTop: "0.75rem", flexWrap: "wrap" }}>
+          <ShareLinkButton
+            label={tr("share.link")}
+            copiedLabel={tr("share.copied")}
+            getState={() => ({
+              d: timers.map((tm) => Math.round(tm.totalMs / 1000)),
+            })}
+          />
+        </div>
+      )}
       {error && (
         <p className="yt-error" role="alert">
           {error}

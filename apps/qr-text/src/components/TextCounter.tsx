@@ -4,6 +4,7 @@ import { countText } from "@yunedia/core-text";
 import { createTranslator, localeTag, type Locale } from "@yunedia/i18n";
 import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
 import { HANDOFF_LIMIT, encodeHandoff, readHandoff } from "@yunedia/ui/handoff";
+import { ShareLinkButton } from "@yunedia/ui/react";
 import { useToolTracker } from "@yunedia/ui/analytics/react";
 
 const dict = {
@@ -391,6 +392,7 @@ export default function TextCounter({ locale }: { locale: Locale }) {
         <button type="button" className="yt-btn" onClick={() => void copyText()}>
           {copied ? s.copied : s.copy}
         </button>
+        <ShareLinkButton label={t("share.toolLink")} copiedLabel={t("share.copied")} />
         <button type="button" className="yt-btn yt-btn-danger" onClick={() => setText("")}>
           {s.clear}
         </button>

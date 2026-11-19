@@ -22,6 +22,9 @@ export type { IconButtonProps } from "./IconButton";
 export { CopyButton, copyTextToClipboard } from "./CopyButton";
 export type { CopyButtonProps } from "./CopyButton";
 
+export { ShareLinkButton } from "./ShareLinkButton";
+export type { ShareLinkButtonProps } from "./ShareLinkButton";
+
 export { Input } from "./Input";
 export type { InputProps } from "./Input";
 

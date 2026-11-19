@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import QRCode from "qrcode";
-import type { Locale } from "@yunedia/i18n";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { ShareLinkButton } from "@yunedia/ui/react";
+import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
 type QrType = "url" | "text" | "wifi" | "contact";
@@ -478,6 +480,16 @@ export default function QrGenerator({
   initialTab?: QrType;
 }) {
   const s = dict[locale] ?? dict.en;
+  const t = createTranslator(locale);
+  // G1 analytics (docs/growth/ANALYTICS_PRIVACY.md): the episode
+  // belongs to the page's tool (the Wi-Fi intent page is its own
+  // tool); completion = a QR image generated and displayed.
+  // Generation is reactive, so events fire only after a real
+  // user interaction — the mount generation from session-restored
+  // inputs is passive and must not count (METRICS_DEFINITIONS
+  // §3.4).
+  const tracker = useToolTracker(initialTab === "wifi" ? "qr-wifi" : "qr-generator");
+  const interactedRef = useRef(false);
   const [tab, setTab] = usePersistentState<QrType>("qr-generator", "tab", "url", { backend: "session" });
   // Preselect the intent tab once on mount. The shared session state keeps
   // its normal meaning afterwards (the main generator page still restores
@@ -541,6 +553,7 @@ export default function QrGenerator({
       return;
     }
     const id = ++requestRef.current;
+    if (interactedRef.current) tracker.started();
     const timer = setTimeout(() => {
       Promise.all([toDataURL(payload, size, ecLevel), toSvgString(payload, ecLevel)])
         .then(([png, svgStr]) => {
@@ -548,12 +561,14 @@ export default function QrGenerator({
           setDataUrl(png);
           setSvg(svgStr);
           setError(null);
+          if (interactedRef.current) tracker.completed();
         })
         .catch((err: unknown) => {
           if (requestRef.current !== id) return;
           setDataUrl(null);
           setSvg(null);
           setError(err instanceof Error ? err.message : String(err));
+          if (interactedRef.current) tracker.failed();
         });
     }, 200);
     return () => clearTimeout(timer);
@@ -605,7 +620,14 @@ export default function QrGenerator({
   ];
 
   return (
-    <div>
+    <div
+      onChangeCapture={() => {
+        interactedRef.current = true;
+      }}
+      onClickCapture={() => {
+        interactedRef.current = true;
+      }}
+    >
       <div className="yt-row" role="tablist" aria-label={s.type}>
         {tabs.map((t) => (
           <button
@@ -749,6 +771,14 @@ export default function QrGenerator({
                   ? s.copyImageFailed
                   : s.copyImage}
             </button>
+          )}
+          {/* G5 (docs/growth/SHARING_DESIGN.md): a plain link to this
+              tool — the link carries no QR content. Deliberately not
+              rendered on the Wi-Fi page or while the Wi-Fi tab is
+              active, so nothing next to a password field ever looks
+              like it shares the Wi-Fi configuration. */}
+          {initialTab !== "wifi" && tab !== "wifi" && (
+            <ShareLinkButton label={t("share.toolLink")} copiedLabel={t("share.copied")} />
           )}
         </div>
       )}

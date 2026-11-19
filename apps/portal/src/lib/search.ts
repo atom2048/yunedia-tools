@@ -49,15 +49,22 @@ const ARABIC_RE = /[\u0600-\u06FF]/;
 const NON_LATIN_SCRIPT_RE =
   /[\u0900-\u097F\u0400-\u04FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3]/;
 const FOLD_INTERESTING_RE =
-  /[\u0300-\u036F\u00C0-\u024F\u1E00-\u1EFF\u0622\u0623\u0625\u0629\u0649\u064B-\u0652\u0670\u0640]/;
+  /[\u0300-\u036F\u00C0-\u024F\u1E00-\u1EFF\u0622\u0623\u0624\u0625\u0626\u0629\u0649\u064B-\u0652\u0670\u0640]/;
 const SPACELESS_SCRIPT_RE =
   /[\u0600-\u06FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3]/;
 
 /**
  * Fold a string for comparison: strip Latin combining accents
  * (NFD) so unaccented typing matches accented names, and normalize
- * Arabic (tashkeel and tatweel removed, آ/أ/إ → ا, ة → ه, ى → ي)
- * so the unvocalized spelling users type matches vocalized names.
+ * Arabic (tashkeel and tatweel removed, آ/أ/إ → ا, ة → ه, ى → ي,
+ * ئ → ي, ؤ → و) so the unvocalized spelling users type matches
+ * vocalized names. The hamza carriers ئ/ؤ must be mapped here, not
+ * left to the Latin branch: in a mixed Arabic+Latin string the NFD
+ * step below would otherwise decompose them (ئ → ي + U+0654) while
+ * a pure-Arabic query token stays composed, and the two sides
+ * would never match (found by the Phase G6 keyword cases). The
+ * combining-mark strip therefore also covers U+0653–U+0655, the
+ * marks such a decomposition produces.
  * Scripts where combining marks are load-bearing (Devanagari) or
  * irrelevant (CJK, Hangul) pass through unchanged, as does anything
  * with nothing to fold (the common fast path).
@@ -67,10 +74,12 @@ export function foldForMatch(text: string): string {
   let out = text;
   if (ARABIC_RE.test(out)) {
     out = out
-      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[\u064B-\u0655\u0670\u0640]/g, "")
       .replace(/[\u0622\u0623\u0625]/g, "\u0627")
       .replace(/\u0629/g, "\u0647")
-      .replace(/\u0649/g, "\u064A");
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0626/g, "\u064A")
+      .replace(/\u0624/g, "\u0648");
   }
   if (
     /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/.test(out) &&

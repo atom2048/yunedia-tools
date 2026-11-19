@@ -195,6 +195,54 @@ const TYPO_ROWS: PhraseCase[] = [
   ["ar", "الة حاسبة", "calculator", "top1"],
 ];
 
+/**
+ * Tools whose localized keywords (Phase G6, keywords-i18n.ts) are
+ * regression-tested: for each of the ten locales beyond en/ja, the
+ * first keyword term becomes a phrase case that must rank the tool
+ * in the top 3. The terms come from the registry itself, so the
+ * case set grows automatically when the overlay is extended.
+ */
+export const KEYWORD_CASE_TOOL_IDS = [
+  "qr-generator",
+  "qr-wifi",
+  "qr-scanner",
+  "text-counter",
+  "image-tools",
+  "pdf-tools",
+  "image-ocr",
+  "background-remove",
+  "timer",
+  "stopwatch",
+  "timezone-converter",
+  "age-calculator",
+  "json-formatter",
+  "base64",
+  "password-generator",
+  "bmi-calculator",
+  "percentage",
+  "unit-converter",
+  "random-number",
+  "video-compress",
+  "video-convert",
+  "video-gif",
+  "data-convert",
+  "csv-workbench",
+  "workspace",
+];
+
+const KEYWORD_CASE_LOCALES: Locale[] = [
+  "es",
+  "fr",
+  "de",
+  "pt-BR",
+  "ko",
+  "zh-Hans",
+  "zh-Hant",
+  "hi",
+  "ar",
+  "id",
+];
+
 /** Every curated case: generated name cases + hand-written rows. */
 export function buildQualityCases(tools: ToolDef[]): QualityCase[] {
   const cases: QualityCase[] = [];
@@ -217,6 +265,17 @@ export function buildQualityCases(tools: ToolDef[]): QualityCase[] {
   }
   for (const [locale, query, expect, level] of TYPO_ROWS) {
     cases.push({ locale, query, expect, level, kind: "typo" });
+  }
+  for (const id of KEYWORD_CASE_TOOL_IDS) {
+    const tool = byId.get(id);
+    if (!tool?.keywords) continue;
+    for (const locale of KEYWORD_CASE_LOCALES) {
+      const list = tool.keywords[locale];
+      if (!list) continue;
+      const term = list.split(",")[0]?.trim();
+      if (!term || term.length < 2) continue;
+      cases.push({ locale, query: term, expect: id, level: "top3", kind: "phrase" });
+    }
   }
   return cases;
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { usePersistentState } from "@yunedia/state/react";
 import { convertUnit, formatNumber, unitCategories } from "@yunedia/core-math";
-import type { Locale } from "@yunedia/i18n";
-import { Button, Input, Select } from "@yunedia/ui/react";
+import { createTranslator, type Locale } from "@yunedia/i18n";
+import { Button, Input, Select, ShareLinkButton } from "@yunedia/ui/react";
+import { readShareState } from "@yunedia/ui/share-state";
 import { useToolTracker } from "@yunedia/ui/analytics/react";
 import CopyButton from "./CopyButton";
 
@@ -1022,6 +1023,38 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
   const mark = () => {
     interactedRef.current = true;
   };
+  const t = createTranslator(locale);
+
+  // G5 share state (docs/growth/SHARING_DESIGN.md): a `#s=` fragment
+  // may carry {c, f, t, v} — category id, from/to unit ids and the
+  // value. Applied once on mount; like a session restore it is
+  // passive and counts nothing (§3.4), so `mark` is deliberately not
+  // called. Every field is validated against the unit tables and
+  // anything unknown is ignored.
+  const shareAppliedRef = useRef(false);
+  useEffect(() => {
+    if (shareAppliedRef.current) return;
+    shareAppliedRef.current = true;
+    const st = readShareState();
+    if (!st) return;
+    const cat = unitCategories.find((c) => c.id === st.c);
+    if (!cat) return;
+    const from = cat.units.find((u) => u.id === st.f);
+    const to = cat.units.find((u) => u.id === st.t);
+    if (!from || !to) return;
+    setCategoryId(cat.id);
+    setFromId(from.id);
+    setToId(to.id);
+    if (
+      typeof st.v === "string" &&
+      st.v.trim() !== "" &&
+      st.v.length <= 24 &&
+      Number.isFinite(Number(st.v))
+    ) {
+      setValue(st.v);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const category = unitCategories.find((c) => c.id === categoryId) ?? firstCategory;
 
@@ -1149,10 +1182,15 @@ export default function UnitConverter({ locale }: { locale: Locale }) {
             {unitLabel(toId, locale)}
           </div>
           <p className="yt-muted">{isTemperature ? s.temperatureNote : factorNote}</p>
-          <div style={{ marginTop: "0.75rem" }}>
+          <div className="yt-row" style={{ marginTop: "0.75rem", flexWrap: "wrap" }}>
             <CopyButton
               locale={locale}
               text={`${formatNumber(valueNum)} ${unitLabel(fromId, locale)} = ${formatNumber(result)} ${unitLabel(toId, locale)}`}
+            />
+            <ShareLinkButton
+              label={t("share.link")}
+              copiedLabel={t("share.copied")}
+              getState={() => ({ c: categoryId, f: fromId, t: toId, v: value })}
             />
           </div>
         </div>

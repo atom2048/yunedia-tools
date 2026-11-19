@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { Locale } from "@yunedia/i18n";
+import { createTranslator, type Locale } from "@yunedia/i18n";
 import { loadState, removeState, saveState } from "@yunedia/state";
-import { Button } from "@yunedia/ui/react";
+import { Button, ShareLinkButton } from "@yunedia/ui/react";
 import { useToolTracker } from "@yunedia/ui/analytics/react";
 import { useScreenWakeLock } from "../lib/wake-lock";
 
@@ -276,6 +276,7 @@ function loadStopwatch(): StopwatchSaved | null {
 
 export default function Stopwatch({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
+  const tr = createTranslator(locale);
   // The saved session is restored in an effect below, NOT during
   // render: reading storage in a state initializer makes the first
   // client render differ from the server render (which always starts
@@ -503,6 +504,11 @@ export default function Stopwatch({ locale }: { locale: Locale }) {
         <Button variant="ghost" onClick={copyTable} disabled={laps.length === 0}>
           {copied ? s.copied : s.copy}
         </Button>
+        <ShareLinkButton
+          variant="ghost"
+          label={tr("share.toolLink")}
+          copiedLabel={tr("share.copied")}
+        />
       </div>
       <p className="yt-muted">{s.shortcutsHelp}</p>
 

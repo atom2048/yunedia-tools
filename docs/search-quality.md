@@ -12,16 +12,19 @@ pnpm --filter @yunedia/app-portal exec vitest run src/lib/search-quality.test.ts
 
 ## The case set
 
-390 cases over all 12 locales (en 45, ja 36, es/fr/de/pt-BR/zh-Hans
-32 each, ko/id 31, ar 30, hi 29, zh-Hant 28):
+640 cases over all 12 locales (en 45, ja 36, es/fr/de 57 each,
+pt-BR 57, zh-Hans 57, ko/id 56, ar 55, hi 54, zh-Hant 53):
 
 - **name** (288): the query is a tool's own localized name (24 tools
   × 12 locales, generated from the registry). Expected: rank 1.
-- **phrase** (77): natural task phrases a real user types ("merge
+- **phrase** (327): natural task phrases a real user types ("merge
   pdf files", "PDFを結合したい", "dividir la cuenta entre amigos"),
   including synonyms the registry does not use ("countdown",
   "warikan", "aa制"). Expected: rank 1 when the intent is
   unambiguous, top 3 when several tools could plausibly serve it.
+  250 of these are generated (Phase G6): for the 25 tools whose
+  registry keywords cover all 12 locales, the first keyword term
+  of each of the ten locales beyond en/ja, expected in the top 3.
 - **typo** (25): misspellings, transpositions, missing accents or
   diacritics ("calculater", "cronometro", "مؤقت" for "مؤقّت"),
   small-kana and repeated-character variants. Expected: rank 1,
@@ -37,6 +40,18 @@ Final = after Phase P1, same machine, same harness.
 | Slice | Baseline Top-1 | Baseline Top-3 | Final Top-1 | Final Top-3 |
 |---|---|---|---|---|
 | All (390) | 85.4% | 85.4% | **100%** | **100%** |
+
+Phase G6 (2026-11-19) extended the set to 640 cases with the
+generated keyword cases above and fixed an Arabic folding defect
+they exposed: in a mixed Arabic+Latin field, `foldForMatch`'s NFD
+step decomposed the hamza carriers ئ/ؤ while a pure-Arabic query
+token stayed composed, so the two sides could never match. The
+fold now maps ئ → ي and ؤ → و (and strips the U+0653–U+0655 marks
+such a decomposition produces). Measured on the 640-case set:
+Top-1 98.6%, Top-3 **100%** (name 100%/100%, phrase 97.2%/100%,
+typo 100%/100%). The sub-100% Top-1 is entirely the generated
+keyword cases whose declared level is top 3 — generic first terms
+such as "pdf" legitimately rank a sibling first.
 | name (288) | 100% | 100% | 100% | 100% |
 | phrase (77) | 29.9% | 29.9% | 100% | 100% |
 | typo (25) | 88.0% | 88.0% | 100% | 100% |

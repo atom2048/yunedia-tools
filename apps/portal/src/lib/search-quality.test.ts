@@ -91,8 +91,17 @@ describe("foldForMatch", () => {
   });
 
   it("normalizes Arabic vocalization and letter variants", () => {
-    expect(foldForMatch("مؤقّت")).toBe("مؤقت");
+    expect(foldForMatch("مؤقّت")).toBe("موقت");
     expect(foldForMatch("آلة حاسبة")).toBe("اله حاسبه");
+  });
+
+  it("normalizes Arabic hamza carriers on both sides of a match", () => {
+    expect(foldForMatch("قارئ")).toBe("قاري");
+    expect(foldForMatch("مؤقت")).toBe("موقت");
+    // The field side can mix Arabic with Latin ("قارئ رمز qr"); its
+    // folded form must still contain the folded pure-Arabic token —
+    // the NFD step used to decompose ئ there and break the match.
+    expect(foldForMatch("قارئ رمز qr")).toContain(foldForMatch("قارئ"));
   });
 
   it("leaves scripts with load-bearing combining marks untouched", () => {

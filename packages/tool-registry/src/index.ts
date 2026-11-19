@@ -7,6 +7,7 @@
  */
 
 import { categoriesI18n, descriptionsI18n, namesI18n } from "./i18n-extra.js";
+import { keywordsI18n } from "./keywords-i18n.js";
 import type { LocalizedText } from "./localized.js";
 
 export { lt, type LocalizedText } from "./localized.js";
@@ -39,8 +40,10 @@ export interface ToolDef {
   storage: StorageKind;
   dataClass: DataClass;
   related: string[];
-  /** Search keywords, synonyms and alternate names (en/ja) used by the
-   * portal search and the command palette. Factual terms only. */
+  /** Search keywords, synonyms and alternate names used by the portal
+   * search and the command palette. Factual terms only. en/ja live in
+   * keywordsMap; the other locales are overlaid from keywords-i18n.ts
+   * for the tools covered there (Phase G6). */
   keywords?: LocalizedText;
   /** Whether ads may be shown on this tool's page. */
   ads: boolean;
@@ -830,7 +833,8 @@ const descriptions: Record<string, LocalizedText> = {
  * Search keywords per tool: synonyms, alternate names and common task
  * words in English and Japanese. Kept factual (what the tool does), never
  * popularity claims. Consumed by the portal search, the command palette
- * and the generated search index.
+ * and the generated search index. The other ten locales for the tools
+ * covered there are overlaid from keywords-i18n.ts (Phase G6).
  */
 const keywordsMap: Record<string, LocalizedText> = {
   clock: { en: "time, world clock, analog, digital, fullscreen, now", ja: "時刻, 世界時計, アナログ, デジタル, 全画面, 現在時刻" },
@@ -1150,6 +1154,14 @@ function buildTool(row: Row): ToolDef {
     en: `${en} on Yunedia Tools. Free, no sign-up, and processed locally in your browser whenever possible.`,
     ja: `${ja}。Yunedia Toolsの無料ツールで、登録不要。可能な限りブラウザ内で処理する。`,
   };
+  // Keywords: the en/ja base (keywordsMap) with the ten-locale
+  // overlay (keywordsI18n, Phase G6) merged over it. An overlay
+  // entry without a base is unusable (LocalizedText requires en)
+  // and ignored.
+  const kwBase = keywordsMap[id];
+  const keywords: LocalizedText | undefined = kwBase
+    ? { ...kwBase, ...(keywordsI18n[id] ?? {}) }
+    : undefined;
   const base: ToolDef = {
     id,
     name: { en, ja, ...(namesI18n[id] ?? {}) },
@@ -1163,7 +1175,7 @@ function buildTool(row: Row): ToolDef {
     storage,
     dataClass: "public",
     related: relatedMap[id] ?? [],
-    ...(keywordsMap[id] ? { keywords: keywordsMap[id] } : {}),
+    ...(keywords ? { keywords } : {}),
     ads,
     status,
     testStatus: testStatusMap[id] ?? "not run",
