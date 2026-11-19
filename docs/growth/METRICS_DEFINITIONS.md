@@ -68,6 +68,25 @@ type, app, locale, coarse device class, and a timestamp bucket.
 passwords, JWTs, health data, or any persistent identifier (per
 `AGENTS.md` persistence rules and the 6.0 privacy conditions).
 
+**Amendment (2026-11-19, Phase G1 — see
+`docs/growth/ANALYTICS_PRIVACY.md` §2.2):** the wire payload
+additionally carries an **ephemeral episode key**: a random
+128-bit value generated in memory at page load, never written
+to any client-side storage, and transmitted only to the
+first-party collector. It exists because the North Star's unit
+is the *episode* (one page view), and raw event counts cannot
+distinguish "three completions in one episode" from "three
+episodes with one completion each" — without it, Successful
+Tool Sessions is not computable from daily aggregates. The
+collector stores only a SHA-256 hash of (UTC day ‖ episode
+key) in a transient table purged within 48 hours, solely to
+count distinct episodes and successful episodes per day; the
+key itself is never stored, never leaves the collector's
+request handling, and cannot identify a person, a device or a
+browser — a new page view always generates a new key. This is
+an episode identifier, not a persistent identifier, and the
+prohibition above stands unchanged.
+
 ## 2. Derived rates
 
 - **Tool Completion Rate** = successful completions ÷
@@ -180,3 +199,12 @@ A definition changes only by editing this file in the same
 change that alters the instrumentation, with the reason recorded.
 Historical figures are never restated under a new definition
 without naming both definitions and the switch date.
+
+Change log:
+
+- 2026-11-19 (Phase G1): §1.3 amended to add the ephemeral
+  episode key to the wire payload, with the reason recorded in
+  §1.3 itself. No metric definition changed; the key is the
+  mechanism that makes the existing North Star unit (the
+  episode) countable. Instrumentation:
+  `docs/growth/ANALYTICS_PRIVACY.md`.
