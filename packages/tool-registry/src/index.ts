@@ -200,7 +200,7 @@ const rows: Row[] = [
   ["flashcards", "study", "study", "/flashcards", "Flashcards", "暗記カード", C, IDB, true, "DEPLOYED"],
   ["math-problems", "study", "study", "/math-problems", "Math Problem Generator", "算数問題生成", C, N, true, "DEPLOYED"],
   ["arithmetic-practice", "study", "study", "/arithmetic", "Arithmetic Practice", "四則演算練習", C, N, true, "DEPLOYED"],
-  ["bibliography", "study", "study", "/bibliography", "Bibliography Generator", "参考文献生成", C, N, true, "DEPLOYED"],
+  ["bibliography", "study", "study", "/bibliography", "APA, MLA & Chicago Bibliography Generator", "参考文献生成", C, N, true, "DEPLOYED"],
   ["doi-lookup", "study", "study", "/doi", "DOI Lookup", "DOI検索", C, N, true, "DEPLOYED"],
   ["circuit-calculator", "study", "study", "/circuit", "Circuit Calculator (Ohm's Law)", "回路計算・オームの法則", C, N, true, "DEPLOYED"],
   ["statistics", "study", "study", "/statistics", "Statistics Calculator", "統計計算", C, N, true, "DEPLOYED"],
@@ -372,7 +372,7 @@ const descriptions: Record<string, LocalizedText> = {
     ja: "四則演算のタイムアタック練習。セッション内のスコアを表示する。",
   },
   bibliography: {
-    en: "Format references in APA, MLA and Chicago styles from book, journal and website details you enter.",
+    en: "Build your bibliography or works-cited list in APA, MLA or Chicago style — enter the book, journal or website details and get the formatted reference.",
     ja: "書籍・論文・Webサイトの情報を入力すると、APA・MLA・シカゴ式の参考文献形式に整える。",
   },
   "doi-lookup": {
@@ -764,7 +764,7 @@ const descriptions: Record<string, LocalizedText> = {
     ja: "割合、増減率、比率を計算する。すべての結果に計算式を表示する。",
   },
   discount: {
-    en: "Calculate discounted prices, the discount amount and the effective percentage off, including stacked discounts.",
+    en: "Enter the original price and the discount percentage to see the final price, the amount you save and the effective percentage off — including stacked discounts.",
     ja: "割引後の価格、割引額、実質割引率を計算する。重ね割引にも対応する。",
   },
   "tax-calculator": {
