@@ -14,9 +14,27 @@ describe("registry integrity", () => {
     const known = new Set(categories.map((c) => c.id));
     for (const t of tools) expect(known.has(t.category)).toBe(true);
   });
-  it("never allows ads on sensitive or permission-heavy tools", () => {
+  it("never allows ads on sensitive tools", () => {
     for (const t of tools) {
       if (t.dataClass === "sensitive") expect(t.ads).toBe(false);
+    }
+  });
+  it("never allows ads on tools that request device permissions", () => {
+    // Camera, microphone, geolocation and sensor tools are Group C in the
+    // ad placement policy (docs/ADSENSE.md): no ads, regardless of
+    // dataClass. This assertion is what the previous combined test's name
+    // promised but never checked, which let frequency-analyzer and map
+    // ship with ads: true.
+    for (const t of tools) {
+      if (t.permissions.length > 0) expect(t.ads).toBe(false);
+    }
+  });
+  it("never allows ads on health tools", () => {
+    // Health tools (the health.yunedia.com subdomain) carry no ads per
+    // docs/ADSENSE.md ("health tools are adults-only by design and carry
+    // no ads").
+    for (const t of tools) {
+      if (t.subdomain === "health") expect(t.ads).toBe(false);
     }
   });
   it("resolves tools by id", () => {
