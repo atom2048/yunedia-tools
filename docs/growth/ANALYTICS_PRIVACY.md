@@ -671,3 +671,58 @@ the shared logical-property CSS); a real-browser visual
 layout check was not possible from the development VM
 (local Playwright cannot reach production) and remains
 unverified.
+
+## 14. Collector rate limiting (2026-11-21, Phase A follow-up)
+
+Phase A (§A3 of the verification record) left one residual
+risk open: the collector had no rate limiting, so forged
+events could inflate the daily counts and consume the
+shared Workers free quota. The collector still never reads
+the client IP — that is a design property, not an oversight
+— so per-source limits are impossible; instead, three
+layers now bound what can be *stored*, none of which stores
+anything new and none of which changes the §4.2 schema:
+
+1. **Per-(episode, tool) daily cap: 8 stored events**
+   (in-memory). A real client emits at most one
+   `tool_started` per episode and tool (the tracker latches
+   it) plus one terminal event per operation, and flushes
+   immediately on a terminal event, so a legitimate page
+   view stores a handful of events per tool; 8 is four full
+   started+terminal operation pairs. A replayed or looping
+   envelope with a fixed episode key stops adding counts
+   once the budget is spent.
+2. **Per-tool surge cap: 600 stored events per minute**
+   (in-memory). Legitimate volume is a few hundred events
+   per day across all 144 tools; this only clips floods and
+   bounds the D1 rows one tool can write per minute.
+3. **Per-dimension daily ceiling: 1,000 stored events**
+   (D1 read-before-write). Before writing, the collector
+   reads today's count for each (tool, app, event, locale,
+   device) dimension an envelope would increment and drops
+   events at or over the ceiling. The hottest legitimate
+   dimension is at most a few hundred events/day at the
+   current scale, so 1,000 leaves an order of magnitude of
+   headroom while making the bound independent of isolate
+   state. Concurrent envelopes can both pass just below the
+   ceiling, so it is soft by a few events.
+
+Honest limits, measured rather than assumed: layers 1–2
+live in isolate memory, and a post-deployment burst test
+(36 identical envelopes over the real network) stored 35 —
+a low-traffic Worker's requests land on a fresh isolate
+almost every time, so the in-memory layers alone do not
+bind in production today; they remain as a zero-cost first
+filter that does bind when traffic concentrates on warm
+isolates. Layer 3 is the effective production guard and was
+verified over the real network on an isolated verification
+dimension (seeded to 999: the next event stored, reaching
+1,000; the following one dropped; a different dimension in
+the same envelopes unaffected; all verification rows
+deleted afterwards). None of the layers stops an attacker
+who mints a fresh episode key per request, and no in-Worker
+logic can protect the Workers invocation quota — the
+invocation is already spent when the code runs; that would
+take a zone-level rate-limit rule, which remains an open
+operator decision. Unit tests: 18/18 (13 pre-existing plus
+5 for the three layers). Counts remain lower bounds (§5).
