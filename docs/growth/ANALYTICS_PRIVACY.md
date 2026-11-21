@@ -632,3 +632,42 @@ operations, timestamps, checklist verdicts with evidence,
 usage figures and rollback steps — lives in the Phase 7A
 activation record (ANALYTICS_ACTIVATION.md in the 7.0 goal
 workspace).
+
+## 13. Phase B addendum — §9 published in all 12 locales (2026-11-21)
+
+The §9 "Anonymous usage counts" section was translated from
+the canonical English/Japanese text and added to the
+remaining ten locales (es, fr, de, pt-BR, ko, zh-Hans,
+zh-Hant, hi, ar, id) in `apps/portal/src/i18n/content.ts`,
+at the same position in every locale (after the cross-site
+tracking section, before the advertising section). The
+privacy page exists only in the portal app — every other
+app links to it — so portal was the only app rebuilt and
+redeployed (staging → smoke → production, `--assets-first`).
+The i18n parity audit went from 10 problems (exactly this
+missing section, one per locale) to 0, and the production
+audit passed with 546 pages and 0 problems.
+
+Retention-wording reconciliation: the published text says
+the hashed per-view numbers are kept "for at most 48
+hours". The collector as built purges hourly, deleting
+every `episode_days` row stamped before the current UTC
+day (`DELETE FROM episode_days WHERE day < date('now')`),
+which bounds actual retention to under ~25 hours. The
+published figure is a maximum, and the implementation
+retains strictly less than that maximum, so the statement
+is accurate as published and was not changed; the EN/JA
+canonical text is untouched. (The §2.2/§4.2 wording
+"purged within 48 hours" is likewise satisfied.)
+
+Two limits, stated plainly: the translations were produced
+for this change from the canonical text — they preserve its
+meaning and add no guarantees — but translation alone does
+not establish legal conformity in any jurisdiction, and
+per-jurisdiction professional review remains an open item.
+And the Arabic page's RTL rendering was verified at the
+served-HTML level (`<html lang="ar" dir="rtl">`, layout from
+the shared logical-property CSS); a real-browser visual
+layout check was not possible from the development VM
+(local Playwright cannot reach production) and remains
+unverified.
