@@ -54,6 +54,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         ],
       },
       {
+        heading: "Anonymous usage counts",
+        paragraphs: [
+          "To learn which tools are useful, this site counts anonymous usage events: which tool was used, whether it completed successfully, the page language, and a coarse device type (mobile, tablet, or desktop). Events are counted per page view using a random number generated in your browser's memory for that view only; it is never stored on your device and cannot identify you. We never collect the text you type, the files you open, QR code contents, passwords, or any account information — your content never leaves your device, and usage events contain none of it. Individual events are folded into daily totals; the per-view random numbers are kept, hashed, for at most 48 hours so that repeat actions within one view are counted once. Our own testing and automated checks are excluded from the counts.",
+        ],
+      },
+      {
         heading: "Advertising",
         paragraphs: [
           "Advertising with Google AdSense is planned for the future, but it is not active yet: no ad tags are loaded on this site today. In regions where consent is required, no ad tags or optional tracking tags will be loaded without a consent mechanism. This policy will be updated before advertising is enabled.",
@@ -106,6 +112,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         heading: "トラッキングについて",
         paragraphs: [
           "サイトをまたぐ追跡、フィンガープリンティング、広告目的での入力内容の収集は行いません。アクセス解析を行う場合は、Cloudflare Web Analyticsのような、Cookieを使わず個人を特定しない集計型の仕組みのみを使用します。",
+        ],
+      },
+      {
+        heading: "匿名の利用状況カウントについて",
+        paragraphs: [
+          "どのツールが役に立っているかを知るため、本サイトは匿名の利用イベントを数えます。対象は「どのツールが使われたか」「正常に完了したか」「ページの言語」「大まかなデバイス種別（モバイル／タブレット／デスクトップ）」だけです。イベントはページ表示ごとに、ブラウザのメモリ上でのみ生成されるランダムな番号で数えます。この番号が端末に保存されることはなく、個人を特定できません。入力した文字列、開いたファイル、QRコードの内容、パスワード、アカウント情報は一切収集しません。コンテンツが端末の外に出ることはなく、利用イベントにも含まれません。個別のイベントは日次合計に集計され、表示ごとの番号はハッシュ化したうえで最大48時間だけ保持します（同じ表示内の繰り返しを1回に数えるため）。運営者自身のテストや自動チェックはカウントから除外されます。",
         ],
       },
       {
