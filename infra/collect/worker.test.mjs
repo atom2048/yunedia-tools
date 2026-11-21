@@ -1,15 +1,23 @@
-import { test } from "node:test";
+import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
-import worker from "./worker.js";
+import worker, { resetRateLimitState } from "./worker.js";
+
+// The rate-limit budgets are module-level isolate state; reset them
+// before every test so cases stay independent.
+beforeEach(() => {
+  resetRateLimitState();
+});
 
 // ---------------------------------------------------------------------------
 // In-memory fake D1.
-// Supports exactly the three statement shapes the worker issues:
+// Supports exactly the statement shapes the worker issues:
 //   1. INSERT INTO daily_events ... ON CONFLICT ... count = count + 1
 //   2. INSERT INTO episode_days ... ON CONFLICT ... MAX(successful, ...)
 //   3. DELETE FROM episode_days WHERE day < date('now')
+//   4. SELECT ... FROM daily_events WHERE (day = ? AND tool = ? AND ...)
+//      OR ... — the dimension-ceiling count lookup
 // Any other SQL throws, so tests cannot silently pass against
 // unimplemented behaviour.
 // ---------------------------------------------------------------------------
@@ -17,6 +25,7 @@ import worker from "./worker.js";
 const DAILY_RE = /^INSERT INTO daily_events \(day, tool, app, event, locale, device, count\) VALUES \(\?, \?, \?, \?, \?, \?, 1\) ON CONFLICT \(day, tool, app, event, locale, device\) DO UPDATE SET count = count \+ 1$/;
 const EPISODE_RE = /^INSERT INTO episode_days \(day, ep_hash, successful\) VALUES \(\?, \?, \?\) ON CONFLICT \(day, ep_hash\) DO UPDATE SET successful = MAX\(successful, excluded\.successful\)$/;
 const PURGE_SQL = "DELETE FROM episode_days WHERE day < date('now')";
+const DIMENSION_SELECT_RE = /^SELECT tool, app, event, locale, device, count FROM daily_events WHERE \(day = \? AND tool = \? AND app = \? AND event = \? AND locale = \? AND device = \?\)( OR \(day = \? AND tool = \? AND app = \? AND event = \? AND locale = \? AND device = \?\))*$/;
 
 class FakeStatement {
   constructor(db, sql, values = []) {
@@ -35,6 +44,13 @@ class FakeStatement {
   }
 
   async all() {
+    if (DIMENSION_SELECT_RE.test(this.sql)) {
+      return {
+        results: this.db._selectDimensions(this.sql, this.values),
+        success: true,
+        meta: {},
+      };
+    }
     this.db._apply(this.sql, this.values);
     return { results: [], success: true, meta: {} };
   }
@@ -94,6 +110,34 @@ class FakeD1 {
       return;
     }
     throw new Error(`FakeD1: unsupported SQL: ${sql}`);
+  }
+
+  _selectDimensions(sql, values) {
+    const clauseCount = (sql.match(/\(day = \?/g) || []).length;
+    if (values.length !== clauseCount * 6) {
+      throw new Error("FakeD1: dimension select parameter count mismatch");
+    }
+    const rows = [];
+    for (let i = 0; i < clauseCount; i += 1) {
+      const [day, tool, app, event, locale, device] = values.slice(
+        i * 6,
+        i * 6 + 6,
+      );
+      const row = this.daily_events.get(
+        [day, tool, app, event, locale, device].join("\0"),
+      );
+      if (row) {
+        rows.push({
+          tool: row.tool,
+          app: row.app,
+          event: row.event,
+          locale: row.locale,
+          device: row.device,
+          count: row.count,
+        });
+      }
+    }
+    return rows;
   }
 }
 
@@ -300,15 +344,22 @@ test("locale canonicalisation: en-US -> en, pt-BR, zh-Hans, JA -> ja", async () 
 
 test("only the first 20 events of an envelope are stored", async () => {
   const env = makeEnv();
-  const events = Array.from({ length: 21 }, () => ({
-    tool: "calculator",
-    event: "tool_started",
-  }));
+  // Distinct tools, so the per-(episode, tool) rate cap (8) cannot be
+  // what limits this envelope — only the 20-event envelope cap can.
+  const tools = [
+    "clock", "timezone-converter", "timer", "pomodoro", "interval-timer",
+    "stopwatch", "calendar", "date-difference", "business-days",
+    "age-calculator", "schedule", "memo", "list", "counter", "qr-generator",
+    "qr-wifi", "qr-scanner", "text-counter", "text-transform",
+    "text-compare", "translate",
+  ];
+  const events = tools.map((tool) => ({ tool, event: "tool_started" }));
+  assert.equal(events.length, 21);
   const res = await post(env, envelope({ events }));
   assert.equal(res.status, 204);
   const rows = dailyRows(env.DB);
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].count, 20);
+  assert.equal(rows.length, 20);
+  assert.equal(rows.reduce((sum, row) => sum + row.count, 0), 20);
 });
 
 test("oversized body, wrong content type, GET and POST /other store nothing but return 204", async () => {
@@ -421,4 +472,146 @@ test("a second episode key creates a second episode row", async () => {
   assert.equal((await post(env, envelope({ ep: EP2 }))).status, 204);
   assert.equal(episodeRows(env.DB).length, 2);
   assert.equal(dailyRows(env.DB)[0].count, 2);
+});
+
+// ---------------------------------------------------------------------------
+// Soft rate limits (ANALYTICS_PRIVACY.md §14)
+// ---------------------------------------------------------------------------
+
+test("episode cap: resending one envelope stops storing at 8 events per tool", async () => {
+  const env = makeEnv();
+  const body = envelope({
+    events: [
+      { tool: "calculator", event: "tool_started" },
+      { tool: "calculator", event: "tool_completed" },
+    ],
+  });
+  // 5 sends x 2 events = 10 candidate events; the cap admits the
+  // first 8 (4 full sends) and silently drops the fifth send.
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal((await post(env, body)).status, 204);
+  }
+  const rows = dailyRows(env.DB);
+  assert.equal(rows.length, 2);
+  for (const row of rows) assert.equal(row.count, 4);
+  // The episode row is unaffected: still one row, still successful.
+  assert.equal(episodeRows(env.DB).length, 1);
+  assert.equal(episodeRows(env.DB)[0].successful, 1);
+  // The fifth send wrote nothing at all (no extra batch).
+  assert.equal(env.DB.batchCalls, 4);
+});
+
+test("episode cap is per tool and per episode, not global", async () => {
+  const env = makeEnv();
+  const pair = [
+    { tool: "calculator", event: "tool_started" },
+    { tool: "calculator", event: "tool_completed" },
+  ];
+  for (let i = 0; i < 4; i += 1) {
+    assert.equal((await post(env, envelope({ events: pair }))).status, 204);
+  }
+  // calculator is now capped for EP, but another tool in the same
+  // episode still stores...
+  assert.equal(
+    (await post(env, envelope({ events: [{ tool: "timer", event: "tool_started" }] }))).status,
+    204,
+  );
+  // ...and the same tool still stores under a different episode key.
+  assert.equal(
+    (await post(env, envelope({ ep: EP2, events: pair }))).status,
+    204,
+  );
+  const byKey = new Map(
+    dailyRows(env.DB).map((row) => [`${row.tool}/${row.event}`, row.count]),
+  );
+  assert.equal(byKey.get("calculator/tool_started"), 5); // 4 (EP) + 1 (EP2)
+  assert.equal(byKey.get("calculator/tool_completed"), 5);
+  assert.equal(byKey.get("timer/tool_started"), 1);
+  assert.equal(episodeRows(env.DB).length, 2);
+});
+
+test("surge cap: one tool stores at most 600 events per minute across episodes", async () => {
+  const env = makeEnv();
+  // 80 distinct episodes x 8 same-tool events (the per-episode cap)
+  // = 640 candidate events; the surge cap admits exactly 600.
+  const eightStarts = Array.from({ length: 8 }, () => ({
+    tool: "calculator",
+    event: "tool_started",
+  }));
+  for (let i = 0; i < 80; i += 1) {
+    const ep = i.toString(16).padStart(32, "0");
+    assert.equal((await post(env, envelope({ ep, events: eightStarts }))).status, 204);
+  }
+  const rows = dailyRows(env.DB);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].count, 600);
+  // 75 episodes contributed (75 x 8 = 600); the remaining 5 envelopes
+  // were dropped whole, so they left no episode row behind.
+  assert.equal(episodeRows(env.DB).length, 75);
+});
+
+// ---------------------------------------------------------------------------
+// Dimension ceiling (ANALYTICS_PRIVACY.md §14)
+// ---------------------------------------------------------------------------
+
+function seedDailyRow(env, { tool, app, event, locale = "en", device = "desktop", count }) {
+  const day = today();
+  env.DB.daily_events.set([day, tool, app, event, locale, device].join("\0"), {
+    day,
+    tool,
+    app,
+    event,
+    locale,
+    device,
+    count,
+  });
+}
+
+test("dimension ceiling: a dimension at 1000 stores no more events that day", async () => {
+  const env = makeEnv();
+  seedDailyRow(env, {
+    tool: "calculator",
+    app: "calc",
+    event: "tool_started",
+    count: 1000,
+  });
+  const res = await post(
+    env,
+    envelope({
+      events: [
+        { tool: "calculator", event: "tool_started" },
+        { tool: "calculator", event: "tool_completed" },
+      ],
+    }),
+  );
+  assert.equal(res.status, 204);
+  const rows = dailyRows(env.DB);
+  // tool_started stayed at the ceiling; tool_completed is a different
+  // dimension and was stored (partial acceptance within one envelope).
+  assert.equal(rows.length, 2);
+  assert.equal(rows.find((r) => r.event === "tool_started").count, 1000);
+  assert.equal(rows.find((r) => r.event === "tool_completed").count, 1);
+  assert.equal(episodeRows(env.DB).length, 1);
+  assert.equal(episodeRows(env.DB)[0].successful, 1);
+});
+
+test("dimension ceiling: the event that reaches 1000 is stored, the next is not", async () => {
+  const env = makeEnv();
+  seedDailyRow(env, {
+    tool: "calculator",
+    app: "calc",
+    event: "tool_started",
+    count: 999,
+  });
+  const startedOnly = envelope({
+    events: [{ tool: "calculator", event: "tool_started" }],
+  });
+  assert.equal((await post(env, startedOnly)).status, 204);
+  assert.equal((await post(env, startedOnly)).status, 204);
+  const rows = dailyRows(env.DB);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].count, 1000);
+  // Only the first envelope wrote anything.
+  assert.equal(env.DB.batchCalls, 1);
+  assert.equal(episodeRows(env.DB).length, 1);
 });
