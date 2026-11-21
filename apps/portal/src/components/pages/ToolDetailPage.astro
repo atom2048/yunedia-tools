@@ -39,9 +39,30 @@ const labels = pick(toolDetailLabels, locale);
 // The title names the category as well, and the description is a
 // directory-specific template (the runtime decides whether the
 // on-device claim is factual for this tool).
+//
+// Growth Phase 2 (SEO_PRIORITY_20 X1): the template's generic
+// "what it does" clause is replaced by the first sentence of the
+// tool's own registry description, so the snippet candidate names
+// the tool's actual function in every locale while staying
+// distinct from the tool page's full description.
+const descLead = (() => {
+  const m = description.match(/^.*?[.!?。！？।](?=\s|$)/);
+  return (m ? m[0] : description).replace(/[.!?。！？।]+$/, "");
+})();
 const metaDescription = (
   tool.runtime === "client" ? labels.metaDescLocal : labels.metaDescOnline
-).replaceAll("{name}", name);
+)
+  .replaceAll("{name}", name)
+  .replaceAll("{desc}", descLead);
+
+// SEO_PRIORITY_20 X2/#8: for color-picker the parenthesised slot
+// carried the internal app category ("PDF & Image"), which says
+// nothing about the tool. It names the tool's actual conversion
+// formats instead; other tools keep the category name.
+const TITLE_PAREN_OVERRIDE: Record<string, string> = {
+  "color-picker": "HEX, RGB, HSL",
+};
+const titleParen = TITLE_PAREN_OVERRIDE[tool.id] ?? categoryName;
 
 const statusLabel =
   tool.status === "IN_PROGRESS"
@@ -70,7 +91,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${name} (${categoryName}) — ${t("site.name")}`}
+  title={`${name} (${titleParen}) — ${t("site.name")}`}
   description={metaDescription}
   locale={locale}
   path={path}

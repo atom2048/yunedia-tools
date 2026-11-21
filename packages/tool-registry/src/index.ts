@@ -122,7 +122,7 @@ const rows: Row[] = [
   // ---- QR & Text (apps/qr-text) ----
   ["qr-generator", "qr-text", "qr", "/", "QR Code Generator", "QRコード生成", C, SS, true, "DEPLOYED"],
   ["qr-wifi", "qr-text", "qr", "/wifi", "Wi-Fi QR Code Generator", "Wi-Fi QRコード生成", C, SS, false, "DEPLOYED"],
-  ["qr-scanner", "qr-text", "qr", "/scan", "QR Code Scanner", "QRコード読み取り", C, N, false, "DEPLOYED"],
+  ["qr-scanner", "qr-text", "qr", "/scan", "QR Code Scanner Online", "QRコード読み取り", C, N, false, "DEPLOYED"],
   ["text-counter", "qr-text", "text", "/", "Character Counter", "文字数カウント", C, SS, true, "DEPLOYED"],
   ["text-transform", "qr-text", "text", "/transform", "Text Transform Tools", "テキスト変換", C, SS, true, "DEPLOYED"],
   ["text-compare", "qr-text", "text", "/compare", "Text Compare (Diff)", "文章比較", C, SS, true, "DEPLOYED"],
@@ -736,7 +736,7 @@ const descriptions: Record<string, LocalizedText> = {
     ja: "スキャンするとWi-Fiに接続できるQRコードを作成する。ネットワーク名とパスワードを入力してコードをダウンロード・印刷すれば、ゲストはパスワードを入力せずカメラをかざすだけで接続できる。生成はすべてブラウザ内で行われ、パスワードが保存されたり送信されたりすることはない。",
   },
   "qr-scanner": {
-    en: "Scan QR codes with your camera or from an image file. Decoded content is shown as text and never auto-opened or sent anywhere.",
+    en: "Scan QR codes online with your camera or from an image file — no app to install. The decoded content is shown as text and is never auto-opened or sent anywhere.",
     ja: "カメラや画像ファイルからQRコードを読み取る。内容はテキストとして表示するだけで、自動で開いたり送信したりしない。",
   },
   "text-counter": {
@@ -1041,6 +1041,11 @@ const relatedMap: Record<string, string[]> = {
   "video-convert": ["video-compress", "video-resize", "video-extract-audio"],
   "video-join": ["video-trim", "video-convert", "video-compress"],
   "video-gif": ["video-trim", "video-stills", "video-resize"],
+  // Study: bibliography previously had no related entry, so its page
+  // rendered no next-step links (SEO_PRIORITY_20 X4). Its
+  // citation-workflow neighbours are the DOI lookup and the
+  // LaTeX editor.
+  bibliography: ["doi-lookup", "latex-editor"],
 };
 
 const overrides: Partial<Record<string, Partial<ToolDef>>> = {

@@ -213,7 +213,7 @@ export const namesI18n: Overlay = {
   "ko": "퍼센트 계산기",
   "pt-BR": "Calculadora de porcentagem",
   "zh-Hans": "百分比计算器",
-  "zh-Hant": "百分比計算器"
+  "zh-Hant": "百分比計算機"
  },
  "pomodoro": {
   "ar": "مؤقّت بومودورو",
@@ -242,7 +242,7 @@ export const namesI18n: Overlay = {
  "qr-scanner": {
   "ar": "ماسح رموز QR",
   "de": "QR-Code-Scanner",
-  "es": "Escáner de códigos QR",
+  "es": "Escáner de códigos QR online",
   "fr": "Scanner de codes QR",
   "hi": "QR कोड स्कैनर",
   "id": "Pemindai Kode QR",

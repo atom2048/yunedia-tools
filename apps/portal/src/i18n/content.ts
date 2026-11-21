@@ -1734,8 +1734,10 @@ export interface ToolDetailLabels {
   onHold: string;
   unavailableNotice: string;
   /** Meta description template for /tools/<id> detail pages; {name}
-   * is replaced with the tool name. The detail page must not reuse
-   * the tool page's own description (duplicate meta descriptions). */
+   * is replaced with the tool name and {desc} with the first sentence
+   * of the tool's own registry description (SEO_PRIORITY_20 X1: the
+   * portal text must be tool-specific, yet must not reuse the tool
+   * page's description verbatim — duplicate meta descriptions). */
   metaDescLocal: string;
   /** Same template for tools that are not purely on-device. */
   metaDescOnline: string;
@@ -1753,9 +1755,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "This tool is currently under development and is not available yet. Once it is released, you will be able to open it from this page.",
     metaDescLocal:
-      "About {name}: what it does and how to use it. A free Yunedia Tools tool that runs in your browser — nothing you enter is uploaded, and no sign-up is needed.",
+      "About {name}: {desc}. A free Yunedia Tools tool that runs in your browser — nothing you enter is uploaded, and no sign-up is needed.",
     metaDescOnline:
-      "About {name}: what it does and how to use it. A free tool on Yunedia Tools — no sign-up needed.",
+      "About {name}: {desc}. A free tool on Yunedia Tools — no sign-up needed.",
     detailsHeading: "About each tool",
   },
   ja: {
@@ -1767,9 +1769,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "このツールは現在開発中のため、まだ利用できません。公開され次第、このページから開けるようになります。",
     metaDescLocal:
-      "{name}について：何ができるか、使い方を説明します。Yunedia Toolsの無料ツールで、ブラウザ内で処理するため入力内容がアップロードされることはなく、登録も不要です。",
+      "{name}について：{desc}。Yunedia Toolsの無料ツールで、ブラウザ内で処理するため入力内容がアップロードされることはなく、登録も不要です。",
     metaDescOnline:
-      "{name}について：何ができるか、使い方を説明します。Yunedia Toolsの無料ツールで、登録は不要です。",
+      "{name}について：{desc}。Yunedia Toolsの無料ツールで、登録は不要です。",
     detailsHeading: "各ツールの詳細",
   },
   es: {
@@ -1781,9 +1783,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "Esta herramienta está actualmente en desarrollo y aún no está disponible. Cuando se publique, podrás abrirla desde esta página.",
     metaDescLocal:
-      "Acerca de {name}: qué hace y cómo se usa. Una herramienta gratuita de Yunedia Tools que funciona en tu navegador: nada de lo que ingresas se sube y no necesitas registrarte.",
+      "Acerca de {name}: {desc}. Una herramienta gratuita de Yunedia Tools que funciona en tu navegador: nada de lo que ingresas se sube y no necesitas registrarte.",
     metaDescOnline:
-      "Acerca de {name}: qué hace y cómo se usa. Una herramienta gratuita de Yunedia Tools; no necesitas registrarte.",
+      "Acerca de {name}: {desc}. Una herramienta gratuita de Yunedia Tools; no necesitas registrarte.",
     detailsHeading: "Acerca de cada herramienta",
   },
   fr: {
@@ -1795,9 +1797,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "Cet outil est actuellement en développement et n'est pas encore disponible. Dès sa sortie, vous pourrez l'ouvrir depuis cette page.",
     metaDescLocal:
-      "À propos de {name} : ce qu'il fait et comment l'utiliser. Un outil gratuit de Yunedia Tools qui fonctionne dans votre navigateur : rien de ce que vous saisissez n'est envoyé, et aucune inscription n'est requise.",
+      "À propos de {name} : {desc}. Un outil gratuit de Yunedia Tools qui fonctionne dans votre navigateur : rien de ce que vous saisissez n'est envoyé, et aucune inscription n'est requise.",
     metaDescOnline:
-      "À propos de {name} : ce qu'il fait et comment l'utiliser. Un outil gratuit de Yunedia Tools, sans inscription.",
+      "À propos de {name} : {desc}. Un outil gratuit de Yunedia Tools, sans inscription.",
     detailsHeading: "À propos de chaque outil",
   },
   de: {
@@ -1809,9 +1811,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "Dieses Tool ist derzeit in Entwicklung und noch nicht verfügbar. Sobald es veröffentlicht ist, können Sie es von dieser Seite aus öffnen.",
     metaDescLocal:
-      "Über {name}: was es kann und wie Sie es verwenden. Ein kostenloses Tool von Yunedia Tools, das in Ihrem Browser läuft — Ihre Eingaben werden nicht hochgeladen, und keine Registrierung ist nötig.",
+      "Über {name}: {desc}. Ein kostenloses Tool von Yunedia Tools, das in Ihrem Browser läuft — Ihre Eingaben werden nicht hochgeladen, und keine Registrierung ist nötig.",
     metaDescOnline:
-      "Über {name}: was es kann und wie Sie es verwenden. Ein kostenloses Tool von Yunedia Tools — keine Registrierung nötig.",
+      "Über {name}: {desc}. Ein kostenloses Tool von Yunedia Tools — keine Registrierung nötig.",
     detailsHeading: "Über jedes Tool",
   },
   "pt-BR": {
@@ -1823,9 +1825,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "Esta ferramenta está atualmente em desenvolvimento e ainda não está disponível. Quando for lançada, você poderá abri-la a partir desta página.",
     metaDescLocal:
-      "Sobre {name}: o que faz e como usar. Uma ferramenta gratuita do Yunedia Tools que funciona no seu navegador — nada do que você digita é enviado, e não é preciso se cadastrar.",
+      "Sobre {name}: {desc}. Uma ferramenta gratuita do Yunedia Tools que funciona no seu navegador — nada do que você digita é enviado, e não é preciso se cadastrar.",
     metaDescOnline:
-      "Sobre {name}: o que faz e como usar. Uma ferramenta gratuita do Yunedia Tools — não é preciso se cadastrar.",
+      "Sobre {name}: {desc}. Uma ferramenta gratuita do Yunedia Tools — não é preciso se cadastrar.",
     detailsHeading: "Sobre cada ferramenta",
   },
   ko: {
@@ -1837,9 +1839,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "이 도구는 현재 개발 중이라 아직 이용할 수 없습니다. 공개되면 이 페이지에서 열 수 있게 됩니다.",
     metaDescLocal:
-      "{name} 소개: 무엇을 할 수 있는지와 사용 방법을 설명합니다. Yunedia Tools의 무료 도구로, 브라우저에서 처리되어 입력 내용이 업로드되지 않으며 가입도 필요 없습니다.",
+      "{name} 소개: {desc}. Yunedia Tools의 무료 도구로, 브라우저에서 처리되어 입력 내용이 업로드되지 않으며 가입도 필요 없습니다.",
     metaDescOnline:
-      "{name} 소개: 무엇을 할 수 있는지와 사용 방법을 설명합니다. Yunedia Tools의 무료 도구로, 가입이 필요 없습니다.",
+      "{name} 소개: {desc}. Yunedia Tools의 무료 도구로, 가입이 필요 없습니다.",
     detailsHeading: "각 도구 소개",
   },
   "zh-Hans": {
@@ -1851,9 +1853,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "此工具目前正在开发中，尚不可用。发布后，您将可以从本页打开它。",
     metaDescLocal:
-      "关于{name}：介绍它的功能和使用方法。Yunedia Tools 的免费工具，在浏览器中处理，您输入的内容不会被上传，也无需注册。",
+      "关于{name}：{desc}。Yunedia Tools 的免费工具，在浏览器中处理，您输入的内容不会被上传，也无需注册。",
     metaDescOnline:
-      "关于{name}：介绍它的功能和使用方法。Yunedia Tools 的免费工具，无需注册。",
+      "关于{name}：{desc}。Yunedia Tools 的免费工具，无需注册。",
     detailsHeading: "每个工具的介绍",
   },
   "zh-Hant": {
@@ -1865,9 +1867,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "此工具目前正在開發中，尚不可用。發布後，您將可以從本頁開啟它。",
     metaDescLocal:
-      "關於{name}：介紹它的功能和使用方法。Yunedia Tools 的免費工具，在瀏覽器中處理，您輸入的內容不會被上傳，也無需註冊。",
+      "關於{name}：{desc}。Yunedia Tools 的免費工具，在瀏覽器中處理，您輸入的內容不會被上傳，也無需註冊。",
     metaDescOnline:
-      "關於{name}：介紹它的功能和使用方法。Yunedia Tools 的免費工具，無需註冊。",
+      "關於{name}：{desc}。Yunedia Tools 的免費工具，無需註冊。",
     detailsHeading: "每個工具的介紹",
   },
   hi: {
@@ -1879,9 +1881,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "यह टूल फ़िलहाल विकासाधीन है और अभी उपलब्ध नहीं है। इसके जारी होते ही आप इसे इस पृष्ठ से खोल सकेंगे।",
     metaDescLocal:
-      "{name} के बारे में: यह क्या करता है और इसका उपयोग कैसे करें। Yunedia Tools का मुफ़्त टूल, जो आपके ब्राउज़र में चलता है — आप जो कुछ भी दर्ज करते हैं वह अपलोड नहीं होता, और साइन-अप की ज़रूरत नहीं है।",
+      "{name} के बारे में: {desc}। Yunedia Tools का मुफ़्त टूल, जो आपके ब्राउज़र में चलता है — आप जो कुछ भी दर्ज करते हैं वह अपलोड नहीं होता, और साइन-अप की ज़रूरत नहीं है।",
     metaDescOnline:
-      "{name} के बारे में: यह क्या करता है और इसका उपयोग कैसे करें। Yunedia Tools का मुफ़्त टूल — साइन-अप की ज़रूरत नहीं है।",
+      "{name} के बारे में: {desc}। Yunedia Tools का मुफ़्त टूल — साइन-अप की ज़रूरत नहीं है।",
     detailsHeading: "प्रत्येक टूल के बारे में",
   },
   ar: {
@@ -1893,9 +1895,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "هذه الأداة قيد التطوير حاليًا وغير متاحة بعد. بمجرد إصدارها، ستتمكن من فتحها من هذه الصفحة.",
     metaDescLocal:
-      "حول {name}: ما الذي يفعله وكيفية استخدامه. أداة مجانية من Yunedia Tools تعمل في متصفحك — لا يُرفع أي شيء تدخله، ولا حاجة إلى التسجيل.",
+      "حول {name}: {desc}. أداة مجانية من Yunedia Tools تعمل في متصفحك — لا يُرفع أي شيء تدخله، ولا حاجة إلى التسجيل.",
     metaDescOnline:
-      "حول {name}: ما الذي يفعله وكيفية استخدامه. أداة مجانية من Yunedia Tools — لا حاجة إلى التسجيل.",
+      "حول {name}: {desc}. أداة مجانية من Yunedia Tools — لا حاجة إلى التسجيل.",
     detailsHeading: "حول كل أداة",
   },
   id: {
@@ -1907,9 +1909,9 @@ export const toolDetailLabels: Record<Locale, ToolDetailLabels> = {
     unavailableNotice:
       "Alat ini sedang dalam pengembangan dan belum tersedia. Setelah dirilis, Anda dapat membukanya dari halaman ini.",
     metaDescLocal:
-      "Tentang {name}: apa fungsinya dan cara menggunakannya. Alat gratis dari Yunedia Tools yang berjalan di browser Anda — tidak ada yang Anda masukkan yang diunggah, dan tidak perlu mendaftar.",
+      "Tentang {name}: {desc}. Alat gratis dari Yunedia Tools yang berjalan di browser Anda — tidak ada yang Anda masukkan yang diunggah, dan tidak perlu mendaftar.",
     metaDescOnline:
-      "Tentang {name}: apa fungsinya dan cara menggunakannya. Alat gratis dari Yunedia Tools — tidak perlu mendaftar.",
+      "Tentang {name}: {desc}. Alat gratis dari Yunedia Tools — tidak perlu mendaftar.",
     detailsHeading: "Tentang setiap alat",
   },
 };
