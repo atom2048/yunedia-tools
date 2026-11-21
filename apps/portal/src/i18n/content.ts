@@ -176,6 +176,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         ],
       },
       {
+        heading: "Recuentos anónimos de uso",
+        paragraphs: [
+          "Para saber qué herramientas resultan útiles, este sitio cuenta eventos anónimos de uso: qué herramienta se utilizó, si se completó correctamente, el idioma de la página y un tipo de dispositivo general (móvil, tableta u ordenador). Los eventos se cuentan por cada vista de página mediante un número aleatorio generado en la memoria de tu navegador solo para esa vista; nunca se guarda en tu dispositivo y no puede identificarte. Nunca recopilamos el texto que escribes, los archivos que abres, el contenido de los códigos QR, las contraseñas ni ninguna información de cuenta: tu contenido nunca sale de tu dispositivo y los eventos de uso no contienen nada de ello. Los eventos individuales se agregan en totales diarios; los números aleatorios de cada vista se conservan, con hash aplicado, durante un máximo de 48 horas para que las acciones repetidas dentro de una misma vista se cuenten una sola vez. Nuestras propias pruebas y comprobaciones automáticas se excluyen de los recuentos.",
+        ],
+      },
+      {
         heading: "Publicidad",
         paragraphs: [
           "La publicidad con Google AdSense está prevista para el futuro, pero aún no está activa: hoy no se carga ninguna etiqueta publicitaria en este sitio. En las regiones donde se requiere consentimiento, no se cargará ninguna etiqueta publicitaria ni de seguimiento opcional sin un mecanismo de consentimiento. Esta política se actualizará antes de activar la publicidad.",
@@ -228,6 +234,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         heading: "Aucun suivi intersites",
         paragraphs: [
           "Nous ne vous suivons pas d'un site à l'autre, nous ne prenons pas l'empreinte de votre appareil et nous ne collectons jamais vos données à des fins publicitaires. Si des statistiques agrégées sont utilisées, elles se limitent à des mesures respectueuses de la vie privée et sans cookies, comme Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Comptages anonymes d’utilisation",
+        paragraphs: [
+          "Pour savoir quels outils sont utiles, ce site compte des événements d’utilisation anonymes : quel outil a été utilisé, s’il s’est terminé avec succès, la langue de la page et un type d’appareil approximatif (mobile, tablette ou ordinateur de bureau). Les événements sont comptés par affichage de page à l’aide d’un nombre aléatoire généré dans la mémoire de votre navigateur pour cet affichage uniquement ; il n’est jamais enregistré sur votre appareil et ne peut pas vous identifier. Nous ne collectons jamais le texte que vous saisissez, les fichiers que vous ouvrez, le contenu des codes QR, les mots de passe ni aucune information de compte : votre contenu ne quitte jamais votre appareil et les événements d’utilisation n’en contiennent rien. Les événements individuels sont regroupés en totaux quotidiens ; les nombres aléatoires par affichage sont conservés, sous forme hachée, pendant 48 heures au maximum, afin que les actions répétées au sein d’un même affichage ne soient comptées qu’une fois. Nos propres tests et contrôles automatisés sont exclus des comptages.",
         ],
       },
       {
@@ -286,6 +298,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         ],
       },
       {
+        heading: "Anonyme Nutzungszählung",
+        paragraphs: [
+          "Um zu erfahren, welche Tools nützlich sind, zählt diese Website anonyme Nutzungsereignisse: welches Tool verwendet wurde, ob es erfolgreich abgeschlossen wurde, die Sprache der Seite und einen groben Gerätetyp (Mobilgerät, Tablet oder Desktop). Die Ereignisse werden pro Seitenaufruf anhand einer Zufallszahl gezählt, die nur für diesen Aufruf im Speicher Ihres Browsers erzeugt wird; sie wird niemals auf Ihrem Gerät gespeichert und kann Sie nicht identifizieren. Wir sammeln niemals den von Ihnen eingegebenen Text, die von Ihnen geöffneten Dateien, Inhalte von QR-Codes, Passwörter oder Kontoinformationen — Ihre Inhalte verlassen Ihr Gerät nicht, und Nutzungsereignisse enthalten nichts davon. Einzelne Ereignisse werden in Tagessummen zusammengefasst; die Zufallszahlen pro Aufruf werden gehasht für höchstens 48 Stunden aufbewahrt, damit wiederholte Aktionen innerhalb eines Aufrufs nur einmal gezählt werden. Unsere eigenen Tests und automatisierten Prüfungen sind von der Zählung ausgenommen.",
+        ],
+      },
+      {
         heading: "Werbung",
         paragraphs: [
           "Werbung mit Google AdSense ist für die Zukunft geplant, aber noch nicht aktiv: Auf dieser Website werden derzeit keine Werbe-Tags geladen. In Regionen, in denen eine Einwilligung erforderlich ist, werden ohne Einwilligungsmechanismus keine Werbe-Tags oder optionalen Tracking-Tags geladen. Diese Erklärung wird aktualisiert, bevor Werbung aktiviert wird.",
@@ -338,6 +356,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         heading: "Sem rastreamento entre sites",
         paragraphs: [
           "Não rastreamos você entre sites, não criamos impressão digital do seu dispositivo e nunca coletamos seus dados para publicidade. Se alguma análise agregada for usada, ela se limita a medições que respeitam a privacidade e não usam cookies, como o Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Contagens anônimas de uso",
+        paragraphs: [
+          "Para saber quais ferramentas são úteis, este site conta eventos anônimos de uso: qual ferramenta foi usada, se ela foi concluída com sucesso, o idioma da página e um tipo geral de dispositivo (celular, tablet ou computador). Os eventos são contados por visualização de página usando um número aleatório gerado na memória do seu navegador apenas para aquela visualização; ele nunca é salvo no seu dispositivo e não pode identificar você. Nunca coletamos o texto que você digita, os arquivos que você abre, o conteúdo de códigos QR, senhas ou qualquer informação de conta — seu conteúdo nunca sai do seu dispositivo, e os eventos de uso não contêm nada disso. Os eventos individuais são agregados em totais diários; os números aleatórios de cada visualização são mantidos, com hash, por no máximo 48 horas, para que ações repetidas dentro de uma mesma visualização sejam contadas uma única vez. Nossos próprios testes e verificações automáticas são excluídos das contagens.",
         ],
       },
       {
@@ -396,6 +420,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         ],
       },
       {
+        heading: "익명 사용 횟수 집계",
+        paragraphs: [
+          "어떤 도구가 유용한지 파악하기 위해, 이 사이트는 익명의 사용 이벤트를 집계합니다. 집계 대상은 사용된 도구, 정상 완료 여부, 페이지 언어, 대략적인 기기 종류(모바일, 태블릿, 데스크톱)뿐입니다. 이벤트는 페이지 표시ごとに, 해당 표시에만 사용되도록 브라우저 메모리에서 생성되는 무작위 번호로 집계됩니다. 이 번호는 기기에 저장되지 않으며 개인을 식별할 수 없습니다. 입력한 텍스트, 연 파일, QR 코드 내용, 비밀번호, 계정 정보는 절대 수집하지 않습니다. 콘텐츠는 기기를 벗어나지 않으며, 사용 이벤트에도 포함되지 않습니다. 개별 이벤트는 일일 합계로 집계되고, 표시별 무작위 번호는 해시된 상태로 최대 48시간까지만 보관됩니다(같은 표시 내의 반복 동작을 한 번으로 세기 위해서입니다). 운영자의 자체 테스트와 자동 점검은 집계에서 제외됩니다.",
+        ],
+      },
+      {
         heading: "광고에 대하여",
         paragraphs: [
           "Google AdSense를 이용한 광고는 향후 도입할 계획이지만, 아직 활성화되어 있지 않습니다. 현재 이 사이트에서는 광고 태그가 로드되지 않습니다. 동의가 필요한 지역에서는 동의 메커니즘 없이는 광고 태그나 선택적 추적 태그를 로드하지 않습니다. 광고를 활성화하기 전에 본 방침을 업데이트하여 안내하겠습니다.",
@@ -448,6 +478,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         heading: "不进行跨站跟踪",
         paragraphs: [
           "我们不会跨网站跟踪您，不会对您的设备进行指纹识别，也绝不会出于广告目的收集您的输入。如果使用任何汇总分析，也仅限于 Cloudflare Web Analytics 这类注重隐私、不使用 Cookie 的统计方式。",
+        ],
+      },
+      {
+        heading: "匿名使用次数统计",
+        paragraphs: [
+          "为了了解哪些工具对用户有帮助，本站会统计匿名的使用事件：使用了哪个工具、是否成功完成、页面语言，以及大致的设备类型（手机、平板或桌面电脑）。事件按每次页面浏览计数，使用一个仅为该次浏览在浏览器内存中生成的随机数；它从不保存在您的设备上，也无法识别您的身份。我们绝不收集您输入的文本、打开的文件、二维码内容、密码或任何账户信息——您的内容从不离开您的设备，使用事件中也不包含这些内容。单个事件会被汇总为每日总数；每次浏览的随机数经哈希处理后最多保留 48 小时，以便同一次浏览内的重复操作只计一次。我们自己的测试和自动检查不计入统计。",
         ],
       },
       {
@@ -506,6 +542,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         ],
       },
       {
+        heading: "匿名使用次數統計",
+        paragraphs: [
+          "為了了解哪些工具對使用者有幫助，本站會統計匿名的使用事件：使用了哪個工具、是否成功完成、頁面語言，以及大致的裝置類型（手機、平板或桌上型電腦）。事件按每次頁面瀏覽計數，使用一個僅為該次瀏覽在瀏覽器記憶體中產生的隨機數；它從不保存在您的裝置上，也無法識別您的身分。我們絕不收集您輸入的文字、開啟的檔案、QR 碼內容、密碼或任何帳戶資訊——您的內容從不離開您的裝置，使用事件中也不包含這些內容。單個事件會被彙總為每日總數；每次瀏覽的隨機數經雜湊處理後最多保留 48 小時，以便同一次瀏覽內的重複操作只計一次。我們自己的測試和自動檢查不計入統計。",
+        ],
+      },
+      {
         heading: "廣告",
         paragraphs: [
           "我們計劃將來引入 Google AdSense 廣告，但目前尚未啟用：本站目前不載入任何廣告標籤。在需要使用者同意的地區，沒有同意機制時不會載入廣告標籤或可選的追蹤標籤。在啟用廣告之前，我們會更新本政策並提前告知。",
@@ -558,6 +600,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         heading: "कोई क्रॉस-साइट ट्रैकिंग नहीं",
         paragraphs: [
           "हम आपको साइटों के पार ट्रैक नहीं करते, आपके डिवाइस की फ़िंगरप्रिंटिंग नहीं करते, और विज्ञापन के लिए आपकी इनपुट जानकारी कभी एकत्र नहीं करते। यदि किसी समेकित विश्लेषण का उपयोग होता भी है, तो वह Cloudflare Web Analytics जैसी गोपनीयता-अनुकूल, कुकी-रहित माप तक ही सीमित रहता है।",
+        ],
+      },
+      {
+        heading: "अनाम उपयोग गणना",
+        paragraphs: [
+          "यह जानने के लिए कि कौन से टूल उपयोगी हैं, यह साइट अनाम उपयोग घटनाओं की गणना करती है: कौन सा टूल उपयोग किया गया, वह सफलतापूर्वक पूरा हुआ या नहीं, पृष्ठ की भाषा, और डिवाइस का सामान्य प्रकार (मोबाइल, टैबलेट या डेस्कटॉप)। घटनाएँ प्रत्येक पृष्ठ दृश्य के लिए गिनी जाती हैं, जिसके लिए केवल उसी दृश्य हेतु आपके ब्राउज़र की मेमोरी में उत्पन्न एक यादृच्छिक संख्या का उपयोग होता है; यह कभी आपके डिवाइस पर संग्रहीत नहीं होती और आपकी पहचान नहीं कर सकती। हम आपके द्वारा टाइप किया गया टेक्स्ट, आपके द्वारा खोली गई फ़ाइलें, QR कोड की सामग्री, पासवर्ड या कोई खाता जानकारी कभी एकत्र नहीं करते — आपकी सामग्री कभी आपके डिवाइस से बाहर नहीं जाती, और उपयोग घटनाओं में इनमें से कुछ भी शामिल नहीं होता। व्यक्तिगत घटनाओं को दैनिक योग में समेकित किया जाता है; प्रति-दृश्य यादृच्छिक संख्याएँ हैश की हुई अवस्था में अधिकतम 48 घंटों तक रखी जाती हैं ताकि एक ही दृश्य में दोहराई गई कार्रवाइयाँ एक बार गिनी जाएँ। हमारी अपनी जाँच और स्वचालित परीक्षण इस गणना से बाहर रखे जाते हैं।",
         ],
       },
       {
@@ -616,6 +664,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         ],
       },
       {
+        heading: "عدّ الاستخدام المجهول",
+        paragraphs: [
+          "لمعرفة الأدوات المفيدة، يعدّ هذا الموقع أحداث استخدام مجهولة المصدر: الأداة التي استُخدمت، وما إذا اكتملت بنجاح، ولغة الصفحة، ونوعًا تقريبيًا للجهاز (هاتف محمول أو جهاز لوحي أو حاسوب مكتبي). تُعدّ الأحداث لكل عرض للصفحة باستخدام رقم عشوائي يُولَّد في ذاكرة متصفحك لهذا العرض فقط؛ ولا يُحفظ أبدًا على جهازك ولا يمكنه التعرّف عليك. لا نجمع أبدًا النص الذي تكتبه أو الملفات التي تفتحها أو محتويات رموز QR أو كلمات المرور أو أي معلومات حساب — فمحتواك لا يغادر جهازك أبدًا، وأحداث الاستخدام لا تتضمن أيًا منه. تُدمج الأحداث الفردية في مجاميع يومية؛ وتُحفظ الأرقام العشوائية الخاصة بكل عرض، بعد تجزئتها، لمدة أقصاها 48 ساعة حتى تُعدّ الإجراءات المتكررة ضمن العرض الواحد مرة واحدة فقط. تُستبعد اختباراتنا الخاصة والفحوصات الآلية من العدّ.",
+        ],
+      },
+      {
         heading: "الإعلانات",
         paragraphs: [
           "الإعلان عبر Google AdSense مخطط له في المستقبل، لكنه غير مفعّل بعد: لا تُحمَّل أي علامات إعلانية على هذا الموقع اليوم. وفي المناطق التي تتطلب الموافقة، لن تُحمَّل أي علامات إعلانية أو علامات تتبع اختيارية دون آلية موافقة. وسيتم تحديث هذه السياسة قبل تفعيل الإعلانات.",
@@ -668,6 +722,12 @@ export const privacyContent: Record<Locale, LegalContent> = {
         heading: "Tanpa pelacakan lintas situs",
         paragraphs: [
           "Kami tidak melacak Anda antar situs, tidak membuat sidik jari perangkat Anda, dan tidak pernah mengumpulkan masukan Anda untuk periklanan. Jika analitik agregat digunakan sama sekali, penggunaannya terbatas pada pengukuran yang ramah privasi dan tanpa cookie seperti Cloudflare Web Analytics.",
+        ],
+      },
+      {
+        heading: "Penghitungan penggunaan anonim",
+        paragraphs: [
+          "Untuk mengetahui alat mana yang bermanfaat, situs ini menghitung peristiwa penggunaan anonim: alat apa yang digunakan, apakah alat tersebut selesai dengan berhasil, bahasa halaman, dan jenis perangkat secara umum (ponsel, tablet, atau desktop). Peristiwa dihitung per tampilan halaman menggunakan nomor acak yang dibuat di memori browser Anda hanya untuk tampilan tersebut; nomor itu tidak pernah disimpan di perangkat Anda dan tidak dapat mengidentifikasi Anda. Kami tidak pernah mengumpulkan teks yang Anda ketik, berkas yang Anda buka, isi kode QR, kata sandi, atau informasi akun apa pun — konten Anda tidak pernah meninggalkan perangkat Anda, dan peristiwa penggunaan tidak mengandung satu pun dari hal-hal tersebut. Peristiwa individual digabungkan menjadi total harian; nomor acak per tampilan disimpan dalam bentuk hash selama paling lama 48 jam agar tindakan berulang dalam satu tampilan dihitung satu kali. Pengujian kami sendiri dan pemeriksaan otomatis dikecualikan dari penghitungan.",
         ],
       },
       {
