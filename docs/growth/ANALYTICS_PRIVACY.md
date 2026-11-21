@@ -592,3 +592,43 @@ above; full record in `TASK_COMPLETION_AUDIT.md`. As with G1,
 no live collector exists yet, so no real-network firing is
 claimed; enablement remains the §8 owner-approval package,
 unchanged.
+
+## 12. Phase 7A activation addendum (2026-11-21)
+
+The §8 owner-approval items were approved by the operator on
+2026-11-21 (all five items, as packaged in the 7.0 Phase 7A
+approval package) and executed the same day:
+
+- Item 1 (Web Analytics): no change. The zone registration
+  from 2026-10-14 was already serving Tools subdomains; it is
+  now formally the traffic/CWV source. §8 item 1's "enable"
+  was superseded by that finding.
+- Item 2: D1 `yunedia-tools-analytics` created; the §4.2
+  schema applied unchanged.
+- Item 3: the collector was implemented to §4.2 in
+  `infra/collect/` (worker, generated tool→app map, unit
+  tests) and deployed as `yunedia-tools-collect`; production
+  route `collect.yunedia.com` enabled after a workers.dev
+  staging deployment passed an end-to-end aggregation check
+  over the real network. One deliberate refinement: the
+  episode purge runs hourly and deletes rows stamped before
+  the current UTC day, which bounds retention to under ~25
+  hours (inside the 48-hour limit) and is safe because
+  receipt-day stamping makes cross-day dedup unnecessary.
+- Item 4: the five instrumented apps were built with the
+  opt-in flags, staging-verified, and enabled in production —
+  calculator first (Day 0 = 2026-11-21), then qr-text, time,
+  media and portal after the A2 checklist passed on staging
+  evidence.
+- Item 5: the §9 addition was published in English and
+  Japanese in the same release as the calculator enablement.
+  The other ten locales do not carry the section yet; that
+  expansion is an open item, not silently skipped.
+
+Verification data used for activation was synthetic,
+identifiable, and fully purged from D1 before Day 0, so the
+production aggregates start clean. The full record —
+operations, timestamps, checklist verdicts with evidence,
+usage figures and rollback steps — lives in the Phase 7A
+activation record (ANALYTICS_ACTIVATION.md in the 7.0 goal
+workspace).
