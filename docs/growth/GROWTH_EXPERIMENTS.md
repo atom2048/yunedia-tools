@@ -195,6 +195,107 @@ taken immediately before the change (2026-11-22).
   promised by it); click-through from the new related section
   (needs analytics accumulation).
 
+## EXP-2026-11-22-6 — bibliography: style names in the title, rewritten description (SEO_PRIORITY_20 #1)
+
+- **Problem**: the site's largest zero-click page carried the
+  generic title "Bibliography Generator" — the citation styles it
+  actually formats (APA / MLA / Chicago) appeared only in the
+  description, and the description did not name the MLA
+  "works-cited" term or the input → formatted-output action.
+- **Evidence**: GSC baseline — study.yunedia.com/bibliography:
+  861 impressions, 0 clicks (the top zero-click page);
+  production capture 2026-11-22: title "Bibliography Generator
+  – Yunedia Tools", description "Format references in APA, MLA
+  and Chicago styles from book, journal and website details you
+  enter." The related-tools section and the JSON-LD description
+  were already added by EXP-2026-11-22-5; this entry is the
+  copy change the document drafted but the first Phase 2 batch
+  left out of scope.
+- **Implementation**: per the document's draft text — the
+  English display name becomes "APA, MLA & Chicago Bibliography
+  Generator" (which flows into the tool-page title/H1/JSON-LD
+  name, the same mechanism EXP-2026-11-22-4 used for
+  qr-scanner), and the English registry description is replaced
+  with "Build your bibliography or works-cited list in APA, MLA
+  or Chicago style — enter the book, journal or website details
+  and get the formatted reference." Other locales' names and
+  descriptions unchanged; no URL, canonical or hreflang change.
+- **Commit**: GitHub `atom2048/yunedia-tools` main
+  `76882cb8489d1296af926ab838094d45ed321477` (files:
+  `packages/tool-registry/src/index.ts`,
+  `apps/portal/public/search-index.json`,
+  `docs/IMPLEMENTATION_STATUS.md`; every pushed file's blob SHA
+  verified against local after the push. The regenerated
+  `apps/portal/src/data/health.json` differs from GitHub only in
+  its embedded `generatedAt` timestamp and was not pushed).
+- **Production state**: DEPLOYED 2026-11-22 (study app; staging
+  smoke 3/3 → production, `--assets-first`). Verified live on
+  the production origin against the pre-change capture: title
+  "APA, MLA & Chicago Bibliography Generator – Yunedia Tools"
+  and the new description; the ja page is unchanged
+  (参考文献生成）. Production audit after deploy: 546 pages,
+  0 problems; published URLs unchanged at 3,636.
+- **Measurement plan**: GSC Page = study.yunedia.com/bibliography/:
+  impressions, clicks, CTR and average position at Day 7
+  (2026-11-28) and 4 weeks (2026-12-21) against the
+  861-impressions / 0-clicks baseline. The document notes the
+  query "bibliography" also carries informational intent this
+  generator page does not serve; if the snippet change shows no
+  movement, that intent split — still unmeasured, pending the
+  query×page pull — is the next question, not more copy edits.
+- **Not yet verified**: the effect itself (needs post-change
+  GSC accumulation); the portal detail page for bibliography
+  still serves the old name/description — the portal app was
+  not redeployed in this supplement, and its composed
+  description and title pick the new registry text up at the
+  next portal build.
+
+## EXP-2026-11-22-7 — discount: description rephrased input-first (SEO_PRIORITY_20 #3)
+
+- **Problem**: the discount page was already the best-formed of
+  the candidates (specific title, JSON-LD description, related
+  section); the one gap the document identified is that the
+  description listed the computed quantities without the user's
+  own framing — enter a price and a percentage, see the final
+  price and how much you save.
+- **Evidence**: GSC baseline — calc.yunedia.com/discount:
+  354 impressions, 0 clicks; production capture 2026-11-22:
+  description "Calculate discounted prices, the discount amount
+  and the effective percentage off, including stacked
+  discounts." The document rates the expected effect **weak**
+  and the rank-vs-snippet cause **undetermined**; this is a
+  deliberately minimal change, recorded so the Day 7 / 4-week
+  reads can judge it as such.
+- **Implementation**: the English registry description is
+  replaced with the document's draft: "Enter the original price
+  and the discount percentage to see the final price, the
+  amount you save and the effective percentage off — including
+  stacked discounts." The claimed feature scope is identical to
+  the old text. Title unchanged, per the document. Other
+  locales' descriptions unchanged (the document prescribes
+  following in other locales only where the original meaning
+  carries over; this is an English rephrase, so no bulk
+  translation was forced).
+- **Commit**: `76882cb8489d1296af926ab838094d45ed321477`
+  (`packages/tool-registry/src/index.ts`,
+  `apps/portal/public/search-index.json`; blob SHAs verified).
+- **Production state**: DEPLOYED 2026-11-22 (calc app; staging
+  smoke 3/3 → production, `--assets-first`). Verified live on
+  the production origin against the pre-change capture: the new
+  description is served and the title is unchanged ("Discount
+  Calculator – Yunedia Tools"). Production audit after deploy:
+  546 pages, 0 problems; published URLs unchanged at 3,636.
+- **Measurement plan**: GSC Page = calc.yunedia.com/discount/:
+  impressions, clicks, CTR and average position at Day 7
+  (2026-11-28) and 4 weeks (2026-12-21) against the
+  354-impressions / 0-clicks baseline. A null result is an
+  expected possible outcome (the document's own assessment) and
+  would point at position, not copy, as the binding constraint.
+- **Not yet verified**: the effect itself; the per-query
+  position data that would separate the rank cause from the
+  snippet cause (pending the next GSC pull from the owner's
+  browser).
+
 ---
 
 ## Rollout record (all five experiments)
@@ -219,3 +320,33 @@ taken immediately before the change (2026-11-22).
 - Post-deploy production audit: 546 pages, 0 problems; total
   published URLs 3,636 (unchanged); no URL, canonical or
   hreflang structure was modified; percentage ko untouched.
+
+## Rollout record (EXP-2026-11-22-6 / -7, the Phase 2 supplement)
+
+- Changed 2026-11-22; pre-change production baseline for the
+  two affected URLs captured the same day and re-checked
+  against the live origins after deploy.
+- Gates before deploy: unit tests (the parallel turbo run lost
+  only the pre-existing load-sensitive tests in core-dev,
+  engine, app-portal and app-media; all four packages pass
+  standalone — 24/24, 194/194, 76/76, 34/34 — and the registry
+  package passes 14/14), typecheck, lint (0 errors, the 1
+  registered warning), contract check (no drift; related-linked
+  55, unchanged), i18n audit (no gaps), perf budget (all PASS),
+  layout (80/80, 0 overflow), a11y (0 violations; incomplete =
+  the measured color-contrast class only), hydration (0
+  signals), decorative-accents (0 findings), SEO census (only
+  the known 48 footer-linked orphans; JSON-LD 3,636/3,636; one
+  H1 per page; no duplicate titles/descriptions), search
+  quality identical to the pre-change baseline (640 cases,
+  Top-1 631, Top-3 640 — measured with the improvement-check
+  method in a standalone run so the day's improvement report
+  was not overwritten).
+- Deploys: study and calc only — staging → smoke (3/3 each,
+  first pass) → production, `--assets-first` on every deploy;
+  Workers usage checked before the rollout (39,602 / 100,000
+  on 2026-11-21 UTC).
+- Post-deploy production audit: 546 pages, 0 problems; total
+  published URLs 3,636 (unchanged); no URL, canonical or
+  hreflang structure was modified. The portal app was not
+  redeployed (see EXP-2026-11-22-6, "Not yet verified").
