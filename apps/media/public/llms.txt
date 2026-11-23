@@ -1,0 +1,23 @@
+# Yunedia Tools — pdf.yunedia.com, image.yunedia.com, closet.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on pdf.yunedia.com
+- [PDF Tools](https://pdf.yunedia.com/): Merge, split, rotate, extract and organize PDF pages (reorder or delete pages with thumbnails, edit the title, author and other document information), convert PDFs to images and images to PDF. Files are processed locally in your browser and never uploaded.
+
+## Tools on image.yunedia.com
+- [Image Tools](https://image.yunedia.com/): Resize, rotate, flip, filter and convert images (PNG, JPEG, WebP) with quality control. Processing happens entirely in your browser.
+- [Image OCR](https://image.yunedia.com/ocr/): Extract text from one or more images with on-device OCR (English and Japanese), keeping each image's text separate and editable, with a combined download. The images never leave your device; only the OCR engine is downloaded on first use.
+- [Background Remover](https://image.yunedia.com/background-remove/): Remove the background from a photo with an on-device AI model and download a transparent PNG. The image is processed locally and never uploaded.
+- [Document Scan](https://image.yunedia.com/scan/): Turn a photo of a document into a flat, straightened scan: drag the corners to the page edges, correct the perspective, enhance it, and save it as an image or a multi-page PDF. Everything runs in your browser; photos are never uploaded.
+- [Table Image to CSV](https://image.yunedia.com/table/): Turn a photo or screenshot of a table into CSV: on-device OCR reads the words and their positions, rebuilds the grid as a layout estimate you can edit cell by cell, and exports CSV. The image never leaves your device.
+- [Bulk Rename](https://image.yunedia.com/bulk-rename/): Rename many files at once with a prefix or suffix, find-and-replace, and sequential numbering. Preview every new name first, then download a ZIP with the renamed copies and a mapping CSV. Files are never uploaded; the originals are not modified.
+
+## Tools on closet.yunedia.com
+- [Closet Manager](https://closet.yunedia.com/): Manage your wardrobe on your device: item photos, categories, seasons and outfit sets. Photos are stored only in your browser.

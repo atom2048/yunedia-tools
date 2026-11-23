@@ -1,0 +1,27 @@
+# Yunedia Tools — clock.yunedia.com, timer.yunedia.com, stopwatch.yunedia.com, calendar.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on clock.yunedia.com
+- [Clock](https://clock.yunedia.com/): A precise clock with digital and analog displays, a world clock and a distraction-free full-screen mode. Everything runs in your browser.
+- [Time Zone Converter](https://clock.yunedia.com/timezone-converter/): Convert a date and time between time zones around the world, with daylight saving time handled correctly.
+
+## Tools on timer.yunedia.com
+- [Timer](https://timer.yunedia.com/): A countdown timer with multiple simultaneous timers. Remaining time is computed from the absolute end time, so it stays accurate in background tabs.
+- [Pomodoro Timer](https://timer.yunedia.com/pomodoro/): A Pomodoro timer with configurable focus and break lengths and a session history kept only on your device.
+- [Interval Timer](https://timer.yunedia.com/interval/): An interval timer for workouts and study, with configurable work and rest rounds and audible cues.
+
+## Tools on stopwatch.yunedia.com
+- [Stopwatch](https://stopwatch.yunedia.com/): A stopwatch with lap times, fastest and slowest lap highlights, and CSV export. Runs entirely in your browser.
+
+## Tools on calendar.yunedia.com
+- [Calendar](https://calendar.yunedia.com/): A clean monthly calendar with week numbers and holidays awareness, plus quick links to date calculators.
+- [Date Difference Calculator](https://calendar.yunedia.com/date-difference/): Calculate the exact number of days, weeks, months and years between two dates.
+- [Business Days Calculator](https://calendar.yunedia.com/business-days/): Count business days between two dates, or add business days to a date. Weekends are excluded and holidays can be toggled.
+- [Age Calculator](https://calendar.yunedia.com/age/): Calculate an exact age in years, months and days from a date of birth, plus the day of the week you were born.

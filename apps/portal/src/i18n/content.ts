@@ -6634,6 +6634,19 @@ export const GUIDE_TOOLS: Record<GuideSlug, string[]> = {
   "json-errors": ["json-formatter", "data-convert", "json-schema"],
 };
 
+/**
+ * Publication and last-revision dates per guide (ISO, locale-
+ * independent). The guides were written and first published on
+ * 2026-11-19 (Phase G7). Update `modified` in the same change as
+ * any substantive edit to a guide's content; GuidePage surfaces
+ * both in the Article JSON-LD and `modified` as a visible date.
+ */
+export const GUIDE_DATES: Record<GuideSlug, { published: string; modified: string }> = {
+  "verify-no-upload": { published: "2026-11-19", modified: "2026-11-19" },
+  "pdf-workflow": { published: "2026-11-19", modified: "2026-11-19" },
+  "json-errors": { published: "2026-11-19", modified: "2026-11-19" },
+};
+
 export interface GuideSection {
   heading: string;
   paragraphs: string[];

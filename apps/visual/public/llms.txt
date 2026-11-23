@@ -1,0 +1,18 @@
+# Yunedia Tools — color.yunedia.com, paint.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on color.yunedia.com
+- [Color Picker & Converter](https://color.yunedia.com/): Pick a color and convert between HEX, RGB, HSL and HSV, with a history of your recent colors kept on your device.
+- [Palette Generator](https://color.yunedia.com/palette/): Generate harmonious color palettes (complementary, analogous, triadic, shades and more) from any base color, with CSS export.
+- [Gradient Generator](https://color.yunedia.com/gradient/): Design linear and radial CSS gradients with up to four color stops, preview them live and copy the CSS.
+- [Contrast Checker](https://color.yunedia.com/contrast/): Check text/background color contrast against WCAG AA and AAA, and automatically adjust a color until it passes.
+
+## Tools on paint.yunedia.com
+- [Paint](https://paint.yunedia.com/): A simple drawing app with pen, shapes and an eraser. Your drawings stay on your device and can be saved as PNG.

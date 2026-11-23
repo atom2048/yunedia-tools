@@ -1,0 +1,12 @@
+# Yunedia Tools — schedule.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on schedule.yunedia.com
+- [Schedule Coordinator](https://schedule.yunedia.com/): Coordinate a meeting time: create an event with candidate times, share the link, and see everyone's availability in one grid. Events expire automatically.

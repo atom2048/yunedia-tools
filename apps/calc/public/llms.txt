@@ -1,0 +1,21 @@
+# Yunedia Tools — calc.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on calc.yunedia.com
+- [Calculator](https://calc.yunedia.com/): A fast everyday calculator with keyboard support and a calculation history.
+- [Scientific Calculator](https://calc.yunedia.com/scientific/): A scientific calculator with trigonometric, logarithmic, power and constant functions, evaluated locally with decimal precision.
+- [Percentage Calculator](https://calc.yunedia.com/percentage/): Calculate percentages, percentage change, ratios and proportions with the formula shown for every result.
+- [Discount Calculator](https://calc.yunedia.com/discount/): Enter the original price and the discount percentage to see the final price, the amount you save and the effective percentage off — including stacked discounts.
+- [Tax Calculator](https://calc.yunedia.com/tax/): Add or remove tax at any rate, with a breakdown of the net price, tax amount and total.
+- [Split Bill Calculator](https://calc.yunedia.com/split/): Split a bill fairly among any number of people, with per-person amounts rounded sensibly and any remainder shown.
+- [Unit Converter](https://calc.yunedia.com/unit-converter/): Convert length, weight, temperature, area, volume, speed, time and data units with exact conversion factors.
+- [Compound Interest Calculator](https://calc.yunedia.com/compound-interest/): Compound interest with monthly contributions: see the balance grow year by year with a breakdown of principal and interest.
+- [Mortgage Calculator](https://calc.yunedia.com/mortgage/): Mortgage payments and a full amortization schedule, with an option for extra monthly payments. Calculation only, no product recommendations.
+- [FIRE Simulator](https://calc.yunedia.com/fire/): Project when your assets could reach your FIRE number (annual spending times 25) from savings and returns. A plain projection, not financial advice.

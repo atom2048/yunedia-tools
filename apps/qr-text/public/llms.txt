@@ -1,0 +1,22 @@
+# Yunedia Tools — qr.yunedia.com, text.yunedia.com, translate.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on qr.yunedia.com
+- [QR Code Generator](https://qr.yunedia.com/): Generate QR codes for URLs, text, Wi-Fi credentials and contacts. Download as PNG or SVG. Generated locally, nothing is uploaded.
+- [Wi-Fi QR Code Generator](https://qr.yunedia.com/wifi/): Create a QR code that joins your Wi-Fi network when scanned: enter the network name and password, download or print the code, and guests connect with a camera tap instead of typing the password. Generated entirely in your browser; the password is never stored or sent anywhere.
+- [QR Code Scanner Online](https://qr.yunedia.com/scan/): Scan QR codes online with your camera or from an image file — no app to install. The decoded content is shown as text and is never auto-opened or sent anywhere.
+
+## Tools on text.yunedia.com
+- [Character Counter](https://text.yunedia.com/): Count characters, words, lines, sentences and bytes in real time, including a report-length mode used for essays and assignments.
+- [Text Transform Tools](https://text.yunedia.com/transform/): Transform text in your browser: replace, remove whitespace, delete duplicate lines, sort lines and convert case and width.
+- [Text Compare (Diff)](https://text.yunedia.com/compare/): Compare two texts side by side and highlight the differences line by line and character by character.
+
+## Tools on translate.yunedia.com
+- [On-device Translator](https://translate.yunedia.com/): Translate between major languages with on-device OPUS-MT models. Text never leaves your device; the model for a language pair downloads on first use.

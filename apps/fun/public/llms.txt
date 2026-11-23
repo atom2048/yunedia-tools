@@ -1,0 +1,27 @@
+# Yunedia Tools — random.yunedia.com, games.yunedia.com, fortune.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on random.yunedia.com
+- [Random Number Generator](https://random.yunedia.com/): Generate random integers or decimals in any range using the Web Crypto API, with no-duplicate and sort options.
+- [Dice Roller](https://random.yunedia.com/dice/): Roll up to ten dice with any number of sides and see each die plus the total. Uses cryptographic randomness.
+- [Coin Flip](https://random.yunedia.com/coin/): Flip a coin with a running heads/tails count for the session. Uses cryptographic randomness.
+- [Roulette](https://random.yunedia.com/roulette/): Spin a wheel of your own entries to pick one at random. Entries are yours to edit and stay in the browser.
+- [Lunch Picker](https://random.yunedia.com/lunch/): Save your lunch candidates and let the wheel of randomness pick today's lunch for you.
+- [Team Splitter](https://random.yunedia.com/teams/): Split a list of names into balanced random teams. Uses cryptographic randomness.
+- [Order Picker](https://random.yunedia.com/order/): Shuffle a list into a random order for presentations, seating or play order.
+
+## Tools on games.yunedia.com
+- [Math Game](https://games.yunedia.com/): A 60-second arithmetic challenge: solve as many problems as you can and beat your best score.
+- [Memory Game](https://games.yunedia.com/memory/): The classic card-matching memory game with move and time tracking and difficulty levels.
+- [Puzzle Game](https://games.yunedia.com/puzzle/): A sliding tile puzzle (3x3 to 5x5) with a move counter. Guaranteed solvable shuffles.
+- [Original Card Game](https://games.yunedia.com/card/): Play Higher or Lower against the deck: guess whether the next card beats the current one and build a streak.
+
+## Tools on fortune.yunedia.com
+- [Fortune (Entertainment)](https://fortune.yunedia.com/): A daily fortune in the omikuji tradition: one draw per day, the same result all day, with lucky color and item.

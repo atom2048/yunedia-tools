@@ -1,0 +1,23 @@
+# Yunedia Tools — video.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on video.yunedia.com
+- [Video Tools](https://video.yunedia.com/): The video toolbox: trim, resize, rotate, compress, convert and join videos, extract audio, stills and GIFs, and edit subtitles. Everything runs locally in your browser with ffmpeg.wasm; files are never uploaded.
+- [Video Frame Extractor](https://video.yunedia.com/stills/): Capture still images from a video at any timestamp, every N seconds, or N evenly spaced frames, and download them as PNG or JPEG (singly or as a ZIP). Runs entirely in your browser; the video is never uploaded.
+- [Video Contact Sheet](https://video.yunedia.com/contact-sheet/): Build a contact sheet (thumbnail grid) from a video: frames sampled across the whole duration composed into one PNG image. Runs entirely in your browser; the video is never uploaded.
+- [Subtitle Editor & Converter](https://video.yunedia.com/subtitles/): Edit and convert subtitle files: parse SRT and WebVTT, shift all cues by an offset, edit each cue's timing and text with validation, and export as SRT, WebVTT or a plain-text transcript. Your draft is kept only in this browser tab's session storage.
+- [Video Trimmer](https://video.yunedia.com/trim/): Cut a segment out of a video by start and end time. Accurate mode re-encodes for frame-exact cuts; fast mode stream-copies and cuts at keyframes. Powered by ffmpeg.wasm on your device; the file is never uploaded.
+- [Video Resizer](https://video.yunedia.com/resize/): Resize a video to 1080p, 720p, 480p or 360p, or to custom dimensions with the aspect ratio kept. The video is re-encoded on your device with ffmpeg.wasm and never uploaded.
+- [Video Rotate & Flip](https://video.yunedia.com/rotate/): Rotate a video 90 degrees clockwise or counter-clockwise, turn it 180 degrees, or flip it horizontally or vertically. Re-encoded on your device with ffmpeg.wasm; the file is never uploaded.
+- [Video Compressor](https://video.yunedia.com/compress/): Make a video file smaller by re-encoding it at a lower quality setting (CRF presets). The quality/size trade-off is stated up front; processing runs on your device with ffmpeg.wasm and the file is never uploaded.
+- [Extract Audio from Video](https://video.yunedia.com/extract-audio/): Extract the audio track from a video as MP3, M4A or WAV. Runs on your device with ffmpeg.wasm; the video is never uploaded.
+- [Video Converter](https://video.yunedia.com/convert/): Convert a video between MP4 and WebM. The video is re-encoded on your device with ffmpeg.wasm and never uploaded.
+- [Video Joiner](https://video.yunedia.com/join/): Join several video files into one, in order. The files must share the same container and codecs, because joining stream-copies without re-encoding. Runs on your device with ffmpeg.wasm; files are never uploaded.
+- [Video to GIF](https://video.yunedia.com/gif/): Turn a video segment into an animated GIF with a choice of frame rate and width, using a generated palette for better colors. Runs on your device with ffmpeg.wasm; the file is never uploaded. GIFs grow large quickly; keep segments short.

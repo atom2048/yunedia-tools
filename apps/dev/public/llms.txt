@@ -1,0 +1,38 @@
+# Yunedia Tools — dev.yunedia.com, speed.yunedia.com, seo.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on dev.yunedia.com
+- [JSON Formatter & Validator](https://dev.yunedia.com/json/): Format, minify, sort and validate JSON in your browser, with precise parse error reporting. Nothing is sent to a server.
+- [JSON Schema Validator](https://dev.yunedia.com/json-schema/): Validate JSON data against a JSON Schema with Ajv, listing every violation with its path. Runs entirely in your browser.
+- [JSON / CSV / YAML Converter](https://dev.yunedia.com/convert/): Convert between JSON, CSV and YAML formats in both directions, entirely in your browser.
+- [URL Encoder / Decoder](https://dev.yunedia.com/url-encode/): URL-encode and decode text with encodeURIComponent or encodeURI semantics, with clear errors for malformed input.
+- [HTML Entities Converter](https://dev.yunedia.com/html-entities/): Encode text as HTML entities (minimal, named or numeric) and decode entities back to text.
+- [JavaScript / CSS Minifier](https://dev.yunedia.com/minify/): Minify JavaScript, CSS, HTML and JSON in your browser and see exactly how much space you save.
+- [Excel to HTML](https://dev.yunedia.com/excel-to-html/): Open an Excel or CSV file and convert a sheet to an HTML table. The file is read locally and never uploaded.
+- [CSV Workbench](https://dev.yunedia.com/csv/): Open a CSV file into an editable table: remove duplicate rows, drop or rename columns, fix cells, then download as CSV (with spreadsheet formula-injection protection) or JSON. Everything runs locally in your browser.
+- [Unicode Converter](https://dev.yunedia.com/unicode/): Escape and unescape Unicode sequences and inspect every character's code point, UTF-8 bytes and UTF-16 units.
+- [Base64 Encoder / Decoder](https://dev.yunedia.com/base64/): Encode and decode Base64 for text (UTF-8 safe) and files, with URL-safe output. Everything runs locally.
+- [UUID Generator](https://dev.yunedia.com/uuid/): Generate UUID v4 and v7 values in bulk, and validate existing UUIDs to see their version and variant.
+- [Hash Calculator](https://dev.yunedia.com/hash/): Compute SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text or files with the Web Crypto API. Data never leaves your device.
+- [Password Generator](https://dev.yunedia.com/password/): Generate strong random passwords with the Web Crypto API: choose the length and character sets, exclude ambiguous characters, and create up to 50 at once. Passwords are never stored or sent anywhere.
+- [JWT Decoder](https://dev.yunedia.com/jwt/): Decode a JSON Web Token to inspect its header and claims. Decoding is not verification: the signature is not checked.
+- [Regex Tester](https://dev.yunedia.com/regex/): Test regular expressions with live match highlighting and capture group details, with input limits for safety.
+- [Cron Expression Parser](https://dev.yunedia.com/cron/): Parse a cron expression, see each field explained and preview the next run times in your local time zone.
+- [Markdown Preview](https://dev.yunedia.com/markdown/): Write Markdown and preview the sanitized HTML side by side, then copy the HTML. Runs entirely in your browser.
+- [Mermaid Editor](https://dev.yunedia.com/mermaid/): Write Mermaid diagrams and render them live as SVG, with error messages that point at the problem.
+- [Browser Information](https://dev.yunedia.com/browser-info/): See what your browser reports about itself: user agent, platform, screen, language, time zone and more. Read locally, never sent anywhere.
+- [HTTP Request Checker](https://dev.yunedia.com/http/): Fetch a URL from your browser and inspect the status and headers. Subject to CORS: targets that do not allow cross-origin reads cannot be inspected.
+- [HTML / CSS / React UI Reference](https://dev.yunedia.com/reference/): A searchable reference of common HTML elements and CSS properties with short, accurate descriptions in English and Japanese.
+
+## Tools on speed.yunedia.com
+- [Internet Speed Test](https://speed.yunedia.com/): Measure your connection to this site: latency, jitter, download and upload speed. Results are approximate and depend on your route to Cloudflare.
+
+## Tools on seo.yunedia.com
+- [SEO Tools](https://seo.yunedia.com/): Check a page's title, description, Open Graph tags and keyword density from its HTML, plus a search-result preview. Analysis runs locally.

@@ -36,6 +36,7 @@ head -c 5242880 /dev/urandom > apps/dev/public/speed-payload.bin
 | `apps/portal/public/search-index.json` | `node scripts/gen-search-index.mjs` |
 | `apps/portal/src/data/health.json` | `node scripts/gen-health.mjs` (also runs as the portal's `prebuild`) |
 | `packages/ui/src/recents-map.ts` | `node scripts/gen-recents-map.mjs` |
+| `apps/*/public/llms.txt` | `node scripts/gen-llms-txt.mjs` |
 | Per-locale page wrappers (es…id) | `node scripts/gen-locale-pages.mjs` (`--check` verifies) |
 
 After changing the registry, rerun the first three generators and

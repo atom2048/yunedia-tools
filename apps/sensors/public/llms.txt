@@ -1,0 +1,41 @@
+# Yunedia Tools — audio.yunedia.com, sound.yunedia.com, compass.yunedia.com, measure.yunedia.com, steps.yunedia.com, score.yunedia.com, vision.yunedia.com, health.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on audio.yunedia.com
+- [Audio Recorder](https://audio.yunedia.com/): Record audio from your microphone and save it on your device. Recordings never leave your browser unless you download them.
+- [Text to Speech](https://audio.yunedia.com/text-to-speech/): Read text aloud with your browser's built-in voices, with speed and pitch control. No text is sent to a server.
+- [Audio Transcription](https://audio.yunedia.com/transcription/): Transcribe speech from your microphone with the browser's speech recognition where supported. Support varies by browser.
+- [Audio Editor](https://audio.yunedia.com/editor/): Edit audio in your browser: trim, join files, fade in/out, detect and trim silence, and peak-normalize (peak normalization, not loudness/LUFS normalization), then export WAV. Recordings saved by the Audio Recorder open directly. Nothing is uploaded.
+
+## Tools on sound.yunedia.com
+- [Volume Meter (Relative)](https://sound.yunedia.com/): A live microphone level meter in decibels relative to full scale (dBFS). This is not a calibrated sound-pressure (dB SPL) measurement.
+- [Frequency Analyzer](https://sound.yunedia.com/frequency/): See the frequency spectrum of microphone input or an audio file, with the dominant frequency and nearest musical note.
+- [Tone Generator](https://sound.yunedia.com/tone-generator/): Generate tones from 20 Hz to 20 kHz with sine, square, triangle and sawtooth waveforms. Watch your hearing: start quietly.
+- [Metronome](https://sound.yunedia.com/metronome/): An accurate Web Audio metronome with tempo, beats per bar and subdivision settings. Your settings are remembered.
+- [Sound Effects](https://sound.yunedia.com/sound-effects/): Play synthesized sound effects (beeps, chimes, alarms and more) generated live with Web Audio. No audio files needed.
+
+## Tools on compass.yunedia.com
+- [Compass](https://compass.yunedia.com/): A compass using your device's orientation sensor, with degrees and cardinal direction. Phones may need a permission tap and calibration.
+
+## Tools on measure.yunedia.com
+- [Screen Ruler & Measure](https://measure.yunedia.com/): An on-screen ruler you can calibrate with a real card, plus a pixel ruler for measuring anything on the page.
+
+## Tools on steps.yunedia.com
+- [Step Counter (Estimate)](https://steps.yunedia.com/): Count steps with your phone's motion sensor while this page is open. Counting stops when the page closes.
+
+## Tools on score.yunedia.com
+- [Scoreboard](https://score.yunedia.com/): A scoreboard for games and matches: add players, tap to add points, and keep totals on your device.
+
+## Tools on vision.yunedia.com
+- [Vision Check (Reference Only)](https://vision.yunedia.com/): Reference-only vision checks: a color-vision plate test and a visual acuity chart. These are not a medical diagnosis.
+
+## Tools on health.yunedia.com
+- [Health Calculators (Adults)](https://health.yunedia.com/): General health calculators for adults: BMI, basal metabolic rate, daily calorie needs and estimated body fat. General information only, not medical advice.
+- [BMI Calculator](https://health.yunedia.com/bmi/): Calculate your body mass index (BMI) from height and weight in metric or imperial units, see the WHO category for adults, and the weight range that corresponds to a BMI of 18.5–24.9 for your height. General information only, not medical advice; nothing you enter is stored or sent anywhere.

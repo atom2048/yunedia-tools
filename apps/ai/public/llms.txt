@@ -1,0 +1,21 @@
+# Yunedia Tools — ai.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on ai.yunedia.com
+- [LLM Token Counter](https://ai.yunedia.com/token-counter/): Count tokens with the real BPE tokenizer for OpenAI models (exact), plus clearly labeled estimates for Claude, Gemini and other models.
+- [API Cost Calculator](https://ai.yunedia.com/api-cost/): Estimate LLM API costs from input and output token counts, using a dated price table taken from official pricing pages.
+- [AI Model Comparison](https://ai.yunedia.com/models/): Compare major LLM API models by provider, input/output price and cached-input price, with sources and the date the data was checked.
+- [VRAM Calculator](https://ai.yunedia.com/vram/): Estimate the VRAM needed to run an LLM: model weights by quantization plus KV cache for your context length and batch size.
+- [Prompt Diff](https://ai.yunedia.com/prompt-diff/): Compare two prompts or texts and see word-level and character-level differences highlighted, entirely in your browser.
+- [Image Classification](https://ai.yunedia.com/image-classification/): Classify an image with an on-device vision model (top-5 labels with scores). The image never leaves your device; the model downloads on first use.
+- [Text Summarizer](https://ai.yunedia.com/summarize/): An extractive summarizer: it scores sentences by word frequency and position, then picks the key ones. No AI model, no upload, works offline.
+- [Speech to Text (On-device)](https://ai.yunedia.com/speech-to-text/): Transcribe speech from a file or microphone with an on-device Whisper model. Audio never leaves your device; the model downloads on first use.
+- [Text Similarity](https://ai.yunedia.com/similarity/): Measure how similar two texts are with TF-IDF cosine similarity, Jaccard similarity and edit distance, computed locally.
+- [Semantic Search (On-device)](https://ai.yunedia.com/semantic-search/): Search your own documents by meaning with on-device embeddings: paste several texts, ask a question, get them ranked.

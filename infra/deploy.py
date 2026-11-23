@@ -36,11 +36,13 @@ import json
 import mimetypes
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -201,6 +203,14 @@ def multipart(parts):
 #   dist scan detects the googlesyndication marker and adds the loader
 #   origin to script-src and live.yunedia.com to connect-src for that
 #   deploy, so enabling ads cannot silently break on CSP.
+# - The same scan-driven rule covers the analytics collector: a build
+#   made with PUBLIC_ANALYTICS_ENABLED carries the
+#   collect.yunedia.com endpoint in every page, and the scan adds that
+#   origin to connect-src for that deploy. Without it, apps whose
+#   profile is 'self'-only (calc, time) or a fixed CDN list (media)
+#   served a CSP that silently blocked every beacon — the collector
+#   received nothing from real browsers while the pipeline itself was
+#   healthy (diagnosed 2026-11-22, Phase 1 zero-event investigation).
 # - No advertising origins otherwise: AdSense is disabled today.
 # - worker-src/child-src blob:: pdf.js, tesseract, transformers.
 APP_CSP_PROFILES = {
@@ -255,7 +265,7 @@ def scan_dist_for_csp(dist: str):
     """Inventory a built dist for the CSP builder.
 
     Returns {"hashes": [...], "needs_inline": bool, "has_adsense": bool,
-    "html_files": int}. Hashes are sha256 of the exact inline-script
+    "has_analytics": bool, "html_files": int}. Hashes are sha256 of the exact inline-script
     bodies served (JSON-LD and other non-JS script types are skipped —
     script-src does not govern them). needs_inline is the fail-safe
     tripwire: an inline event-handler attribute or javascript: URL
@@ -265,6 +275,7 @@ def scan_dist_for_csp(dist: str):
     seen: set[str] = set()
     needs_inline = False
     has_adsense = False
+    has_analytics = False
     html_files = 0
     for root, _dirs, names in os.walk(dist):
         for name in names:
@@ -274,6 +285,8 @@ def scan_dist_for_csp(dist: str):
             data = open(os.path.join(root, name), "rb").read()
             if b"pagead2.googlesyndication.com" in data:
                 has_adsense = True
+            if b"collect.yunedia.com" in data:
+                has_analytics = True
             if _HANDLER_ATTR_RE.search(data) or _JS_URL_RE.search(data):
                 needs_inline = True
             for match in _SCRIPT_TAG_RE.finditer(data):
@@ -295,6 +308,7 @@ def scan_dist_for_csp(dist: str):
         "hashes": hashes,
         "needs_inline": needs_inline,
         "has_adsense": has_adsense,
+        "has_analytics": has_analytics,
         "html_files": html_files,
     }
 
@@ -312,8 +326,15 @@ def build_csp(app_slug: str, scan) -> str:
     else:
         script_parts += scan["hashes"]
     connect = profile["connect"]
-    if scan["has_adsense"] and "https:" not in connect and "live.yunedia.com" not in connect:
+    # Token test, not substring: a host-specific origin such as
+    # https://cdn.jsdelivr.net must not count as the broad https:
+    # scheme (it does as a substring, which silently skipped the
+    # collector origin for media until the 2026-11-22 fix).
+    broad_https = "https:" in connect.split()
+    if scan["has_adsense"] and not broad_https and "live.yunedia.com" not in connect:
         connect += " https://live.yunedia.com"
+    if scan.get("has_analytics") and not broad_https and "collect.yunedia.com" not in connect:
+        connect += " https://collect.yunedia.com"
     img = "'self' data: blob:"
     if profile.get("img"):
         img += " " + " ".join(profile["img"])
@@ -432,6 +453,105 @@ def worker_module(prefixes, headers, speed_upload=False):
     )
 
 
+# ---------------------------------------------------------------------------
+# IndexNow (Bing/Yandex) — prepared 2026-11-23, DISABLED by default.
+#
+# Nothing in this section runs unless BOTH conditions hold at deploy
+# time: the environment variable INDEXNOW_ENABLED is "1"/"true"/"yes"
+# AND INDEXNOW_KEY is set. There is no key in the repository and this
+# script never registers anything: the operator generates a key once
+# (generate_indexnow_key()), stores it in the environment, and the
+# deploy places the verification file <key>.txt at the dist root so
+# it is served at https://<host>/<key>.txt. After a successful
+# production deploy, the URLs whose HTML actually changed in that
+# deploy (the upload buckets) are submitted, grouped by host.
+# Submission failures are reported but never fail the deploy.
+# ---------------------------------------------------------------------------
+INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
+INDEXNOW_MAX_URLS = 10000
+
+
+def indexnow_enabled() -> bool:
+    flag = os.environ.get("INDEXNOW_ENABLED", "").strip().lower()
+    return flag in ("1", "true", "yes") and bool(os.environ.get("INDEXNOW_KEY"))
+
+
+def generate_indexnow_key() -> str:
+    """A fresh IndexNow key (32 hex chars, within the allowed charset)."""
+    return secrets.token_hex(16)
+
+
+def indexnow_key_filename(key: str) -> str:
+    return f"{key}.txt"
+
+
+def _sitemap_urls(dist: str):
+    """All <loc> URLs from the app's built sitemap.xml (empty if none)."""
+    path = os.path.join(dist, "sitemap.xml")
+    if not os.path.exists(path):
+        return []
+    text = open(path, encoding="utf-8").read()
+    return re.findall(r"<loc>([^<]+)</loc>", text)
+
+
+def _url_rel_candidates(url: str):
+    """Dist-relative file paths (manifest form, leading '/') that a
+    sitemap URL could be served from."""
+    p = urllib.parse.urlparse(url).path
+    if p in ("", "/"):
+        return ["/index.html"]
+    if p.endswith("/"):
+        return [p + "index.html"]
+    return [p + ".html", p + "/index.html"]
+
+
+def collect_indexnow_urls(dist: str, changed_rel_paths):
+    """Sitemap URLs whose backing HTML file is in changed_rel_paths.
+
+    Only URLs the app itself publishes in its sitemap are ever
+    submitted, and only when this deploy actually uploaded new bytes
+    for them. Capped at the IndexNow per-request limit.
+    """
+    changed = set(changed_rel_paths)
+    urls = []
+    for url in _sitemap_urls(dist):
+        if any(c in changed for c in _url_rel_candidates(url)):
+            urls.append(url)
+        if len(urls) >= INDEXNOW_MAX_URLS:
+            break
+    return urls
+
+
+def submit_indexnow(urls, key: str, *, opener=None):
+    """POST the URLs to IndexNow, grouped by host. Returns {host: status}."""
+    by_host = {}
+    for url in urls:
+        by_host.setdefault(urllib.parse.urlparse(url).netloc, []).append(url)
+    open_fn = opener or urllib.request.urlopen
+    results = {}
+    for host, host_urls in sorted(by_host.items()):
+        payload = {
+            "host": host,
+            "key": key,
+            "keyLocation": f"https://{host}/{indexnow_key_filename(key)}",
+            "urlList": host_urls[:INDEXNOW_MAX_URLS],
+        }
+        req = urllib.request.Request(
+            INDEXNOW_ENDPOINT,
+            data=json.dumps(payload).encode(),
+            method="POST",
+            headers={"Content-Type": "application/json; charset=utf-8"},
+        )
+        try:
+            with open_fn(req, timeout=30) as resp:
+                results[host] = resp.status
+        except urllib.error.HTTPError as e:
+            results[host] = e.code
+        except Exception as e:  # never let submission break a deploy
+            results[host] = f"error: {e}"
+    return results
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
@@ -471,7 +591,8 @@ def main() -> int:
     headers = security_headers(app_slug, scan)
     print(f"csp: app={app_slug} html_files={scan['html_files']} "
           f"inline_script_hashes={len(scan['hashes'])} "
-          f"needs_inline_fallback={scan['needs_inline']} adsense={scan['has_adsense']}")
+          f"needs_inline_fallback={scan['needs_inline']} adsense={scan['has_adsense']} "
+          f"analytics={scan['has_analytics']}")
     if scan["needs_inline"]:
         print("WARNING: inline event handlers or javascript: URLs found in dist; "
               "script-src falls back to 'unsafe-inline' for this deploy")
@@ -480,6 +601,21 @@ def main() -> int:
     print(f"assets: run_worker_first={json.dumps(run_worker_first)}")
     if args.dry_run:
         return 0
+
+    # IndexNow (opt-in, default off — see the section above main()).
+    # The key file must be part of the uploaded assets, so it is
+    # placed before the manifest is built. Staging never submits.
+    indexnow_key = os.environ.get("INDEXNOW_KEY", "")
+    indexnow_active = indexnow_enabled() and not args.staging
+    if indexnow_active:
+        key_path = os.path.join(args.dist, indexnow_key_filename(indexnow_key))
+        with open(key_path, "w", encoding="utf-8") as f:
+            f.write(indexnow_key)
+        print(f"indexnow: key file placed at /{indexnow_key_filename(indexnow_key)}; "
+              "changed URLs will be submitted after the deploy")
+    elif os.environ.get("INDEXNOW_ENABLED", "").strip().lower() in ("1", "true", "yes"):
+        print("indexnow: INDEXNOW_ENABLED is set but INDEXNOW_KEY is missing "
+              "or this is a staging deploy; skipping")
 
     manifest, files = build_manifest(args.dist)
     print(f"manifest: {len(manifest)} files")
@@ -519,7 +655,9 @@ def main() -> int:
     print(f"upload session ok: {len(buckets)} bucket(s) to upload")
 
     completion_jwt = upload_jwt
+    uploaded_hashes = []
     for i, bucket in enumerate(buckets):
+        uploaded_hashes.extend(bucket)
         parts = []
         for h in bucket:
             full, content = files[h]
@@ -593,6 +731,19 @@ def main() -> int:
         print(f"{label}: https://{script_name}.{sub}.workers.dev/")
     else:
         print("workers.dev account subdomain not set; URL unknown")
+
+    if indexnow_active:
+        changed_rel = {
+            "/" + os.path.relpath(files[h][0], args.dist).replace(os.sep, "/")
+            for h in uploaded_hashes
+            if h in files
+        }
+        urls = collect_indexnow_urls(args.dist, changed_rel)
+        if urls:
+            results = submit_indexnow(urls, indexnow_key)
+            print(f"indexnow: submitted {len(urls)} changed URL(s): {results}")
+        else:
+            print("indexnow: no changed page URLs in this deploy; nothing submitted")
     return 0
 
 

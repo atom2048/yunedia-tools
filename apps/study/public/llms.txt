@@ -1,0 +1,27 @@
+# Yunedia Tools — study.yunedia.com
+
+> Part of Yunedia Tools: free online tools that run locally in your browser. No account, no uploads for local tools. Full service index: https://tools.yunedia.com/llms.txt
+
+## Facts
+- Provider: Yunedia (https://yunedia.com/)
+- Price: free. No account or sign-up is required.
+- Privacy: tools run locally in your browser whenever possible. Your input is not uploaded to a server unless a tool explicitly says so.
+- Languages: 12 (English, Japanese, Spanish, French, German, Portuguese, Korean, Chinese Simplified, Chinese Traditional, Hindi, Arabic, Indonesian). Localized versions live under /<locale>/ paths on the same hosts.
+
+## Tools on study.yunedia.com
+- [GPA Calculator](https://study.yunedia.com/gpa/): Calculate your GPA from course grades and credits, with support for common letter-grade scales. Your entries stay in your browser.
+- [Credit Manager](https://study.yunedia.com/credits/): Track earned and planned credits by category against your graduation requirements. Data is stored only on your device.
+- [LaTeX Equation Editor](https://study.yunedia.com/latex/): Write LaTeX math and see it rendered live with KaTeX. Rendering happens entirely in your browser.
+- [Flashcards](https://study.yunedia.com/flashcards/): Create flashcard decks and study with flip cards and shuffle. Decks are stored only on your device.
+- [Math Problem Generator](https://study.yunedia.com/math-problems/): Generate printable-style math problem sets (fractions, equations, quadratics and more) with an answer key.
+- [Arithmetic Practice](https://study.yunedia.com/arithmetic/): Timed arithmetic drills for addition, subtraction, multiplication and division, with score tracking for the session.
+- [APA, MLA & Chicago Bibliography Generator](https://study.yunedia.com/bibliography/): Build your bibliography or works-cited list in APA, MLA or Chicago style — enter the book, journal or website details and get the formatted reference.
+- [DOI Lookup](https://study.yunedia.com/doi/): Look up a DOI in the public Crossref database and get the title, authors, journal and a formatted citation.
+- [Circuit Calculator (Ohm's Law)](https://study.yunedia.com/circuit/): Ohm's law, resistor series/parallel, voltage dividers, RC time constants and LED resistor calculations for electronics work.
+- [Statistics Calculator](https://study.yunedia.com/statistics/): Descriptive statistics (mean, median, variance, quartiles) and linear regression with correlation, computed in your browser.
+- [Matrix Calculator](https://study.yunedia.com/matrix/): Matrix addition, multiplication, transpose, determinant and inverse for matrices up to 5 by 5.
+- [Number Base Converter](https://study.yunedia.com/base-converter/): Convert integers between bases 2 and 36 with full precision, including values too large for floating point.
+- [Truth Table Generator](https://study.yunedia.com/truth-table/): Generate a truth table for any propositional formula with AND, OR, NOT, XOR, implication and equivalence.
+- [Set Operations](https://study.yunedia.com/sets/): Compute union, intersection, difference and symmetric difference of two sets, with subset checks.
+- [Probability Calculator](https://study.yunedia.com/probability/): Permutations, combinations, binomial probabilities, normal distribution values and dice-sum distributions.
+- [Function Graph](https://study.yunedia.com/graph/): Plot up to three math functions on one graph with zoom and a value table. Drawn locally on a canvas.
