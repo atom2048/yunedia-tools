@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import MemoryGameTool from "../MemoryGame";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -23,6 +24,8 @@ const jsonLd = {
   applicationCategory: "GameApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const content = {
   en: {
@@ -219,6 +222,9 @@ const content = {
   },
 };
 const c = content[locale] ?? content.en;
+const jsonLd = c.faq && c.faq.length > 0
+  ? [webAppLd, faqPageJsonLd(c.faq)]
+  : webAppLd;
 ---
 
 <BaseLayout
