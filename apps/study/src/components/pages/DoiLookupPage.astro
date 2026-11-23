@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import DoiLookupTool from "../DoiLookup";
 import "../../styles.css";
 
@@ -57,7 +58,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{ q: "لماذا لا يمكن العثور على بعض DOI؟", a: "Crossref هو أكبر سجل DOI، لكن DOI التي أصدرتها وكالات أخرى مثل DataCite قد لا توجد في Crossref. جرّب بحث تلك الوكالة نفسها لتلك الحالات." }, { q: "هل الاستشهاد المُنشأ مضمون الصحة؟", a: "يُنشأ الاستشهاد آليًا من بيانات Crossref الوصفية. تحتوي البيانات المسجلة أحيانًا على أخطاء، لذا تحقق مقابل الأصل في التقديمات المهمة." }],
   id: [{ q: "Mengapa beberapa DOI tidak dapat ditemukan?", a: "Crossref adalah registri DOI terbesar, tetapi DOI yang diterbitkan oleh lembaga lain seperti DataCite mungkin tidak ada di Crossref. Untuk itu, coba pencarian lembaga tersebut sendiri." }, { q: "Apakah kutipan yang dibuat dijamin benar?", a: "Kutipan dibuat secara mekanis dari metadata Crossref. Metadata terdaftar terkadang mengandung kesalahan, jadi verifikasi dengan aslinya untuk pengiriman penting." }],
 };
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -66,7 +67,10 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

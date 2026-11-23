@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import MathProblemsTool from "../MathProblems";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Pick a problem type (fractions, linear equations, quadratics, percentages, exponents and roots), a difficulty and a count.", "Press “Generate problems” to create a fresh set.", "Solve them first, then turn on “Show answers” to check the answers and the key steps."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{"q": "هل يمكن أن تظهر المسألة نفسها مرتين؟", "a": "نعم. الإنشاء عشوائي تمامًا ولا تُصفّى التكرارات."}, {"q": "هل يمكنني طباعة مجموعة مسائل؟", "a": "لا يوجد تنسيق طباعة مخصص، لكن يمكنك إخفاء الإجابات واستخدام وظيفة الطباعة في متصفحك لطباعة المسائل فقط."}],
   id: [{"q": "Bisakah soal yang sama muncul dua kali?", "a": "Ya. Pembuatan sepenuhnya acak dan duplikat tidak disaring."}, {"q": "Bisakah saya mencetak satu set soal?", "a": "Tidak ada tata letak cetak khusus, tetapi Anda dapat menyembunyikan jawaban dan menggunakan fungsi cetak browser untuk mencetak soalnya saja."}],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import CreditManagerTool from "../CreditManager";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Add requirement categories first (for example: Foreign Languages, Major Courses) with the credits each requires.", "Add courses with their credits, category and status (earned or planned).", "The progress bars show earned (green) and planned (blue) credits per category and overall.", "Click a course's status button to flip it between earned and planned."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{"q": "هل تُحمّل متطلبات التخرج تلقائيًا؟", "a": "لا. تختلف المتطلبات حسب الجامعة والكلية، لذا أدخل الفئات والساعات المطلوبة من كتالوج مقرراتك الخاص."}, {"q": "هل يمكنني نسخ بياناتي احتياطيًا؟", "a": "لا تحتوي هذه الأداة على ميزة تصدير. مسح بيانات المتصفح يمحو السجلات، لذا احتفظ بالتقدم المهم مدونًا في مكان آخر أيضًا."}],
   id: [{"q": "Apakah persyaratan kelulusan dimuat secara otomatis?", "a": "Tidak. Persyaratan berbeda menurut universitas dan fakultas, jadi masukkan kategori dan SKS yang dibutuhkan dari katalog mata kuliah Anda sendiri."}, {"q": "Bisakah saya mencadangkan data saya?", "a": "Alat ini tidak memiliki fitur ekspor. Menghapus data browser akan menghapus catatan, jadi simpan kemajuan penting yang dicatat di tempat lain juga."}],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

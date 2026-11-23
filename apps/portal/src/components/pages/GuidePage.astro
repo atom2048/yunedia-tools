@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { publisherRef } from "@yunedia/ui/seo";
 import { getTool, lt, toolUrl } from "@yunedia/tool-registry";
 import { createTranslator, localeTag, localePath, type Locale } from "@yunedia/i18n";
 import {
   guidesContent,
   pick,
+  GUIDE_DATES,
   GUIDE_TOOLS,
   type GuideSlug,
 } from "../../i18n/content";
@@ -23,6 +25,7 @@ const entry = content.guides[guide];
 const path = `/guides/${guide}`;
 // SEO: guide articles carry Article structured data (Phase G7),
 // matching the informational pages' WebPage coverage from Phase G2.
+const dates = GUIDE_DATES[guide];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -30,7 +33,13 @@ const jsonLd = {
   description: entry.description,
   url: `${site}${localePath(locale, path)}`,
   inLanguage: localeTag(locale),
+  datePublished: dates.published,
+  dateModified: dates.modified,
+  publisher: publisherRef(),
 };
+const modifiedLabel = new Intl.DateTimeFormat(localeTag(locale), {
+  dateStyle: "medium",
+}).format(new Date(`${dates.modified}T00:00:00Z`));
 const tools = GUIDE_TOOLS[guide]
   .map((id) => getTool(id))
   .filter((tool) => tool !== undefined);
@@ -47,6 +56,9 @@ const tools = GUIDE_TOOLS[guide]
   <section class="yt-section">
     <h1>{entry.title}</h1>
     <p>{entry.intro}</p>
+    <p class="yt-muted">
+      {t("guide.lastUpdated")}: <time datetime={dates.modified}>{modifiedLabel}</time>
+    </p>
     {
       entry.sections.map((section) => (
         <section>

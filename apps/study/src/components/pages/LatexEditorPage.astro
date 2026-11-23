@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import LatexEditorTool from "../LatexEditor";
 import "katex/dist/katex.min.css";
 import "../../styles.css";
@@ -58,7 +59,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{ q: "هل يمكنني تصدير الصيغة كصورة أو رمز؟", a: "لا يوجد زر تصدير. انسخ مصدر LaTeX الذي كتبته والصقه في مستندك أو أداة أخرى." }, { q: "هل تعمل البيئات متعددة الأسطر مثل align؟", a: "يدعم KaTeX بعض البيئات مثل align، لكنه ليس LaTeX كاملًا، لذا قد تُعرض الصيغ المعقدة بشكل غير كامل أو تنتج خطأ." }],
   id: [{ q: "Bisakah saya mengekspor rumus sebagai gambar atau kode?", a: "Tidak ada tombol ekspor. Salin sumber LaTeX yang Anda ketik dan tempel ke dokumen atau alat lain." }, { q: "Apakah lingkungan multi-baris seperti align berfungsi?", a: "KaTeX mendukung beberapa lingkungan seperti align, tetapi ini bukan LaTeX lengkap, jadi rumus yang kompleks mungkin dirender tidak sempurna atau menghasilkan kesalahan." }],
 };
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -67,7 +68,10 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

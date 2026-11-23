@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import GpaCalculatorTool from "../GpaCalculator";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Choose a grade scale: US letter grades, or Japanese grades （秀・優・良・可）.", "Add one row per course and pick the grade and credits. Course names are optional.", "The GPA and credit totals update automatically as you type.", "Your entries are saved in this device's localStorage, so they are still here next time."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{"q": "كيف أدخل مقررات النجاح/الرسوب (P/F)؟", "a": "تُستبعد مقررات النجاح/الرسوب عادةً من المعدل. تعيين الساعات إلى 0 يبقي الصف مدرجًا مع استبعاده من حساب المعدل؛ عدّل وفق قواعد مؤسستك."}, {"q": "لماذا اختفت مقرراتي؟", "a": "تُحفظ الإدخالات في localStorage في متصفحك. لا تظهر في متصفحات أو أجهزة أخرى، ومسح بيانات المتصفح يزيلها."}],
   id: [{"q": "Bagaimana cara memasukkan mata kuliah lulus/gagal (P/F)?", "a": "Mata kuliah lulus/gagal biasanya dikecualikan dari IPK. Mengatur SKS ke 0 membuat baris tetap tercantum sambil mengecualikannya dari perhitungan IPK; sesuaikan dengan aturan sekolah Anda."}, {"q": "Mengapa mata kuliah saya hilang?", "a": "Entri disimpan di localStorage browser Anda. Entri tidak muncul di browser atau perangkat lain, dan menghapus data browser akan menghapusnya."}],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

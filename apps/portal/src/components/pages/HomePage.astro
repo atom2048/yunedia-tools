@@ -23,6 +23,7 @@
  * claim (DESIGN_PRINCIPLES §7).
  */
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { organizationJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolCard from "@yunedia/ui/ToolCard.astro";
 import Icon from "@yunedia/ui/Icon.astro";
 import ToolSearch from "../ToolSearch";
@@ -53,14 +54,18 @@ const REPRESENTATIVES = 4;
 
 const about = pick(homeAbout, locale);
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: t("site.name"),
-  url: `${site}${localePath(locale, "/")}`,
-  description: t("site.tagline"),
-  inLanguage: localeTag(locale),
-};
+const jsonLd = [
+  organizationJsonLd(),
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: t("site.name"),
+    url: `${site}${localePath(locale, "/")}`,
+    description: t("site.tagline"),
+    inLanguage: localeTag(locale),
+    publisher: publisherRef(),
+  },
+];
 ---
 
 <BaseLayout

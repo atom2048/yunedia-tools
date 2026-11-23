@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { publisherRef } from "@yunedia/ui/seo";
 import Workspace, {
   type WorkspaceCategory,
   type WorkspaceTool,
@@ -57,8 +58,7 @@ const content = pick(workspacePageContent, locale);
 const workflowsContent = pick(workspaceWorkflowsContent, locale);
 const studio = pick(studioContent, locale);
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const jsonLd = {  "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
   url: `${site}${localePath(locale, "/workspace")}`,
@@ -67,6 +67,7 @@ const jsonLd = {
   operatingSystem: "Any",
   inLanguage: localeTag(locale),
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: publisherRef(),
 };
 ---
 

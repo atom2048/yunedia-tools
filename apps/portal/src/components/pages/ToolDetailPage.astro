@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { publisherRef } from "@yunedia/ui/seo";
 import {
   categories,
   getTool,
@@ -77,8 +78,7 @@ const related = tool.related
   .map((id) => getTool(id))
   .filter((entry): entry is ToolDef => entry !== undefined);
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const jsonLd = {  "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
   url: canonical,
@@ -87,6 +87,7 @@ const jsonLd = {
   operatingSystem: "Any",
   inLanguage: localeTag(locale),
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: publisherRef(),
 };
 ---
 

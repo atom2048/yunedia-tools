@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import BaseConverterTool from "../BaseConverter";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Type the integer to convert (negatives are allowed).", "Choose the source and target bases, from 2 to 36.", "The result appears and can be copied; a table also shows the value in bases 2, 8, 10 and 16."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{ q: "هل يمكنني تضمين بادئة 0x للست عشري؟", a: "لا. أدخل الأرقام فقط دون البادئة (مثال: ff)." }, { q: "هل يمكنه تحويل الأعداد العشرية أو الكسور؟", a: "هذه الأداة للأعداد الصحيحة فقط؛ يُرفض الإدخال الذي يحتوي على نقطة عشرية." }],
   id: [{ q: "Bisakah saya menyertakan awalan 0x untuk heksadesimal?", a: "Tidak. Masukkan digitnya saja tanpa awalan (misalnya: ff)." }, { q: "Bisakah mengonversi desimal atau pecahan?", a: "Alat ini hanya untuk bilangan bulat; masukan yang mengandung titik desimal ditolak." }],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

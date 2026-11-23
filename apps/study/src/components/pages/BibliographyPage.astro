@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import BibliographyTool from "../Bibliography";
 import "../../styles.css";
 
@@ -57,7 +58,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{ q: "هل يمكنني إضافة DOI أو URL إلى مقالة دورية؟", a: "لا يحتوي نموذج المقالات في هذا الإصدار على حقل DOI. إذا احتجت واحدًا، ألحق https://doi.org/… بنهاية النص المنسوخ يدويًا." }, { q: "هل يعمل مع المصادر اليابانية؟", a: "يُستخدم ما تدخله كما هو؛ تستهدف قواعد الأحرف الكبيرة التلقائية العناوين الإنجليزية ولا تغيّر النص الياباني. تفرض العديد من الجامعات اليابانية تنسيقها الخاص، الذي له الأولوية على هذه الأساليب." }],
   id: [{ q: "Bisakah saya menambahkan DOI atau URL ke artikel jurnal?", a: "Formulir jurnal tidak memiliki kolom DOI dalam versi ini. Jika Anda memerlukannya, tambahkan https://doi.org/… di akhir teks yang disalin secara manual." }, { q: "Apakah ini berfungsi untuk sumber berbahasa Jepang?", a: "Masukan Anda digunakan apa adanya; aturan kapitalisasi otomatis menargetkan judul berbahasa Inggris dan tidak mengubah teks berbahasa Jepang. Banyak universitas di Jepang menetapkan formatnya sendiri, yang lebih diutamakan daripada gaya-gaya ini." }],
 };
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -66,7 +67,10 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

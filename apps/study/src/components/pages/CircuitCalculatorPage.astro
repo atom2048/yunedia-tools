@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import CircuitCalculatorTool from "../CircuitCalculator";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Choose a tab: Ohm's law, resistor combinations, voltage divider, RC time constant, or LED resistor.", "For Ohm's law, fill in exactly two of V, I, R and P and the other two are solved.", "For resistors, add or remove values and switch the unit between Ω, kΩ and MΩ.", "For an LED, you get the required resistance plus the next E12 standard value and the power the resistor dissipates."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{"q": "هل يتعامل مع دوائر التيار المتردد أو المعاوقة؟", "a": "لا. تغطي هذه الأداة دوائر التيار المستمر المقاومية فقط؛ ولا تتعامل مع مفاعلة الملفات والمكثفات (علامة RC تحسب زمن شحن التيار المستمر فقط)."}, {"q": "ماذا يحدث إذا ملأت ثلاث قيم لقانون أوم؟", "a": "يظهر خطأ، لأن الحلّال يحتاج إلى قيمتين معروفتين بالضبط. امسح حقلًا واحدًا للمتابعة."}],
   id: [{"q": "Apakah alat ini menangani rangkaian AC atau impedansi?", "a": "Tidak. Alat ini hanya mencakup rangkaian resistif DC; reaktansi kumparan dan kapasitor tidak ditangani (tab RC hanya menghitung waktu pengisian DC)."}, {"q": "Apa yang terjadi jika saya mengisi tiga nilai hukum Ohm?", "a": "Kesalahan akan ditampilkan, karena pemecah membutuhkan tepat dua nilai yang diketahui. Kosongkan satu kolom untuk melanjutkan."}],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

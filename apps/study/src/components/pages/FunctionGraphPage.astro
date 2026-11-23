@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import FunctionGraphTool from "../FunctionGraph";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Type a formula in the f(x) field, such as x^2, sin(x) or 2x + 1. Use g(x) and h(x) to overlay up to three curves.", "Set the x range and press Redraw. The y range follows automatically from the aspect ratio.", "The table below lists each function's value at every integer x in the range."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{ q: "هل يمكنني تعيين نطاق y بنفسي؟", a: "في هذا الإصدار يُشتق نطاق y من نطاق x ونسبة أبعاد اللوحة. اضبط نطاق x لتأطير الجزء الذي تريد رؤيته." }, { q: "لماذا يُظهر tan(x) مقاطع شبه عمودية؟", a: "تقفز القيم عبر خطوط تقاربه. يقطع الراسم الخط عند القفزات الكبيرة جدًا، لكن قد تبقى بعض المقاطع الحادة." }],
   id: [{ q: "Bisakah saya mengatur rentang y sendiri?", a: "Dalam versi ini rentang y diturunkan dari rentang x dan rasio aspek kanvas. Sesuaikan rentang x untuk membingkai bagian yang ingin Anda lihat." }, { q: "Mengapa tan(x) menunjukkan segmen hampir vertikal?", a: "Nilainya melompat melintasi asimtotnya. Plotter memutus garis pada lompatan yang sangat besar, tetapi beberapa segmen curam dapat tetap ada." }],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline

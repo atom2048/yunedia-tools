@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import ArithmeticPracticeTool from "../ArithmeticPractice";
 import "../../styles.css";
 
@@ -15,7 +16,7 @@ const name = lt(tool.name, locale);
 const description =
   lt(tool.description, locale);
 const site = `https://${tool.subdomain}.yunedia.com`;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -24,6 +25,8 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
 const howto: Record<string, string[]> = {
   en: ["Tick the operations you want to practice (+, −, ×, ÷).", "Press Start to begin the 60-second countdown.", "Type the answer and press Enter: it is judged instantly and the next problem appears.", "When time runs out you see your score, answers given and best streak."],
@@ -67,6 +70,7 @@ const faq: Record<string, { q: string; a: string }[]> = {
   ar: [{ q: "هل يمكنني تغيير حد الوقت؟", a: "الحد ثابت عند 60 ثانية في هذا الإصدار، مصمم لجلسات قصيرة متكررة." }, { q: "هل يمكن أن تكون الإجابات سالبة؟", a: "تُولّد مسائل الطرح بحيث لا تكون الإجابة سالبة أبدًا؛ كل إجابة هي عدد صحيح 0 أو أكثر." }],
   id: [{ q: "Bisakah saya mengubah batas waktu?", a: "Batasnya tetap 60 detik dalam versi ini, dirancang untuk sesi singkat yang berulang." }, { q: "Bisakah jawabannya negatif?", a: "Soal pengurangan dibuat agar jawabannya tidak pernah negatif; setiap jawaban adalah bilangan bulat 0 atau lebih." }],
 };
+const jsonLd = [webAppLd, faqPageJsonLd(faq[locale] ?? faq.en)];
 ---
 
 <BaseLayout offline
