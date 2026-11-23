@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "@yunedia/ui/BaseLayout.astro";
+import { faqPageJsonLd, publisherRef } from "@yunedia/ui/seo";
 import ToolShell from "@yunedia/ui/ToolShell.astro";
 import { getTool, lt } from "@yunedia/tool-registry";
-import { localePath, type Locale } from "@yunedia/i18n";
+import { localeTag, localePath, type Locale } from "@yunedia/i18n";
 import PaletteGeneratorTool from "../PaletteGenerator";
 import { PAGE_EXTRA, type PageContent } from "../../lib/i18n-extra";
 import "../../styles.css";
@@ -60,7 +61,7 @@ const CONTENT: Record<string, PageContent> = {
   ...(PAGE_EXTRA["palette-generator"] ?? {}),
 };
 const c = CONTENT[locale] ?? CONTENT.en;
-const jsonLd = {
+const webAppLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name,
@@ -69,7 +70,12 @@ const jsonLd = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: localeTag(locale),
+  publisher: publisherRef(),
 };
+const jsonLd = c.faq && c.faq.length > 0
+  ? [webAppLd, faqPageJsonLd(c.faq)]
+  : webAppLd;
 ---
 
 <BaseLayout offline
