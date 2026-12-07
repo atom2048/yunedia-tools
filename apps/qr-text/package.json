@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@astrojs/react": "^4.0.0",
+    "@astrojs/react": "^7.1.9",
     "@huggingface/transformers": "^3.0.0",
     "@tailwindcss/vite": "^4.0.0",
     "@yunedia/core-text": "workspace:*",
@@ -9,7 +9,7 @@
     "@yunedia/tool-registry": "workspace:*",
     "@yunedia/ui": "workspace:*",
     "@zxing/browser": "^0.1.5",
-    "astro": "^5.18.2",
+    "astro": "^7.4.14",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
