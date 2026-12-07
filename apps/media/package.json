@@ -8,7 +8,7 @@
     "@yunedia/state": "workspace:*",
     "@yunedia/tool-registry": "workspace:*",
     "@yunedia/ui": "workspace:*",
-    "astro": "^5.0.0",
+    "astro": "^5.18.2",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.0.0",
     "react": "^19.0.0",
