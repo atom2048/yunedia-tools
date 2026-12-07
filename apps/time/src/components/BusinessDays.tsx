@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { localeTag, type Locale } from "@yunedia/i18n";
 import {
   addBusinessDays,
@@ -209,9 +209,26 @@ export default function BusinessDays({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
   const tag = localeTag(locale);
   const [mode, setMode] = useState<"count" | "add">("count");
-  const [from, setFrom] = useState(todayLocalISO);
-  const [to, setTo] = useState(todayLocalISO);
-  const [start, setStart] = useState(todayLocalISO);
+  // "Today" belongs to the visitor, not the build machine: the
+  // default dates and the counts derived from them are anchored to
+  // it, so adopting it during render makes the first client render
+  // differ from the server render on any day other than build day
+  // and hydration fails (React error #418). Start unanchored —
+  // identical on both sides — and adopt the visitor's today in an
+  // effect after mount (same pattern as CalendarTool). Until then
+  // the result area stays empty instead of showing the
+  // invalid-date message for dates the visitor has not entered yet.
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [start, setStart] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const today = todayLocalISO();
+    setFrom(today);
+    setTo(today);
+    setStart(today);
+    setReady(true);
+  }, []);
   const [n, setN] = useState(5);
   const [excludeJp, setExcludeJp] = useState(true);
   const [custom, setCustom] = useState("");
@@ -340,7 +357,7 @@ export default function BusinessDays({ locale }: { locale: Locale }) {
         />
       </div>
 
-      {invalid ? (
+      {ready && (invalid ? (
         <p className="yt-error" role="alert">
           {s.invalid}
         </p>
@@ -357,7 +374,7 @@ export default function BusinessDays({ locale }: { locale: Locale }) {
           </p>
           <p className="yt-muted">{addResult!.iso}</p>
         </div>
-      )}
+      ))}
     </div>
   );
 }
