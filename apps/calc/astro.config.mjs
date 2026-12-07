@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   output: "static",
+  compressHTML: true,
   site: "https://calc.yunedia.com",
   integrations: [react()],
   vite: {
