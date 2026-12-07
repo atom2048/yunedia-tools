@@ -1,3 +1,22 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Security overrides (Production audit run #4 follow-up, 2026-12-08):
+# - sharp: @huggingface/transformers pins ^0.34.1 (resolves 0.34.5), which is
+#   still vulnerable (GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c,
+#   GHSA-wq5f-xc86-pv6w; fixed in >=0.35.5). Force the patched 0.35 line,
+#   which is also the range astro 7 itself requests (^0.35.4).
+# - tar: onnxruntime-node pins ^7.0.1 (resolves 7.5.24), but the 2026 node-tar
+#   advisory batch (19 GHSAs, e.g. GHSA-25mm-r35j-6hgm) is fixed only in the
+#   tar 8 line. Force ^8.1.4. tar is used by onnxruntime-node only in its
+#   install/download path, not at inference runtime.
+# - zod: @imgly/background-removal@1.7.0 declares zod ^3.23.8 (flagged by
+#   GHSA-mrhx-c7xc-m3w5, fixed in >=4.6.6) and no newer release exists. Its
+#   published dist bundles zod inline and never imports the external zod at
+#   runtime (verified in dist/index.mjs / index.cjs), so pinning the declared
+#   dependency to the tree-wide zod 4 is runtime-neutral.
+overrides:
+  sharp: ^0.35.6
+  tar: ^8.1.4
+  "@imgly/background-removal>zod": ^4.6.7
