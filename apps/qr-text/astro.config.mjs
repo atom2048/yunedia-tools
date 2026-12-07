@@ -8,6 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 // layer routes each host to its own subtree. `site` is the primary host.
 export default defineConfig({
   output: "static",
+  compressHTML: true,
   site: "https://qr.yunedia.com",
   integrations: [react()],
   vite: {
