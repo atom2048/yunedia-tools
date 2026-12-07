@@ -1,13 +1,13 @@
 {
   "dependencies": {
-    "@astrojs/react": "^4.0.0",
+    "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "^4.0.0",
     "@yunedia/core-math": "workspace:*",
     "@yunedia/i18n": "workspace:*",
     "@yunedia/state": "workspace:*",
     "@yunedia/tool-registry": "workspace:*",
     "@yunedia/ui": "workspace:*",
-    "astro": "^5.18.2",
+    "astro": "^7.4.14",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0"
