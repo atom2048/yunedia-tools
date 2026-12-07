@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@yunedia/i18n";
 import { dateDifference, daysBetween, parseISODate, toISODate, addDays } from "@yunedia/core-time";
 import { todayLocalISO } from "../lib/local-date";
@@ -153,8 +153,25 @@ const STR = {
 
 export default function DateDifference({ locale }: { locale: Locale }) {
   const s = STR[locale] ?? STR.en;
-  const [from, setFrom] = useState(todayLocalISO);
-  const [to, setTo] = useState(() => toISODate(addDays(parseISODate(todayLocalISO()), 30)));
+  // "Today" belongs to the visitor, not the build machine: the
+  // default range (today .. today+30) and every number derived from
+  // it are anchored to it, so adopting it during render makes the
+  // first client render differ from the server render on any day
+  // other than build day and hydration fails (React error #418).
+  // Start unanchored — identical on both sides — and adopt the
+  // visitor's today in an effect after mount (same pattern as
+  // CalendarTool). Until then the result area stays empty instead
+  // of showing the invalid-date message for dates the visitor has
+  // not entered yet.
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const today = todayLocalISO();
+    setFrom(today);
+    setTo(toISODate(addDays(parseISODate(today), 30)));
+    setReady(true);
+  }, []);
   const [includeBoth, setIncludeBoth] = useState(false);
 
   const result = useMemo(() => {
@@ -206,7 +223,7 @@ export default function DateDifference({ locale }: { locale: Locale }) {
         </label>
       </div>
 
-      {result.ok && result.diff ? (
+      {ready && (result.ok && result.diff ? (
         <div className="yt-result-panel">
           <p className="yt-label">{s.totalDays}</p>
           <p className="yt-big-display">{totalDays}</p>
@@ -238,7 +255,7 @@ export default function DateDifference({ locale }: { locale: Locale }) {
         <p className="yt-error" role="alert">
           {s.invalid}
         </p>
-      )}
+      ))}
     </div>
   );
 }
