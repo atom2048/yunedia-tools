@@ -1203,7 +1203,15 @@ input[type="range"] {
    The whole block lives inside no-preference because the global
    reduced-motion shutdown above cannot reach the
    ::view-transition pseudo-elements (they are not matched by
-   `*`), so this media query is the only reliable gate. */
+   `*`), so this media query is the only reliable gate.
+   The opt-in line itself is also mirrored inline in
+   BaseLayout.astro's <head>: Chromium reads the incoming
+   document's opt-in from its resolved styles at reveal time, and
+   this external copy alone can lose that race (the skipped
+   transition then surfaces as an uncaught InvalidStateError,
+   "ViewTransition opt-in disabled"). The inline copy is not a
+   duplicate to clean up; the keyframes and pseudo-element rules
+   below exist only here. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
