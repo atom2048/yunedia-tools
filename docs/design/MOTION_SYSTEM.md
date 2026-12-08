@@ -148,6 +148,24 @@ visual treatment of a navigation that proceeds exactly as
 before, and browsers skip it for navigations where it would
 be inappropriate. Browsers without support navigate plainly.
 
+**Declaration placement (learned 2026-12-08):** the opt-in is
+declared twice — once in `global.css` (with the keyframes and
+pseudo-element treatment) and once as an inline `<style>` in
+`BaseLayout.astro`'s `<head>`, inside the same
+`no-preference` gate. Chromium reads the *incoming* document's
+opt-in from its resolved styles at reveal time; when the only
+copy lives in an external stylesheet, style resolution can lag
+the reveal decision, the transition is skipped, and the
+skipped transition's rejected promise surfaces in the new page
+as an uncaught `InvalidStateError` ("ViewTransition opt-in
+disabled"). That is how the production E2E state suite failed
+on the stopwatch language switch after the Astro 7 migration
+changed the timing balance (the rule itself was byte-identical
+in both builds; the race was always there). The inline copy is
+parsed with the HTML and cannot lose the race. Do not remove
+either declaration as a "duplicate": the inline one carries
+only the opt-in, the stylesheet one carries the treatment.
+
 ## 7. Reduced motion: three gates, on purpose
 
 `prefers-reduced-motion: reduce` is enforced by three
@@ -162,7 +180,9 @@ mechanisms, because no single one reaches everything:
    `*`, so the shutdown cannot reach them; the entire
    view-transition block is therefore declared inside
    `@media (prefers-reduced-motion: no-preference)` and
-   simply does not exist for reduced-motion users.
+   simply does not exist for reduced-motion users. The
+   inline opt-in copy in `BaseLayout.astro` (§6) sits inside
+   the same gate, so it does not exist for them either.
 3. **JS `matchMedia` checks**: exit presence (§4) must not
    keep a node mounted for a fade the user opted out of, so
    Dialog/Drawer/Toast check the preference and unmount
