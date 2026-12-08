@@ -82,6 +82,27 @@ const analyticsEndpoint =
          when the software keyboard opens, keeping fixed UI above
          it; unsupported browsers ignore both additions. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <style is:inline>
+      /* Cross-document view-transition opt-in (MOTION_SYSTEM.md §6/§7).
+         This one rule is duplicated inline on purpose. Chromium reads
+         the incoming document's opt-in from its resolved styles at
+         reveal time, and the copy in the external stylesheet
+         (packages/ui/src/global.css) can lose that race: the
+         transition is then skipped and its rejected promise surfaces
+         in the new page as an uncaught InvalidStateError
+         ("ViewTransition opt-in disabled") — the failure the
+         production E2E state suite caught on 2026-12-08. The inline
+         copy is parsed with the HTML, before any reveal decision, so
+         it cannot lose the race. The animation treatment (keyframes,
+         ::view-transition pseudo-elements) stays in global.css; this
+         media gate is gate 2 of MOTION_SYSTEM.md §7 and must always
+         match the one wrapping the global.css block. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <title>{title}</title>
     <meta name="description" content={description} />
     {robots ? <meta name="robots" content={robots} /> : null}
